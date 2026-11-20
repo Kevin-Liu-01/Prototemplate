@@ -259,6 +259,16 @@ const every = useRef<EverySentenceHandle>(null);
 {/* the dossier hero: the locale belt is the clock */}
 <TranslateWindow onLocaleChange={(loc) => every.current?.setLocale(loc)} />`;
 
+const GLYPH_MORPH_SNIPPET = `import GlyphMorph from '@/components/shared/GlyphMorph';
+
+/* the host changes value; the component never runs a timer */
+<GlyphMorph value={framework.id}>
+  <CodeBlock file={framework.file} code={framework.code} />
+</GlyphMorph>
+
+/* a lane keeps its characters to itself */
+<div data-morph-lane='comment'>{comment}</div>`;
+
 const COLOR_SNIPPET = `/* globals.css: the four colors, absolute by design */
 @theme {
   --color-ink: #070707;
@@ -554,6 +564,13 @@ export const LIBRARIES: readonly Library[] = [
     },
     file: 'src/components/shared/EverySentence.tsx',
     snippet: REASSEMBLER_SNIPPET,
+  },
+  {
+    ...libraryEntry('glyph-morph'),
+    body:
+      'One block of text changes into another character by character. GlyphMorph prints its children as ordinary text and, when its value changes, measures every visible character of the old and the new text with a Range per grapheme, pairs them by the longest common subsequence (spaces left out, lane by lane through data-morph-lane), and draws an overlay for the length of the morph: shared characters slide to their new place and color in 500 ms on cubic-bezier(0.22, 1, 0.36, 1), staggered by target x up to 180 ms; the rest fade out where they stood, rising 6 px, or fade in from 6 px below. The print under the overlay hides only its glyphs, through -webkit-text-fill-color, so rules, grounds and icons hold still. At the end the overlay is removed and the real text is all that remains, at full ink. A change mid-morph starts from where the moving characters are drawn that frame. Shaped scripts (Arabic, Indic, Thai and their kin) fade whole, and reduced motion swaps the text. The Toolchain frameworks panel morphs its sample, package and commands with it.',
+    file: 'src/components/shared/GlyphMorph.tsx',
+    snippet: GLYPH_MORPH_SNIPPET,
   },
   {
     ...libraryEntry('locale-belt'),

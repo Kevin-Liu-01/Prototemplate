@@ -827,6 +827,54 @@
   font-style: normal;
 }
 
+/* ---------- the glyph morph ---------- */
+
+.dmo-gm {
+  display: grid;
+  place-items: center;
+  padding: 24px 20px 36px;
+}
+
+.dmo-gm-clock {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dmo-gm-card {
+  justify-self: stretch;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.dmo-gm-code {
+  margin: 0;
+  font-family: var(--pt-mono);
+  font-size: var(--pt-t-body);
+  line-height: var(--pt-t-lead-lh);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--pt-ink);
+}
+
+.dmo-gm-com {
+  color: var(--pt-ink-2);
+}
+
+.dmo-gm-gt,
+.dmo-gm-tag {
+  color: var(--dmo-accent);
+}
+
+.dmo-gm-word {
+  font-size: var(--pt-d2);
+  line-height: var(--pt-d2-lh);
+  letter-spacing: var(--pt-d2-track);
+  font-weight: var(--pt-w-display);
+  color: var(--pt-ink);
+}
+
 /* ---------- the marks ---------- */
 
 .dmo-marks {

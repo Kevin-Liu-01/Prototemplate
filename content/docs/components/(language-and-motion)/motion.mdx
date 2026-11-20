@@ -1,18 +1,20 @@
 ---
-title: Reveal seam and sentence motion
-description: "The slide-to-reveal seam between a rendered string and its served file, and the headline that dissolves into glyphs and reassembles in the next language."
+title: Reveal seam and text motion
+description: "The reveal seam between a string and its file, the headline that reassembles in the next language, and the glyph morph between two texts."
 icon: Arrows
 sources:
   - src/components/docs/demos
   - src/app/d/toolchain/sections/RevealSeam.tsx
   - src/components/shared/EverySentence.tsx
+  - src/components/shared/GlyphMorph.tsx
+  - src/lib/glyph-morph.ts
   - skills/gt-motion/references/traps.md
   - skills/gt-motion/references/web.md
 ---
 
-import { EverySentenceDemo, RevealSeamDemo } from '@/components/docs/demos/lazy';
+import { EverySentenceDemo, GlyphMorphDemo, RevealSeamDemo } from '@/components/docs/demos/lazy';
 
-Two instruments move text without moving layout. The reveal seam uncovers the source behind a rendered result as the reader drags its handle, and neither layer moves. The sentence reassembler changes a headline's language by turning its ink into glyph dust and printing the next sentence through it, and the box tweens its width once per change.
+Three instruments move text without moving layout. The reveal seam uncovers the source behind a rendered result as the reader drags its handle, and neither layer moves. The sentence reassembler changes a headline's language by turning its ink into glyph dust and printing the next sentence through it, and the box tweens its width once per change. The glyph morph changes one block of text into another character by character, and the settled text is the real text.
 
 ## The reveal seam
 
@@ -97,6 +99,40 @@ Use the reassembler for one headline whose subject is that it reads in every lan
 ### Reduced motion and themes
 
 Under reduced motion the change is a plain swap of the text, `lang` and `dir`, and this plate's Auto clock never starts. Under 720 pixels the dissolve runs as a cheaper cut with fewer motes. Every color derives from `currentColor` and the type from the host's computed font, so the sentence follows the docs theme and face.
+
+## The glyph morph
+
+The plate mounts `GlyphMorph` around a code sample in four steps and around one interface term in seven languages. On every change the characters both texts share slide to their new place, the others fade out where they stood, rising 6 pixels, and fade in where they land, from 6 pixels below. The comment line is its own lane, so its letters never trade places with the code. Hindi is a shaped script, so its step fades the whole word instead.
+
+<GlyphMorphDemo />
+
+The moving characters are an overlay that exists only while a morph runs. The printed text under it stays one ordinary text layer whose glyphs are hidden with `-webkit-text-fill-color` for the length of the morph, so rules, grounds and icons hold still, and at the end the overlay is removed and the real text is all that is left, at full ink.
+
+### Import and props
+
+```tsx
+import GlyphMorph from '@/components/shared/GlyphMorph';
+
+<GlyphMorph value={framework.id}>
+  <CodeBlock file={framework.file} code={framework.code} />
+</GlyphMorph>;
+```
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `value` | string | required | Names the content. A new value morphs the printed text into the new children. |
+| `children` | node | required | Any inline or block content. Every visible character under it takes part. |
+| `className` | string | none | A class on the box, which is `position: relative`. |
+
+An element with `data-morph-lane='<name>'` keeps its characters in that lane: they pair only with characters in the same lane of the next text.
+
+### When to use it
+
+Use the glyph morph where one text replaces another in the same place and the two share most of their characters: code samples per framework, a package name, a command, a term in Latin, Cyrillic, Greek or CJK script. Pairing is the longest common subsequence of the two texts' visible characters, spaces left out, in reading order. Moving characters run 500 ms on `cubic-bezier(0.22, 1, 0.36, 1)`, staggered by their target x up to 180 ms, and leaving ones fade in 300 ms. The component runs no timer; the host changes `value`.
+
+### Reduced motion and themes
+
+Under reduced motion the change is a plain swap and this plate's Auto clock never starts. Each moving character copies its color and font from the text it was printed in, so the morph follows the docs theme, and a color that changes between the two texts transitions with the move. Texts in Arabic, Indic, Thai and the other shaped scripts fade whole, because splitting them breaks their joins (DESIGN.md section 8).
 
 ## Traps
 

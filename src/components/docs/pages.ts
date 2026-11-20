@@ -187,9 +187,9 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
   {
     slug: 'components/motion',
     href: '/docs/components/motion',
-    title: 'Reveal seam and sentence motion',
+    title: 'Reveal seam and text motion',
     description:
-      'The slide-to-reveal seam between a rendered string and its served file, and the headline that dissolves into glyphs and reassembles in the next language.',
+      'The reveal seam between a string and its file, the headline that reassembles in the next language, and the glyph morph between two texts.',
   },
   {
     slug: 'components/dashboard-motion',

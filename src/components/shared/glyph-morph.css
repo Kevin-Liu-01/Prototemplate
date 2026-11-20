@@ -1,0 +1,40 @@
+/* GlyphMorph (src/components/shared/GlyphMorph.tsx). The print is the real
+   text; the layer holds the moving glyphs only while a morph runs. */
+.pt-gm {
+  position: relative;
+}
+
+.pt-gm-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pt-gm-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pt-gm-layer > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: pre;
+}
+
+/* Hides the printed glyphs under the moving ones and keeps every rule, ground
+   and icon of the print in place. */
+.pt-gm[data-morphing] .pt-gm-print,
+.pt-gm[data-morphing] .pt-gm-print * {
+  -webkit-text-fill-color: transparent;
+}
+
+/* Generated content is not a text node, so it never moves: it stays printed. */
+.pt-gm[data-morphing] .pt-gm-print *::before,
+.pt-gm[data-morphing] .pt-gm-print *::after {
+  -webkit-text-fill-color: currentColor;
+}

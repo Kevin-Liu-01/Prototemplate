@@ -18,6 +18,7 @@ export const LIBRARY_INDEX = [
   { name: 'locale-tag', role: 'the locale pill' },
   { name: 'reveal-seam', role: 'the slide-to-reveal instrument' },
   { name: 'glyph-reassembler', role: 'the sentence-rewriting morph' },
+  { name: 'glyph-morph', role: 'the character-by-character text change' },
   { name: 'locale-belt', role: 'the marquee that drives the page' },
   { name: 'nameplate-take', role: 'the landing hero’s morph' },
   { name: 'stack-story', role: 'the scroll-scrubbed stage' },

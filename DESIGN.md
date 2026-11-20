@@ -431,6 +431,11 @@ Density ramps render as ordered dither, never alpha veils.
 - The morphing unit is **one shaped text node** — never per-character spans,
   which break Arabic joining and Devanagari matras. `lang` + `dir` on the
   node; `unicode-bidi: isolate` on the container.
+- The one per-character exception is the glyph morph
+  (`src/components/shared/GlyphMorph.tsx`): characters move as an overlay
+  only while a morph runs, the printed text stays one text node underneath,
+  and any text in a shaped script (Arabic, Indic, Thai and their kin) fades
+  whole instead.
 - Width is measured from a hidden probe carrying the word's own lang/dir —
   never a sum of per-character boxes — cached, device-pixel snapped, and the
   container's width is the **only layout-affecting property that animates**,
