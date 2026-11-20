@@ -23,7 +23,6 @@ import {
 import { useRef, useState } from 'react';
 import type { ComponentType, KeyboardEvent, ReactNode } from 'react';
 
-import GlyphMorph from '@/components/shared/GlyphMorph';
 import { prefersReducedMotion } from '@/lib/reduced-motion';
 
 import {
@@ -252,12 +251,9 @@ export default function Frameworks({
     () => {
       current.current = active;
       place(active, settled.current);
-      /* The code, the package and the commands morph glyph by glyph; the
-         prose and the capability rows fade in. */
-      const fades = panel.current?.querySelectorAll('.tc-fw-side > p, .tc-fw-side > .tc-caps');
-      if (settled.current && fades?.length) {
+      if (settled.current && panel.current) {
         gsap.fromTo(
-          fades,
+          panel.current,
           { autoAlpha: 0, y: 6 },
           { autoAlpha: 1, y: 0, duration: 0.34, ease: 'power2.out' }
         );
@@ -335,9 +331,7 @@ export default function Frameworks({
         <div className='tc-fw-code'>
           <div className='tc-mount'>
             <div className='tc-card'>
-              <GlyphMorph value={framework.id}>
-                <CodeBlock file={framework.file} code={framework.code} />
-              </GlyphMorph>
+              <CodeBlock file={framework.file} code={framework.code} />
             </div>
           </div>
         </div>
@@ -348,21 +342,17 @@ export default function Frameworks({
         <span className='tc-fw-rule' aria-hidden />
 
         <div className='tc-fw-side'>
-          <GlyphMorph value={framework.id}>
-            <div className='tc-fw-pkg'>{framework.pkg}</div>
-          </GlyphMorph>
+          <div className='tc-fw-pkg'>{framework.pkg}</div>
           <p>{framework.blurb}</p>
 
           {/* The two commands that precede the sample. They also give the pane
               enough to say that it reaches the bottom of the code beside it
               instead of stopping a third of the way up. */}
-          <GlyphMorph value={framework.id}>
-            <div className='tc-fw-run'>
-              {framework.install.map((line) => (
-                <span key={line}>{line}</span>
-              ))}
-            </div>
-          </GlyphMorph>
+          <div className='tc-fw-run'>
+            {framework.install.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </div>
 
           {/* Each capability row carries a real output beside its name — the
               formatted number, the shipped pathname, the plural pair — and

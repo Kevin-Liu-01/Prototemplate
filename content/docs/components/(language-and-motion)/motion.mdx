@@ -113,8 +113,8 @@ The moving characters are an overlay that exists only while a morph runs. The pr
 ```tsx
 import GlyphMorph from '@/components/shared/GlyphMorph';
 
-<GlyphMorph value={framework.id}>
-  <CodeBlock file={framework.file} code={framework.code} />
+<GlyphMorph value={step}>
+  <pre>{SAMPLES[step]}</pre>
 </GlyphMorph>;
 ```
 
@@ -128,7 +128,7 @@ An element with `data-morph-lane='<name>'` keeps its characters in that lane: th
 
 ### When to use it
 
-Use the glyph morph where one text replaces another in the same place and the two share most of their characters: code samples per framework, a package name, a command, a term in Latin, Cyrillic, Greek or CJK script. Pairing is the longest common subsequence of the two texts' visible characters, spaces left out, in reading order. Moving characters run 500 ms on `cubic-bezier(0.22, 1, 0.36, 1)`, staggered by their target x up to 180 ms, and leaving ones fade in 300 ms. The component runs no timer; the host changes `value`.
+Use the glyph morph where one text replaces another in the same place and the two share most of their characters: code samples, a package name, a command, a term in Latin, Cyrillic, Greek or CJK script. Pairing is the longest common subsequence of the two texts' visible characters, spaces left out, in reading order. Moving characters run 500 ms on `cubic-bezier(0.22, 1, 0.36, 1)`, staggered by their target x up to 180 ms, and leaving ones fade in 300 ms. The component runs no timer; the host changes `value`.
 
 ### Reduced motion and themes
 
