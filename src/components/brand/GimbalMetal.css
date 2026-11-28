@@ -1,0 +1,19 @@
+/* GimbalMetal: a square that fills its container up to its size, on its own ground. A touch drag turns it sideways and leaves the page's
+   vertical scroll to the browser. */
+.gt-gimbal {
+  display: block;
+  width: 100%;
+  max-width: var(--gimbal-size, 560px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  background: var(--gimbal-ground, #070707);
+  touch-action: pan-y;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.gt-gimbal:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}

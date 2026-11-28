@@ -43,8 +43,10 @@
 // in front of the other cuts it. Every ring lies on one sphere, so where two
 // cross facing the same way they meet there, and neither is cut.
 
+/* a static import, so the live GimbalMetal bundles this module as the films load it in Node */
+import { easeInOut, latitudePoint, meridianPoint, SPHERE } from '../../src/components/brand/GtLogoArmillary.frame.ts';
+
 const DEG = Math.PI / 180;
-const { SPHERE, meridianPoint, latitudePoint, easeInOut } = await import(new URL('../../src/components/brand/GtLogoArmillary.frame.ts', import.meta.url).href);
 
 export { SPHERE };
 

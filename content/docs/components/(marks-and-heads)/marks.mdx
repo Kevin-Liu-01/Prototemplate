@@ -12,12 +12,16 @@ sources:
   - src/components/brand/GtLogoArmillary.tsx
   - src/components/brand/GtLogoAscii.tsx
   - scripts/build/logo-ascii.mjs
+  - src/components/brand/GimbalMetal.tsx
+  - src/components/brand/gimbal-metal.ts
+  - src/lib/gimbal
+  - scripts/build/armillary-metal.mjs
   - src/app/d/toolchain/diagrams/DitheredMark.tsx
   - skills/gt-diagrams/references/isometric.md
   - skills/gt-deck/references/type.md
 ---
 
-import { DitheredMarkDemo, GtLogoMotionDemo, GtLogoTurnDemo } from '@/components/docs/demos/lazy';
+import { DitheredMarkDemo, GimbalMetalDemo, GtLogoMotionDemo, GtLogoTurnDemo } from '@/components/docs/demos/lazy';
 import MarksDemo from '@/components/docs/demos/MarksDemo';
 
 Every mark in Prototemplate is one color in `currentColor`, so the same file draws positive on paper and reversed on ink with no redraw. Every mark is an SVG file under `public/marks`, listed with its notes in the catalog of `src/lib/marks.ts` and shown in full at [/marks](/marks). The logo (Kevin's drawing of Axis and meridian behind on its own construction, 2026-11-12), leads the shortlist, with its state on hover, on sign-in and while loading, Oval globe, axis behind, after it, and [/marks/graticule](/marks/graticule#progression) shows the marks that led to both. The 11-06 globe is the previous logo: pictures and films already made with it stay as they are, and everything new draws `LOGO`. The viewer's `GtMark` and the plate's `GtMark` (`src/components/plate/icons/GtMark.tsx`) both draw the logo from `LOGO`; the plate's centres it in the wide box the doubled-line monogram had.
@@ -160,6 +164,40 @@ import GtLogoAscii from '@/components/brand/GtLogoAscii';
 ### Reduced motion and themes
 
 Under reduced motion both show their still, the logo and the turned logo in ASCII, with their labels, and start no clock. Both draw in `currentColor` by default, so they take the ink of their parent in both themes; the ASCII loader's `image` palette brings its own ground.
+
+## The metal gimbal
+
+`GimbalMetal` is the metal gimbal of the films on [/marks/ascii](/marks/ascii#gimbal-metal), drawn live in three.js. At rest its rings turn slowly, parted, seen from three quarters, and a hover speeds them up a little. A drag turns it, and it eases back when you let go; on a phone a sideways drag turns it and a vertical one scrolls the page. A click or a tap, or Enter or Space, brings it into the logo. Each ring settles from wherever it stands onto the logo with no step in its speed, the rings close, and the camera comes face on. Then the light sweep or the glyph ending turns the metal into the flat logo. Another click runs the ending backwards, and the rings gather speed from rest and part again.
+
+<GimbalMetalDemo />
+
+### Import and props
+
+```tsx
+import GimbalMetal from '@/components/brand/GimbalMetal';
+
+<GimbalMetal ending='alternate' rings='plain' theme='auto' autoplay size={560} />;
+```
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `ending` | `'sweep'`, `'glyph'` or `'alternate'` | `'alternate'` | The ending a click runs once the gimbal rests: the light sweep, the glyphs, or each in turn. |
+| `rings` | `'plain'` or `'full'` | `'plain'` | `plain` is the rings and the T alone with a softer shine; `full` adds the frame's degree scale and the axles between the parted rings. |
+| `theme` | `'dark'`, `'light'` or `'auto'` | `'auto'` | The ground and the metal's finish; `auto` follows the page's `html[data-theme]`. |
+| `autoplay` | boolean | `true` | The rings turn by themselves at rest; `false` leaves them still until a hover or a drag. |
+| `size` | number | `560` | The largest width in CSS pixels; it fills its container up to this. |
+| `label` | string | the logo as a metal gimbal | The text for assistive technology on the canvas, which is a button. |
+| `onStateChange` | function | none | Called with the state (`idle`, `approach`, `form`, `ending`, `flat`, `unending`, `unform`, `depart`) and the ending it runs. |
+
+The component and the films draw from one source. `src/lib/gimbal/scene.ts` builds and lights the solids, and `pnpm build:armillary-metal` serves the same file to headless Chrome with its types stripped. `src/lib/gimbal/motion.ts` holds the camera's and the light's curves, the brake, the settle, the pose and both endings. The pieces come from `scripts/lib/armillary-pieces.mjs`, the numbers from the `metal` block of `scripts/build/armillary.json`, and the glyphs from the glyph field's inventory in `src/lib/glyph-inventory.ts`. The component draws each 3D frame offscreen and composites it on a 2D canvas with the metal cut to the logo and the ending over it, so the endings need no WebGL once the gimbal rests.
+
+### When to use it
+
+Use it as a centrepiece where the reader is invited to play, on a stage of 320 pixels or more. It builds every solid again each frame, so it is no loader and no background. Keep one on a page.
+
+### Reduced motion and themes
+
+Under reduced motion it is the flat logo on its ground, a still with no WebGL context. It draws only while it is on screen and the tab is shown, and it releases its WebGL context when it unmounts. `theme='auto'` redraws in the other finish when the page's theme flips.
 
 ## The dithered shine
 
