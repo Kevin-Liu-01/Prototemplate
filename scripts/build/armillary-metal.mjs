@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* oxlint-disable no-console -- a generator reporting what it wrote. */
 /**
- * Writes the metal gimbal's films to public/marks/ascii, on ink and on
+ * Writes the metal gimbal's films to public/marks/gimbal, on ink and on
  * paper: the gimbal of scripts/build/armillary.json built as a detailed
  * solid, lit out of the dark and filmed by a moving camera, settling into
  * the logo as its rings close.
@@ -58,7 +58,7 @@ import { chromePath, ROOT } from '../lib/site-pages.mjs';
 
 helpIfAsked(import.meta.url);
 
-const OUT = 'public/marks/ascii';
+const OUT = 'public/marks/gimbal';
 const A = JSON.parse(readFileSync(join(ROOT, 'scripts/build/armillary.json'), 'utf8'));
 const M = A.metal;
 const V = A.versions[M.version];

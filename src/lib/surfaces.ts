@@ -218,9 +218,17 @@ const KNOWLEDGE: readonly Surface[] = [
     'ascii',
     pageLabel('ascii'),
     '/marks/ascii',
-    'The header as a terminal draws it, the globe and the name in round dots, then the armillary in characters and as the loader, each as a GIF in both themes.',
+    'The header as a terminal draws it: the globe and the name on one grid of round dots, as SVG, PNG and plain text.',
     'Knowledge',
     thumb('ascii')
+  ),
+  internal(
+    'gimbal',
+    pageLabel('gimbal'),
+    '/marks/gimbal',
+    'The logo as a gimbal: the live metal gimbal to turn and press, its films with two endings, and the armillary laps as GIFs in both themes.',
+    'Knowledge',
+    thumb('gimbal')
   ),
   internal(
     'blog',

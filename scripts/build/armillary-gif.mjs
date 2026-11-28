@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* oxlint-disable no-console -- a generator reporting what it wrote. */
 /**
- * Writes the armillary GIFs to public/marks/ascii, a pair for each version:
+ * Writes the armillary GIFs to public/marks/gimbal, a pair for each version:
  * the logo as an armillary sphere, its pieces each turning on its own
  * (scripts/lib/armillary-pieces.mjs, numbers in scripts/build/armillary.json).
  *
@@ -54,7 +54,7 @@ import { chromePath, ROOT } from '../lib/site-pages.mjs';
 
 helpIfAsked(import.meta.url);
 
-const OUT = 'public/marks/ascii';
+const OUT = 'public/marks/gimbal';
 const A = JSON.parse(readFileSync(join(ROOT, 'scripts/build/armillary.json'), 'utf8'));
 /** the GIF's side in px, and the ground round the logo as a share of the logo's side each way */
 const SIZE = 496;

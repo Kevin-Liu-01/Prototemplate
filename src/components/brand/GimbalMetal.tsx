@@ -35,7 +35,7 @@ export type GimbalMetalProps = {
 const STILL_VIEW = '-0.6 -0.6 257.2 257.2';
 
 /**
- * The logo as the metal gimbal of the films on /marks/ascii, drawn live:
+ * The logo as the metal gimbal of the films on /marks/gimbal, drawn live:
  * the same solids, finishes, light and easing, from the same code
  * (src/lib/gimbal). At rest its rings turn slowly, parted, seen from three
  * quarters, and a hover speeds them a little. A drag turns it, and it eases

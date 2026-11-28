@@ -313,7 +313,11 @@ function pages() {
     },
     {
       id: '/marks/ascii',
-      paths: ['src/app/marks/ascii', 'public/marks/ascii', 'scripts/build/ascii-header.mjs', 'scripts/build/ascii-header.json', 'scripts/build/armillary-gif.mjs', 'scripts/build/ascii-armillary.mjs', 'scripts/build/armillary.json', 'scripts/lib/armillary-pieces.mjs', 'scripts/lib/dot-grid.mjs'],
+      paths: ['src/app/marks/ascii', 'src/app/marks/MarkBook.tsx', 'src/app/marks/mark-book.css', 'public/marks/ascii', 'scripts/build/ascii-header.mjs', 'scripts/build/ascii-header.json', 'scripts/lib/dot-grid.mjs'],
+    },
+    {
+      id: '/marks/gimbal',
+      paths: ['src/app/marks/gimbal', 'src/app/marks/MarkBook.tsx', 'src/app/marks/mark-book.css', 'public/marks/gimbal', 'src/components/brand/GimbalMetal.tsx', 'src/components/brand/GimbalMetal.css', 'src/components/brand/gimbal-metal.ts', 'src/components/docs/demos/GimbalMetalDemo.tsx', 'src/lib/gimbal', 'scripts/build/armillary-gif.mjs', 'scripts/build/ascii-armillary.mjs', 'scripts/build/armillary-metal.mjs', 'scripts/build/armillary.json', 'scripts/lib/armillary-pieces.mjs', 'scripts/lib/dot-grid.mjs'],
     },
     {
       id: '/blog',

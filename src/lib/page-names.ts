@@ -22,6 +22,7 @@ export type PageId =
   | 'graticule'
   | 'loading'
   | 'ascii'
+  | 'gimbal'
   | 'blog'
   | 'graphics'
   | 'socials'
@@ -54,6 +55,7 @@ export const PAGE_NAMES: Readonly<Record<PageId, PageName>> = {
   graticule: { name: 'Graticule' },
   loading: { name: 'Loading' },
   ascii: { name: 'ASCII' },
+  gimbal: { name: 'Gimbal' },
   blog: { name: 'Blog' },
   graphics: { name: 'Graphics' },
   socials: { name: 'Socials' },

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* oxlint-disable no-console -- a generator reporting what it wrote. */
 /**
- * Writes the ASCII armillary to public/marks/ascii: the axis armillary GIF's
+ * Writes the ASCII armillary to public/marks/gimbal: the axis armillary GIF's
  * own frames (scripts/lib/armillary-pieces.mjs, the logo's pieces each
  * turning on its own axis) on the dot-matrix header's grid. Frames at rest take the
  * header's globe dots from its SVG, so the still is the header's globe. The
@@ -47,7 +47,9 @@ import { chromePath, ROOT } from '../lib/site-pages.mjs';
 
 helpIfAsked(import.meta.url);
 
-const OUT = 'public/marks/ascii';
+const OUT = 'public/marks/gimbal';
+/** the dot-matrix header, whose grid the armillary is sampled onto */
+const HEADER = 'public/marks/ascii';
 const H = JSON.parse(readFileSync(join(ROOT, 'scripts/build/ascii-header.json'), 'utf8'));
 const A = JSON.parse(readFileSync(join(ROOT, 'scripts/build/armillary.json'), 'utf8'));
 /** the version these dots draw */
@@ -62,7 +64,7 @@ const unit = 207.4 / H.mark.size;
 const view = [24.3 - M * unit, 24.3 - M * unit, N * unit, N * unit];
 
 /* the header's globe, its dots in the globe's columns: every frame at rest takes these */
-const header = readFileSync(join(ROOT, OUT, 'gt-ascii-header.svg'), 'utf8');
+const header = readFileSync(join(ROOT, HEADER, 'gt-ascii-header.svg'), 'utf8');
 const headerDots = new Set([...header.matchAll(/M(\d+)\.5 (\d+)\.5h0/g)].map((m) => `${m[1]},${m[2]}`));
 const stillGrid = Array.from({ length: N }, (_, r) => Array.from({ length: N }, (_, c) => headerDots.has(`${c},${r}`)));
 

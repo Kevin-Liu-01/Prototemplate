@@ -294,6 +294,7 @@ export function siteRoutes() {
     { id: 'graticule', path: '/marks/graticule', tools: 'check live lines capture', source: ['src/app/marks/graticule'] },
     { id: 'loading', path: '/marks/loading', tools: 'check live lines capture', source: ['src/app/marks/loading', 'src/components/brand'] },
     { id: 'ascii', path: '/marks/ascii', tools: 'check live lines capture', source: ['src/app/marks/ascii', 'public/marks/ascii'] },
+    { id: 'gimbal', path: '/marks/gimbal', tools: 'check live lines capture', source: ['src/app/marks/gimbal', 'public/marks/gimbal'] },
     { id: 'skills', path: '/skills', tools: 'check live lines capture', source: ['src/app/skills'] },
     { id: `skills-${skill}`, path: `/skills/${skill}`, tools: 'check live lines', source: ['src/app/skills'] },
     { id: 'components', path: '/components', tools: 'check live lines capture', source: ['src/app/components', 'src/lib/component-library.ts', 'content/docs/components', 'src/components/docs/demos'] },
