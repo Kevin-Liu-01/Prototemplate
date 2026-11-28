@@ -20,7 +20,7 @@
  */
 import * as THREE from 'three';
 
-import { alongAt, glyphCells, glyphsAt, GLYPH_FACES, GLYPH_FAMILY, pose, ramped, settle, settleTo, smooth, sweepAt, track } from '@/lib/gimbal/motion';
+import { alongAt, asciiCells, glyphCells, glyphsAt, GLYPH_FACES, GLYPH_FAMILY, pose, ramped, settle, settleTo, smooth, sweepAt, track } from '@/lib/gimbal/motion';
 import type { GlyphCell, GlyphEnding, SweepEnding } from '@/lib/gimbal/motion';
 import { createGimbalScene } from '@/lib/gimbal/scene';
 import type { GimbalFrame, GimbalLook, GimbalScene, GimbalStudio } from '@/lib/gimbal/scene';
@@ -28,16 +28,20 @@ import { GLYPHS } from '@/lib/glyph-inventory';
 import { LOGO } from '@/lib/logo';
 
 import ARMILLARY from '../../../scripts/build/armillary.json';
+import HEADER from '../../../scripts/build/ascii-header.json';
 import { angles, pieces, SPHERE } from '../../../scripts/lib/armillary-pieces.mjs';
 
 export type GimbalEnding = 'sweep' | 'glyph' | 'alternate';
 export type GimbalRings = 'plain' | 'full';
 export type GimbalTheme = 'dark' | 'light';
+/** metal: lit and finished; line: every solid flat in the logo's ink; ascii: the frame in the header's round dots, one to a cell */
+export type GimbalStyle = 'metal' | 'line' | 'ascii';
 export type GimbalState = 'idle' | 'approach' | 'form' | 'ending' | 'flat' | 'unending' | 'unform' | 'depart';
 
 export type GimbalOptions = {
   ending: GimbalEnding;
   rings: GimbalRings;
+  style: GimbalStyle;
   theme: GimbalTheme;
   autoplay: boolean;
   onState?: (state: GimbalState, ending: 'sweep' | 'glyph') => void;
@@ -61,6 +65,7 @@ type Metal = {
   brake: number;
   camera: number[][];
   themes: Record<GimbalTheme, Theme>;
+  cells: { gamma: number };
   variants: { plain: Variant & { flat: SweepEnding & { ink: Record<GimbalTheme, string> } }; glyph: Variant & { glyphs: GlyphEnding } };
 };
 
@@ -89,8 +94,10 @@ const FORM = 0.35;
 const DEPART = 2.2;
 const SWEEP_SECONDS = F.sweep[1] - F.sweep[0];
 const GLYPH_SECONDS = G.print[1] - G.break[0];
+/** the ASCII style's dots: the dot-matrix header's dot and threshold, and the curve the metal's light is lifted through */
+const DOTS = { dot: HEADER.dot, threshold: HEADER.mark.threshold, gamma: M.cells.gamma };
 
-const look = (theme: GimbalTheme, rings: GimbalRings): GimbalLook => {
+const look = (theme: GimbalTheme, rings: GimbalRings, style: GimbalStyle): GimbalLook => {
   const base = M.themes[theme];
   const over = rings === 'plain' ? M.variants.plain.themes?.[theme] : undefined;
   return {
@@ -101,6 +108,8 @@ const look = (theme: GimbalTheme, rings: GimbalRings): GimbalLook => {
     ground: GROUND[theme],
     halo: M.halo,
     scale: rings === 'full',
+    flat: style === 'line',
+    ink: INK[theme],
   } as GimbalLook;
 };
 
@@ -128,6 +137,12 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
   const metal = layer();
   const tmp = layer();
   const patches = layer();
+  const tone = layer();
+  const grid = layer();
+  /* where each paint draws: the page's canvas, or for the ASCII style the tone its cells are sampled from */
+  let pen = out;
+  /* the mark's cover per cell of the ASCII grid */
+  let markCells = new Float32Array(0);
 
   let side = 0;
   let mark = { lo: 0, hi: 1, left: 0, right: 1, cells: [] as GlyphCell[], pitch: 1, size: 1 };
@@ -159,7 +174,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     const next = Math.max(64, Math.round(canvas.clientWidth * dpr));
     if (next === side) return;
     side = next;
-    for (const c of [canvas, metal.c, tmp.c]) c.width = c.height = side;
+    for (const c of [canvas, metal.c, tmp.c, tone.c]) c.width = c.height = side;
     renderer.setSize(side, side, false);
     /* the logo's extent along the sweep's diagonal and across, and the cells its glyphs stand on, at this size */
     tmp.x.setTransform(1, 0, 0, 1, 0, 0);
@@ -179,6 +194,12 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     mark = { lo, hi, left, right, cells: g.cells, pitch: g.pitch, size: g.size };
     const n = Math.ceil(side / (g.pitch / 2));
     patches.c.width = patches.c.height = n;
+    /* the mark's cover in each cell of the ASCII grid, the glyph ending's own cells */
+    const cols = Math.ceil(side / g.pitch);
+    grid.c.width = grid.c.height = cols;
+    markCells = new Float32Array(cols * cols);
+    for (let y = 0; y < side; y++)
+      for (let x = 0; x < side; x++) markCells[Math.floor(y / g.pitch) * cols + Math.floor(x / g.pitch)] += cover[(y * side + x) * 4 + 3] / 255 / (g.pitch * g.pitch);
     metalReady = false;
   };
 
@@ -197,30 +218,73 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     return { ...pose(SPHERE, V.nest, P, a, opts.rings === 'full'), cam: { yaw, pitch, roll, h, tx, ty, fov }, light, over };
   };
 
-  const paintGround = () => {
-    out.setTransform(1, 0, 0, 1, 0, 0);
-    out.globalAlpha = 1;
-    out.globalCompositeOperation = 'source-over';
-    out.fillStyle = GROUND[opts.theme];
-    out.fillRect(0, 0, side, side);
+  const paintGround = (to = pen) => {
+    to.setTransform(1, 0, 0, 1, 0, 0);
+    to.globalAlpha = 1;
+    to.globalCompositeOperation = 'source-over';
+    to.fillStyle = GROUND[opts.theme];
+    to.fillRect(0, 0, side, side);
   };
 
-  /* the 3D frame, then over it the bare metal cut to the logo by `form` */
+  /*
+   * The ASCII style's frame: the tone layer's light taken per cell, the mark's cover per cell, how far each cell has turned flat and the
+   * band's light, laid out by asciiCells (src/lib/gimbal/motion.ts) as the header's round dots with the glyph ending's glyphs in their cells.
+   */
+  const paintCells = (flat: (x: number, y: number) => number, light: ((x: number, y: number) => number) | null, glyphs: readonly [number, number, string, number][]) => {
+    const cols = grid.c.width;
+    grid.x.imageSmoothingEnabled = true;
+    grid.x.imageSmoothingQuality = 'high';
+    grid.x.drawImage(tone.c, 0, 0, cols, cols);
+    const px = grid.x.getImageData(0, 0, cols, cols).data;
+    const g0 = parseInt(GROUND[opts.theme].slice(1, 3), 16);
+    const span = Math.abs(parseInt(INK[opts.theme].slice(1, 3), 16) - g0);
+    const pitch = mark.pitch;
+    const { dots, chars } = asciiCells(side, pitch, DOTS, (x, y) => {
+      const k = Math.min(cols - 1, Math.floor(y / pitch)) * cols + Math.min(cols - 1, Math.floor(x / pitch));
+      const lum = 0.2126 * px[k * 4] + 0.7152 * px[k * 4 + 1] + 0.0722 * px[k * 4 + 2];
+      let t = Math.min(1, Math.abs(lum - g0) / span);
+      const m = markCells[k] ?? 0;
+      if (light) t += (1 - t) * Math.min(1, m) * light(x, y);
+      return { tone: t, flat: flat(x, y), mark: m };
+    }, glyphs);
+    paintGround(out);
+    out.fillStyle = INK[opts.theme];
+    out.beginPath();
+    for (const [x, y, r] of dots) {
+      out.moveTo(x + r, y);
+      out.arc(x, y, r, 0, 2 * Math.PI);
+    }
+    out.fill();
+    out.font = `500 ${pitch}px ${GLYPH_FAMILY}`;
+    out.textAlign = 'center';
+    out.textBaseline = 'middle';
+    for (const [x, y, ch, a] of chars) {
+      out.globalAlpha = a;
+      out.fillText(ch, x, y);
+    }
+    out.globalAlpha = 1;
+  };
+
+  /* the 3D frame, then over it the bare metal cut to the logo by `form`; in the ASCII style, its cells */
   const paint3d = (cam: number[], over: number, form: number) => {
-    const o = look(opts.theme, opts.rings);
+    draw3d(cam, over, form);
+    if (opts.style === 'ascii') paintCells(() => 0, null, []);
+  };
+  const draw3d = (cam: number[], over: number, form: number) => {
+    const o = look(opts.theme, opts.rings, opts.style);
     const light = { env: 1, rim: 0.8, turn: -30 + 10 * Math.sin(performance.now() / 4000) };
     scene.draw(frameOf(cam, over, light), o, true);
     paintGround();
-    out.drawImage(gl, 0, 0);
+    pen.drawImage(gl, 0, 0);
     if (form <= 0) return;
     if (!metalReady || form < 1) {
       scene.draw(frameOf(cam, over, light), o, false);
       cutMetal();
       metalReady = form >= 1;
     }
-    out.globalAlpha = form;
-    out.drawImage(metal.c, 0, 0);
-    out.globalAlpha = 1;
+    pen.globalAlpha = form;
+    pen.drawImage(metal.c, 0, 0);
+    pen.globalAlpha = 1;
   };
 
   /* the bare metal on the ground, cut to the logo */
@@ -260,7 +324,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     x.fillStyle = grad;
     x.fillRect(0, 0, side, side);
     x.globalCompositeOperation = 'source-over';
-    out.drawImage(tmp.c, 0, 0);
+    pen.drawImage(tmp.c, 0, 0);
   };
 
   /* the resting metal cut to the logo, drawn again after a resize or a change of look */
@@ -268,7 +332,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     if (metalReady) return;
     const [g, m, n] = [ring.g, ring.meridian, nest];
     [ring.g, ring.meridian, nest] = [0, 0, 0];
-    scene.draw(frameOf(REST, 1), look(opts.theme, opts.rings), false);
+    scene.draw(frameOf(REST, 1), look(opts.theme, opts.rings, opts.style), false);
     cutMetal();
     [ring.g, ring.meridian, nest] = [g, m, n];
     metalReady = true;
@@ -279,7 +343,11 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     ensureMetal();
     const sw = sweepAt(F, F.sweep[0] + ts, mark.lo, mark.hi);
     paintGround();
-    out.drawImage(metal.c, 0, 0);
+    pen.drawImage(metal.c, 0, 0);
+    if (opts.style === 'ascii') {
+      paintCells((x, y) => sw.flat(alongAt(x, y, side)), (x, y) => sw.light(alongAt(x, y, side)), []);
+      return;
+    }
     const span: [number, number] = [sw.pos - F.band, sw.pos + F.band];
     masked(INK[opts.theme], 0, side - 1, side - 1, 0, sw.flat, span);
     /* the band's light is white, the ink on the dark ground */
@@ -296,7 +364,11 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     const n = patches.c.width;
     const img = patches.x.createImageData(n, n);
     for (let j = 0; j < n; j++)
-      for (let i = 0; i < n; i++) img.data[(j * n + i) * 4 + 3] = Math.round(255 * (1 - gone(((i + 0.5) * side) / n, ((j + 0.5) * side) / n)));
+      for (let i = 0; i < n; i++) {
+        /* a line drawing breaks with a clean edge, since a soft one would only grey its ink */
+        const g = gone(((i + 0.5) * side) / n, ((j + 0.5) * side) / n);
+        img.data[(j * n + i) * 4 + 3] = Math.round(255 * (1 - (opts.style === 'line' ? smooth(0.46, 0.54, g) : g)));
+      }
     patches.x.putImageData(img, 0, 0);
     const x = tmp.x;
     x.setTransform(1, 0, 0, 1, 0, 0);
@@ -307,7 +379,11 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     x.imageSmoothingEnabled = true;
     x.drawImage(patches.c, 0, 0, side, side);
     x.globalCompositeOperation = 'source-over';
-    out.drawImage(tmp.c, 0, 0);
+    pen.drawImage(tmp.c, 0, 0);
+    if (opts.style === 'ascii') {
+      paintCells((cx) => printed(cx), null, list);
+      return;
+    }
     out.fillStyle = INK[opts.theme];
     out.font = `500 ${mark.size}px ${GLYPH_FAMILY}`;
     out.textAlign = 'center';
@@ -322,6 +398,11 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
   };
 
   const paintFlat = () => {
+    if (opts.style === 'ascii') {
+      paintGround();
+      paintCells(() => 1, null, []);
+      return;
+    }
     paintGround();
     logoIn(out, side);
     out.fillStyle = INK[opts.theme];
@@ -349,6 +430,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
   };
 
   const step = (dt: number) => {
+    pen = opts.style === 'ascii' ? tone.x : out;
     clock += dt;
     speedScale += ((hover ? HOVER : 1) - speedScale) * Math.min(1, dt * 3);
     if (!drag.on) {
@@ -518,7 +600,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     set(next) {
       const was = opts;
       opts = { ...opts, ...next };
-      if (next.theme !== was.theme || next.rings !== was.rings) metalReady = false;
+      if (opts.theme !== was.theme || opts.rings !== was.rings || opts.style !== was.style) metalReady = false;
       if (state !== 'ending' && state !== 'unending' && next.ending && next.ending !== was.ending) ending = next.ending === 'glyph' ? 'glyph' : 'sweep';
       paintNow();
       wake();

@@ -51,6 +51,28 @@ export const GLYPH_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string }
 ];
 
 
+export const LINE_ID = 'gimbal-line-glyph';
+export const LINE_TITLE = 'The gimbal as a line drawing';
+export const LINE_LEAD =
+  'The glyph film on the same timeline and the same motion, drawn flat: every ring and the T in the logo’s own ink with no light or finish, the crossings cut as the logo cuts them, until the glyphs break it and print it back as the flat logo.';
+
+/** The line drawing's films, on ink and on paper. */
+export const LINE_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
+  { file: 'gt-armillary-gimbal-line-glyph-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
+  { file: 'gt-armillary-gimbal-line-glyph-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
+];
+
+export const DOTS_ID = 'gimbal-ascii-glyph';
+export const DOTS_TITLE = 'The gimbal in dots';
+export const DOTS_LEAD =
+  'The glyph film again in the round dots of the ASCII header, one to a cell of the glyph ending’s grid, each dot as large as the metal is bright there. The glyphs take their own cells, and at rest a cell takes a full dot where the mark covers half of it.';
+
+/** The dot gimbal's films, on ink and on paper. */
+export const DOTS_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
+  { file: 'gt-armillary-gimbal-ascii-glyph-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
+  { file: 'gt-armillary-gimbal-ascii-glyph-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
+];
+
 export const ARMILLARY_ID = 'armillary';
 export const ARMILLARY_TITLE = 'The armillary globe';
 export const ARMILLARY_LEAD =
@@ -167,6 +189,6 @@ export const BUILD_PARTS: readonly { term: string; body: string }[] = [
   },
   {
     term: 'GimbalMetal',
-    body: 'The live gimbal at the top of the page, src/components/brand/GimbalMetal.tsx. It builds and lights the solids with the films’ own scene (src/lib/gimbal/scene.ts) and moves them on the films’ own curves and endings (src/lib/gimbal/motion.ts), and it is documented with its props on /docs/components/marks.',
+    body: 'The live gimbal at the top of the page, src/components/brand/GimbalMetal.tsx. It builds and lights the solids with the films’ own scene (src/lib/gimbal/scene.ts) and moves them on the films’ own curves and endings (src/lib/gimbal/motion.ts). Its variant draws them as metal, as a flat line drawing or in dots, the same three renderings the films are drawn in, and it is documented with its props on /docs/components/marks.',
   },
 ];

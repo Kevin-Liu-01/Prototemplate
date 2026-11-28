@@ -12,6 +12,8 @@ import {
   GIMBAL_FILES,
   GLOBE_FILES,
   GLYPH_FILES,
+  LINE_FILES,
+  DOTS_FILES,
   METAL_FILES,
   PARTED_FILES,
   PLAIN_FILES,
@@ -25,7 +27,7 @@ const route = seoRoute({
   path: '/marks/gimbal',
   title: PAGE_NAMES.gimbal.name,
   kind: 'page',
-  description: 'The General Translation logo as a gimbal: a live metal gimbal to turn and press, its films with two endings, and the armillary laps as GIFs.',
+  description: 'The General Translation logo as a gimbal: a live gimbal to turn and press, its films in metal, line and dots, and the armillary laps as GIFs.',
   crumbs: [{ name: PAGE_NAMES.marks.name, path: '/marks' }],
   updated: requireUpdated('/marks/gimbal'),
 });
@@ -52,6 +54,8 @@ export default function GimbalPage() {
         metalFiles={sized(METAL_FILES)}
         plainFiles={sized(PLAIN_FILES)}
         glyphFiles={sized(GLYPH_FILES)}
+        lineFiles={sized(LINE_FILES)}
+        dotsFiles={sized(DOTS_FILES)}
         armillaryFiles={sized(ARMILLARY_FILES)}
         ringsFiles={sized(RINGS_FILES)}
         gimbalFiles={sized(GIMBAL_FILES)}

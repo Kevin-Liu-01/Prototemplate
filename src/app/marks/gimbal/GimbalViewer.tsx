@@ -44,6 +44,14 @@ import {
   GLYPH_ID,
   GLYPH_LEAD,
   GLYPH_TITLE,
+  LINE_FILES,
+  LINE_ID,
+  LINE_LEAD,
+  LINE_TITLE,
+  DOTS_FILES,
+  DOTS_ID,
+  DOTS_LEAD,
+  DOTS_TITLE,
   LIVE_ID,
   LIVE_LEAD,
   LIVE_TITLE,
@@ -86,6 +94,8 @@ const PARTS: readonly Part[] = [
   { id: METAL_ID, title: METAL_TITLE, lead: METAL_LEAD, fact: films(METAL_FILES.length), count: METAL_FILES.length },
   { id: PLAIN_ID, title: PLAIN_TITLE, lead: PLAIN_LEAD, fact: films(PLAIN_FILES.length), count: PLAIN_FILES.length },
   { id: GLYPH_ID, title: GLYPH_TITLE, lead: GLYPH_LEAD, fact: films(GLYPH_FILES.length), count: GLYPH_FILES.length },
+  { id: LINE_ID, title: LINE_TITLE, lead: LINE_LEAD, fact: films(LINE_FILES.length), count: LINE_FILES.length },
+  { id: DOTS_ID, title: DOTS_TITLE, lead: DOTS_LEAD, fact: films(DOTS_FILES.length), count: DOTS_FILES.length },
   { id: ARMILLARY_ID, title: ARMILLARY_TITLE, lead: ARMILLARY_LEAD, fact: gifs(ARMILLARY_FILES.length), count: ARMILLARY_FILES.length },
   { id: RINGS_ID, title: RINGS_TITLE, lead: RINGS_LEAD, fact: gifs(RINGS_FILES.length), count: RINGS_FILES.length },
   { id: GIMBAL_ID, title: GIMBAL_TITLE, lead: GIMBAL_LEAD, fact: gifs(GIMBAL_FILES.length), count: GIMBAL_FILES.length },
@@ -111,6 +121,8 @@ export type GimbalFiles = {
   metalFiles: readonly GroundFile[];
   plainFiles: readonly GroundFile[];
   glyphFiles: readonly GroundFile[];
+  lineFiles: readonly GroundFile[];
+  dotsFiles: readonly GroundFile[];
   armillaryFiles: readonly GroundFile[];
   ringsFiles: readonly GroundFile[];
   gimbalFiles: readonly GroundFile[];
@@ -137,7 +149,7 @@ function GimbalBook({ sheetRef, jumpRef, activeOut, updated, laps, ...files }: B
   const { jump, onContents } = useReadLine({ rootRef: sheetRef, selector: '.mf-sec', active, select, ready, smooth: true });
   jumpRef.current = jump;
 
-  const filmCount = files.metalFiles.length + files.plainFiles.length + files.glyphFiles.length;
+  const filmCount = files.metalFiles.length + files.plainFiles.length + files.glyphFiles.length + files.lineFiles.length + files.dotsFiles.length;
   const fileCount = Object.values(files).reduce((n, set) => n + set.length, 0);
 
   const body = (id: string): ReactNode => {
@@ -154,6 +166,10 @@ function GimbalBook({ sheetRef, jumpRef, activeOut, updated, laps, ...files }: B
         return <InkFilms dir={FILES} files={files.plainFiles} label='The logo as a plain gimbal in metal, its rings settling into the logo and a sweep of light turning it flat' />;
       case GLYPH_ID:
         return <InkFilms dir={FILES} files={files.glyphFiles} label='The logo as a plain gimbal in metal that breaks into glyphs from eight scripts on its own shape and prints back as the flat logo' />;
+      case LINE_ID:
+        return <InkFilms dir={FILES} files={files.lineFiles} label='The logo as a gimbal drawn flat in its own ink, its rings settling into the logo, breaking into glyphs and printing back as the flat logo' />;
+      case DOTS_ID:
+        return <InkFilms dir={FILES} files={files.dotsFiles} label='The logo as a gimbal in round dots, each as large as the metal is bright, its rings settling into the logo, breaking into glyphs and printing back in full dots' />;
       case ARMILLARY_ID:
         return <InkGifs dir={FILES} files={files.armillaryFiles} alt='The logo as an armillary sphere, its pieces turning' />;
       case RINGS_ID:
@@ -186,7 +202,7 @@ function GimbalBook({ sheetRef, jumpRef, activeOut, updated, laps, ...files }: B
         title={PAGE_NAMES.gimbal.name}
         lead={
           <>
-            The logo as a gimbal: the live one to turn and press, its films in metal with both endings, and the armillary laps before it as GIFs. The header in dots is on <Link href='/marks/ascii'>ASCII</Link>.
+            The logo as a gimbal: the live one to turn and press, its films in metal, as a line drawing and in dots, and the armillary laps before it as GIFs. The header in dots is on <Link href='/marks/ascii'>ASCII</Link>.
           </>
         }
         note={byline()}

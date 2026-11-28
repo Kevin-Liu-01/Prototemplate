@@ -59,6 +59,9 @@ export type GimbalLook = {
   halo: number;
   /** the frame engraved with its degree scale */
   scale: boolean;
+  /** a flat line drawing: every solid in `ink`, unlit and untextured, so the hulls leave the logo's gaps and nothing else shows */
+  flat?: boolean;
+  ink?: string;
 };
 
 export type GimbalScene = {
@@ -181,14 +184,17 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
     const parts = new THREE.Group();
     group = parts;
     scene.add(parts);
-    /* a finish's roughness map is a mid gray, so the metal's roughness is twice the theme's where the map is plain */
-    const finish = (map: ThreeModule.Texture | null, bump: ThreeModule.Texture | null) => {
+    /* a finish's roughness map is a mid gray, so the metal's roughness is twice the theme's where the map is plain; a flat look is ink alone */
+    const ink = o.flat ? new THREE.MeshBasicMaterial({ color: o.ink ?? o.metal, toneMapped: false }) : null;
+    if (ink) ink.userData.own = true;
+    const finish = (map: ThreeModule.Texture | null, bump: ThreeModule.Texture | null): ThreeModule.Material => {
+      if (ink) return ink;
       const m = new THREE.MeshStandardMaterial({ color: o.metal, metalness: 1, roughness: o.rough * 2, roughnessMap: map, bumpMap: bump, bumpScale: o.bump });
       m.userData.own = true;
       return m;
     };
     const plain = finish(null, null);
-    plain.roughness = o.rough;
+    if (plain instanceof THREE.MeshStandardMaterial) plain.roughness = o.rough;
     const hull = new THREE.MeshBasicMaterial({ color: o.ground, side: THREE.BackSide, toneMapped: false });
     hull.userData.own = true;
     const halo = hulls ? o.halo : 0;
@@ -259,8 +265,10 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
       mesh.renderOrder = 1;
       parts.add(mesh);
     };
-    const tMat = finish(brushed, null);
-    tMat.roughness = o.satin * 2;
+    /* the T keeps a material of its own, since the plate marks the stencil */
+    const tMat = ink ? ink.clone() : finish(brushed, null);
+    tMat.userData.own = true;
+    if (tMat instanceof THREE.MeshStandardMaterial) tMat.roughness = o.satin * 2;
     plate(0, tMat);
     if (halo) {
       const tHull = hull.clone();

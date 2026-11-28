@@ -248,3 +248,45 @@ export const GLYPH_FACES: readonly [string, string][] = [
   ['KSC', 'KatagamiCJKSC-press.woff2'],
   ['KKR', 'KatagamiCJKKR-press.woff2'],
 ];
+
+/** One cell of the ASCII gimbal as the grid samples it: the light of the metal there, how far it has turned flat, and how much of it the mark covers. */
+export type CellSample = { tone: number; flat: number; mark: number; weight?: number };
+
+/**
+ * The ASCII gimbal: the frame cut into cells at the glyph field's pitch (the glyph ending's own cells), each drawn as one round dot in the
+ * family of the dot-matrix header (scripts/build/ascii-header.json: `dot` is a full dot's diameter as a share of the pitch, `threshold` the
+ * share of a cell the mark must cover to take one). A dot's area follows the metal's light in its cell, a flat cell takes a full dot where the
+ * mark covers it and none where it does not, and a cell a glyph of the ending stands on shows the glyph instead, so the glyphs land in the dots'
+ * own cells. Returns the dots as [x, y, radius] and the glyphs as [x, y, character, alpha], each at its cell's centre.
+ */
+export function asciiCells(
+  side: number,
+  pitch: number,
+  grid: { dot: number; threshold: number; gamma?: number },
+  sample: (x: number, y: number) => CellSample,
+  glyphs: readonly [number, number, string, number][] = [],
+) {
+  const cols = Math.ceil(side / pitch);
+  const full = (pitch * grid.dot) / 2;
+  const at = new Map<number, [string, number]>();
+  for (const [x, y, ch, a] of glyphs) {
+    const k = Math.floor(y / pitch) * cols + Math.floor(x / pitch);
+    const was = at.get(k);
+    if (!was || was[1] < a) at.set(k, [ch, a]);
+  }
+  const dots: [number, number, number][] = [];
+  const chars: [number, number, string, number][] = [];
+  for (let j = 0; j * pitch < side; j++)
+    for (let i = 0; i < cols; i++) {
+      const [cx, cy] = [i * pitch + pitch / 2, j * pitch + pitch / 2];
+      const s = sample(cx, cy);
+      /* weight fades the whole cell, as the films' light comes up and goes down */
+      const tone = s.tone ** (grid.gamma ?? 1);
+      const area = (tone + ((s.mark >= grid.threshold ? 1 : 0) - tone) * s.flat) * (s.weight ?? 1);
+      const g = at.get(j * cols + i);
+      const r = full * Math.sqrt(Math.max(0, Math.min(1, area))) * (1 - (g?.[1] ?? 0));
+      if (r > 0.25) dots.push([cx, cy, r]);
+      if (g && g[1] > 0.01) chars.push([cx, cy, g[0], g[1]]);
+    }
+  return { dots, chars };
+}

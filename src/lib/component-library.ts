@@ -109,6 +109,8 @@ const SOURCES: Readonly<Record<string, { code: string; path: string; name?: stri
   'marks#the-marks': { code: 'SHORTLIST', path: 'src/lib/marks.ts', name: 'Marks' },
   'marks#the-logo-in-motion': { code: 'GtLogoMotion', path: 'src/components/brand/GtLogoMotion.tsx' },
   'marks#the-metal-gimbal': { code: 'GimbalMetal', path: 'src/components/brand/GimbalMetal.tsx' },
+  'marks#the-gimbal-as-a-line-drawing': { code: "GimbalMetal variant='line'", path: 'src/components/brand/GimbalMetal.tsx', name: 'Line gimbal' },
+  'marks#the-gimbal-in-dots': { code: "GimbalMetal variant='ascii'", path: 'src/components/brand/GimbalMetal.tsx', name: 'Dot gimbal' },
   'marks#the-dithered-shine': { code: 'DitheredMark', path: 'src/app/d/toolchain/diagrams/DitheredMark.tsx' },
   'heads#the-head-badge': { code: 'BadgeCycle', path: 'src/components/viewer/BadgeCycle.tsx' },
   'heads#the-book-head': { code: 'BookHead', path: 'src/components/viewer/BookView.tsx' },

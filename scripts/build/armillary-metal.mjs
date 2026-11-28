@@ -8,6 +8,9 @@
  *
  *   gt-armillary-gimbal-metal-{dark,light}.mp4
  *   gt-armillary-gimbal-metal-plain-{dark,light}.mp4
+ *   gt-armillary-gimbal-metal-glyph-{dark,light}.mp4
+ *   gt-armillary-gimbal-line-glyph-{dark,light}.mp4
+ *   gt-armillary-gimbal-ascii-glyph-{dark,light}.mp4
  *
  * The gimbal is built at the place scripts/lib/armillary-pieces.mjs gives
  * each piece in every frame: the meridian and the G as round rods, the
@@ -51,7 +54,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 
 import { GLYPHS } from '../../src/lib/glyph-inventory.ts';
-import { alongAt, GLYPH_FACES, GLYPH_FAMILY, glyphCells, glyphsAt, pose, smooth, sweepAt, track, turnAt } from '../../src/lib/gimbal/motion.ts';
+import { alongAt, asciiCells, GLYPH_FACES, GLYPH_FAMILY, glyphCells, glyphsAt, pose, smooth, sweepAt, track, turnAt } from '../../src/lib/gimbal/motion.ts';
 import { angles, gimbalCoverage, pieces, SPHERE } from '../lib/armillary-pieces.mjs';
 import { helpIfAsked } from '../lib/help.mjs';
 import { chromePath, ROOT } from '../lib/site-pages.mjs';
@@ -60,6 +63,9 @@ helpIfAsked(import.meta.url);
 
 const OUT = 'public/marks/gimbal';
 const A = JSON.parse(readFileSync(join(ROOT, 'scripts/build/armillary.json'), 'utf8'));
+/** the dot-matrix header's dot and threshold, which the ASCII film's cells keep */
+const HEADER = JSON.parse(readFileSync(join(ROOT, 'scripts/build/ascii-header.json'), 'utf8'));
+const DOTS = { dot: HEADER.dot, threshold: HEADER.mark.threshold, gamma: A.metal.cells.gamma };
 const M = A.metal;
 const V = A.versions[M.version];
 const arg = (k) => {
@@ -72,8 +78,12 @@ const markPath = (file) => readFileSync(join(ROOT, file), 'utf8').match(/ d="([^
 /** the films: the gimbal as built, then each variant, with its theme values laid over the gimbal's */
 const FILMS = [
   { name: 'metal', file: M.file, scale: true, axles: true, seconds: M.seconds, light: track(M.light), themes: M.themes },
-  ...Object.entries(M.variants ?? {}).map(([name, v]) => ({
+  ...Object.entries(M.variants ?? {}).map(([name, own]) => {
+    /* a variant drawn from another keeps that one's numbers and changes its own */
+    const v = own.from ? { ...M.variants[own.from], ...own } : own;
+    return {
     name,
+    style: v.style ?? 'metal',
     file: v.file,
     scale: v.scale ?? true,
     axles: v.axles ?? true,
@@ -82,7 +92,8 @@ const FILMS = [
     flat: v.flat && { ...v.flat, path: markPath(v.flat.mark) },
     glyphs: v.glyphs && { ...v.glyphs, path: markPath(v.glyphs.mark) },
     themes: Object.fromEntries(Object.entries(M.themes).map(([k, th]) => [k, { ...th, ...v.themes?.[k], studio: { ...th.studio, ...v.themes?.[k]?.studio } }])),
-  })),
+    };
+  }),
 ];
 const ONLY = arg('film') ?? (SHEET ? 'metal' : undefined);
 if (ONLY && !FILMS.some((f) => f.name === ONLY)) throw new Error(`armillary-metal: no film ${ONLY}; the films are ${FILMS.map((f) => f.name).join(', ')}`);
@@ -190,6 +201,30 @@ window.glyphs = async (list, px, inventory) => {
   for (let i = 3; i < data.length; i += 4) s += String.fromCharCode(data[i]);
   return btoa(s);
 };
+/* the ASCII film's cells: each dot [x, y, r] and each character [x, y, ch, alpha] in the page's px, filled in white; the cover per pixel */
+window.cells = async (dots, chars, px, inventory) => {
+  await Promise.all(${JSON.stringify(GLYPH_FACES.map(([name]) => name))}.map((f) => document.fonts.load('500 ' + px + 'px ' + f, inventory.join(''))));
+  const c = (window.cellCanvas ??= document.createElement('canvas'));
+  c.width = c.height = PX;
+  const x = c.getContext('2d');
+  x.fillStyle = '#ffffff';
+  for (const [cx, cy, r] of dots) {
+    x.beginPath();
+    x.arc(cx, cy, r, 0, 2 * Math.PI);
+    x.fill();
+  }
+  x.font = '500 ' + px + 'px ' + FAMILY;
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  for (const [gx, gy, ch, a] of chars) {
+    x.globalAlpha = a;
+    x.fillText(ch, gx, gy);
+  }
+  const data = x.getImageData(0, 0, PX, PX).data;
+  let s = '';
+  for (let i = 3; i < data.length; i += 4) s += String.fromCharCode(data[i]);
+  return btoa(s);
+};
 window.ready = true;
 </script></body></html>`;
 
@@ -247,14 +282,50 @@ async function glyphEnd(page, G, f, t, theme) {
       for (let dy = 0; dy < SS; dy++) for (let dx = 0; dx < SS; dx++) acc += raw[(y * SS + dy) * PX + x * SS + dx];
       cover[y * SIZE + x] = Math.round(acc / (SS * SS));
     }
-  return { cover, mark: fl.cover, printed, gone, ink: parseInt(G.ink[theme].slice(1, 3), 16), fade: 1 - smooth(G.out[0], G.out[1], t) };
+  return { list, cover, mark: fl.cover, printed, gone, ink: parseInt(G.ink[theme].slice(1, 3), 16), fade: 1 - smooth(G.out[0], G.out[1], t) };
+}
+
+/**
+ * The ASCII film's frame: the metal's light and the mark's cover taken per cell of the glyph ending's grid, laid out by asciiCells
+ * (src/lib/gimbal/motion.ts) as the header's round dots with the ending's glyphs in their own cells, and drawn by the page.
+ */
+async function cellsFrame(page, G, tone, mark, flat, glyphs, weight, ink, g0) {
+  const pitch = (G.pitch * SIZE) / M.size;
+  const mean = (arr, cx, cy) => {
+    let [acc, n] = [0, 0];
+    for (let y = Math.max(0, Math.floor(cy - pitch / 2)); y < Math.min(SIZE, Math.ceil(cy + pitch / 2)); y++)
+      for (let x = Math.max(0, Math.floor(cx - pitch / 2)); x < Math.min(SIZE, Math.ceil(cx + pitch / 2)); x++) {
+        acc += arr(y * SIZE + x);
+        n++;
+      }
+    return n ? acc / n : 0;
+  };
+  const { dots, chars } = asciiCells(
+    SIZE,
+    pitch,
+    DOTS,
+    (cx, cy) => ({ tone: mean(tone, cx, cy), flat: flat(cx, cy), mark: mark ? mean((k) => mark[k] / 255, cx, cy) : 0, weight: weight(cx, cy) }),
+    glyphs,
+  );
+  const scale = (list) => list.map(([x, y, ...rest]) => [x * SS, y * SS, ...rest.map((v, i) => (i === 0 && typeof v === 'number' ? v * SS : v))]);
+  const raw = Buffer.from(await page.evaluate(([d, c, px, inv]) => window.cells(d, c, px, inv), [scale(dots), scale(chars), pitch * SS, GLYPHS]), 'base64');
+  const px = Buffer.alloc(SIZE * SIZE);
+  for (let y = 0; y < SIZE; y++)
+    for (let x = 0; x < SIZE; x++) {
+      let acc = 0;
+      for (let dy = 0; dy < SS; dy++) for (let dx = 0; dx < SS; dx++) acc += raw[(y * SS + dy) * PX + x * SS + dx];
+      px[y * SIZE + x] = Math.round(g0 + ((ink - g0) * acc) / (SS * SS * 255));
+    }
+  return px;
 }
 
 /** Second `t` of `film` on `theme`, as grays. */
 async function shoot(page, t, film, theme) {
   const f = frame(t, film);
   const ground = GROUND[theme];
-  const o = { ...film.themes[theme], theme: `${film.name}-${theme}`, ground, halo: M.halo, scale: film.scale };
+  /* the line film draws every solid flat in the logo's ink */
+  const lineInk = film.style === 'line' ? (film.glyphs ?? film.flat).ink[theme] : undefined;
+  const o = { ...film.themes[theme], theme: `${film.name}-${theme}`, ground, halo: M.halo, scale: film.scale, flat: film.style === 'line', ink: lineInk };
   const g0 = parseInt(ground.slice(1, 3), 16);
   const solid = grays(await page.evaluate(([fr, op]) => window.draw(fr, op, true), [f, o]));
   let bare = null;
@@ -283,14 +354,36 @@ async function shoot(page, t, film, theme) {
   }
   const G = film.glyphs;
   const gl = G && t > G.break[0] ? await glyphEnd(page, G, f, t, theme) : null;
+  if (film.style === 'ascii') {
+    /* the metal as the cells see it: its light after the glyphs' patches have taken it, the reveal on paper and the fade at the end */
+    const inkV = parseInt(G.ink[theme].slice(1, 3), 16);
+    const span = Math.abs(inkV - g0);
+    const tone = (k) => {
+      let v = solid[k];
+      if (bare) v += (g0 + (bare[k] - g0) * cov[k] - v) * f.form;
+      if (gl) v = g0 + (v - g0) * (1 - gl.gone(k % SIZE, Math.floor(k / SIZE)));
+      return Math.min(1, Math.abs(v - g0) / span);
+    };
+    const markCover = gl ? gl.mark : (await markOf(page, G.path, viewOf(f.cam))).cover;
+    const weight = (x, y) => {
+      const d = (x + y) / (2 * SIZE);
+      return (gl ? gl.fade : 1) * smooth(0, M.soft, r - d) * (1 - smooth(0, M.soft, r - 1 - M.soft - d));
+    };
+    return cellsFrame(page, G, tone, gl ? markCover : null, (x) => (gl ? gl.printed(x) : 0), gl ? gl.list : [], weight, inkV, g0);
+  }
+  const inkRise = film.style === 'line' && theme !== 'light' ? Math.min(1, Math.max(f.light.env, f.light.rim)) ** 2.2 : 1;
   const px = Buffer.alloc(SIZE * SIZE);
   for (let k = 0; k < px.length; k++) {
     let v = solid[k];
     if (bare) v += (g0 + (bare[k] - g0) * cov[k] - v) * f.form;
+    /* on ink a line drawing takes no light, so it comes up out of the dark on the light's own levels */
+    if (inkRise < 1) v = g0 + (v - g0) * inkRise;
     if (gl) {
       const x = k % SIZE;
-      /* the metal gives way cell by cell as its glyph appears, the glyphs ink over it, and the print front lays the flat logo over both */
-      v = g0 + (v - g0) * (1 - gl.gone(x, Math.floor(k / SIZE)));
+      /* the metal gives way cell by cell as its glyph appears, the glyphs ink over it, and the print front lays the flat logo over both; a line
+         drawing breaks with a clean edge, since a soft one would only grey its ink */
+      const gone = gl.gone(x, Math.floor(k / SIZE));
+      v = g0 + (v - g0) * (1 - (film.style === 'line' ? smooth(0.46, 0.54, gone) : gone));
       v += (gl.ink - v) * (gl.cover[k] / 255);
       v += (g0 + (gl.ink - g0) * (gl.mark[k] / 255) - v) * gl.printed(x);
       v = g0 + (v - g0) * gl.fade;

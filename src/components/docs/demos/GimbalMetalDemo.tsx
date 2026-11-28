@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import GimbalMetal from '@/components/brand/GimbalMetal';
-import type { GimbalEnding, GimbalRings, GimbalState } from '@/components/brand/gimbal-metal';
+import type { GimbalEnding, GimbalRings, GimbalState, GimbalStyle } from '@/components/brand/gimbal-metal';
 
 import { Choice, Toggle } from './controls';
 import Plate from './Plate';
@@ -12,6 +12,12 @@ const ENDINGS = [
   { value: 'alternate', label: 'Alternate' },
   { value: 'sweep', label: 'Light sweep' },
   { value: 'glyph', label: 'Glyphs' },
+] as const;
+
+const STYLES = [
+  { value: 'metal', label: 'Metal' },
+  { value: 'line', label: 'Line' },
+  { value: 'ascii', label: 'Dots' },
 ] as const;
 
 const RINGS = [
@@ -37,10 +43,11 @@ const SAYS: Record<GimbalState, string> = {
 };
 
 /**
- * The metal gimbal live: a click or a tap runs it into the logo through the ending chosen, and another click runs it back. Ending, Rings and
- * Ground set its props, and Turn stops the idle turn.
+ * The gimbal live: a click or a tap runs it into the logo through the ending chosen, and another click runs it back. Style, Ending, Rings
+ * and Ground set its props, and Turn stops the idle turn. `variant` sets the style it opens in.
  */
-export default function GimbalMetalDemo() {
+export default function GimbalMetalDemo({ variant: initial = 'metal' }: { variant?: GimbalStyle }) {
+  const [variant, setVariant] = useState<GimbalStyle>(initial);
   const [ending, setEnding] = useState<GimbalEnding>('alternate');
   const [rings, setRings] = useState<GimbalRings>('plain');
   const [ground, setGround] = useState<'auto' | 'dark' | 'light'>('auto');
@@ -53,9 +60,10 @@ export default function GimbalMetalDemo() {
       moves
       lazy
       label='The General Translation logo as a metal gimbal, drawn live: click it to turn it into the logo and again to bring it back'
-      tag={`<GimbalMetal ending='${ending}' rings='${rings}' />`}
+      tag={`<GimbalMetal variant='${variant}' ending='${ending}' rings='${rings}' />`}
       controls={
         <>
+          <Choice label='Style' options={STYLES} value={variant} onChange={setVariant} />
           <Choice label='Ending' options={ENDINGS} value={ending} onChange={setEnding} />
           <Choice label='Rings' options={RINGS} value={rings} onChange={setRings} />
           <Choice label='Ground' options={GROUNDS} value={ground} onChange={setGround} />
@@ -67,7 +75,7 @@ export default function GimbalMetalDemo() {
         </>
       }
     >
-      <GimbalMetal ending={ending} rings={rings} theme={ground} autoplay={autoplay} size={520} onStateChange={(state, e) => setNow({ state, ending: e })} />
+      <GimbalMetal variant={variant} ending={ending} rings={rings} theme={ground} autoplay={autoplay} size={520} onStateChange={(state, e) => setNow({ state, ending: e })} />
     </Plate>
   );
 }
