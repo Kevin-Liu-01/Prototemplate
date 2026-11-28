@@ -28,8 +28,12 @@
  * the film loops. Each solid carries a hull a little wider than itself in
  * the ground's color, drawn from behind, so wherever it passes in front of
  * another it leaves a gap round itself, by depth. The plain film is the same
- * gimbal with a plain frame, no axles or collars and a softer shine. The
- * numbers are under metal in armillary.json.
+ * gimbal with a plain frame, no axles or collars and a softer shine, and it
+ * ends on the flat logo: once the gimbal rests, a soft band of light crosses
+ * it from the bottom left to the top right, and behind the band the metal is
+ * the shipped flat mark (public/marks/production/gt-mark.svg) over the same
+ * view, which holds and then fades into the ground. The numbers are under
+ * metal in armillary.json.
  *
  * Usage:
  *   node scripts/build/armillary-metal.mjs        every film in both themes (pnpm build:armillary-metal)
@@ -62,12 +66,15 @@ const arg = (k) => {
 const SHEET = arg('sheet');
 /** the films: the gimbal as built, then each variant, with its theme values laid over the gimbal's */
 const FILMS = [
-  { name: 'metal', file: M.file, scale: true, axles: true, themes: M.themes },
+  { name: 'metal', file: M.file, scale: true, axles: true, seconds: M.seconds, light: track(M.light), themes: M.themes },
   ...Object.entries(M.variants ?? {}).map(([name, v]) => ({
     name,
     file: v.file,
     scale: v.scale ?? true,
     axles: v.axles ?? true,
+    seconds: v.seconds ?? M.seconds,
+    light: track(v.light ?? M.light),
+    flat: v.flat && { ...v.flat, path: readFileSync(join(ROOT, v.flat.mark), 'utf8').match(/ d="([^"]+)"/)[1] },
     themes: Object.fromEntries(Object.entries(M.themes).map(([k, th]) => [k, { ...th, ...v.themes?.[k], studio: { ...th.studio, ...v.themes?.[k]?.studio } }])),
   })),
 ];
@@ -126,7 +133,6 @@ function track(keys) {
 
 const lap = track(M.lap);
 const camera = track(M.camera);
-const light = track(M.light);
 
 /**
  * One ring's turn in degrees at second `t`: `deg` in all, at one speed from
@@ -157,7 +163,7 @@ function frame(t, film) {
   const P = pieces(A, 'gimbal', a, V.nest);
   const map = (p) => [p.x - CX, -(p.y - CY), p.z];
   const [yaw, pitch, roll, h, tx, ty, fov] = camera(t);
-  const [env, rim, turn, reveal] = light(t);
+  const [env, rim, turn, reveal] = film.light(t);
   const merR = SPHERE.meridian.r + (V.nest.meridian ?? 0) * a.nest;
   const ringR = SPHERE.ring + (V.nest.ring ?? 0) * a.nest;
   const meridian = P.meridian.map(map);
@@ -434,6 +440,19 @@ window.draw = (f, o, hulls) => {
   for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
   return btoa(s);
 };
+/* the flat logo's path filled at the film's size over the view, its cover per pixel, top row first */
+window.flat = (d, view, size) => {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const x = c.getContext('2d');
+  const k = size / view[2];
+  x.setTransform(k, 0, 0, k, -view[0] * k, -view[1] * k);
+  x.fill(new Path2D(d), 'nonzero');
+  const px = x.getImageData(0, 0, size, size).data;
+  let s = '';
+  for (let i = 3; i < px.length; i += 4) s += String.fromCharCode(px[i]);
+  return btoa(s);
+};
 window.ready = true;
 </script></body></html>`;
 
@@ -454,6 +473,11 @@ function grays(b64) {
   return out;
 }
 
+/** the flat logo's cover per view, rasterised once, with how far along the sweep it starts and ends */
+const flats = {};
+/** how far pixel `k` lies along the sweep's diagonal, 0 at the bottom left corner and 1 at the top right */
+const alongAt = (k) => ((k % SIZE) + (SIZE - 1 - Math.floor(k / SIZE))) / (2 * (SIZE - 1));
+
 /** Second `t` of `film` on `theme`, as grays. */
 async function shoot(page, t, film, theme) {
   const f = frame(t, film);
@@ -471,10 +495,46 @@ async function shoot(page, t, film, theme) {
   /* on paper the light comes in as a soft band that crosses the frame from the top left, uncovering the metal, and leaves the same way;
      on ink the dark is the light's own. reveal runs 0 (before the band) to 1 + soft (all shown) to 2 + 2 soft (all gone) */
   const r = theme === 'light' ? f.light.reveal : 1 + M.soft;
+  /* the flat ending: a soft band of light crosses the logo from the bottom left to the top right on a smoothstep, and behind it the metal is
+     the flat logo, laid over the same view; the band glows on the mark alone, then the flat logo holds and fades into the ground */
+  const F = film.flat;
+  let mark = null;
+  let pos = 0;
+  let glow = 0;
+  let fade = 1;
+  let ink = 0;
+  if (F && t > F.sweep[0]) {
+    const view = viewOf(f.cam);
+    const key = view.join(',');
+    if (!flats[key]) {
+      const cover = Buffer.from(await page.evaluate(([d, v, n]) => window.flat(d, v, n), [F.path, view, SIZE]), 'base64');
+      /* the band crosses the mark itself: from just before its lowest left point to just past its highest right one */
+      let [lo, hi] = [1, 0];
+      for (let k = 0; k < cover.length; k++)
+        if (cover[k]) {
+          const along = alongAt(k);
+          [lo, hi] = [Math.min(lo, along), Math.max(hi, along)];
+        }
+      flats[key] = { cover, lo, hi };
+    }
+    const fl = flats[key];
+    mark = fl.cover;
+    pos = fl.lo - F.band + smooth(F.sweep[0], F.sweep[1], t) * (fl.hi - fl.lo + 2 * F.band);
+    glow = F.glow * smooth(F.sweep[0], F.sweep[0] + 0.3, t) * (1 - smooth(F.sweep[1] - 0.3, F.sweep[1], t));
+    fade = 1 - smooth(F.out[0], F.out[1], t);
+    ink = parseInt(F.ink[theme].slice(1, 3), 16);
+  }
   const px = Buffer.alloc(SIZE * SIZE);
   for (let k = 0; k < px.length; k++) {
     let v = solid[k];
     if (bare) v += (g0 + (bare[k] - g0) * cov[k] - v) * f.form;
+    if (mark) {
+      const m = mark[k] / 255;
+      const along = alongAt(k);
+      v += (g0 + (ink - g0) * m - v) * (1 - smooth(pos - F.band / 2, pos + F.band / 2, along));
+      v += (255 - v) * m * glow * Math.exp(-(((along - pos) / (F.band * 0.6)) ** 2));
+      v = g0 + (v - g0) * fade;
+    }
     const d = ((k % SIZE) + Math.floor(k / SIZE)) / (2 * SIZE);
     const shown = smooth(0, M.soft, r - d) * (1 - smooth(0, M.soft, r - 1 - M.soft - d));
     px[k] = Math.round(g0 + (v - g0) * shown);
@@ -509,9 +569,9 @@ try {
     console.log(`armillary-metal: wrote ${SHEET}`);
   } else {
     mkdirSync(join(ROOT, OUT), { recursive: true });
-    const n = Math.round(M.seconds * M.fps);
     for (const film of FILMS.filter((f) => !ONLY || f.name === ONLY))
       for (const theme of Object.keys(GROUND)) {
+        const n = Math.round(film.seconds * M.fps);
         for (let i = 0; i < n; i++) writeFileSync(join(dir, `f${String(i).padStart(3, '0')}.gray`), await shoot(page, i / M.fps, film, theme));
         const file = join(ROOT, OUT, `${film.file}-${theme}.mp4`);
         /* H.264 in 4:2:0 so every browser plays it, gray throughout, the index at the front so it starts at once */

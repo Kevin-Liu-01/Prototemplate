@@ -102,7 +102,7 @@ export const METAL_FILES: readonly (Omit<AsciiFile, 'bytes'> & { ground: string 
 export const PLAIN_ID = 'gimbal-metal-plain';
 export const PLAIN_TITLE = 'The plain gimbal in metal';
 export const PLAIN_LEAD =
-  'The same film with the gimbal reduced to its rings and the T: the frame is a plain rod with no degree scale, no axles or collars join the rings while they stand parted, and the metal is a little rougher and the studio’s lights a little lower, so it shines less. The camera, the light and the turn into the logo are the same.';
+  'The same film with the gimbal reduced to its rings and the T: the frame is a plain rod with no degree scale, no axles or collars join the rings while they stand parted, and the metal is a little rougher and the studio’s lights a little lower, so it shines less. The camera, the light and the turn into the logo are the same. Once the gimbal rests, a soft band of light crosses it from the bottom left to the top right and turns the metal it passes into the flat logo, which holds before the film loops.';
 
 /** The plain metal gimbal's films, on ink and on paper. */
 export const PLAIN_FILES: readonly (Omit<AsciiFile, 'bytes'> & { ground: string })[] = [
@@ -173,7 +173,7 @@ export const BUILD_PARTS: readonly { term: string; body: string }[] = [
   },
   {
     term: 'pnpm build:armillary-metal',
-    body: 'Builds the gimbal’s pieces as detailed solids at the places the gimbal’s lap gives them, has three.js draw each frame in Chrome along a camera path and a lighting cue kept in armillary.json, settles the closing frames into the flat gimbal’s own, and encodes each film, the gimbal as built and the plain one, on both grounds with ffmpeg as H.264. It needs no server.',
+    body: 'Builds the gimbal’s pieces as detailed solids at the places the gimbal’s lap gives them, has three.js draw each frame in Chrome along a camera path and a lighting cue kept in armillary.json, settles the closing frames into the flat gimbal’s own, ends the plain film on the flat logo behind a sweep of light, and encodes each film, the gimbal as built and the plain one, on both grounds with ffmpeg as H.264. It needs no server.',
   },
 ];
 
