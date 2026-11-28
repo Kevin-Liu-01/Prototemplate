@@ -91,7 +91,7 @@ export const GIMBAL_FILES: readonly (Omit<AsciiFile, 'bytes'> & { ground: string
 export const METAL_ID = 'gimbal-metal';
 export const METAL_TITLE = 'The gimbal in metal';
 export const METAL_LEAD =
-  'The gimbal built as a solid and filmed: the meridian and the G as chrome rods, the frame engraved with a degree scale, the T as a brushed plate, and the axles and collars that hang each ring on the one outside it while they stand parted. A rim light finds the rods in the dark, the room’s light comes up, and the camera moves in close and low round the turning rings. It comes face on as the rings close, and the logo’s gaps and ends form in the metal as it settles. A light passes over the logo and the room goes dark again.';
+  'The gimbal built as a solid and filmed: the meridian and the G as chrome rods, the frame engraved with a degree scale, the T as a brushed plate, and the axles and collars that hang each ring on the one outside it while they stand parted. A rim light finds the rods in the dark, the room’s light comes up, and the camera moves in close and low round the turning rings. It comes face on as the rings close, the meridian and the G turn on at the same even speed and lock into the logo, and the logo’s gaps and ends form in the metal as they do. A light passes over the logo and the room goes dark again.';
 
 /** The metal gimbal's films, on ink and on paper. */
 export const METAL_FILES: readonly (Omit<AsciiFile, 'bytes'> & { ground: string })[] = [

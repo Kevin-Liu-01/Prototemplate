@@ -17,7 +17,9 @@
  * nothing as the rings close. three.js draws each frame in Chrome. The film
  * opens in the dark with a rim light on the rods, the room's light comes up
  * and its reflections travel along the metal, and the camera moves in close
- * and low, round the parted rings and back out. The camera comes face on
+ * and low, round the parted rings and back out. The meridian and the G
+ * turn at one even speed throughout and lock into the logo without slowing,
+ * as the rings finish closing. The camera comes face on
  * as the rings begin to close, and from there each frame settles into the
  * flat gimbal's own frame at the same turns (gimbalCoverage): the logo's
  * gaps and ends form in the metal while it is still closing, and at rest it
@@ -115,7 +117,10 @@ const viewOf = (c) => [CX + c.tx - c.h / 2, CY - c.ty - c.h / 2, c.h, c.h];
 /** Second `t` of the film: the gimbal's turns, its pieces in three.js's axes (y up, z towards the viewer), the camera and the light. */
 function frame(t) {
   const [s] = lap(t);
-  const a = angles(V, s);
+  /* the rings part and close on the gimbal's lap; the meridian and the G each turn at one even speed from before the film opens
+     until they lock into the logo, never slowing */
+  const a = { ...angles(V, s) };
+  for (const [k, [from, to]] of Object.entries(M.turns)) a[k] = t >= to ? 0 : V.turns[k].turn * Math.max(0, (t - from) / (to - from));
   const P = pieces(A, 'gimbal', a, V.nest);
   const map = (p) => [p.x - CX, -(p.y - CY), p.z];
   const [yaw, pitch, roll, h, tx, ty, fov] = camera(t);
