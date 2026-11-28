@@ -1,30 +1,36 @@
 #!/usr/bin/env node
 /* oxlint-disable no-console -- a generator reporting what it wrote. */
 /**
- * Writes the metal gimbal's GIFs to public/marks/ascii, on ink and on
- * paper: the gimbal of scripts/build/armillary.json built as solids and drawn
- * as metal by three.js, settling into the logo at rest.
+ * Writes the metal gimbal's films to public/marks/ascii, on ink and on
+ * paper: the gimbal of scripts/build/armillary.json built as a detailed
+ * solid, lit out of the dark and filmed by a moving camera, settling into
+ * the logo as its rings close.
  *
- *   gt-armillary-gimbal-metal-{dark,light}.gif
+ *   gt-armillary-gimbal-metal-{dark,light}.mp4
  *
- * The gimbal is built as a solid: the
- * meridian and the G as round metal rods, the ring as a torus and the T as
- * a bevelled plate, each at the place scripts/lib/armillary-pieces.mjs
- * gives it in every frame. three.js draws each frame in Chrome, lit by an
- * environment and seen through an orthographic camera that swings out as
- * the rings part and back to face the logo as they close. Each solid
- * carries a hull a little wider than itself in the ground's color, drawn
- * from behind, so wherever it passes in front of another it leaves the
- * logo's gap round itself, and only by depth. Once the rings have closed
- * and the solids stand at rest, face on, the metal settles into the logo:
- * it is cut to the logo's own outline (gimbalCoverage at rest), so the
- * logo's gaps and ends form in it, the lap starts and ends on the logo in
- * metal and the GIF loops with no seam. ffmpeg encodes the lap in the
- * number of grays under metal, taken from the frames, with no dithering,
- * so the ground stays flat. The numbers are under metal in armillary.json.
+ * The gimbal is built at the place scripts/lib/armillary-pieces.mjs gives
+ * each piece in every frame: the meridian and the G as round rods, the
+ * frame engraved with a degree scale, the T as a brushed and
+ * bevelled plate, and, while the rings stand parted, the axles that hang the
+ * meridian on the frame and the G on the meridian, with a collar at each
+ * end. The axles span the space between the rings, so they shrink to
+ * nothing as the rings close. three.js draws each frame in Chrome. The film
+ * opens in the dark with a rim light on the rods, the room's light comes up
+ * and its reflections travel along the metal, and the camera moves in close
+ * and low, round the parted rings and back out. The camera comes face on
+ * as the rings begin to close, and from there each frame settles into the
+ * flat gimbal's own frame at the same turns (gimbalCoverage): the logo's
+ * gaps and ends form in the metal while it is still closing, and at rest it
+ * is the logo. A light passes across it and the room goes dark again, so
+ * the film loops. Each solid carries a hull a little wider than itself in
+ * the ground's color, drawn from behind, so wherever it passes in front of
+ * another it leaves a gap round itself, by depth. The numbers are under
+ * metal in armillary.json.
  *
  * Usage:
  *   node scripts/build/armillary-metal.mjs        both themes (pnpm build:armillary-metal)
+ *   node scripts/build/armillary-metal.mjs --sheet <out.png> --times 0,1.5,3 [--theme dark] [--size 320]
+ *                                                  a contact sheet of the given seconds, for tuning
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -33,7 +39,7 @@ import { join } from 'node:path';
 
 import { chromium } from 'playwright-core';
 
-import { angles, gimbalCoverage, lapTimes, pieces, SPHERE } from '../lib/armillary-pieces.mjs';
+import { angles, gimbalCoverage, pieces, SPHERE } from '../lib/armillary-pieces.mjs';
 import { helpIfAsked } from '../lib/help.mjs';
 import { chromePath, ROOT } from '../lib/site-pages.mjs';
 
@@ -43,12 +49,17 @@ const OUT = 'public/marks/ascii';
 const A = JSON.parse(readFileSync(join(ROOT, 'scripts/build/armillary.json'), 'utf8'));
 const M = A.metal;
 const V = A.versions[M.version];
-/** the GIF's side in px, each frame drawn at `SS` times that and averaged down, and the view as the other GIFs frame it */
-const SIZE = 496;
+const arg = (k) => {
+  const i = process.argv.indexOf(`--${k}`);
+  return i < 0 ? undefined : process.argv[i + 1];
+};
+const SHEET = arg('sheet');
+/** the film's side in px, each frame drawn at `SS` times that and averaged down */
+const SIZE = Number(arg('size') ?? M.size);
 const SS = 2;
-const PAD = 0.12;
-const side = 207.4 * (1 + 2 * PAD);
-const view = [128 - side / 2, 128 - side / 2, side, side];
+const PX = SIZE * SS;
+/** the view at rest, as the GIFs frame the logo */
+const REST = 207.4 * 1.24;
 const [CX, CY] = SPHERE.centre;
 const W = SPHERE.weight;
 const GROUND = { dark: '#070707', light: '#ffffff' };
@@ -58,33 +69,93 @@ const smooth = (a, b, x) => {
   return u * u * (3 - 2 * u);
 };
 
-/** Frame `s` of the lap as the page draws it: the pieces in three.js's axes (y up, z towards the camera), the ring's radius and the camera's swing. */
-function frame(s) {
-  const a = angles(V, s);
-  const P = pieces(A, 'gimbal', a, V.nest);
-  const map = (p) => [p.x - CX, -(p.y - CY), p.z];
-  return {
-    meridian: P.meridian.map(map),
-    g: P.g.map(map),
-    t: P.t.map(map),
-    ringR: SPHERE.ring + (V.nest.ring ?? 0) * a.nest,
-    yaw: M.yaw * a.nest,
-    pitch: M.pitch * a.nest,
-    /* how far the frame has settled into the logo: whole at the lap's ends and gone over form.in before the rings part,
-       and back over form.out once they have closed, so it settles only while the solids stand exactly at rest */
-    form: 1 - smooth(M.form.in[0], M.form.in[1], s) + smooth(M.form.out[0], M.form.out[1], s),
+/**
+ * A curve through the keys [[t, v1, v2, ...], ...]: each column a monotone
+ * cubic (Fritsch and Carlson), so a value moves smoothly through its keys
+ * and never overshoots between them.
+ */
+function track(keys) {
+  const ts = keys.map((k) => k[0]);
+  const cols = keys[0].length - 1;
+  const slopes = Array.from({ length: cols }, (_, c) => {
+    const v = keys.map((k) => k[c + 1]);
+    const d = ts.slice(1).map((t, i) => (v[i + 1] - v[i]) / (t - ts[i]));
+    const m = v.map((_, i) => (i === 0 ? d[0] : i === v.length - 1 ? d.at(-1) : d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2));
+    for (let i = 0; i < d.length; i++) {
+      if (d[i] === 0) {
+        m[i] = m[i + 1] = 0;
+        continue;
+      }
+      const [a, b] = [m[i] / d[i], m[i + 1] / d[i]];
+      const h = Math.hypot(a, b);
+      if (h > 3) [m[i], m[i + 1]] = [(3 * a * d[i]) / h, (3 * b * d[i]) / h];
+    }
+    return m;
+  });
+  return (t) => {
+    if (t <= ts[0]) return keys[0].slice(1);
+    if (t >= ts.at(-1)) return keys.at(-1).slice(1);
+    const i = ts.findIndex((x, j) => t >= x && t <= ts[j + 1]);
+    const h = ts[i + 1] - ts[i];
+    const u = (t - ts[i]) / h;
+    return slopes.map((m, c) => {
+      const [p, q] = [keys[i][c + 1], keys[i + 1][c + 1]];
+      return (2 * u ** 3 - 3 * u ** 2 + 1) * p + (u ** 3 - 2 * u ** 2 + u) * h * m[i] + (-2 * u ** 3 + 3 * u ** 2) * q + (u ** 3 - u ** 2) * h * m[i + 1];
+    });
   };
 }
 
-/* The page: three.js from node_modules, served through a route since Chrome loads no module from file://. draw() builds one frame's solids and returns its
-   pixels, bottom row first, with its hulls (the frame) or without (the metal the logo is cut from) */
-const PX = SIZE * SS;
+const lap = track(M.lap);
+const camera = track(M.camera);
+const light = track(M.light);
+
+/** The view a face-on camera sees, in the logo's 256 unit square (y down). */
+const viewOf = (c) => [CX + c.tx - c.h / 2, CY - c.ty - c.h / 2, c.h, c.h];
+
+/** Second `t` of the film: the gimbal's turns, its pieces in three.js's axes (y up, z towards the viewer), the camera and the light. */
+function frame(t) {
+  const [s] = lap(t);
+  const a = angles(V, s);
+  const P = pieces(A, 'gimbal', a, V.nest);
+  const map = (p) => [p.x - CX, -(p.y - CY), p.z];
+  const [yaw, pitch, roll, h, tx, ty, fov] = camera(t);
+  const [env, rim, turn, reveal] = light(t);
+  const merR = SPHERE.meridian.r + (V.nest.meridian ?? 0) * a.nest;
+  const ringR = SPHERE.ring + (V.nest.ring ?? 0) * a.nest;
+  const meridian = P.meridian.map(map);
+  const g = P.g.map(map);
+  /* the axles: the meridian hangs on the frame at its poles, and the G turns on the axle the meridian carries, where the G crosses its bar's level */
+  const axles = [];
+  if (a.nest > 0) {
+    for (const y of [1, -1]) axles.push([[0, y * merR, 0], [0, y * ringR, 0]]);
+    const at = g.reduce((b, p) => (Math.abs(p[1]) < Math.abs(b[1]) ? p : b));
+    const r = Math.hypot(at[0], at[2]);
+    for (const k of [1, -1]) axles.push([[k * at[0], 0, k * at[2]], [(k * at[0] * merR) / r, 0, (k * at[2] * merR) / r]]);
+  }
+  const face = Math.abs(yaw) < 1e-3 && Math.abs(pitch) < 1e-3 && Math.abs(roll) < 1e-3 && fov <= 1;
+  return {
+    s,
+    a,
+    meridian,
+    g,
+    t: P.t.map(map),
+    axles,
+    nest: a.nest,
+    ringR,
+    cam: { yaw, pitch, roll, h, tx, ty, fov },
+    light: { env, rim, turn, reveal },
+    /* how far the frame has settled into the flat gimbal's own: only once the camera faces it, over the rings' close */
+    form: face ? smooth(M.form[0], M.form[1], s) : 0,
+  };
+}
+
+/* The page: three.js from node_modules, served through a route since Chrome loads no module from file://. draw() builds one frame and returns its
+   pixels, bottom row first, with its hulls (the frame) or without (the metal the flat gimbal is cut from). */
 const HTML = `<!doctype html><html><head><style>html,body{margin:0}canvas{display:block}</style>
 <script type="importmap">{"imports":{"three":"http://armillary.local/three/build/three.module.js","three/addons/":"http://armillary.local/three/examples/jsm/"}}</script></head><body>
 <script type="module">
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-const PX = ${PX}, SIDE = ${side}, W = ${W};
+const PX = ${PX}, W = ${W};
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(PX, PX);
 renderer.setPixelRatio(1);
@@ -92,73 +163,181 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 const pm = new THREE.PMREMGenerator(renderer);
-/* a studio: a dark room with a broad softbox overhead, a strip each side, a low fill and a light behind, for dark chrome on paper */
-const studio = new THREE.Scene();
-studio.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.MeshBasicMaterial({ color: 0x0b0b0b, side: THREE.BackSide })));
-const box = (w, h, x, y, z, k) => {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide }));
-  m.position.set(x, y, z);
-  m.lookAt(0, 0, 0);
-  studio.add(m);
+
+/* a black studio lit by softboxes: a long one overhead, a strip each side, a low bounce and a bright slit that the glint is */
+const studio = (k) => {
+  const room = new THREE.Scene();
+  room.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(k.room, k.room, k.room), side: THREE.BackSide })));
+  const box = (w, h, x, y, z, v) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v), side: THREE.DoubleSide }));
+    m.position.set(x, y, z);
+    m.lookAt(0, 0, 0);
+    room.add(m);
+  };
+  box(44, 12, 0, 30, 16, k.top);
+  box(5, 44, -32, 2, 12, k.side);
+  box(5, 44, 32, 2, 12, k.side * 0.7);
+  box(54, 6, 0, -26, 22, k.low);
+  box(3, 60, 0, 0, 38, k.slit);
+  box(24, 24, 0, 4, -40, k.back);
+  box(30, 22, 0, 6, 44, k.front);
+  return pm.fromScene(room, 0.015).texture;
 };
-box(40, 14, 0, 30, 18, 6);
-box(6, 40, -32, 4, 14, 3.2);
-box(6, 40, 32, 4, 14, 2.2);
-box(50, 6, 0, -26, 24, 0.9);
-box(20, 20, 0, 6, -40, 1.4);
-const envs = { studio: pm.fromScene(studio, 0.02).texture, room: pm.fromScene(new RoomEnvironment(), 0.04).texture };
+const envs = {};
+
+/* the finishes, drawn on canvases: the scale cut round a rod, the frame's degree scale and the T's brushing */
+const canvas = (w, h, draw) => {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const x = c.getContext('2d');
+  draw(x, w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.NoColorSpace;
+  t.anisotropy = 8;
+  return t;
+};
+let seed = 401903688;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+/* the frame's scale: a tick every 5 degrees on its face, a long one every 30 */
+const ticks = (bump) =>
+  canvas(4096, 256, (x, w, h) => {
+    x.fillStyle = bump ? '#ffffff' : '#808080';
+    x.fillRect(0, 0, w, h);
+    x.fillStyle = bump ? '#000000' : '#ffffff';
+    for (let i = 0; i < 72; i++) {
+      const long = i % 6 === 0;
+      const [a, b] = long ? [0.13, 0.37] : [0.18, 0.32];
+      x.fillRect((i / 72) * w - 3, (1 - b) * h, 6, (b - a) * h);
+    }
+  });
+const scale = ticks(false);
+const scaleBump = ticks(true);
+const brushed = canvas(512, 512, (x, w, h) => {
+  x.fillStyle = '#808080';
+  x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 900; i++) {
+    const v = 100 + rand() * 60;
+    x.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')';
+    x.fillRect(rand() * w - 100, rand() * h, 60 + rand() * 300, 0.5 + rand());
+  }
+});
+brushed.repeat.set(1 / 90, 1 / 90);
+
 const scene = new THREE.Scene();
-const cam = new THREE.OrthographicCamera(-SIDE / 2, SIDE / 2, SIDE / 2, -SIDE / 2, 1, 4000);
+const persp = new THREE.PerspectiveCamera(30, 1, 1, 100000);
+const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 100000);
+const rim = new THREE.DirectionalLight(0xffffff, 0);
+rim.position.set(-160, 230, -260);
+scene.add(rim);
+scene.add(rim.target);
+const lit = new THREE.Group();
+scene.add(lit);
 let group = null;
+const DEG = Math.PI / 180;
+
 window.draw = (f, o, hulls) => {
+  envs[o.theme] ??= studio(o.studio);
   scene.background = new THREE.Color(o.ground);
-  scene.environment = envs[o.env];
+  scene.environment = envs[o.theme];
+  /* the light's levels run on a curve, so it rises out of the dark and dies back into it evenly to the eye */
+  scene.environmentIntensity = Math.max(0, f.light.env) ** 2.2 * o.env;
+  scene.environmentRotation.set(0, f.light.turn * DEG, 0);
+  rim.intensity = Math.max(0, f.light.rim) ** 2.2 * o.rim;
   if (group) {
-    group.traverse((m) => m.geometry && m.geometry.dispose());
+    group.traverse((m) => {
+      if (m.geometry) m.geometry.dispose();
+      if (m.material && m.material.userData.own) m.material.dispose();
+    });
     scene.remove(group);
   }
   group = new THREE.Group();
   scene.add(group);
-  const metal = new THREE.MeshStandardMaterial({ color: o.metal, metalness: 1, roughness: o.rough });
+  /* a finish's roughness map is a mid gray, so the metal's roughness is twice the theme's where the map is plain */
+  const finish = (map, bump) => {
+    const m = new THREE.MeshStandardMaterial({ color: o.metal, metalness: 1, roughness: o.rough * 2, roughnessMap: map, bumpMap: bump, bumpScale: o.bump });
+    m.userData.own = true;
+    return m;
+  };
+  const plain = finish(null, null);
+  plain.roughness = o.rough;
   const hull = new THREE.MeshBasicMaterial({ color: o.ground, side: THREE.BackSide, toneMapped: false });
+  hull.userData.own = true;
   const halo = hulls ? o.halo : 0;
   /* a rod along the points, its ends cut square, with its hull and round hull ends */
-  const rod = (pts) => {
+  const rod = (pts, radius) => {
     const v = pts.map((p) => new THREE.Vector3(...p));
-    const curve = new THREE.CatmullRomCurve3(v, false, 'centripetal');
-    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, v.length * 2, W / 2, 24, false), metal));
+    const curve = v.length > 2 ? new THREE.CatmullRomCurve3(v, false, 'centripetal') : new THREE.LineCurve3(v[0], v[1]);
+    const segs = Math.max(2, v.length * 2);
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, segs, radius, 28, false), plain));
     for (const [u, sign] of [[0, -1], [1, 1]]) {
-      const cap = new THREE.Mesh(new THREE.CircleGeometry(W / 2, 24), metal);
+      const cap = new THREE.Mesh(new THREE.CircleGeometry(radius, 28), plain);
       const at = curve.getPointAt(u);
       cap.position.copy(at);
       cap.lookAt(at.clone().add(curve.getTangentAt(u).multiplyScalar(sign)));
       group.add(cap);
     }
-    if (!halo) return;
-    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, v.length * 2, W / 2 + halo, 24, false), hull));
+    if (!halo) return curve;
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, segs, radius + halo, 28, false), hull));
     for (const u of [0, 1]) {
-      const end = new THREE.Mesh(new THREE.SphereGeometry(W / 2 + halo, 24, 12), hull);
+      const end = new THREE.Mesh(new THREE.SphereGeometry(radius + halo, 24, 12), hull);
       end.position.copy(curve.getPointAt(u));
       group.add(end);
     }
+    return curve;
   };
-  rod(f.meridian);
-  rod(f.g);
-  group.add(new THREE.Mesh(new THREE.TorusGeometry(f.ringR, W / 2, 32, 360), metal));
+  rod(f.meridian, W / 2);
+  rod(f.g, W / 2);
+  /* the frame, its scale on the face towards the viewer */
+  const frameMat = finish(scale, scaleBump);
+  group.add(new THREE.Mesh(new THREE.TorusGeometry(f.ringR, W / 2, 40, 480), frameMat));
   if (halo) group.add(new THREE.Mesh(new THREE.TorusGeometry(f.ringR, W / 2 + halo, 32, 360), hull));
-  /* the T as a plate its weight deep, bevelled inside its outline */
+  /* the axles and their collars, which come out of the joints as the rings part */
+  for (const [p, q] of f.axles) {
+    const len = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+    if (len < 0.2) continue;
+    rod([p, q], W * 0.2);
+    const grow = Math.min(1, f.nest * 1.4);
+    for (const [end, k] of [[p, 1], [q, -1]]) {
+      const dir = new THREE.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]).normalize().multiplyScalar(k);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(W * 0.36 * grow, W * 0.36 * grow, W * 0.5 * grow, 32), plain);
+      collar.position.set(...end).add(dir.clone().multiplyScalar(W * 0.25 * grow));
+      collar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+      group.add(collar);
+    }
+  }
+  /* the T as a brushed plate its weight deep, bevelled inside its outline */
   const shape = new THREE.Shape(f.t.map((p) => new THREE.Vector2(p[0], p[1])));
-  const bev = 1.4;
+  const bev = 1.6;
   const plate = (grow, mat) => {
-    const g = new THREE.ExtrudeGeometry(shape, { depth: W - 2 * bev, bevelEnabled: true, bevelThickness: bev + grow, bevelSize: bev + grow, bevelOffset: -bev, bevelSegments: 4, curveSegments: 24 });
+    const g = new THREE.ExtrudeGeometry(shape, { depth: W - 2 * bev, bevelEnabled: true, bevelThickness: bev + grow, bevelSize: bev + grow, bevelOffset: -bev, bevelSegments: 5, curveSegments: 24 });
     g.translate(0, 0, -(W - 2 * bev) / 2);
     group.add(new THREE.Mesh(g, mat));
   };
-  plate(0, metal);
+  const tMat = finish(brushed, null);
+  tMat.roughness = o.satin * 2;
+  plate(0, tMat);
   if (halo) plate(halo, hull);
-  const [yaw, pitch] = [(f.yaw * Math.PI) / 180, (f.pitch * Math.PI) / 180];
-  cam.position.set(1500 * Math.sin(yaw) * Math.cos(pitch), 1500 * Math.sin(pitch), 1500 * Math.cos(yaw) * Math.cos(pitch));
-  cam.lookAt(0, 0, 0);
+
+  /* the camera: round the target by yaw and pitch, rolled, seeing h units across at the target; face on and with no field of view it is the flat view */
+  const c = f.cam;
+  const target = new THREE.Vector3(c.tx, c.ty, 0);
+  const dirc = new THREE.Vector3(Math.sin(c.yaw * DEG) * Math.cos(c.pitch * DEG), Math.sin(c.pitch * DEG), Math.cos(c.yaw * DEG) * Math.cos(c.pitch * DEG));
+  let cam;
+  if (c.fov <= 1) {
+    cam = ortho;
+    Object.assign(cam, { left: -c.h / 2, right: c.h / 2, top: c.h / 2, bottom: -c.h / 2, near: 1, far: 6000 });
+    cam.position.copy(target).addScaledVector(dirc, 3000);
+  } else {
+    cam = persp;
+    const dist = c.h / 2 / Math.tan((c.fov * DEG) / 2);
+    Object.assign(cam, { fov: c.fov, near: Math.max(1, dist - 400), far: dist + 400 });
+    cam.position.copy(target).addScaledVector(dirc, dist);
+  }
+  cam.up.set(Math.sin(c.roll * DEG), Math.cos(c.roll * DEG), 0);
+  cam.lookAt(target);
+  cam.updateProjectionMatrix();
   renderer.render(scene, cam);
   const gl = renderer.getContext();
   const buf = new Uint8Array(PX * PX * 4);
@@ -170,7 +349,7 @@ window.draw = (f, o, hulls) => {
 window.ready = true;
 </script></body></html>`;
 
-/** The page's pixels as grays at the GIF's size, top row first, each the mean of its `SS` by `SS` block. */
+/** The page's pixels as grays at the film's size, top row first, each the mean of its `SS` by `SS` block. */
 function grays(b64) {
   const raw = Buffer.from(b64, 'base64');
   const out = new Float32Array(SIZE * SIZE);
@@ -187,8 +366,34 @@ function grays(b64) {
   return out;
 }
 
-mkdirSync(join(ROOT, OUT), { recursive: true });
-const logo = gimbalCoverage(A, angles(V, 0), V.nest, view, SIZE);
+/** Second `t` of the film on `theme`, as grays. */
+async function shoot(page, t, theme) {
+  const f = frame(t);
+  const ground = GROUND[theme];
+  const o = { ...M.themes[theme], theme, ground, halo: M.halo };
+  const g0 = parseInt(ground.slice(1, 3), 16);
+  const solid = grays(await page.evaluate(([fr, op]) => window.draw(fr, op, true), [f, o]));
+  let bare = null;
+  let cov = null;
+  if (f.form > 0) {
+    /* settling into the logo: the metal without hulls, cut to the flat gimbal's frame at the same turns and view, over the solid frame */
+    bare = grays(await page.evaluate(([fr, op]) => window.draw(fr, op, false), [f, o]));
+    cov = gimbalCoverage(A, f.a, V.nest, viewOf(f.cam), SIZE);
+  }
+  /* on paper the light comes in as a soft band that crosses the frame from the top left, uncovering the metal, and leaves the same way;
+     on ink the dark is the light's own. reveal runs 0 (before the band) to 1 + soft (all shown) to 2 + 2 soft (all gone) */
+  const r = theme === 'light' ? f.light.reveal : 1 + M.soft;
+  const px = Buffer.alloc(SIZE * SIZE);
+  for (let k = 0; k < px.length; k++) {
+    let v = solid[k];
+    if (bare) v += (g0 + (bare[k] - g0) * cov[k] - v) * f.form;
+    const d = ((k % SIZE) + Math.floor(k / SIZE)) / (2 * SIZE);
+    const shown = smooth(0, M.soft, r - d) * (1 - smooth(0, M.soft, r - 1 - M.soft - d));
+    px[k] = Math.round(g0 + (v - g0) * shown);
+  }
+  return px;
+}
+
 const browser = await chromium.launch({ executablePath: chromePath(), headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
   const page = await browser.newPage({ viewport: { width: PX, height: PX }, deviceScaleFactor: 1 });
@@ -201,31 +406,30 @@ try {
     console.error(`armillary-metal: the page failed: ${e.message}`);
     process.exitCode = 1;
   });
+  page.on('console', (m) => m.type() === 'error' && console.error(`armillary-metal: ${m.text()}`));
   await page.goto('http://armillary.local/index.html');
   await page.waitForFunction('window.ready === true');
-  const times = lapTimes(V);
-  for (const [theme, ground] of Object.entries(GROUND)) {
-    const o = { ...M.themes[theme], ground, halo: M.halo };
-    const g0 = parseInt(ground.slice(1, 3), 16);
-    const dir = mkdtempSync(join(tmpdir(), 'armillary-metal-'));
-    for (const [i, s] of times.entries()) {
-      const f = frame(s);
-      const solid = grays(await page.evaluate(([fr, op]) => window.draw(fr, op, true), [f, o]));
-      /* settling into the logo: the metal without hulls, cut to the logo's outline, over the solid frame */
-      const bare = f.form > 0 ? grays(await page.evaluate(([fr, op]) => window.draw(fr, op, false), [f, o])) : null;
-      const px = Buffer.alloc(SIZE * SIZE);
-      for (let k = 0; k < px.length; k++) {
-        const formed = bare ? g0 + (bare[k] - g0) * logo[k] : 0;
-        px[k] = Math.round(bare ? solid[k] + (formed - solid[k]) * f.form : solid[k]);
-      }
-      writeFileSync(join(dir, `f${String(i).padStart(3, '0')}.gray`), px);
+  const dir = mkdtempSync(join(tmpdir(), 'armillary-metal-'));
+  if (SHEET) {
+    const times = arg('times').split(',').map(Number);
+    const theme = arg('theme') ?? 'dark';
+    for (const [i, t] of times.entries()) writeFileSync(join(dir, `f${String(i).padStart(3, '0')}.gray`), await shoot(page, t, theme));
+    const cols = Math.min(times.length, 4);
+    const tile = `tile=${cols}x${Math.ceil(times.length / cols)}:padding=4:color=0x444444`;
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'image2', '-c:v', 'rawvideo', '-pixel_format', 'gray', '-video_size', `${SIZE}x${SIZE}`, '-i', join(dir, 'f%03d.gray'), '-vf', tile, '-frames:v', '1', SHEET]);
+    console.log(`armillary-metal: wrote ${SHEET}`);
+  } else {
+    mkdirSync(join(ROOT, OUT), { recursive: true });
+    const n = Math.round(M.seconds * M.fps);
+    for (const theme of Object.keys(GROUND)) {
+      for (let i = 0; i < n; i++) writeFileSync(join(dir, `f${String(i).padStart(3, '0')}.gray`), await shoot(page, i / M.fps, theme));
+      const file = join(ROOT, OUT, `${M.file}-${theme}.mp4`);
+      /* H.264 in 4:2:0 so every browser plays it, gray throughout, the index at the front so it starts at once */
+      execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'image2', '-c:v', 'rawvideo', '-pixel_format', 'gray', '-video_size', `${SIZE}x${SIZE}`, '-framerate', String(M.fps), '-i', join(dir, 'f%03d.gray'), '-c:v', 'libx264', '-preset', 'veryslow', '-crf', String(M.crf), '-tune', 'film', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', file]);
+      console.log(`armillary-metal: wrote ${OUT}/${M.file}-${theme}.mp4, ${n} frames at ${M.fps} fps, ${SIZE} px, ${Math.round(statSync(file).size / 1024)} KB`);
     }
-    const file = join(ROOT, OUT, `${M.file}-${theme}.gif`);
-    const filter = `split[a][b];[a]palettegen=max_colors=${M.colors}:stats_mode=full:reserve_transparent=0[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`;
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'image2', '-c:v', 'rawvideo', '-pixel_format', 'gray', '-video_size', `${SIZE}x${SIZE}`, '-framerate', String(V.lap.fps), '-i', join(dir, 'f%03d.gray'), '-lavfi', filter, '-loop', '0', file]);
-    rmSync(dir, { recursive: true, force: true });
-    console.log(`armillary-metal: wrote ${OUT}/${M.file}-${theme}.gif, ${times.length} frames at ${V.lap.fps} fps, ${SIZE} px, ${Math.round(statSync(file).size / 1024)} KB`);
   }
+  rmSync(dir, { recursive: true, force: true });
 } finally {
   await browser.close();
 }

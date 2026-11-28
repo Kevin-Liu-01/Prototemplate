@@ -83,7 +83,7 @@ const PARTS: readonly Part[] = [
   { id: ARMILLARY_ID, title: ARMILLARY_TITLE, lead: ARMILLARY_LEAD, fact: `${ARMILLARY_FILES.length} GIFs`, count: ARMILLARY_FILES.length },
   { id: RINGS_ID, title: RINGS_TITLE, lead: RINGS_LEAD, fact: `${RINGS_FILES.length} GIFs`, count: RINGS_FILES.length },
   { id: GIMBAL_ID, title: GIMBAL_TITLE, lead: GIMBAL_LEAD, fact: `${GIMBAL_FILES.length} GIFs`, count: GIMBAL_FILES.length },
-  { id: METAL_ID, title: METAL_TITLE, lead: METAL_LEAD, fact: `${METAL_FILES.length} GIFs`, count: METAL_FILES.length },
+  { id: METAL_ID, title: METAL_TITLE, lead: METAL_LEAD, fact: `${METAL_FILES.length} films`, count: METAL_FILES.length },
   { id: SPHERE_ID, title: SPHERE_TITLE, lead: SPHERE_LEAD, fact: `${SPHERE_FILES.length} GIFs`, count: SPHERE_FILES.length },
   { id: STILL_ID, title: STILL_TITLE, lead: STILL_LEAD, fact: `${STILL_FILES.length} GIFs`, count: STILL_FILES.length },
   { id: GLOBE_ID, title: GLOBE_TITLE, lead: GLOBE_LEAD, fact: `${GLOBE_FILES.length} GIFs`, count: GLOBE_FILES.length },
@@ -196,6 +196,25 @@ function InkGifs({ files, alt }: { files: readonly GifFile[]; alt: string }) {
   );
 }
 
+/** A version as a film: each ground's video, playing muted on a loop, then its downloads. */
+function InkFilms({ files, label }: { files: readonly GifFile[]; label: string }) {
+  return (
+    <div className='ax-body'>
+      <div className='ax-gifs is-wide'>
+        {files.map((f) => (
+          <figure key={f.file} className='ax-fig'>
+            <video className='ax-gif' src={`${FILES}/${f.file}`} width={720} height={720} aria-label={`${label}, ${f.ground.toLowerCase()}`} autoPlay muted loop playsInline preload='metadata' />
+            <figcaption>
+              <h3>{f.ground}</h3>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <Downloads files={files} />
+    </div>
+  );
+}
+
 function AsciiBook({ sheetRef, jumpRef, activeOut, updated, headerFiles, asciiArmillaryFiles, armillaryFiles, ringsFiles, gimbalFiles, sphereFiles, stillFiles, globeFiles, partedFiles, metalFiles, text, grid, laps }: BookProps) {
   const { active, ready, select } = usePtShell();
   activeOut.current = active;
@@ -248,7 +267,7 @@ function AsciiBook({ sheetRef, jumpRef, activeOut, updated, headerFiles, asciiAr
     if (id === SPHERE_ID) return <InkGifs files={sphereFiles} alt='The logo as a gimbal, its rings turning on one sphere round the still T' />;
     if (id === STILL_ID) return <InkGifs files={stillFiles} alt='The logo as a gimbal, its rings turning behind the T held as the logo draws it' />;
     if (id === GLOBE_ID) return <InkGifs files={globeFiles} alt='The logo as a globe of three rings on the T, the rings turning round the still T' />;
-    if (id === METAL_ID) return <InkGifs files={metalFiles} alt='The logo as a gimbal in metal, its rods parting and turning in depth and settling back into the logo' />;
+    if (id === METAL_ID) return <InkFilms files={metalFiles} label='The logo as a gimbal in metal, lit out of the dark, its rings turning in depth and settling back into the logo' />;
     if (id === PARTED_ID) return <InkGifs files={partedFiles} alt='The logo as a globe whose rings part and turn one inside another round the T' />;
     return (
       <div className='ax-body'>

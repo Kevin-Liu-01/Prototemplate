@@ -2,8 +2,9 @@
  * The words and the files of /marks/ascii: the dot-matrix header first,
  * then the armillary in dots, then the armillary in ink, then its other
  * versions, the ring turn and the gimbals, then how they are built. Every file is written by a script
- * (scripts/build/ascii-header.mjs, scripts/build/ascii-armillary.mjs and
- * scripts/build/armillary-gif.mjs) into public/marks/ascii.
+ * (scripts/build/ascii-header.mjs, scripts/build/ascii-armillary.mjs,
+ * scripts/build/armillary-gif.mjs and scripts/build/armillary-metal.mjs)
+ * into public/marks/ascii.
  */
 
 /** The public folder of the page's files. */
@@ -13,7 +14,7 @@ export const FILES = '/marks/ascii';
 export type AsciiFile = { file: string; label: string; bytes: number };
 
 export const LEAD =
-  'The General Translation header as a terminal draws it, the globe and the name on one grid of round dots, then the logo as an armillary sphere whose pieces each turn on their own axis, in dots and in ink, and in seven more versions, each as a GIF in both themes with its files.';
+  'The General Translation header as a terminal draws it, the globe and the name on one grid of round dots, then the logo as an armillary sphere whose pieces each turn on their own axis, in dots and in ink, and in seven more versions, each in both themes with its files: six as GIFs and the last as a film.';
 
 export const HEADER_ID = 'header';
 export const HEADER_TITLE = 'The header';
@@ -90,12 +91,12 @@ export const GIMBAL_FILES: readonly (Omit<AsciiFile, 'bytes'> & { ground: string
 export const METAL_ID = 'gimbal-metal';
 export const METAL_TITLE = 'The gimbal in metal';
 export const METAL_LEAD =
-  'The gimbal built as a solid: the meridian and the G as round metal rods, the frame as a ring of the same rod and the T as a bevelled plate. As the rings part the view swings round to show them in depth, and it swings back to face them as they close. Wherever one piece passes in front of another it leaves the logo’s gap round itself, and once the rings stand still the logo’s own gaps and ends settle into the metal. The lap starts and ends on the logo.';
+  'The gimbal built as a solid and filmed: the meridian and the G as chrome rods, the frame engraved with a degree scale, the T as a brushed plate, and the axles and collars that hang each ring on the one outside it while they stand parted. A rim light finds the rods in the dark, the room’s light comes up, and the camera moves in close and low round the turning rings. It comes face on as the rings close, and the logo’s gaps and ends form in the metal as it settles. A light passes over the logo and the room goes dark again.';
 
-/** The metal gimbal's GIFs, on ink and on paper. */
+/** The metal gimbal's films, on ink and on paper. */
 export const METAL_FILES: readonly (Omit<AsciiFile, 'bytes'> & { ground: string })[] = [
-  { file: 'gt-armillary-gimbal-metal-dark.gif', label: 'GIF on ink', ground: 'On ink' },
-  { file: 'gt-armillary-gimbal-metal-light.gif', label: 'GIF on paper', ground: 'On paper' },
+  { file: 'gt-armillary-gimbal-metal-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
+  { file: 'gt-armillary-gimbal-metal-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
 ];
 
 export const SPHERE_ID = 'gimbal-sphere';
@@ -161,7 +162,7 @@ export const BUILD_PARTS: readonly { term: string; body: string }[] = [
   },
   {
     term: 'pnpm build:armillary-metal',
-    body: 'Builds the gimbal’s pieces as solids at the places the same lap gives them, has three.js draw each frame in Chrome as metal seen through a camera that swings with the rings, settles the frames at rest into the logo’s outline, and encodes both laps with ffmpeg in 24 grays and no dithering. It needs no server.',
+    body: 'Builds the gimbal’s pieces as detailed solids at the places the gimbal’s lap gives them, has three.js draw each frame in Chrome along a camera path and a lighting cue kept in armillary.json, settles the closing frames into the flat gimbal’s own, and encodes both films with ffmpeg as H.264. It needs no server.',
   },
 ];
 
