@@ -399,7 +399,7 @@
 /* the sheet's measures: a margin, four cells between the margins, a magazine's width in its cell, and the edge the
    whole page keeps to, which is the first magazine's left side and the last one's right (whole pixels, so the
    drawings in the controls stay sharp); the globe in its dial at the foot, and the nameplate's size from the dial: the
-   imprint is 0.8 of a cap wide and Katagami Serif's capitals 0.6982 of its size, so the imprint's right side falls on
+   imprint is 0.8 of a cap wide and Katagami Serif's capitals 0.7275 of its size, so the imprint's right side falls on
    the globe's centre line, one guide for both */
 .gtp-landing[data-edition='magazine'] {
   --guide: color-mix(in srgb, var(--gtp-ink) 8%, transparent);
@@ -416,7 +416,7 @@
   --dial-pad: 11px;
   /* the dial's foot above the page's */
   --dial-foot: 30px;
-  --nameplate: calc((var(--globe) / 2 + var(--dial-pad)) * 1.25 / 0.6982);
+  --nameplate: calc((var(--globe) / 2 + var(--dial-pad)) * 1.25 / 0.7275);
   --top: 54px;
   /* a magazine's width, which the row and the guides both read (a narrow screen's row scrolls) */
   --mag-w: min(300px, 36vh);
@@ -424,7 +424,7 @@
 /* the guides print faintly in the hall's own ink, all one weight, each measured from an edge the page has and running
    the sheet's full width or height behind everything on it */
 /* the row's middle, where the magazines stand centred (a narrow screen's stand at 46%, as the narrow hall sets them) */
-.gtp-guides { position: absolute; inset: 0; z-index: 1; pointer-events: none; --mid: 52%; --cap: calc(var(--nameplate) * 0.6982); --mag-h: round(calc(var(--mag-w) * 1.316), 1px); --foot: round(calc(var(--mid) + var(--mag-h) / 2), 1px); --dial: calc(var(--globe) + 2 * var(--dial-pad)); }
+.gtp-guides { position: absolute; inset: 0; z-index: 1; pointer-events: none; --mid: 52%; --cap: calc(var(--nameplate) * 0.7275); --mag-h: round(calc(var(--mag-w) * 1.316), 1px); --foot: round(calc(var(--mid) + var(--mag-h) / 2), 1px); --dial: calc(var(--globe) + 2 * var(--dial-pad)); }
 /* each guide a hairline placed by the page's own measures (ui/HallGuides.tsx), on the pixel just outside the edge it
    frames (before a leading edge, after a trailing one), so the sheet is drawn with the page and never moves */
 .gtp-g-x, .gtp-g-y { position: absolute; display: block; background: var(--guide); }
@@ -566,7 +566,7 @@
   .gtp-landing[data-edition='magazine'] .gtp-instrument { gap: 12px; }
   /* the row's magazines stand centred one at a time, each as wide as the sheet less a cap's square at either side, so
      the one in view stands on the guides at both sides */
-  .gtp-landing[data-edition='magazine'] { --mag-w: round(down, min(300px, 40vh, calc(100vw - 2 * (var(--edge) + var(--nameplate) * 0.6982) - 2px)), 1px); }
+  .gtp-landing[data-edition='magazine'] { --mag-w: round(down, min(300px, 40vh, calc(100vw - 2 * (var(--edge) + var(--nameplate) * 0.7275) - 2px)), 1px); }
   .gtp-landing[data-edition='magazine'] .gtp-shelf-track { --pad: round(down, calc((100vw - var(--mag-w)) / 2), 1px); }
   /* no room round the dial: open, the codes stand in a line out to its right along its centre, each a finger wide */
   .gtp-ring-code { --step: min(30px, calc((100vw - 2 * var(--edge) - 2 * var(--rim) - 15px) / 8)); --at: 0; padding: 8px 4px; transform: translateX(calc(var(--r) + var(--at) * var(--step))) translate(-50%, -50%); }

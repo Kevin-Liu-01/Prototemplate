@@ -61,8 +61,8 @@
 @property --gtm-side { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --gtm-gap { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --gtm-cap-top { syntax: '<length>'; inherits: true; initial-value: 0px; }
-/* Katagami Text: ascent 0.969, descent 0.241, capitals 0.698; the book's Atlas Text: 0.735, 0.265 and 0.715 */
-.gtp-reader { --gtm-face-mid: 0.364; --gtm-face-cap: 0.698; }
+/* Katagami Text: ascent 0.969, descent 0.241, capitals 0.728; the book's Atlas Text: 0.735, 0.265 and 0.715 */
+.gtp-reader { --gtm-face-mid: 0.364; --gtm-face-cap: 0.728; }
 .gtp-reader[data-look='book'] { --gtm-face-mid: 0.235; --gtm-face-cap: 0.715; }
 .gtp-reader[data-edition='magazine']:is([data-story='translating-euclid'], [data-story='designing-docs-for-humans'], [data-story='rewriting-our-docs'], [data-story='fuma-nama']) .gtm-lead {
   --gtm-side: calc(2lh + var(--gtm-face-cap) * 1em);
@@ -74,21 +74,21 @@
 
 /* Translating Euclid: a vermilion seal stamped with the N cut out of it, as a Chinese seal prints a character in paper
    on red (--gtm-seal, drawn with the N centred); the letter itself stays in the text, unseen, for copying and for
-   screen readers. Katagami Serif's N is 0.738em wide, so the padding either side of it makes the box square. */
+   screen readers. Katagami Serif's N is 0.717em wide, so the padding either side of it makes the box square. */
 .gtp-reader[data-edition='magazine'][data-story='translating-euclid'] .gtm-lead::first-letter {
-  float: left; margin: var(--gtm-cap-top) var(--gtm-gap) 0 0; padding: 0 calc((var(--gtm-side) - 0.738em) / 2); -webkit-initial-letter: normal; initial-letter: normal;
+  float: left; margin: var(--gtm-cap-top) var(--gtm-gap) 0 0; padding: 0 calc((var(--gtm-side) - 0.717em) / 2); -webkit-initial-letter: normal; initial-letter: normal;
   font-family: 'Katagami Serif', Georgia, serif; font-size: 3.07em; line-height: var(--gtm-side); font-weight: 500; font-style: normal; letter-spacing: 0;
   color: transparent; background: var(--gtm-seal) center / 100% 100% no-repeat;
 }
 
-/* Designing docs: a cobalt tile, its letter cut out in the docs' own sans. Katagami Text Bold's D is 0.675em wide with
-   its ink 0.01em right of the middle, and its capitals sit 0.015em under the middle of the line, so the padding
-   moves it that much left and up. */
+/* Designing docs: a cobalt tile, its letter cut out in the docs' own sans. Katagami Text Bold's D is 0.703em wide with
+   its ink 0.01em right of the middle, and its capitals stand on the middle of the line, so the padding moves it that
+   much left. */
 .gtp-reader[data-edition='magazine'][data-story='designing-docs-for-humans'] .gtm-lead::first-letter {
   float: left; margin: var(--gtm-cap-top) var(--gtm-gap) 0 0;
-  padding: 0 calc((var(--gtm-side) - 0.675em) / 2 + 0.01em) 0.03em calc((var(--gtm-side) - 0.675em) / 2 - 0.01em);
+  padding: 0 calc((var(--gtm-side) - 0.703em) / 2 + 0.01em) 0 calc((var(--gtm-side) - 0.703em) / 2 - 0.01em);
   -webkit-initial-letter: normal; initial-letter: normal;
-  font-family: var(--gtp-sans); font-size: 3.41em; line-height: calc(var(--gtm-side) - 0.03em); font-weight: 700; font-style: normal; font-variation-settings: normal; letter-spacing: 0;
+  font-family: var(--gtp-sans); font-size: 3.41em; line-height: var(--gtm-side); font-weight: 700; font-style: normal; font-variation-settings: normal; letter-spacing: 0;
   background: var(--gtm-accent); color: var(--gtp-paper); border-radius: 6px;
 }
 
@@ -100,12 +100,12 @@
   color: var(--gtm-accent); border: 2px solid var(--gtm-accent); border-radius: 50%;
 }
 
-/* Fuma Nama: a heavy orange sans letter on its own, as his Fumadocs marks set a heading. Its capitals (0.698em in
-   Katagami Text ExtraBold) are the side, and a line height of 0.668em (the descent less the ascent, and two cap
+/* Fuma Nama: a heavy orange sans letter on its own, as his Fumadocs marks set a heading. Its capitals (0.728em in
+   Katagami Text ExtraBold) are the side, and a line height of 0.728em (the descent less the ascent, and two cap
    heights) puts them at the top of its box. */
 .gtp-reader[data-edition='magazine'][data-story='fuma-nama'] .gtm-lead::first-letter {
   float: left; margin: var(--gtm-cap-top) var(--gtm-gap) 0 0; -webkit-initial-letter: normal; initial-letter: normal;
-  font-family: var(--gtp-sans); font-size: calc(var(--gtm-side) / 0.698); line-height: 0.668em; font-weight: 800; font-style: normal; font-variation-settings: normal; letter-spacing: 0;
+  font-family: var(--gtp-sans); font-size: calc(var(--gtm-side) / 0.728); line-height: 0.728em; font-weight: 800; font-style: normal; font-variation-settings: normal; letter-spacing: 0;
 }
 
 /* ---------- the headline's own touches ---------- */

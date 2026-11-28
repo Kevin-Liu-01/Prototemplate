@@ -15,7 +15,7 @@ export const UPDATED: Readonly<Record<string, PageUpdated>> = {
   '/deck': { day: '2026-11-19', at: '2026-11-19T19:46:13-08:00', commit: '1b7bfb7', src: '6b517bc6' },
   '/present': { day: '2026-11-19', at: '2026-11-19T19:46:14-08:00', commit: '22e02fd', src: '1849c182' },
   '/compare': { day: '2026-11-10', at: '2026-11-10T03:41:06-08:00', commit: '79cc7e3', src: '1489450f' },
-  '/atlas': { day: '2026-11-19', at: '2026-11-19T19:11:44-08:00', commit: '73c4e15', src: '7d295619' },
+  '/atlas': { day: '2026-11-28', at: '2026-11-28', commit: null, src: '7d295619' },
   '/atlas/notes': { day: '2026-11-26', at: '2026-11-26T00:16:55-05:00', commit: 'e4eccad', src: '5479c97a' },
   '/docs/get-started': { day: '2026-11-20', at: '2026-11-20T12:06:34-08:00', commit: 'b03f2bd', src: '1a2d9fc4' },
   '/docs/handbook/architecture': { day: '2026-11-20', at: '2026-11-20T12:06:34-08:00', commit: 'b03f2bd', src: '0103d128' },
