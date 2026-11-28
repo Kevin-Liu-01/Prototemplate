@@ -616,8 +616,8 @@
           ],
           "turns": 12,
           "drift": 0.25,
-          "pitch": 10,
-          "size": 16,
+          "pitch": 11,
+          "size": 23,
           "print": [
             8.35,
             9.2
