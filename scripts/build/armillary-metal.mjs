@@ -18,9 +18,9 @@
  * opens in the dark with a rim light on the rods, the room's light comes up
  * and its reflections travel along the metal, and the camera moves in close
  * and low, round the parted rings and back out. The rings close and the
- * camera comes face on, and then the meridian and the G, which turn at one
- * even speed throughout, brake evenly over their last half second and come
- * to rest on the logo. Over that last turn each frame settles into the flat
+ * camera comes face on, while the meridian and the G, which turn at one
+ * even speed throughout, slow smoothly over their last second and a half
+ * and come to rest on the logo. Over that last turn each frame settles into the flat
  * gimbal's own frame at the same turns (gimbalCoverage): the logo's gaps and
  * ends form in the metal while it is still turning, and at rest it is the
  * logo. A light passes across it and the room goes dark again, so
@@ -111,6 +111,21 @@ const lap = track(M.lap);
 const camera = track(M.camera);
 const light = track(M.light);
 
+/**
+ * One ring's turn in degrees at second `t`: `deg` in all, at one speed from
+ * `from`, then over the last brake seconds before `to` at that speed times
+ * 1 - smoothstep, whose integral is u - u^3 + u^4 / 2, so it ends at rest
+ * with no speed and no slowing left. 0 from `to` on, the logo.
+ */
+function turnAt(deg, from, to, t) {
+  const b = M.brake;
+  const speed = deg / (to - from - b / 2);
+  if (t >= to) return 0;
+  if (t <= to - b) return speed * Math.max(0, t - from);
+  const u = (t - (to - b)) / b;
+  return speed * (to - b - from) + speed * b * (u - u ** 3 + u ** 4 / 2);
+}
+
 /** The view a face-on camera sees, in the logo's 256 unit square (y down). */
 const viewOf = (c) => [CX + c.tx - c.h / 2, CY - c.ty - c.h / 2, c.h, c.h];
 
@@ -118,13 +133,10 @@ const viewOf = (c) => [CX + c.tx - c.h / 2, CY - c.ty - c.h / 2, c.h, c.h];
 function frame(t) {
   const [s] = lap(t);
   /* the rings part and close on the gimbal's lap; the meridian and the G each turn once, at one even speed from before the film
-     opens, and brake evenly over the last `brake` seconds, as a wheel stops, coming to rest exactly on the logo */
+     opens, then slow over the last `brake` seconds with their speed falling on a smoothstep, so the speed and the slowing both
+     change without a step, coming to rest exactly on the logo */
   const a = { ...angles(V, s) };
-  for (const [k, [from, to]] of Object.entries(M.turns)) {
-    const deg = V.turns[k].turn;
-    const speed = deg / (to - M.brake - from + M.brake / 2);
-    a[k] = t >= to ? 0 : t <= to - M.brake ? speed * Math.max(0, t - from) : deg - (speed / (2 * M.brake)) * (to - t) ** 2;
-  }
+  for (const [k, [from, to]] of Object.entries(M.turns)) a[k] = turnAt(V.turns[k].turn, from, to, t);
   const P = pieces(A, 'gimbal', a, V.nest);
   const map = (p) => [p.x - CX, -(p.y - CY), p.z];
   const [yaw, pitch, roll, h, tx, ty, fov] = camera(t);
