@@ -17,13 +17,13 @@
  * nothing as the rings close. three.js draws each frame in Chrome. The film
  * opens in the dark with a rim light on the rods, the room's light comes up
  * and its reflections travel along the metal, and the camera moves in close
- * and low, round the parted rings and back out. The meridian and the G
- * turn at one even speed throughout and lock into the logo without slowing,
- * as the rings finish closing. The camera comes face on
- * as the rings begin to close, and from there each frame settles into the
- * flat gimbal's own frame at the same turns (gimbalCoverage): the logo's
- * gaps and ends form in the metal while it is still closing, and at rest it
- * is the logo. A light passes across it and the room goes dark again, so
+ * and low, round the parted rings and back out. The rings close and the
+ * camera comes face on, and then the meridian and the G, which turn at one
+ * even speed throughout, brake evenly over their last half second and come
+ * to rest on the logo. Over that last turn each frame settles into the flat
+ * gimbal's own frame at the same turns (gimbalCoverage): the logo's gaps and
+ * ends form in the metal while it is still turning, and at rest it is the
+ * logo. A light passes across it and the room goes dark again, so
  * the film loops. Each solid carries a hull a little wider than itself in
  * the ground's color, drawn from behind, so wherever it passes in front of
  * another it leaves a gap round itself, by depth. The numbers are under
@@ -117,10 +117,14 @@ const viewOf = (c) => [CX + c.tx - c.h / 2, CY - c.ty - c.h / 2, c.h, c.h];
 /** Second `t` of the film: the gimbal's turns, its pieces in three.js's axes (y up, z towards the viewer), the camera and the light. */
 function frame(t) {
   const [s] = lap(t);
-  /* the rings part and close on the gimbal's lap; the meridian and the G each turn at one even speed from before the film opens
-     until they lock into the logo, never slowing */
+  /* the rings part and close on the gimbal's lap; the meridian and the G each turn once, at one even speed from before the film
+     opens, and brake evenly over the last `brake` seconds, as a wheel stops, coming to rest exactly on the logo */
   const a = { ...angles(V, s) };
-  for (const [k, [from, to]] of Object.entries(M.turns)) a[k] = t >= to ? 0 : V.turns[k].turn * Math.max(0, (t - from) / (to - from));
+  for (const [k, [from, to]] of Object.entries(M.turns)) {
+    const deg = V.turns[k].turn;
+    const speed = deg / (to - M.brake - from + M.brake / 2);
+    a[k] = t >= to ? 0 : t <= to - M.brake ? speed * Math.max(0, t - from) : deg - (speed / (2 * M.brake)) * (to - t) ** 2;
+  }
   const P = pieces(A, 'gimbal', a, V.nest);
   const map = (p) => [p.x - CX, -(p.y - CY), p.z];
   const [yaw, pitch, roll, h, tx, ty, fov] = camera(t);
@@ -149,8 +153,10 @@ function frame(t) {
     ringR,
     cam: { yaw, pitch, roll, h, tx, ty, fov },
     light: { env, rim, turn, reveal },
-    /* how far the frame has settled into the flat gimbal's own: only once the camera faces it, over the rings' close */
-    form: face ? smooth(M.form[0], M.form[1], s) : 0,
+    /* how far the frame has settled into the flat gimbal's own: only once the camera faces it, over the last of the turn */
+    form: face ? smooth(M.form[0], M.form[1], t) : 0,
+    /* the G drawn over the T, grown over the same seconds */
+    over: face ? smooth(M.form[0], M.form[1], t) : 0,
   };
 }
 
@@ -161,7 +167,7 @@ const HTML = `<!doctype html><html><head><style>html,body{margin:0}canvas{displa
 <script type="module">
 import * as THREE from 'three';
 const PX = ${PX}, W = ${W};
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, stencil: true });
 renderer.setSize(PX, PX);
 renderer.setPixelRatio(1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -235,6 +241,7 @@ const persp = new THREE.PerspectiveCamera(30, 1, 1, 100000);
 const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 100000);
 const rim = new THREE.DirectionalLight(0xffffff, 0);
 rim.position.set(-160, 230, -260);
+rim.layers.enable(1);
 scene.add(rim);
 scene.add(rim.target);
 const lit = new THREE.Group();
@@ -315,15 +322,50 @@ window.draw = (f, o, hulls) => {
   /* the T as a brushed plate its weight deep, bevelled inside its outline */
   const shape = new THREE.Shape(f.t.map((p) => new THREE.Vector2(p[0], p[1])));
   const bev = 1.6;
+  /* the T and its hull are drawn after the rest and mark the stencil where they show, for the G drawn over them below */
   const plate = (grow, mat) => {
     const g = new THREE.ExtrudeGeometry(shape, { depth: W - 2 * bev, bevelEnabled: true, bevelThickness: bev + grow, bevelSize: bev + grow, bevelOffset: -bev, bevelSegments: 5, curveSegments: 24 });
     g.translate(0, 0, -(W - 2 * bev) / 2);
-    group.add(new THREE.Mesh(g, mat));
+    Object.assign(mat, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
+    const mesh = new THREE.Mesh(g, mat);
+    mesh.renderOrder = 1;
+    group.add(mesh);
   };
   const tMat = finish(brushed, null);
   tMat.roughness = o.satin * 2;
   plate(0, tMat);
-  if (halo) plate(halo, hull);
+  if (halo) {
+    const tHull = hull.clone();
+    tHull.userData.own = true;
+    plate(halo, tHull);
+  }
+  /* the logo draws the G's lower arc across the stem, though the arc lies on the far side of the sphere. Over the last of the turn the G is drawn
+     again over the T alone, from a hairline to its weight, with its gap opening in the stem as it grows, so the crossing forms as the logo's other
+     gaps do */
+  if (f.over > 0.01) {
+    const onT = (mat) => {
+      const m = mat.clone();
+      Object.assign(m, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.KeepStencilOp });
+      m.userData.own = true;
+      return m;
+    };
+    const add = (geo, mat) => {
+      const mesh = new THREE.Mesh(geo, onT(mat));
+      mesh.layers.set(1);
+      group.add(mesh);
+    };
+    /* only the stretches of the G on the far side of the sphere, so its end at the bar's node stays as it is */
+    const runs = [[]];
+    for (const p of f.g) {
+      if (p[2] < -2 * W) runs.at(-1).push(new THREE.Vector3(...p));
+      else if (runs.at(-1).length) runs.push([]);
+    }
+    for (const run of runs.filter((r) => r.length > 2)) {
+      const curve = new THREE.CatmullRomCurve3(run, false, 'centripetal');
+      add(new THREE.TubeGeometry(curve, run.length * 2, (W / 2) * f.over, 28, false), plain);
+      if (halo) add(new THREE.TubeGeometry(curve, run.length * 2, (W / 2 + halo) * f.over, 28, false), hull);
+    }
+  }
 
   /* the camera: round the target by yaw and pitch, rolled, seeing h units across at the target; face on and with no field of view it is the flat view */
   const c = f.cam;
@@ -343,7 +385,19 @@ window.draw = (f, o, hulls) => {
   cam.up.set(Math.sin(c.roll * DEG), Math.cos(c.roll * DEG), 0);
   cam.lookAt(target);
   cam.updateProjectionMatrix();
+  cam.layers.set(0);
   renderer.render(scene, cam);
+  if (f.over > 0.01) {
+    const ground = scene.background;
+    renderer.autoClear = false;
+    renderer.clearDepth();
+    scene.background = null;
+    cam.layers.set(1);
+    renderer.render(scene, cam);
+    scene.background = ground;
+    renderer.autoClear = true;
+    cam.layers.set(0);
+  }
   const gl = renderer.getContext();
   const buf = new Uint8Array(PX * PX * 4);
   gl.readPixels(0, 0, PX, PX, gl.RGBA, gl.UNSIGNED_BYTE, buf);
