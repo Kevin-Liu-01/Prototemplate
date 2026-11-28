@@ -22,6 +22,9 @@
  *   gt-armillary-gimbal-globe-{dark,light}.gif
  *                                          globe: three rings turn round the
  *                                          still T, each crossing by depth
+ *   gt-armillary-gimbal-globe-parted-{dark,light}.gif
+ *                                          parted: the globe with the gimbal's
+ *                                          sizes, its rings parted as they turn
  *
  * Each piece turns once in its own window, and every lap starts and ends on
  * the still logo, so each GIF loops with no seam.

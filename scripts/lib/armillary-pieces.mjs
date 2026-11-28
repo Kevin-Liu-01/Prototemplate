@@ -185,7 +185,7 @@ export function pieces(A, motion, a, nest = { ring: 0, g: 0, meridian: 0, t: 0 }
     if (nx * (p.x - m.cx) + ny * (p.y - m.cy) < 0) [nx, ny] = [-nx, -ny];
     return { x: p.x + (nx * A.gaps.c) / 2, y: p.y + (ny * A.gaps.c) / 2, z: p.z };
   });
-  return { meridian, outer, g, tLines, t: tOutline(T).map(turn), ring };
+  return { meridian, outer, g, tLines, t: tOutline(T).map(turn), tSpec: T, ring };
 }
 
 const f = (v) => Math.round(v * 1000) / 1000;
@@ -306,7 +306,9 @@ function gimbalScene(A, a, nest, view, cuts = null) {
      logo's order. Rings kept on one sphere meet where they cross, at one depth, so there the logo's order holds through
      the lap, the meridian over the G where it faces the viewer and under it where it faces away, turning over smoothly
      as it passes edge on; depth then only settles the T, which lies in the sphere's middle plane. */
-  const parted = Boolean(nest.ring || nest.g || nest.meridian);
+  /* The globe keeps the logo's order between its rings even parted: a ring outside another stands in front of it where it
+     faces the viewer and behind it where it faces away, which is the logo's order for the meridian over the G */
+  const parted = !nest.globe && Boolean(nest.ring || nest.g || nest.meridian);
   /* with nest.over the T stands over every ring once they move, so it stays whole and still while they pass behind it */
   const front = nest.over ? 2 * K + SPHERE.ring : 0;
   const keyOf = (line, z) => {
@@ -428,7 +430,7 @@ function gimbalScene(A, a, nest, view, cuts = null) {
     }
     if (x > tx0 - reach && x < tx1 + reach && y > ty0 - reach && y < ty1 + reach) {
       const e = tSigned(x, y);
-      const bar = y <= tBarFoot || x < A.t.stemLeft - A.t.fillet || x > A.t.stemRight + A.t.fillet;
+      const bar = y <= tBarFoot || x < P.tSpec.stemLeft - P.tSpec.fillet || x > P.tSpec.stemRight + P.tSpec.fillet;
       if (e <= reach) out.push({ line: T, e, z: 0, key: keyOf(T, 0), outer: false, dx: bar ? 1 : 0, dy: bar ? 0 : 1, run: bar ? BAR : STEM, s: bar ? x : y });
     }
     return out;
@@ -439,7 +441,7 @@ function gimbalScene(A, a, nest, view, cuts = null) {
     const d = Math.abs(deg) % 360;
     return smooth(0, 20, Math.min(d, 360 - d));
   };
-  const away = nest.t ? 1 : fromRest(a.meridian);
+  const away = nest.t && !nest.globe ? 1 : fromRest(a.meridian);
   /* in the globe, how far each ring has turned from rest, 0 to 1: the G rides on the meridian, so it moves with either */
   const moved = { [MER]: away, [G]: Math.max(away, fromRest(a.g)) };
   /* how nearly a ring faces the viewer, 0 to 1: the cosine of its plane's tilt from the screen, eased over the last turns
@@ -464,7 +466,9 @@ function gimbalScene(A, a, nest, view, cuts = null) {
     return gapM * strength;
   };
   const globeGap = (o, c) => {
-    if (o.line === RING) return c.line === T ? -Infinity : gapT * face[c.line] || -Infinity;
+    /* the outer ring takes a ring that faces the viewer under itself only while it stands at the logo's size; parted
+       out, it leaves the rings inside a gap's width clear of it */
+    if (o.line === RING) return c.line === T ? -Infinity : gapT * face[c.line] * (nest.ring ? 1 - a.nest : 1) || -Infinity;
     /* the globe: a ring passes over the T where it stands in front of the T's plane and under it where it stands behind,
        as the logo draws it at rest; each cuts the T or is cut only as it stands clear of the T's
        plane, so the bar and the stem run into the rings where they meet; the rings cross each other in the logo's order;
@@ -493,6 +497,8 @@ function gimbalScene(A, a, nest, view, cuts = null) {
   const piece = 2 * W;
   const lean = 40 * DEG;
   const reachOut = half * Math.tan(lean) + 1;
+  /* whether the T is drawn in from its ends, clear of the rings */
+  const drawnIn = Boolean((nest.t ?? 0) * a.nest);
   const kept = nest.globe ? keptRuns() : null;
   function keptRuns() {
     const lines = { [MER]: [], [G]: [], [BAR]: [], [STEM]: [] };
@@ -519,7 +525,7 @@ function gimbalScene(A, a, nest, view, cuts = null) {
         sample(sg.line, sg.line, sg.s0 + u * sg.len, x, y, sg.p.z + u * (sg.q.z - sg.p.z), ex / l, ey / l, gone);
       }
     }
-    const { top, bottomLeft, bottomRight, left, stemLeft, stemRight, end } = A.t;
+    const { top, bottomLeft, bottomRight, left, stemLeft, stemRight, end } = P.tSpec;
     const barY = (top + (bottomLeft + bottomRight) / 2) / 2;
     for (let x = left; x <= end; x += step) sample(BAR, T, x, x, barY, 0, 1, 0, false);
     for (let y = tBarFoot; y <= end; y += step) sample(STEM, T, y, (stemLeft + stemRight) / 2, y, 0, 0, 1, false);
@@ -558,9 +564,11 @@ function gimbalScene(A, a, nest, view, cuts = null) {
         const cuts = [];
         if (b && !b.gone && b.by && f.s - b.s <= 2 * step) cuts.push(cut(f, b, f.s));
         if (q && !q.gone && q.by && q.s - p.s <= 2 * step) cuts.push(cut(p, q, p.s));
-        /* a short stretch of a ring that a gap cuts goes; a stretch of the T runs on into the rest of the T, so it goes
-           only when it floats free, cut at both ends, and otherwise shrinks away as the gap closes on it */
-        if (p.s - f.s >= piece || cuts.length < (run === BAR || run === STEM ? 2 : 1)) out[run].push({ a: f.s, b: p.s, cuts });
+        /* a short stretch a gap cuts goes, unless it runs on into something: the stem's top into the bar, and while the
+           T keeps its full size its ends into the rings they meet in the logo; such a stretch shrinks away as the gap
+           closes on it */
+        const joined = run === STEM ? f.s - step <= tBarFoot || !drawnIn : run === BAR && !drawnIn;
+        if (p.s - f.s >= piece || cuts.length === 0 || (joined && cuts.length < 2)) out[run].push({ a: f.s, b: p.s, cuts });
         from = null;
       });
     }

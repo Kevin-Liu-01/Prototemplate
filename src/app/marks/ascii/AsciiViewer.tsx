@@ -44,6 +44,10 @@ import {
   HEADER_TITLE,
   kb,
   LEAD,
+  PARTED_FILES,
+  PARTED_ID,
+  PARTED_LEAD,
+  PARTED_TITLE,
   RINGS_FILES,
   RINGS_ID,
   RINGS_LEAD,
@@ -78,6 +82,7 @@ const PARTS: readonly Part[] = [
   { id: SPHERE_ID, title: SPHERE_TITLE, lead: SPHERE_LEAD, fact: `${SPHERE_FILES.length} GIFs`, count: SPHERE_FILES.length },
   { id: STILL_ID, title: STILL_TITLE, lead: STILL_LEAD, fact: `${STILL_FILES.length} GIFs`, count: STILL_FILES.length },
   { id: GLOBE_ID, title: GLOBE_TITLE, lead: GLOBE_LEAD, fact: `${GLOBE_FILES.length} GIFs`, count: GLOBE_FILES.length },
+  { id: PARTED_ID, title: PARTED_TITLE, lead: PARTED_LEAD, fact: `${PARTED_FILES.length} GIFs`, count: PARTED_FILES.length },
   { id: BUILD_ID, title: BUILD_TITLE, lead: BUILD_LEAD, fact: `${BUILD_PARTS.length} scripts`, count: BUILD_PARTS.length },
 ];
 
@@ -150,6 +155,7 @@ type Files = {
   sphereFiles: readonly GifFile[];
   stillFiles: readonly GifFile[];
   globeFiles: readonly GifFile[];
+  partedFiles: readonly GifFile[];
   /** the header as plain text */
   text: string;
   /** the header's grid in dots, from its SVG's viewBox */
@@ -184,7 +190,7 @@ function InkGifs({ files, alt }: { files: readonly GifFile[]; alt: string }) {
   );
 }
 
-function AsciiBook({ sheetRef, jumpRef, activeOut, updated, headerFiles, asciiArmillaryFiles, armillaryFiles, ringsFiles, gimbalFiles, sphereFiles, stillFiles, globeFiles, text, grid, laps }: BookProps) {
+function AsciiBook({ sheetRef, jumpRef, activeOut, updated, headerFiles, asciiArmillaryFiles, armillaryFiles, ringsFiles, gimbalFiles, sphereFiles, stillFiles, globeFiles, partedFiles, text, grid, laps }: BookProps) {
   const { active, ready, select } = usePtShell();
   activeOut.current = active;
 
@@ -236,6 +242,7 @@ function AsciiBook({ sheetRef, jumpRef, activeOut, updated, headerFiles, asciiAr
     if (id === SPHERE_ID) return <InkGifs files={sphereFiles} alt='The logo as a gimbal, its rings turning on one sphere round the still T' />;
     if (id === STILL_ID) return <InkGifs files={stillFiles} alt='The logo as a gimbal, its rings turning behind the T held as the logo draws it' />;
     if (id === GLOBE_ID) return <InkGifs files={globeFiles} alt='The logo as a globe of three rings on the T, the rings turning round the still T' />;
+    if (id === PARTED_ID) return <InkGifs files={partedFiles} alt='The logo as a globe whose rings part and turn one inside another round the T' />;
     return (
       <div className='ax-body'>
         <Terms items={BUILD_PARTS} />
@@ -254,7 +261,7 @@ function AsciiBook({ sheetRef, jumpRef, activeOut, updated, headerFiles, asciiAr
         facts={[
           { icon: 'globe', key: 'Grid', value: `${grid.cols} by ${grid.rows} dots` },
           { icon: 'sync', key: 'Laps', value: laps.min === laps.max ? `${laps.min} s` : `${laps.min} to ${laps.max} s` },
-          { icon: 'attachment', key: 'Files', value: headerFiles.length + asciiArmillaryFiles.length + armillaryFiles.length + ringsFiles.length + gimbalFiles.length + sphereFiles.length + stillFiles.length + globeFiles.length },
+          { icon: 'attachment', key: 'Files', value: headerFiles.length + asciiArmillaryFiles.length + armillaryFiles.length + ringsFiles.length + gimbalFiles.length + sphereFiles.length + stillFiles.length + globeFiles.length + partedFiles.length },
         ]}
         contents={
           <nav className='pt-book-toc' aria-label='Contents'>
@@ -286,7 +293,7 @@ export type AsciiViewerProps = Files & {
  * The dot-matrix header, the ASCII armillary and the armillary GIFs on the viewer shell. The list
  * hangs under Marks > ASCII; flow keys, so Space and the arrows scroll.
  */
-export default function AsciiViewer({ updated, headerFiles, asciiArmillaryFiles, armillaryFiles, ringsFiles, gimbalFiles, sphereFiles, stillFiles, globeFiles, text, grid, laps }: AsciiViewerProps) {
+export default function AsciiViewer({ updated, headerFiles, asciiArmillaryFiles, armillaryFiles, ringsFiles, gimbalFiles, sphereFiles, stillFiles, globeFiles, partedFiles, text, grid, laps }: AsciiViewerProps) {
   const sheetRef = useRef<HTMLDivElement>(null);
   const jumpRef = useRef<(id: string) => void>(() => {});
   const activeOut = useRef<string>(HEADER_ID);
@@ -309,7 +316,7 @@ export default function AsciiViewer({ updated, headerFiles, asciiArmillaryFiles,
       }}
     >
       <Sheet variant='flow' scrollRef={sheetRef}>
-        <AsciiBook sheetRef={sheetRef} jumpRef={jumpRef} activeOut={activeOut} updated={updated} headerFiles={headerFiles} asciiArmillaryFiles={asciiArmillaryFiles} armillaryFiles={armillaryFiles} ringsFiles={ringsFiles} gimbalFiles={gimbalFiles} sphereFiles={sphereFiles} stillFiles={stillFiles} globeFiles={globeFiles} text={text} grid={grid} laps={laps} />
+        <AsciiBook sheetRef={sheetRef} jumpRef={jumpRef} activeOut={activeOut} updated={updated} headerFiles={headerFiles} asciiArmillaryFiles={asciiArmillaryFiles} armillaryFiles={armillaryFiles} ringsFiles={ringsFiles} gimbalFiles={gimbalFiles} sphereFiles={sphereFiles} stillFiles={stillFiles} globeFiles={globeFiles} partedFiles={partedFiles} text={text} grid={grid} laps={laps} />
       </Sheet>
     </ViewerShell>
   );

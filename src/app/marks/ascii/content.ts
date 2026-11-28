@@ -1,7 +1,7 @@
 /**
  * The words and the files of /marks/ascii: the dot-matrix header first,
  * then the armillary in dots, then the armillary in ink, then its other
- * versions, the ring turn and the gimbal in two sizes, then how they are built. Every file is written by a script
+ * versions, the ring turn and the gimbals, then how they are built. Every file is written by a script
  * (scripts/build/ascii-header.mjs, scripts/build/ascii-armillary.mjs and
  * scripts/build/armillary-gif.mjs) into public/marks/ascii.
  */
@@ -13,7 +13,7 @@ export const FILES = '/marks/ascii';
 export type AsciiFile = { file: string; label: string; bytes: number };
 
 export const LEAD =
-  'The General Translation header as a terminal draws it, the globe and the name on one grid of round dots, then the logo as an armillary sphere whose pieces each turn on their own axis, in dots and in ink, and in five more versions, each as a GIF in both themes with its files.';
+  'The General Translation header as a terminal draws it, the globe and the name on one grid of round dots, then the logo as an armillary sphere whose pieces each turn on their own axis, in dots and in ink, and in six more versions, each as a GIF in both themes with its files.';
 
 export const HEADER_ID = 'header';
 export const HEADER_TITLE = 'The header';
@@ -120,6 +120,17 @@ export const GLOBE_FILES: readonly (Omit<AsciiFile, 'bytes'> & { ground: string 
   { file: 'gt-armillary-gimbal-globe-light.gif', label: 'GIF on paper', ground: 'On paper' },
 ];
 
+export const PARTED_ID = 'gimbal-globe-parted';
+export const PARTED_TITLE = 'The globe with its rings parted';
+export const PARTED_LEAD =
+  'The globe at the gimbal’s sizes. As the lap opens the outer ring grows, the G shrinks and the T draws in to sit inside the G, so the meridian and the G turn one inside the other within the still frame. The crossings follow the globe: each ring passes in front of the T or behind it as it stands, the meridian passes over the G where it faces the viewer, and every line is drawn in whole pieces. The rings close back onto the logo, so the lap starts and ends on it.';
+
+/** The parted globe's GIFs, on ink and on paper. */
+export const PARTED_FILES: readonly (Omit<AsciiFile, 'bytes'> & { ground: string })[] = [
+  { file: 'gt-armillary-gimbal-globe-parted-dark.gif', label: 'GIF on ink', ground: 'On ink' },
+  { file: 'gt-armillary-gimbal-globe-parted-light.gif', label: 'GIF on paper', ground: 'On paper' },
+];
+
 export const BUILD_ID = 'build';
 export const BUILD_TITLE = 'How it is built';
 export const BUILD_LEAD = 'Three scripts write every file on this page, and none draws anything by hand.';
@@ -135,7 +146,7 @@ export const BUILD_PARTS: readonly { term: string; body: string }[] = [
   },
   {
     term: 'pnpm build:armillary-gif',
-    body: 'Moves the logo’s pieces through each version’s lap in scripts/build/armillary.json, the axis turn, the ring turn and the four gimbals, cuts each line where another passes over it as the logo does, has Chrome draw each frame or, for the gimbals, draws each pixel itself, and encodes each lap with ffmpeg in 16 grays and no dithering. At rest the pieces are the logo. It needs no server.',
+    body: 'Moves the logo’s pieces through each version’s lap in scripts/build/armillary.json, the axis turn, the ring turn and the five gimbals, cuts each line where another passes over it as the logo does, has Chrome draw each frame or, for the gimbals, draws each pixel itself, and encodes each lap with ffmpeg in 16 grays and no dithering. At rest the pieces are the logo. It needs no server.',
   },
 ];
 
