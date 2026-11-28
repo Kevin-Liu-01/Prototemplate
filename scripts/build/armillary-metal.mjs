@@ -7,6 +7,7 @@
  * the logo as its rings close.
  *
  *   gt-armillary-gimbal-metal-{dark,light}.mp4
+ *   gt-armillary-gimbal-metal-plain-{dark,light}.mp4
  *
  * The gimbal is built at the place scripts/lib/armillary-pieces.mjs gives
  * each piece in every frame: the meridian and the G as round rods, the
@@ -26,12 +27,15 @@
  * logo. A light passes across it and the room goes dark again, so
  * the film loops. Each solid carries a hull a little wider than itself in
  * the ground's color, drawn from behind, so wherever it passes in front of
- * another it leaves a gap round itself, by depth. The numbers are under
- * metal in armillary.json.
+ * another it leaves a gap round itself, by depth. The plain film is the same
+ * gimbal with a plain frame, no axles or collars and a softer shine. The
+ * numbers are under metal in armillary.json.
  *
  * Usage:
- *   node scripts/build/armillary-metal.mjs        both themes (pnpm build:armillary-metal)
- *   node scripts/build/armillary-metal.mjs --sheet <out.png> --times 0,1.5,3 [--theme dark] [--size 320]
+ *   node scripts/build/armillary-metal.mjs        every film in both themes (pnpm build:armillary-metal)
+ *   node scripts/build/armillary-metal.mjs --film plain
+ *                                                  one film, metal or a name under metal.variants
+ *   node scripts/build/armillary-metal.mjs --sheet <out.png> --times 0,1.5,3 [--film plain] [--theme dark] [--size 320]
  *                                                  a contact sheet of the given seconds, for tuning
  */
 import { execFileSync } from 'node:child_process';
@@ -56,6 +60,19 @@ const arg = (k) => {
   return i < 0 ? undefined : process.argv[i + 1];
 };
 const SHEET = arg('sheet');
+/** the films: the gimbal as built, then each variant, with its theme values laid over the gimbal's */
+const FILMS = [
+  { name: 'metal', file: M.file, scale: true, axles: true, themes: M.themes },
+  ...Object.entries(M.variants ?? {}).map(([name, v]) => ({
+    name,
+    file: v.file,
+    scale: v.scale ?? true,
+    axles: v.axles ?? true,
+    themes: Object.fromEntries(Object.entries(M.themes).map(([k, th]) => [k, { ...th, ...v.themes?.[k], studio: { ...th.studio, ...v.themes?.[k]?.studio } }])),
+  })),
+];
+const ONLY = arg('film') ?? (SHEET ? 'metal' : undefined);
+if (ONLY && !FILMS.some((f) => f.name === ONLY)) throw new Error(`armillary-metal: no film ${ONLY}; the films are ${FILMS.map((f) => f.name).join(', ')}`);
 /** the film's side in px, each frame drawn at `SS` times that and averaged down */
 const SIZE = Number(arg('size') ?? M.size);
 const SS = 2;
@@ -129,8 +146,8 @@ function turnAt(deg, from, to, t) {
 /** The view a face-on camera sees, in the logo's 256 unit square (y down). */
 const viewOf = (c) => [CX + c.tx - c.h / 2, CY - c.ty - c.h / 2, c.h, c.h];
 
-/** Second `t` of the film: the gimbal's turns, its pieces in three.js's axes (y up, z towards the viewer), the camera and the light. */
-function frame(t) {
+/** Second `t` of `film`: the gimbal's turns, its pieces in three.js's axes (y up, z towards the viewer), the camera and the light. */
+function frame(t, film) {
   const [s] = lap(t);
   /* the rings part and close on the gimbal's lap; the meridian and the G each turn once, at one even speed from before the film
      opens, then slow over the last `brake` seconds with their speed falling on a smoothstep, so the speed and the slowing both
@@ -147,7 +164,7 @@ function frame(t) {
   const g = P.g.map(map);
   /* the axles: the meridian hangs on the frame at its poles, and the G turns on the axle the meridian carries, where the G crosses its bar's level */
   const axles = [];
-  if (a.nest > 0) {
+  if (film.axles && a.nest > 0) {
     for (const y of [1, -1]) axles.push([[0, y * merR, 0], [0, y * ringR, 0]]);
     const at = g.reduce((b, p) => (Math.abs(p[1]) < Math.abs(b[1]) ? p : b));
     const r = Math.hypot(at[0], at[2]);
@@ -313,8 +330,8 @@ window.draw = (f, o, hulls) => {
   };
   rod(f.meridian, W / 2);
   rod(f.g, W / 2);
-  /* the frame, its scale on the face towards the viewer */
-  const frameMat = finish(scale, scaleBump);
+  /* the frame, its scale on the face towards the viewer, or plain */
+  const frameMat = o.scale ? finish(scale, scaleBump) : plain;
   group.add(new THREE.Mesh(new THREE.TorusGeometry(f.ringR, W / 2, 40, 480), frameMat));
   if (halo) group.add(new THREE.Mesh(new THREE.TorusGeometry(f.ringR, W / 2 + halo, 32, 360), hull));
   /* the axles and their collars, which come out of the joints as the rings part */
@@ -437,11 +454,11 @@ function grays(b64) {
   return out;
 }
 
-/** Second `t` of the film on `theme`, as grays. */
-async function shoot(page, t, theme) {
-  const f = frame(t);
+/** Second `t` of `film` on `theme`, as grays. */
+async function shoot(page, t, film, theme) {
+  const f = frame(t, film);
   const ground = GROUND[theme];
-  const o = { ...M.themes[theme], theme, ground, halo: M.halo };
+  const o = { ...film.themes[theme], theme: `${film.name}-${theme}`, ground, halo: M.halo, scale: film.scale };
   const g0 = parseInt(ground.slice(1, 3), 16);
   const solid = grays(await page.evaluate(([fr, op]) => window.draw(fr, op, true), [f, o]));
   let bare = null;
@@ -484,7 +501,8 @@ try {
   if (SHEET) {
     const times = arg('times').split(',').map(Number);
     const theme = arg('theme') ?? 'dark';
-    for (const [i, t] of times.entries()) writeFileSync(join(dir, `f${String(i).padStart(3, '0')}.gray`), await shoot(page, t, theme));
+    const film = FILMS.find((f) => f.name === ONLY);
+    for (const [i, t] of times.entries()) writeFileSync(join(dir, `f${String(i).padStart(3, '0')}.gray`), await shoot(page, t, film, theme));
     const cols = Math.min(times.length, 4);
     const tile = `tile=${cols}x${Math.ceil(times.length / cols)}:padding=4:color=0x444444`;
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'image2', '-c:v', 'rawvideo', '-pixel_format', 'gray', '-video_size', `${SIZE}x${SIZE}`, '-i', join(dir, 'f%03d.gray'), '-vf', tile, '-frames:v', '1', SHEET]);
@@ -492,13 +510,14 @@ try {
   } else {
     mkdirSync(join(ROOT, OUT), { recursive: true });
     const n = Math.round(M.seconds * M.fps);
-    for (const theme of Object.keys(GROUND)) {
-      for (let i = 0; i < n; i++) writeFileSync(join(dir, `f${String(i).padStart(3, '0')}.gray`), await shoot(page, i / M.fps, theme));
-      const file = join(ROOT, OUT, `${M.file}-${theme}.mp4`);
-      /* H.264 in 4:2:0 so every browser plays it, gray throughout, the index at the front so it starts at once */
-      execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'image2', '-c:v', 'rawvideo', '-pixel_format', 'gray', '-video_size', `${SIZE}x${SIZE}`, '-framerate', String(M.fps), '-i', join(dir, 'f%03d.gray'), '-c:v', 'libx264', '-preset', 'veryslow', '-crf', String(M.crf), '-tune', 'film', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', file]);
-      console.log(`armillary-metal: wrote ${OUT}/${M.file}-${theme}.mp4, ${n} frames at ${M.fps} fps, ${SIZE} px, ${Math.round(statSync(file).size / 1024)} KB`);
-    }
+    for (const film of FILMS.filter((f) => !ONLY || f.name === ONLY))
+      for (const theme of Object.keys(GROUND)) {
+        for (let i = 0; i < n; i++) writeFileSync(join(dir, `f${String(i).padStart(3, '0')}.gray`), await shoot(page, i / M.fps, film, theme));
+        const file = join(ROOT, OUT, `${film.file}-${theme}.mp4`);
+        /* H.264 in 4:2:0 so every browser plays it, gray throughout, the index at the front so it starts at once */
+        execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'image2', '-c:v', 'rawvideo', '-pixel_format', 'gray', '-video_size', `${SIZE}x${SIZE}`, '-framerate', String(M.fps), '-i', join(dir, 'f%03d.gray'), '-c:v', 'libx264', '-preset', 'veryslow', '-crf', String(M.crf), '-tune', 'film', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', file]);
+        console.log(`armillary-metal: wrote ${OUT}/${film.file}-${theme}.mp4, ${n} frames at ${M.fps} fps, ${SIZE} px, ${Math.round(statSync(file).size / 1024)} KB`);
+      }
   }
   rmSync(dir, { recursive: true, force: true });
 } finally {

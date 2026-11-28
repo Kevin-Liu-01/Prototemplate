@@ -6,7 +6,7 @@ import JsonLd from '@/lib/seo/JsonLd';
 import { seoRoute } from '@/lib/seo/route';
 import { requireUpdated } from '@/lib/updated';
 
-import { ARMILLARY_FILES, ASCII_ARMILLARY_FILES, GIMBAL_FILES, GLOBE_FILES, HEADER_FILES, METAL_FILES, PARTED_FILES, RINGS_FILES, SPHERE_FILES, STILL_FILES } from './content';
+import { ARMILLARY_FILES, ASCII_ARMILLARY_FILES, GIMBAL_FILES, GLOBE_FILES, HEADER_FILES, METAL_FILES, PARTED_FILES, PLAIN_FILES, RINGS_FILES, SPHERE_FILES, STILL_FILES } from './content';
 import AsciiViewer from './AsciiViewer';
 
 const route = seoRoute({
@@ -49,6 +49,7 @@ export default function AsciiPage() {
         globeFiles={sized(GLOBE_FILES)}
         partedFiles={sized(PARTED_FILES)}
         metalFiles={sized(METAL_FILES)}
+        plainFiles={sized(PLAIN_FILES)}
         text={readFileSync(join(DIR, 'gt-ascii-header.txt'), 'utf8')}
         grid={{ cols, rows }}
         laps={{ min: Math.min(...LAPS), max: Math.max(...LAPS) }}
