@@ -64,6 +64,15 @@ const arg = (k) => {
   return i < 0 ? undefined : process.argv[i + 1];
 };
 const SHEET = arg('sheet');
+/** the flat logo's outline, read from the shipped file, never redrawn */
+const markPath = (file) => readFileSync(join(ROOT, file), 'utf8').match(/ d="([^"]+)"/)[1];
+/** the glyph field's own inventory (src/lib/glyph-field.ts): the letters of "language" in eight scripts */
+const GLYPHS = JSON.parse(
+  readFileSync(join(ROOT, 'src/lib/glyph-field.ts'), 'utf8')
+    .match(/export const GLYPHS: readonly string\[\] = (\[[\s\S]*?\]);/)[1]
+    .replace(/'/g, '"')
+    .replace(/,\s*\]$/, ']'),
+);
 /** the films: the gimbal as built, then each variant, with its theme values laid over the gimbal's */
 const FILMS = [
   { name: 'metal', file: M.file, scale: true, axles: true, seconds: M.seconds, light: track(M.light), themes: M.themes },
@@ -74,7 +83,8 @@ const FILMS = [
     axles: v.axles ?? true,
     seconds: v.seconds ?? M.seconds,
     light: track(v.light ?? M.light),
-    flat: v.flat && { ...v.flat, path: readFileSync(join(ROOT, v.flat.mark), 'utf8').match(/ d="([^"]+)"/)[1] },
+    flat: v.flat && { ...v.flat, path: markPath(v.flat.mark) },
+    glyphs: v.glyphs && { ...v.glyphs, path: markPath(v.glyphs.mark) },
     themes: Object.fromEntries(Object.entries(M.themes).map(([k, th]) => [k, { ...th, ...v.themes?.[k], studio: { ...th.studio, ...v.themes?.[k]?.studio } }])),
   })),
 ];
@@ -198,6 +208,13 @@ function frame(t, film) {
 /* The page: three.js from node_modules, served through a route since Chrome loads no module from file://. draw() builds one frame and returns its
    pixels, bottom row first, with its hulls (the frame) or without (the metal the flat gimbal is cut from). */
 const HTML = `<!doctype html><html><head><style>html,body{margin:0}canvas{display:block}</style>
+<style>
+@font-face{font-family:KT;src:url(http://armillary.local/fonts/katagami/KatagamiText.woff2)}
+@font-face{font-family:KTA;src:url(http://armillary.local/fonts/katagami/KatagamiText-arabic.woff2)}
+@font-face{font-family:KTD;src:url(http://armillary.local/fonts/katagami/KatagamiText-devanagari.woff2)}
+@font-face{font-family:KSC;src:url(http://armillary.local/fonts/katagami/KatagamiCJKSC-press.woff2)}
+@font-face{font-family:KKR;src:url(http://armillary.local/fonts/katagami/KatagamiCJKKR-press.woff2)}
+</style>
 <script type="importmap">{"imports":{"three":"http://armillary.local/three/build/three.module.js","three/addons/":"http://armillary.local/three/examples/jsm/"}}</script></head><body>
 <script type="module">
 import * as THREE from 'three';
@@ -453,6 +470,26 @@ window.flat = (d, view, size) => {
   for (let i = 3; i < px.length; i += 4) s += String.fromCharCode(px[i]);
   return btoa(s);
 };
+/* glyphs at their places, each [x, y, character, alpha] in the page's px, filled in white at one size; the cover per pixel, top row first */
+const FAMILY = 'KT, KTA, KTD, KSC, KKR, "Hiragino Sans", "Apple SD Gothic Neo", Thonburi, "Kohinoor Devanagari", "Geeza Pro", sans-serif';
+window.glyphs = async (list, px, inventory) => {
+  await Promise.all(['KT', 'KTA', 'KTD', 'KSC', 'KKR'].map((f) => document.fonts.load('500 ' + px + 'px ' + f, inventory.join(''))));
+  const c = (window.glyphCanvas ??= document.createElement('canvas'));
+  c.width = c.height = PX;
+  const x = c.getContext('2d');
+  x.fillStyle = '#ffffff';
+  x.font = '500 ' + px + 'px ' + FAMILY;
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  for (const [gx, gy, ch, a] of list) {
+    x.globalAlpha = a;
+    x.fillText(ch, gx, gy);
+  }
+  const data = x.getImageData(0, 0, PX, PX).data;
+  let s = '';
+  for (let i = 3; i < data.length; i += 4) s += String.fromCharCode(data[i]);
+  return btoa(s);
+};
 window.ready = true;
 </script></body></html>`;
 
@@ -477,6 +514,94 @@ function grays(b64) {
 const flats = {};
 /** how far pixel `k` lies along the sweep's diagonal, 0 at the bottom left corner and 1 at the top right */
 const alongAt = (k) => ((k % SIZE) + (SIZE - 1 - Math.floor(k / SIZE))) / (2 * (SIZE - 1));
+
+/** The flat logo over `view`: its cover per pixel, and how far along the sweep's diagonal and across the frame it starts and ends. */
+async function markOf(page, path, view) {
+  const key = view.join(',');
+  if (!flats[key]) {
+    const cover = Buffer.from(await page.evaluate(([d, v, n]) => window.flat(d, v, n), [path, view, SIZE]), 'base64');
+    let [lo, hi, left, right] = [1, 0, SIZE, 0];
+    for (let k = 0; k < cover.length; k++)
+      if (cover[k]) {
+        const along = alongAt(k);
+        [lo, hi] = [Math.min(lo, along), Math.max(hi, along)];
+        [left, right] = [Math.min(left, k % SIZE), Math.max(right, k % SIZE)];
+      }
+    flats[key] = { cover, lo, hi, left, right };
+  }
+  return flats[key];
+}
+
+/** a number in [0, 1) for the integers given, the same on every run */
+const hash = (...n) => {
+  let h = 2166136261;
+  for (const v of n) h = Math.imul(h ^ (v | 0), 16777619) ^ (h >>> 13);
+  return ((h >>> 0) % 100003) / 100003;
+};
+
+/** smooth value noise in [0, 1], one value per whole coordinate, eased between them */
+function noise(x, y) {
+  const [i, j] = [Math.floor(x), Math.floor(y)];
+  const [u, v] = [x - i, y - j].map((w) => w * w * (3 - 2 * w));
+  const a = hash(i, j, 11) + (hash(i + 1, j, 11) - hash(i, j, 11)) * u;
+  const b = hash(i, j + 1, 11) + (hash(i + 1, j + 1, 11) - hash(i, j + 1, 11)) * u;
+  return a + (b - a) * v;
+}
+
+/**
+ * The glyph ending at second `t`, as the glyph field condenses its word: the mark is cut into cells at the field's pitch, and a glyph stands
+ * on every cell whose centre lies on the mark, so the glyphs draw the mark's shape and never scatter. Over break each cell's metal gives way
+ * as its glyph appears, in an order drawn per cell; the glyphs cycle through the field's eight scripts, quickly and then slower, and drift
+ * a fraction of a cell off their places and back; over print a front crosses the mark from the left, laying the flat logo down and taking
+ * the glyphs it passes, so the logo is solid when it has crossed, and over out it fades into the ground.
+ */
+async function glyphEnd(page, G, f, t, theme) {
+  const fl = await markOf(page, G.path, viewOf(f.cam));
+  /* pitch and size are px of the film; a sheet at another size scales them with it */
+  const P = (G.pitch * SIZE) / M.size;
+  const cols = Math.ceil(SIZE / P);
+  const inset = (G.size * SIZE) / M.size / 2 - P / 4;
+  const u = (t - G.break[0]) / (G.break[1] - G.break[0]);
+  const appear = (r) => smooth(0, 1, (u - r * 0.75) / 0.25);
+  /* the order the mark breaks in: a soft noise some cells across, so the metal gives way in soft patches and never in squares */
+  const order = (x, y) => noise(x / (G.patch * P), y / (G.patch * P));
+  const band = 3 * P;
+  const front = fl.left - band + smooth(G.print[0], G.print[1], t) * (fl.right - fl.left + 2 * band);
+  const printed = (x) => 1 - smooth(front - band, front + band, x);
+  /* the scripts change quickly at first and slower until the print begins, each glyph on its own phase, so they never all change at once */
+  const settle = Math.min(1, Math.max(0, (t - G.break[0]) / (G.print[0] - G.break[0])));
+  const turned = G.turns * (1 - (1 - settle) ** 3);
+  const reach = G.drift * P * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - G.break[0]) / (G.print[1] - G.break[0]))));
+  const list = [];
+  for (let j = 0; j * P < SIZE; j++)
+    for (let i = 0; i < cols; i++) {
+      const [cx, cy] = [i * P + P / 2, j * P + P / 2];
+      /* as the field insets its edge glyphs by half a glyph: a glyph stands only where its own width round its place lies on the mark */
+      const on = (x, y) => fl.cover[Math.min(SIZE - 1, Math.max(0, Math.round(y))) * SIZE + Math.min(SIZE - 1, Math.max(0, Math.round(x)))] >= 128;
+      if (![[0, 0], [inset, 0], [-inset, 0], [0, inset], [0, -inset]].every(([dx, dy]) => on(cx + dx, cy + dy))) continue;
+      const a = appear(Math.min(1, order(cx, cy) + 0.12 * hash(i, j))) * (1 - printed(cx));
+      if (a < 0.01) continue;
+      const angle = hash(i, j, 7) * 2 * Math.PI;
+      const ch = GLYPHS[Math.floor(hash(i, j, Math.floor(turned + hash(i, j, 3))) * GLYPHS.length)];
+      list.push([(cx + Math.cos(angle) * reach) * SS, (cy + Math.sin(angle) * reach) * SS, ch, a]);
+    }
+  const raw = Buffer.from(await page.evaluate(([l, px, inv]) => window.glyphs(l, px, inv), [list, ((G.size * SIZE) / M.size) * SS, GLYPHS]), 'base64');
+  const cover = Buffer.alloc(SIZE * SIZE);
+  for (let y = 0; y < SIZE; y++)
+    for (let x = 0; x < SIZE; x++) {
+      let acc = 0;
+      for (let dy = 0; dy < SS; dy++) for (let dx = 0; dx < SS; dx++) acc += raw[(y * SS + dy) * PX + x * SS + dx];
+      cover[y * SIZE + x] = Math.round(acc / (SS * SS));
+    }
+  return {
+    cover,
+    mark: fl.cover,
+    printed,
+    gone: (x, y) => appear(order(x, y)),
+    ink: parseInt(G.ink[theme].slice(1, 3), 16),
+    fade: 1 - smooth(G.out[0], G.out[1], t),
+  };
+}
 
 /** Second `t` of `film` on `theme`, as grays. */
 async function shoot(page, t, film, theme) {
@@ -504,30 +629,27 @@ async function shoot(page, t, film, theme) {
   let fade = 1;
   let ink = 0;
   if (F && t > F.sweep[0]) {
-    const view = viewOf(f.cam);
-    const key = view.join(',');
-    if (!flats[key]) {
-      const cover = Buffer.from(await page.evaluate(([d, v, n]) => window.flat(d, v, n), [F.path, view, SIZE]), 'base64');
-      /* the band crosses the mark itself: from just before its lowest left point to just past its highest right one */
-      let [lo, hi] = [1, 0];
-      for (let k = 0; k < cover.length; k++)
-        if (cover[k]) {
-          const along = alongAt(k);
-          [lo, hi] = [Math.min(lo, along), Math.max(hi, along)];
-        }
-      flats[key] = { cover, lo, hi };
-    }
-    const fl = flats[key];
+    const fl = await markOf(page, F.path, viewOf(f.cam));
     mark = fl.cover;
     pos = fl.lo - F.band + smooth(F.sweep[0], F.sweep[1], t) * (fl.hi - fl.lo + 2 * F.band);
     glow = F.glow * smooth(F.sweep[0], F.sweep[0] + 0.3, t) * (1 - smooth(F.sweep[1] - 0.3, F.sweep[1], t));
     fade = 1 - smooth(F.out[0], F.out[1], t);
     ink = parseInt(F.ink[theme].slice(1, 3), 16);
   }
+  const G = film.glyphs;
+  const gl = G && t > G.break[0] ? await glyphEnd(page, G, f, t, theme) : null;
   const px = Buffer.alloc(SIZE * SIZE);
   for (let k = 0; k < px.length; k++) {
     let v = solid[k];
     if (bare) v += (g0 + (bare[k] - g0) * cov[k] - v) * f.form;
+    if (gl) {
+      const x = k % SIZE;
+      /* the metal gives way cell by cell as its glyph appears, the glyphs ink over it, and the print front lays the flat logo over both */
+      v = g0 + (v - g0) * (1 - gl.gone(x, Math.floor(k / SIZE)));
+      v += (gl.ink - v) * (gl.cover[k] / 255);
+      v += (g0 + (gl.ink - g0) * (gl.mark[k] / 255) - v) * gl.printed(x);
+      v = g0 + (v - g0) * gl.fade;
+    }
     if (mark) {
       const m = mark[k] / 255;
       const along = alongAt(k);
@@ -548,6 +670,7 @@ try {
   await page.route('http://armillary.local/**', (route) => {
     const { pathname } = new URL(route.request().url());
     if (pathname === '/index.html') return route.fulfill({ body: HTML, contentType: 'text/html' });
+    if (pathname.startsWith('/fonts/')) return route.fulfill({ body: readFileSync(join(ROOT, 'public', pathname)), contentType: 'font/woff2' });
     return route.fulfill({ body: readFileSync(join(ROOT, 'node_modules', pathname)), contentType: 'text/javascript' });
   });
   page.on('pageerror', (e) => {

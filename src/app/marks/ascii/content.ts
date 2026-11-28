@@ -14,7 +14,7 @@ export const FILES = '/marks/ascii';
 export type AsciiFile = { file: string; label: string; bytes: number };
 
 export const LEAD =
-  'The General Translation header as a terminal draws it, the globe and the name on one grid of round dots, then the logo as an armillary sphere whose pieces each turn on their own axis, in dots and in ink, and in eight more versions, each in both themes with its files: six as GIFs and two as films.';
+  'The General Translation header as a terminal draws it, the globe and the name on one grid of round dots, then the logo as an armillary sphere whose pieces each turn on their own axis, in dots and in ink, and in nine more versions, each in both themes with its files: six as GIFs and three as films.';
 
 export const HEADER_ID = 'header';
 export const HEADER_TITLE = 'The header';
@@ -110,6 +110,17 @@ export const PLAIN_FILES: readonly (Omit<AsciiFile, 'bytes'> & { ground: string 
   { file: 'gt-armillary-gimbal-metal-plain-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
 ];
 
+export const GLYPH_ID = 'gimbal-metal-glyph';
+export const GLYPH_TITLE = 'The plain gimbal into glyphs';
+export const GLYPH_LEAD =
+  'The plain gimbal in metal with another ending. Once it rests on the logo, the metal gives way in soft patches to a field of glyphs from eight scripts, Han, Arabic, Devanagari, Cyrillic, Hangul, Greek, Thai and Latin, set on the logo’s own shape. The glyphs change script and slow, and the flat logo prints over them from the left, as the glyph field prints its word, then holds before the film loops.';
+
+/** The glyph ending's films, on ink and on paper. */
+export const GLYPH_FILES: readonly (Omit<AsciiFile, 'bytes'> & { ground: string })[] = [
+  { file: 'gt-armillary-gimbal-metal-glyph-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
+  { file: 'gt-armillary-gimbal-metal-glyph-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
+];
+
 export const SPHERE_ID = 'gimbal-sphere';
 export const SPHERE_TITLE = 'The gimbal on one sphere';
 export const SPHERE_LEAD =
@@ -173,7 +184,7 @@ export const BUILD_PARTS: readonly { term: string; body: string }[] = [
   },
   {
     term: 'pnpm build:armillary-metal',
-    body: 'Builds the gimbal’s pieces as detailed solids at the places the gimbal’s lap gives them, has three.js draw each frame in Chrome along a camera path and a lighting cue kept in armillary.json, settles the closing frames into the flat gimbal’s own, ends the plain film on the flat logo behind a sweep of light, and encodes each film, the gimbal as built and the plain one, on both grounds with ffmpeg as H.264. It needs no server.',
+    body: 'Builds the gimbal’s pieces as detailed solids at the places the gimbal’s lap gives them, has three.js draw each frame in Chrome along a camera path and a lighting cue kept in armillary.json, settles the closing frames into the flat gimbal’s own, ends the plain films on the flat logo, one behind a sweep of light and one through a field of glyphs from the glyph field’s eight scripts, and encodes each film on both grounds with ffmpeg as H.264. It needs no server.',
   },
 ];
 
