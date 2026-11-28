@@ -88,6 +88,7 @@ This file is written by `pnpm build:tools` from `package.json` and the opening c
 | Command | What it does | Runs |
 | --- | --- | --- |
 | `pnpm build:armillary-gif` | Writes the armillary GIFs to public/marks/ascii, a pair for each version: the logo as an armillary sphere, its pieces each turning on its own (scripts/lib/armillary-pieces.mjs, numbers in scripts/build/armillary.json). | `scripts/build/armillary-gif.mjs` |
+| `pnpm build:armillary-metal` | Writes the metal gimbal's GIFs to public/marks/ascii, on ink and on paper: the gimbal of scripts/build/armillary.json built as solids and drawn as metal by three.js, settling into the logo at rest. | `scripts/build/armillary-metal.mjs` |
 | `pnpm build:ascii-armillary` | Writes the ASCII armillary to public/marks/ascii: the axis armillary GIF's own frames (scripts/lib/armillary-pieces.mjs, the logo's pieces each turning on its own axis) on the dot-matrix header's grid. | `scripts/build/ascii-armillary.mjs` |
 | `pnpm build:ascii-header` | Writes the dot-matrix header to public/marks/ascii: the General Translation globe and the name on two lines, sampled onto one grid of round dots, as the terminal header Kevin sent on 2026-11-25 draws them. | `scripts/build/ascii-header.mjs` |
 | `pnpm build:blog` | Builds src/lib/blog-posts.ts, the post and release list behind /blog, its sidebar run and the search: the frontmatter of every post in content/blog (title, summary, date, authors, tags, covers) with each author's name and avatar from content/authors, and every release of the ... | `scripts/build/blog.mjs` |
