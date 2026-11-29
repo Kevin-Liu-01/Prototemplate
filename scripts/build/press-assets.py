@@ -21,7 +21,7 @@ Usage:
   python3 scripts/build/press-assets.py <Katagami-Website checkout>
 
 Requires: python3 with fontTools and brotli (pip install fonttools brotli).
-Last real run: 2026-11-28, Katagami 1.8 (Katagami-Website 0bebb3a, Katagami v1.8).
+Last real run: 2026-11-29, Katagami 1.9.1 (Katagami-Website 22f6f64, Katagami v1.9.1).
 """
 
 import os
