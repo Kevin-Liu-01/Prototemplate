@@ -1,7 +1,7 @@
 /**
- * The words and the files of /marks/gimbal: the gimbal live first, then its
- * films in metal, then the armillary and gimbal laps as GIFs, then how they
- * are built. Every file is written by a script (scripts/build/armillary-gif.mjs,
+ * The words and the files of /marks/gimbal: the plain gimbal's films in metal,
+ * glyphs, dots and ASCII first, then the gimbal live, its other films, the
+ * armillary and gimbal laps as GIFs, and how they are built. Every file is written by a script (scripts/build/armillary-gif.mjs,
  * scripts/build/ascii-armillary.mjs and scripts/build/armillary-metal.mjs)
  * into public/marks/gimbal.
  */
@@ -13,12 +13,12 @@ export const FILES = '/marks/gimbal';
 export const LIVE_ID = 'live';
 export const LIVE_TITLE = 'The gimbal, live';
 export const LIVE_LEAD =
-  'The metal gimbal of the films below, drawn in the page by the same code. Drag it to turn it, press it to bring it into the logo through one of its two endings, and press again to bring it back.';
+  'The metal gimbal of these films, drawn in the page by the same code. Drag it to turn it, press it to bring it into the logo through one of its two endings, and press again to bring it back.';
 
 export const METAL_ID = 'gimbal-metal';
 export const METAL_TITLE = 'The gimbal in metal';
 export const METAL_LEAD =
-  'The gimbal built as a solid and filmed: the meridian and the G as chrome rods, the frame engraved with a degree scale, the T as a brushed plate, and the axles and collars that hang each ring on the one outside it while they stand parted. A rim light finds the rods in the dark, the room’s light comes up, and the camera moves in close and low round the turning rings. As the rings close and the camera comes face on, the meridian and the G slow smoothly from their even turn to rest on the logo, its gaps and ends forming in the metal as they do. A light passes over the logo and the room goes dark again.';
+  'The plain gimbal’s film with every detail of the solid: the frame engraved with a degree scale, and the axles and collars that hang each ring on the one outside it while they stand parted, in a smoother metal under brighter lights. The camera, the light and the turn into the logo are the same, its gaps and ends forming in the metal as the rings come to rest. A light passes over the logo and the room goes dark again.';
 
 /** The metal gimbal's films, on ink and on paper. */
 export const METAL_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
@@ -30,7 +30,7 @@ export const METAL_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string }
 export const PLAIN_ID = 'gimbal-metal-plain';
 export const PLAIN_TITLE = 'The plain gimbal in metal';
 export const PLAIN_LEAD =
-  'The same film with the gimbal reduced to its rings and the T: the frame is a plain rod with no degree scale, no axles or collars join the rings while they stand parted, and the metal is a little rougher and the studio’s lights a little lower, so it shines less. The camera, the light and the turn into the logo are the same. Once the gimbal rests, a soft band of light crosses it from the bottom left to the top right and turns the metal it passes into the flat logo, which holds before the film loops.';
+  'The gimbal built as a solid and filmed, reduced to its rings and the T: the meridian and the G as chrome rods, the frame a plain rod with no degree scale, the T as a brushed plate, and no axles or collars between the rings while they stand parted. A rim light finds the rods in the dark, the room’s light comes up, and the camera moves in close and low round the turning rings. As the rings close and the camera comes face on, the meridian and the G slow smoothly from their even turn to rest on the logo. Once the gimbal rests, a soft band of light crosses it from the bottom left to the top right and turns the metal it passes into the flat logo, which holds before the film loops.';
 
 /** The plain metal gimbal's films, on ink and on paper. */
 export const PLAIN_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [

@@ -94,13 +94,13 @@ const gifs = (n: number) => `${n} GIFs`;
 
 /** The page's sections in order: the gimbal live, its films, the laps before it, then how they are built. */
 const PARTS: readonly Part[] = [
-  { id: LIVE_ID, title: LIVE_TITLE, lead: LIVE_LEAD, fact: 'Live', count: 1 },
-  { id: METAL_ID, title: METAL_TITLE, lead: METAL_LEAD, fact: films(METAL_FILES.length), count: METAL_FILES.length },
   { id: PLAIN_ID, title: PLAIN_TITLE, lead: PLAIN_LEAD, fact: films(PLAIN_FILES.length), count: PLAIN_FILES.length },
   { id: GLYPH_ID, title: GLYPH_TITLE, lead: GLYPH_LEAD, fact: films(GLYPH_FILES.length), count: GLYPH_FILES.length },
-  { id: LINE_ID, title: LINE_TITLE, lead: LINE_LEAD, fact: films(LINE_FILES.length), count: LINE_FILES.length },
   { id: DOTS_ID, title: DOTS_TITLE, lead: DOTS_LEAD, fact: films(DOTS_FILES.length), count: DOTS_FILES.length },
   { id: CHARS_ID, title: CHARS_TITLE, lead: CHARS_LEAD, fact: films(CHARS_FILES.length), count: CHARS_FILES.length },
+  { id: LIVE_ID, title: LIVE_TITLE, lead: LIVE_LEAD, fact: 'Live', count: 1 },
+  { id: METAL_ID, title: METAL_TITLE, lead: METAL_LEAD, fact: films(METAL_FILES.length), count: METAL_FILES.length },
+  { id: LINE_ID, title: LINE_TITLE, lead: LINE_LEAD, fact: films(LINE_FILES.length), count: LINE_FILES.length },
   { id: ARMILLARY_ID, title: ARMILLARY_TITLE, lead: ARMILLARY_LEAD, fact: gifs(ARMILLARY_FILES.length), count: ARMILLARY_FILES.length },
   { id: RINGS_ID, title: RINGS_TITLE, lead: RINGS_LEAD, fact: gifs(RINGS_FILES.length), count: RINGS_FILES.length },
   { id: GIMBAL_ID, title: GIMBAL_TITLE, lead: GIMBAL_LEAD, fact: gifs(GIMBAL_FILES.length), count: GIMBAL_FILES.length },
@@ -253,7 +253,7 @@ export type GimbalViewerProps = GimbalFiles & {
 export default function GimbalViewer({ updated, ...files }: GimbalViewerProps) {
   const sheetRef = useRef<HTMLDivElement>(null);
   const jumpRef = useRef<(id: string) => void>(() => {});
-  const activeOut = useRef<string>(LIVE_ID);
+  const activeOut = useRef<string>(PARTS[0].id);
 
   return (
     <ViewerShell
