@@ -54,7 +54,7 @@ export const GLYPH_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string }
 export const LINE_ID = 'gimbal-line-glyph';
 export const LINE_TITLE = 'The gimbal as a line drawing';
 export const LINE_LEAD =
-  'The glyph film on the same timeline and the same motion, drawn flat: every ring and the T in the logo’s own ink with no light or finish, each crossing cut square across the line underneath at the logo’s gap, until the glyphs break it and print it back as the flat logo.';
+  'The glyph film on the same timeline and the same motion, drawn flat: every ring and the T in the logo’s own ink with no light or finish, drawn with no gaps while it moves, the logo’s gaps opening once as it settles, until the glyphs break it and print it back as the flat logo.';
 
 /** The line drawing's films, on ink and on paper. */
 export const LINE_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [

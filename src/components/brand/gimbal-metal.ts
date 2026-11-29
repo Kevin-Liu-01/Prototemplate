@@ -119,13 +119,7 @@ const look = (theme: GimbalTheme, rings: GimbalRings, style: GimbalStyle): Gimba
 };
 
 /** the line style's drawing (src/lib/gimbal/lines.ts), the line film's own */
-const lineLook = (theme: GimbalTheme): LineLook => ({
-  ground: GROUND[theme],
-  ink: INK[theme],
-  weight: SPHERE.weight as number,
-  gap: SPHERE.gap as number,
-  order: 2 * ARMILLARY.ramp * SPHERE.ring,
-});
+const lineLook = (theme: GimbalTheme): LineLook => ({ ground: GROUND[theme], ink: INK[theme], weight: SPHERE.weight as number });
 
 /** the logo's path in a square `side` px across, framed as the films frame it at rest */
 const logoIn = (ctx: CanvasRenderingContext2D, side: number) => {

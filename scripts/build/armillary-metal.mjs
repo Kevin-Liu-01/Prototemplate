@@ -95,6 +95,8 @@ const FILMS = [
     seconds: v.seconds ?? M.seconds,
     light: track(v.light ?? M.light),
     flat: v.flat && { ...v.flat, path: markPath(v.flat.mark) },
+    /* a line film's settle into the logo, the seconds over which the flat gimbal's gaps open */
+    settle: v.settle,
     glyphs: v.glyphs && { ...v.glyphs, path: markPath(v.glyphs.mark) },
     themes: Object.fromEntries(Object.entries(M.themes).map(([k, th]) => [k, { ...th, ...v.themes?.[k], studio: { ...th.studio, ...v.themes?.[k]?.studio } }])),
     };
@@ -370,12 +372,20 @@ async function shoot(page, t, film, theme) {
   const o = { ...film.themes[theme], theme: `${film.name}-${theme}`, ground, halo: M.halo, scale: film.scale };
   const g0 = parseInt(ground.slice(1, 3), 16);
   /* the line film is a flat drawing of the same frame (src/lib/gimbal/lines.ts); the others are lit solids */
-  const lines = film.style === 'line' && { ground, ink: lineInk, weight: W, gap: SPHERE.gap, order: 2 * A.ramp * SPHERE.ring };
-  const solid = grays(await page.evaluate(([fr, op, ln]) => (ln ? window.drawLines(fr, ln) : window.draw(fr, op, true)), [f, o, lines]));
+  const lines = film.style === 'line' && { ground, ink: lineInk, weight: W };
+  /* how far the line film has settled: from its start the frame is the flat gimbal's, the union of its lines with its own gaps opening from
+     nothing, once, so at the end of the settle it is the flat gimbal */
+  const settled = lines ? smooth(film.settle[0], film.settle[1], t) : 0;
+  let solid;
+  if (settled > 0) {
+    const scaled = { ...A, gaps: Object.fromEntries(Object.entries(A.gaps).map(([name, g]) => [name, g * settled])) };
+    const cover = gimbalCoverage(scaled, f.a, V.nest, viewOf(f.cam), SIZE);
+    const inkV = parseInt(lineInk.slice(1, 3), 16);
+    solid = Float32Array.from(cover, (c) => g0 + (inkV - g0) * c);
+  } else solid = grays(await page.evaluate(([fr, op, ln]) => (ln ? window.drawLines(fr, ln) : window.draw(fr, op, true)), [f, o, lines]));
   let bare = null;
   let cov = null;
-  if (lines && f.form > 0) cov = gimbalCoverage(A, f.a, V.nest, viewOf(f.cam), SIZE);
-  else if (f.form > 0) {
+  if (f.form > 0 && !lines) {
     /* settling into the logo: the metal without hulls, cut to the flat gimbal's frame at the same turns and view, over the solid frame */
     bare = grays(await page.evaluate(([fr, op]) => window.draw(fr, op, false), [f, o]));
     cov = gimbalCoverage(A, f.a, V.nest, viewOf(f.cam), SIZE);
@@ -420,9 +430,8 @@ async function shoot(page, t, film, theme) {
   const px = Buffer.alloc(SIZE * SIZE);
   for (let k = 0; k < px.length; k++) {
     let v = solid[k];
-    /* a line drawing switches to the flat gimbal's own lines, and never shows both */
-    if (lines && cov) v += (g0 + (parseInt(lineInk.slice(1, 3), 16) - g0) * cov[k] - v) * crisp(f.form);
-    else if (bare) v += (g0 + (bare[k] - g0) * cov[k] - v) * f.form;
+    /* the metal settles into the flat gimbal's own lines */
+    if (bare) v += (g0 + (bare[k] - g0) * cov[k] - v) * f.form;
     /* on ink a line drawing takes no light, so it comes up out of the dark on the light's own levels */
     if (inkRise < 1) v = g0 + (v - g0) * inkRise;
     if (gl) {
