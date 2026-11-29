@@ -55,7 +55,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 
 import { GLYPHS } from '../../src/lib/glyph-inventory.ts';
-import { alongAt, asciiCells, charHalo, TYPE_FACE, TYPE_FAMILY, GLYPH_FACES, GLYPH_FAMILY, glyphCells, glyphsAt, pose, smooth, sweepAt, track, turnAt } from '../../src/lib/gimbal/motion.ts';
+import { alongAt, asciiCells, charHalo, inkAt, markReach, TYPE_FACE, TYPE_FAMILY, GLYPH_FACES, GLYPH_FAMILY, glyphCells, glyphsAt, pose, smooth, sweepAt, track, turnAt } from '../../src/lib/gimbal/motion.ts';
 import { angles, gimbalCoverage, pieces, SPHERE } from '../lib/armillary-pieces.mjs';
 import { helpIfAsked } from '../lib/help.mjs';
 import { chromePath, ROOT } from '../lib/site-pages.mjs';
@@ -223,7 +223,11 @@ window.cells = async (dots, chars, px, inventory, typed, typePx) => {
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   x.font = '400 ' + typePx + 'px ' + ${JSON.stringify(TYPE_FAMILY)};
-  for (const [tx, ty, ch] of typed) x.fillText(ch, tx, ty);
+  for (const [tx, ty, ch, a] of typed) {
+    x.globalAlpha = a;
+    x.fillText(ch, tx, ty);
+  }
+  x.globalAlpha = 1;
   x.font = '500 ' + px + 'px ' + FAMILY;
   for (const [gx, gy, ch, a] of chars) {
     x.globalAlpha = a;
@@ -300,6 +304,8 @@ async function glyphEnd(page, G, f, t, theme) {
  */
 async function cellsFrame(page, G, tone, mark, flat, glyphs, weight, ink, g0, grid = DOTS, halo = () => 0) {
   const pitch = (G.pitch * SIZE) / M.size;
+  /* how near the mark each cell lies, so the typed hand-over clears every cell whose character would touch it */
+  const reach = grid.ramp?.handover && mark ? reachOf(mark, pitch) : () => 0;
   const mean = (arr, cx, cy) => {
     let [acc, n] = [0, 0];
     for (let y = Math.max(0, Math.floor(cy - pitch / 2)); y < Math.min(SIZE, Math.ceil(cy + pitch / 2)); y++)
@@ -315,7 +321,8 @@ async function cellsFrame(page, G, tone, mark, flat, glyphs, weight, ink, g0, gr
     grid,
     (cx, cy) => {
       const m = mark ? mean((k) => mark[k] / 255, cx, cy) : 0;
-      return { tone: mean(tone, cx, cy), flat: flat(cx, cy), mark: m, weight: weight(cx, cy), halo: halo(cx, cy, m) };
+      const r = reach(cx, cy);
+      return { tone: mean(tone, cx, cy), flat: flat(cx, cy), mark: m, weight: weight(cx, cy), near: r === 2, halo: halo(cx, cy, r === 1) };
     },
     glyphs,
   );
@@ -331,12 +338,19 @@ async function cellsFrame(page, G, tone, mark, flat, glyphs, weight, ink, g0, gr
       let acc = 0;
       for (let dy = 0; dy < SS; dy++) for (let dx = 0; dx < SS; dx++) acc += raw[(y * SS + dy) * PX + x * SS + dx];
       let v = g0 + ((ink - g0) * acc) / (SS * SS * 255);
-      /* a typed film hands over to the vector mark itself, printing in where the characters clear */
-      if (grid.ramp?.handover && mark) v += (g0 + (ink - g0) * (mark[y * SIZE + x] / 255) - v) * flat(x, y) * weight(x, y) * (mark[y * SIZE + x] / 255);
+      /* a typed film hands over to the vector mark itself, inking in once the characters near it have cleared */
+      if (grid.ramp?.handover && mark) v += (g0 + (ink - g0) * (mark[y * SIZE + x] / 255) - v) * inkAt(flat(x, y)) * weight(x, y) * (mark[y * SIZE + x] / 255);
       px[y * SIZE + x] = Math.round(v);
     }
   return px;
 }
+
+/** each mark cover's markReach at the cells' pitch, worked out once */
+const reaches = new WeakMap();
+const reachOf = (cover, pitch) => {
+  if (!reaches.has(cover)) reaches.set(cover, markReach((x, y) => cover[y * SIZE + x] / 255, SIZE, pitch));
+  return reaches.get(cover);
+};
 
 /** Second `t` of `film` on `theme`, as grays. */
 async function shoot(page, t, film, theme) {
@@ -389,7 +403,7 @@ async function shoot(page, t, film, theme) {
       return (gl ? gl.fade : 1) * smooth(0, M.soft, r - d) * (1 - smooth(0, M.soft, r - 1 - M.soft - d));
     };
     const pitch = (G.pitch * SIZE) / M.size;
-    const halo = (cx, cy, m) => (gl ? charHalo(Math.floor(cx / pitch), Math.floor(cy / pitch), m, gl.printed(cx), t, G.print[1]) : 0);
+    const halo = (cx, cy, ring) => (gl ? charHalo(Math.floor(cx / pitch), Math.floor(cy / pitch), ring, gl.printed(cx), t, G.print[1]) : 0);
     return cellsFrame(page, G, tone, gl ? markCover : null, (x) => (gl ? gl.printed(x) : 0), gl ? gl.list : [], weight, inkV, g0, film.style === 'chars' ? TYPED : DOTS, halo);
   }
   const inkRise = film.style === 'line' && theme !== 'light' ? Math.min(1, Math.max(f.light.env, f.light.rim)) ** 2.2 : 1;

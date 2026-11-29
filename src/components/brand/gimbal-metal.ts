@@ -20,7 +20,7 @@
  */
 import * as THREE from 'three';
 
-import { alongAt, asciiCells, charHalo, TYPE_FACE, TYPE_FAMILY, glyphCells, glyphsAt, GLYPH_FACES, GLYPH_FAMILY, pose, ramped, settle, settleTo, smooth, sweepAt, track } from '@/lib/gimbal/motion';
+import { alongAt, asciiCells, charHalo, inkAt, markReach, TYPE_FACE, TYPE_FAMILY, glyphCells, glyphsAt, GLYPH_FACES, GLYPH_FAMILY, pose, ramped, settle, settleTo, smooth, sweepAt, track } from '@/lib/gimbal/motion';
 import type { GlyphCell, GlyphEnding, SweepEnding } from '@/lib/gimbal/motion';
 import { createGimbalScene } from '@/lib/gimbal/scene';
 import type { GimbalFrame, GimbalLook, GimbalScene, GimbalStudio } from '@/lib/gimbal/scene';
@@ -149,6 +149,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
   let pen = out;
   /* the mark's cover per cell of the ASCII grid */
   let markCells = new Float32Array(0);
+  let reach: (x: number, y: number) => number = () => 0;
 
   let side = 0;
   let mark = { lo: 0, hi: 1, left: 0, right: 1, cells: [] as GlyphCell[], pitch: 1, size: 1 };
@@ -206,6 +207,8 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     markCells = new Float32Array(cols * cols);
     for (let y = 0; y < side; y++)
       for (let x = 0; x < side; x++) markCells[Math.floor(y / g.pitch) * cols + Math.floor(x / g.pitch)] += cover[(y * side + x) * 4 + 3] / 255 / (g.pitch * g.pitch);
+    /* how near the mark each cell lies, so the typed hand-over clears every cell whose character would touch it */
+    reach = markReach((x, y) => cover[(y * side + x) * 4 + 3] / 255, side, g.pitch);
     metalReady = false;
   };
 
@@ -240,7 +243,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     flat: (x: number, y: number) => number,
     light: ((x: number, y: number) => number) | null,
     glyphs: readonly [number, number, string, number][],
-    halo: (x: number, y: number, mark: number) => number = () => 0,
+    halo: (x: number, y: number, ring: boolean) => number = () => 0,
   ) => {
     const cols = grid.c.width;
     grid.x.imageSmoothingEnabled = true;
@@ -256,7 +259,8 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
       let t = Math.min(1, Math.abs(lum - g0) / span);
       const m = markCells[k] ?? 0;
       if (light) t += (1 - t) * Math.min(1, m) * light(x, y);
-      return { tone: t, flat: flat(x, y), mark: m, halo: halo(x, y, m) };
+      const r = reach(x, y);
+      return { tone: t, flat: flat(x, y), mark: m, near: r === 2, halo: halo(x, y, r === 1) };
     }, glyphs);
     paintGround(out);
     out.fillStyle = INK[opts.theme];
@@ -270,7 +274,11 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     out.textAlign = 'center';
     out.textBaseline = 'middle';
     out.font = `400 ${pitch * 1.2}px ${TYPE_FAMILY}`;
-    for (const [x, y, ch] of typed) out.fillText(ch, x, y);
+    for (const [x, y, ch, a] of typed) {
+      out.globalAlpha = a;
+      out.fillText(ch, x, y);
+    }
+    out.globalAlpha = 1;
     out.font = `500 ${pitch}px ${GLYPH_FAMILY}`;
     out.textAlign = 'center';
     out.textBaseline = 'middle';
@@ -369,8 +377,9 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
       const t = F.sweep[0] + ts;
       const pitch = mark.pitch;
       const flatAt = (x: number, y: number) => sw.flat(alongAt(x, y, side));
-      paintCells(flatAt, (x, y) => sw.light(alongAt(x, y, side)), [], (x, y, m) => charHalo(Math.floor(x / pitch), Math.floor(y / pitch), m, flatAt(x, y), t, F.sweep[1]));
-      masked(INK[opts.theme], 0, side - 1, side - 1, 0, sw.flat, [sw.pos - F.band, sw.pos + F.band], out);
+      /* a cell clears as the band's light reaches it, so no character stands beside the band's glow on the mark either */
+      paintCells((x, y) => Math.max(flatAt(x, y), sw.light(alongAt(x, y, side))), (x, y) => sw.light(alongAt(x, y, side)), [], (x, y, ring) => charHalo(Math.floor(x / pitch), Math.floor(y / pitch), ring, flatAt(x, y), t, F.sweep[1]));
+      masked(INK[opts.theme], 0, side - 1, side - 1, 0, (u) => inkAt(sw.flat(u)), [sw.pos - F.band, sw.pos + F.band], out);
       if (sw.glow > 0.001) masked(INK.dark, 0, side - 1, side - 1, 0, sw.light, [sw.pos - 2 * F.band, sw.pos + 2 * F.band], out);
       return;
     }
@@ -415,8 +424,8 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     if (opts.style === 'chars') {
       /* the characters on the mark step down the ramp and clear as the vector mark prints in from the left, leaving a halo that clears in turn */
       const pitch = mark.pitch;
-      paintCells((cx) => printed(cx), null, list, (x, y, m) => charHalo(Math.floor(x / pitch), Math.floor(y / pitch), m, printed(x), t, G.print[1]));
-      masked(INK[opts.theme], 0, 0, side, 0, (u) => printed(u * side), around, out);
+      paintCells((cx) => printed(cx), null, list, (x, y, ring) => charHalo(Math.floor(x / pitch), Math.floor(y / pitch), ring, printed(x), t, G.print[1]));
+      masked(INK[opts.theme], 0, 0, side, 0, (u) => inkAt(printed(u * side)), around, out);
       return;
     }
     out.fillStyle = INK[opts.theme];
