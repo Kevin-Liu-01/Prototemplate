@@ -177,7 +177,7 @@ function GimbalBook({ sheetRef, jumpRef, activeOut, updated, laps, ...files }: B
       case DOTS_ID:
         return <InkFilms dir={FILES} files={files.dotsFiles} label='The logo as a gimbal in round dots, each as large as the metal is bright, its rings settling into the logo, breaking into glyphs and printing back in full dots' />;
       case CHARS_ID:
-        return <InkFilms dir={FILES} files={files.charsFiles} label='The logo as a gimbal in typed characters, each as dense as the metal is bright, its rings settling into the logo, breaking into glyphs and printing back in at signs' />;
+        return <InkFilms dir={FILES} files={files.charsFiles} label='The logo as a gimbal in typed characters, each as dense as the metal is bright, its rings settling into the logo, breaking into glyphs and handing over to the flat logo' />;
       case ARMILLARY_ID:
         return <InkGifs dir={FILES} files={files.armillaryFiles} alt='The logo as an armillary sphere, its pieces turning' />;
       case RINGS_ID:

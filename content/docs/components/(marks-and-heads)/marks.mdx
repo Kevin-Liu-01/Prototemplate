@@ -218,11 +218,11 @@ The same component with `variant='ascii'`, in the family of the ASCII header. Th
 
 ## The gimbal in ASCII
 
-The same component with `variant='chars'`, in typed characters. It takes the dot gimbal's cells and its light, and sets each cell as the ASCII loader sets its glyphs (`scripts/build/logo-ascii.json`): a cell whose level reaches the loader's floor takes the ramp's character, from - to @, above as many of the loader's cuts as the level reaches. The characters are set in Katagami Mono at a little over the cell's width, the glyphs of the ending take their own cells, and the flat logo stands in @.
+The same component with `variant='chars'`, in typed characters. It takes the dot gimbal's cells and its light, and sets each cell as the ASCII loader sets its glyphs (`scripts/build/logo-ascii.json`): a cell whose level reaches the loader's floor takes the ramp's character, from - to @, above as many of the loader's cuts as the level reaches. The characters are set in Katagami Mono at a little over the cell's width, and the glyphs of the ending take their own cells. At the end the characters hand over to the shipped flat mark on its own shape: as the print front passes, the cells along the strokes step down the ramp and clear while the vector mark prints in, a sparse halo of the ramp's second character stays round the strokes for about half a second, and the frame holds on the clean logo.
 
 <GimbalMetalDemo variant='chars' />
 
-`asciiCells` takes the loader's ramp and returns typed characters instead of dots, for the component and the film alike. `pnpm build:armillary-metal --film chars` renders the glyph film in characters to [/marks/gimbal](/marks/gimbal#gimbal-chars-glyph).
+`asciiCells` takes the loader's ramp and returns typed characters instead of dots, and `charHalo` picks the halo's cells, for the component and the film alike. `pnpm build:armillary-metal --film chars` renders the glyph film in characters to [/marks/gimbal](/marks/gimbal#gimbal-chars-glyph).
 
 ## The dithered shine
 

@@ -250,7 +250,7 @@ export const GLYPH_FACES: readonly [string, string][] = [
 ];
 
 /** One cell of the ASCII gimbal as the grid samples it: the light of the metal there, how far it has turned flat, and how much of it the mark covers. */
-export type CellSample = { tone: number; flat: number; mark: number; weight?: number };
+export type CellSample = { tone: number; flat: number; mark: number; weight?: number; halo?: number };
 
 /**
  * The ASCII gimbal: the frame cut into cells at the glyph field's pitch (the glyph ending's own cells), each drawn as one round dot in the
@@ -262,11 +262,14 @@ export type CellSample = { tone: number; flat: number; mark: number; weight?: nu
  * Given `ramp`, each cell is a typed character instead of a dot, as the ASCII loader sets them (scripts/build/logo-ascii.json): a cell whose
  * level, the same share a dot's area takes, reaches `floor` takes the ramp's entry above as many of `cuts` as the level reaches, so a cell
  * on the flat logo takes the ramp's last and densest character. Those come back as `typed`, [x, y, character], and `dots` is empty.
+ * With the ramp's `handover`, flat cells take no character: a cell's level is its light where it has not yet turned flat, so the characters
+ * on the mark step down the ramp and clear as the vector mark the caller draws prints in, and a cell's `halo` (0 to 1) adds the ramp's
+ * `halo` level, the sparse characters left round the strokes for a beat (charHalo).
  */
 export function asciiCells(
   side: number,
   pitch: number,
-  grid: { dot: number; threshold: number; gamma?: number; ramp?: { chars: string; cuts: readonly number[]; floor: number } },
+  grid: { dot: number; threshold: number; gamma?: number; ramp?: { chars: string; cuts: readonly number[]; floor: number; handover?: boolean; halo?: number } },
   sample: (x: number, y: number) => CellSample,
   glyphs: readonly [number, number, string, number][] = [],
 ) {
@@ -288,7 +291,9 @@ export function asciiCells(
       const s = sample(cx, cy);
       /* weight fades the whole cell, as the films' light comes up and goes down */
       const tone = s.tone ** (grid.gamma ?? 1);
-      const area = (tone + ((s.mark >= grid.threshold ? 1 : 0) - tone) * s.flat) * (s.weight ?? 1);
+      const area = ramp?.handover
+        ? tone * (1 - s.flat) * (s.weight ?? 1) + (s.halo ?? 0) * (ramp.halo ?? 0)
+        : (tone + ((s.mark >= grid.threshold ? 1 : 0) - tone) * s.flat) * (s.weight ?? 1);
       const g = at.get(j * cols + i);
       const level = Math.max(0, Math.min(1, area)) * (1 - (g?.[1] ?? 0));
       if (ramp) {
@@ -301,6 +306,14 @@ export function asciiCells(
     }
   return { dots, chars, typed };
 }
+
+/**
+ * The sparse halo the typed gimbal keeps round the mark's strokes as the mark prints in: about two in five of the cells the mark's edge
+ * crosses but covers less than half of (`mark` between 0.02 and 0.5), each as the print front has passed it (`printed`), clearing over
+ * `clear` seconds from `at`, so the frame holds on the clean logo.
+ */
+export const charHalo = (i: number, j: number, mark: number, printed: number, t: number, at: number, clear = 0.6) =>
+  mark > 0.02 && mark < 0.5 && hash(i, j, 5) < 0.4 ? printed * (1 - smooth(at, at + clear, t)) : 0;
 
 /** The face the typed ASCII gimbal is set in: Katagami Mono, then the system's monospace. */
 export const TYPE_FAMILY = 'KM, ui-monospace, Menlo, monospace';

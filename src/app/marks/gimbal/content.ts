@@ -76,7 +76,7 @@ export const DOTS_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })
 export const CHARS_ID = 'gimbal-chars-glyph';
 export const CHARS_TITLE = 'The gimbal in ASCII';
 export const CHARS_LEAD =
-  'The glyph film in typed characters, on the same cells as the dots. Each cell takes a character of the ASCII loader’s ramp, from - to @, by how bright the metal is there, set in Katagami Mono, and at rest the logo stands in @.';
+  'The glyph film in typed characters, on the same cells as the dots. Each cell takes a character of the ASCII loader’s ramp, from - to @, by how bright the metal is there, set in Katagami Mono. As the glyphs print, the characters clear and the logo itself prints in.';
 
 /** The ASCII gimbal's films, on ink and on paper. */
 export const CHARS_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [

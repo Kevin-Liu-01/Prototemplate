@@ -55,7 +55,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 
 import { GLYPHS } from '../../src/lib/glyph-inventory.ts';
-import { alongAt, asciiCells, TYPE_FACE, TYPE_FAMILY, GLYPH_FACES, GLYPH_FAMILY, glyphCells, glyphsAt, pose, smooth, sweepAt, track, turnAt } from '../../src/lib/gimbal/motion.ts';
+import { alongAt, asciiCells, charHalo, TYPE_FACE, TYPE_FAMILY, GLYPH_FACES, GLYPH_FAMILY, glyphCells, glyphsAt, pose, smooth, sweepAt, track, turnAt } from '../../src/lib/gimbal/motion.ts';
 import { angles, gimbalCoverage, pieces, SPHERE } from '../lib/armillary-pieces.mjs';
 import { helpIfAsked } from '../lib/help.mjs';
 import { chromePath, ROOT } from '../lib/site-pages.mjs';
@@ -69,7 +69,8 @@ const HEADER = JSON.parse(readFileSync(join(ROOT, 'scripts/build/ascii-header.js
 const DOTS = { dot: HEADER.dot, threshold: HEADER.mark.threshold, gamma: A.metal.cells.gamma };
 /** the typed ASCII film's ramp, the ASCII loader's own (scripts/build/logo-ascii.json) */
 const LOADER = JSON.parse(readFileSync(join(ROOT, 'scripts/build/logo-ascii.json'), 'utf8'));
-const TYPED = { ...DOTS, ramp: { chars: LOADER.ramp, cuts: LOADER.cuts, floor: LOADER.floor } };
+/* the characters hand over to the vector mark as it prints, leaving a sparse halo at the halo level, the ramp's second step */
+const TYPED = { ...DOTS, ramp: { chars: LOADER.ramp, cuts: LOADER.cuts, floor: LOADER.floor, handover: true, halo: A.metal.cells.halo } };
 const M = A.metal;
 const V = A.versions[M.version];
 const arg = (k) => {
@@ -297,7 +298,7 @@ async function glyphEnd(page, G, f, t, theme) {
  * The ASCII film's frame: the metal's light and the mark's cover taken per cell of the glyph ending's grid, laid out by asciiCells
  * (src/lib/gimbal/motion.ts) as the header's round dots with the ending's glyphs in their own cells, and drawn by the page.
  */
-async function cellsFrame(page, G, tone, mark, flat, glyphs, weight, ink, g0, grid = DOTS) {
+async function cellsFrame(page, G, tone, mark, flat, glyphs, weight, ink, g0, grid = DOTS, halo = () => 0) {
   const pitch = (G.pitch * SIZE) / M.size;
   const mean = (arr, cx, cy) => {
     let [acc, n] = [0, 0];
@@ -312,7 +313,10 @@ async function cellsFrame(page, G, tone, mark, flat, glyphs, weight, ink, g0, gr
     SIZE,
     pitch,
     grid,
-    (cx, cy) => ({ tone: mean(tone, cx, cy), flat: flat(cx, cy), mark: mark ? mean((k) => mark[k] / 255, cx, cy) : 0, weight: weight(cx, cy) }),
+    (cx, cy) => {
+      const m = mark ? mean((k) => mark[k] / 255, cx, cy) : 0;
+      return { tone: mean(tone, cx, cy), flat: flat(cx, cy), mark: m, weight: weight(cx, cy), halo: halo(cx, cy, m) };
+    },
     glyphs,
   );
   const scale = (list) => list.map(([x, y, ...rest]) => [x * SS, y * SS, ...rest.map((v, i) => (i === 0 && typeof v === 'number' ? v * SS : v))]);
@@ -326,7 +330,10 @@ async function cellsFrame(page, G, tone, mark, flat, glyphs, weight, ink, g0, gr
     for (let x = 0; x < SIZE; x++) {
       let acc = 0;
       for (let dy = 0; dy < SS; dy++) for (let dx = 0; dx < SS; dx++) acc += raw[(y * SS + dy) * PX + x * SS + dx];
-      px[y * SIZE + x] = Math.round(g0 + ((ink - g0) * acc) / (SS * SS * 255));
+      let v = g0 + ((ink - g0) * acc) / (SS * SS * 255);
+      /* a typed film hands over to the vector mark itself, printing in where the characters clear */
+      if (grid.ramp?.handover && mark) v += (g0 + (ink - g0) * (mark[y * SIZE + x] / 255) - v) * flat(x, y) * weight(x, y) * (mark[y * SIZE + x] / 255);
+      px[y * SIZE + x] = Math.round(v);
     }
   return px;
 }
@@ -381,7 +388,9 @@ async function shoot(page, t, film, theme) {
       const d = (x + y) / (2 * SIZE);
       return (gl ? gl.fade : 1) * smooth(0, M.soft, r - d) * (1 - smooth(0, M.soft, r - 1 - M.soft - d));
     };
-    return cellsFrame(page, G, tone, gl ? markCover : null, (x) => (gl ? gl.printed(x) : 0), gl ? gl.list : [], weight, inkV, g0, film.style === 'chars' ? TYPED : DOTS);
+    const pitch = (G.pitch * SIZE) / M.size;
+    const halo = (cx, cy, m) => (gl ? charHalo(Math.floor(cx / pitch), Math.floor(cy / pitch), m, gl.printed(cx), t, G.print[1]) : 0);
+    return cellsFrame(page, G, tone, gl ? markCover : null, (x) => (gl ? gl.printed(x) : 0), gl ? gl.list : [], weight, inkV, g0, film.style === 'chars' ? TYPED : DOTS, halo);
   }
   const inkRise = film.style === 'line' && theme !== 'light' ? Math.min(1, Math.max(f.light.env, f.light.rim)) ** 2.2 : 1;
   const px = Buffer.alloc(SIZE * SIZE);
