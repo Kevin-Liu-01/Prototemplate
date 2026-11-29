@@ -62,6 +62,17 @@ export const LINE_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })
   { file: 'gt-armillary-gimbal-line-glyph-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
 ];
 
+export const LINE_LOGO_ID = 'gimbal-line';
+export const LINE_LOGO_TITLE = 'The line drawing into the logo';
+export const LINE_LOGO_LEAD =
+  'The same line drawing with no glyphs: the rings settle and hand over straight to the logo as its gaps open once, and it holds on the flat mark.';
+
+/** The line drawing's films with no ending of their own, on ink and on paper. */
+export const LINE_LOGO_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
+  { file: 'gt-armillary-gimbal-line-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
+  { file: 'gt-armillary-gimbal-line-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
+];
+
 export const DOTS_ID = 'gimbal-ascii-glyph';
 export const DOTS_TITLE = 'The gimbal in dots';
 export const DOTS_LEAD =

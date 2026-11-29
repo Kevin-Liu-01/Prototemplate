@@ -14,7 +14,8 @@ import type { GimbalEnding, GimbalHandle, GimbalRings, GimbalState, GimbalStyle,
 import './GimbalMetal.css';
 
 export type GimbalMetalProps = {
-  /** the ending a click runs once the gimbal rests on the logo; alternate takes the light sweep and the glyphs in turn */
+  /** the ending a click runs once the gimbal rests on the logo; none holds the logo the rings settle into; alternate takes the light sweep and
+      the glyphs in turn */
   ending?: GimbalEnding;
   /** the ground and the metal's finish; auto follows the page's html[data-theme] */
   theme?: GimbalTheme | 'auto';
@@ -29,7 +30,7 @@ export type GimbalMetalProps = {
   /** what the gimbal is, for assistive technology */
   label?: string;
   /** called as it moves between its states, with the ending it runs */
-  onStateChange?: (state: GimbalState, ending: 'sweep' | 'glyph') => void;
+  onStateChange?: (state: GimbalState, ending: Exclude<GimbalEnding, 'alternate'>) => void;
   className?: string;
 };
 

@@ -10,6 +10,7 @@
  *   gt-armillary-gimbal-metal-plain-{dark,light}.mp4
  *   gt-armillary-gimbal-metal-glyph-{dark,light}.mp4
  *   gt-armillary-gimbal-line-glyph-{dark,light}.mp4
+ *   gt-armillary-gimbal-line-{dark,light}.mp4
  *   gt-armillary-gimbal-ascii-glyph-{dark,light}.mp4
  *   gt-armillary-gimbal-chars-glyph-{dark,light}.mp4
  *
@@ -97,6 +98,9 @@ const FILMS = [
     flat: v.flat && { ...v.flat, path: markPath(v.flat.mark) },
     /* a line film's settle into the logo, the seconds over which the flat gimbal's gaps open */
     settle: v.settle,
+    /* a line film with no ending of its own: its ink, and the seconds over which the logo it holds fades into the ground */
+    ink: v.ink,
+    out: v.out,
     glyphs: v.glyphs && { ...v.glyphs, path: markPath(v.glyphs.mark) },
     themes: Object.fromEntries(Object.entries(M.themes).map(([k, th]) => [k, { ...th, ...v.themes?.[k], studio: { ...th.studio, ...v.themes?.[k]?.studio } }])),
     };
@@ -368,7 +372,7 @@ async function shoot(page, t, film, theme) {
   const f = frame(t, film);
   const ground = GROUND[theme];
   /* the line film draws its lines in the logo's ink */
-  const lineInk = film.style === 'line' ? (film.glyphs ?? film.flat).ink[theme] : undefined;
+  const lineInk = film.style === 'line' ? (film.glyphs ?? film.flat ?? film).ink[theme] : undefined;
   const o = { ...film.themes[theme], theme: `${film.name}-${theme}`, ground, halo: M.halo, scale: film.scale };
   const g0 = parseInt(ground.slice(1, 3), 16);
   /* the line film is a flat drawing of the same frame (src/lib/gimbal/lines.ts); the others are lit solids */
@@ -434,6 +438,7 @@ async function shoot(page, t, film, theme) {
     if (bare) v += (g0 + (bare[k] - g0) * cov[k] - v) * f.form;
     /* on ink a line drawing takes no light, so it comes up out of the dark on the light's own levels */
     if (inkRise < 1) v = g0 + (v - g0) * inkRise;
+    if (film.out) v = g0 + (v - g0) * (1 - smooth(film.out[0], film.out[1], t));
     if (gl) {
       const x = k % SIZE;
       /* the metal gives way cell by cell as its glyph appears, the glyphs ink over it, and the print front lays the flat logo over both; a line

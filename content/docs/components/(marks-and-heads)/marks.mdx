@@ -182,7 +182,7 @@ import GimbalMetal from '@/components/brand/GimbalMetal';
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `variant` | `'metal'`, `'line'`, `'ascii'` or `'chars'` | `'metal'` | How the gimbal is drawn: lit metal as the films, a flat line drawing of the mark's own strokes in the logo's ink, the round dots of the ASCII header, one to a cell, or typed characters on the ASCII loader's ramp in those cells. The motion, the endings and the timing are the same in all four. |
-| `ending` | `'sweep'`, `'glyph'` or `'alternate'` | `'alternate'` | The ending a click runs once the gimbal rests: the light sweep, the glyphs, or each in turn. |
+| `ending` | `'sweep'`, `'glyph'`, `'none'` or `'alternate'` | `'alternate'` | The ending a click runs once the gimbal rests: the light sweep, the glyphs, none (it holds the logo the rings settle into), or the sweep and the glyphs in turn. |
 | `rings` | `'plain'` or `'full'` | `'plain'` | `plain` is the rings and the T alone with a softer shine; `full` adds the frame's degree scale and the axles between the parted rings. |
 | `theme` | `'dark'`, `'light'` or `'auto'` | `'auto'` | The ground and the metal's finish; `auto` follows the page's `html[data-theme]`. |
 | `autoplay` | boolean | `true` | The rings turn by themselves at rest; `false` leaves them still until a hover or a drag. |
@@ -206,7 +206,7 @@ The same component with `variant='line'`. It draws no 3D scene: each frame of th
 
 <GimbalMetalDemo variant='line' />
 
-The scene draws it: `src/lib/gimbal/scene.ts` builds the same solids and gives each one the ink as an unlit material when the look is flat. `pnpm build:armillary-metal --film line` renders the glyph film in this style to [/marks/gimbal](/marks/gimbal#gimbal-line-glyph).
+`src/lib/gimbal/lines.ts` draws it on a 2D canvas, the films and the live component alike. `pnpm build:armillary-metal --film line` renders the glyph film in this style to [/marks/gimbal](/marks/gimbal#gimbal-line-glyph), and `--film line-logo` the film with no ending of its own, which settles straight into the logo and holds, to [/marks/gimbal](/marks/gimbal#gimbal-line). With `ending='none'` the live gimbal does the same.
 
 ## The gimbal in dots
 

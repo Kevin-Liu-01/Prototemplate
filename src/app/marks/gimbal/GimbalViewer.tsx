@@ -47,6 +47,10 @@ import {
   LINE_FILES,
   LINE_ID,
   LINE_LEAD,
+  LINE_LOGO_FILES,
+  LINE_LOGO_ID,
+  LINE_LOGO_LEAD,
+  LINE_LOGO_TITLE,
   LINE_TITLE,
   DOTS_FILES,
   DOTS_ID,
@@ -101,6 +105,7 @@ const PARTS: readonly Part[] = [
   { id: LIVE_ID, title: LIVE_TITLE, lead: LIVE_LEAD, fact: 'Live', count: 1 },
   { id: METAL_ID, title: METAL_TITLE, lead: METAL_LEAD, fact: films(METAL_FILES.length), count: METAL_FILES.length },
   { id: LINE_ID, title: LINE_TITLE, lead: LINE_LEAD, fact: films(LINE_FILES.length), count: LINE_FILES.length },
+  { id: LINE_LOGO_ID, title: LINE_LOGO_TITLE, lead: LINE_LOGO_LEAD, fact: films(LINE_LOGO_FILES.length), count: LINE_LOGO_FILES.length },
   { id: ARMILLARY_ID, title: ARMILLARY_TITLE, lead: ARMILLARY_LEAD, fact: gifs(ARMILLARY_FILES.length), count: ARMILLARY_FILES.length },
   { id: RINGS_ID, title: RINGS_TITLE, lead: RINGS_LEAD, fact: gifs(RINGS_FILES.length), count: RINGS_FILES.length },
   { id: GIMBAL_ID, title: GIMBAL_TITLE, lead: GIMBAL_LEAD, fact: gifs(GIMBAL_FILES.length), count: GIMBAL_FILES.length },
@@ -127,6 +132,7 @@ export type GimbalFiles = {
   plainFiles: readonly GroundFile[];
   glyphFiles: readonly GroundFile[];
   lineFiles: readonly GroundFile[];
+  lineLogoFiles: readonly GroundFile[];
   dotsFiles: readonly GroundFile[];
   charsFiles: readonly GroundFile[];
   armillaryFiles: readonly GroundFile[];
@@ -155,7 +161,7 @@ function GimbalBook({ sheetRef, jumpRef, activeOut, updated, laps, ...files }: B
   const { jump, onContents } = useReadLine({ rootRef: sheetRef, selector: '.mf-sec', active, select, ready, smooth: true });
   jumpRef.current = jump;
 
-  const filmCount = files.metalFiles.length + files.plainFiles.length + files.glyphFiles.length + files.lineFiles.length + files.dotsFiles.length + files.charsFiles.length;
+  const filmCount = files.metalFiles.length + files.plainFiles.length + files.glyphFiles.length + files.lineFiles.length + files.lineLogoFiles.length + files.dotsFiles.length + files.charsFiles.length;
   const fileCount = Object.values(files).reduce((n, set) => n + set.length, 0);
 
   const body = (id: string): ReactNode => {
@@ -174,6 +180,8 @@ function GimbalBook({ sheetRef, jumpRef, activeOut, updated, laps, ...files }: B
         return <InkFilms dir={FILES} files={files.glyphFiles} label='The logo as a plain gimbal in metal that breaks into glyphs from eight scripts on its own shape and prints back as the flat logo' />;
       case LINE_ID:
         return <InkFilms dir={FILES} files={files.lineFiles} label='The logo as a gimbal drawn flat in its own ink, its rings settling into the logo, breaking into glyphs and printing back as the flat logo' />;
+      case LINE_LOGO_ID:
+        return <InkFilms dir={FILES} files={files.lineLogoFiles} label='The logo as a gimbal drawn flat in its own ink, its rings settling straight into the flat logo, which holds' />;
       case DOTS_ID:
         return <InkFilms dir={FILES} files={files.dotsFiles} label='The logo as a gimbal in round dots, each as large as the metal is bright, its rings settling into the logo, breaking into glyphs and printing back in full dots' />;
       case CHARS_ID:

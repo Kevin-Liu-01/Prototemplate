@@ -12,6 +12,7 @@ const ENDINGS = [
   { value: 'alternate', label: 'Alternate' },
   { value: 'sweep', label: 'Light sweep' },
   { value: 'glyph', label: 'Glyphs' },
+  { value: 'none', label: 'None' },
 ] as const;
 
 const STYLES = [

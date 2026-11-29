@@ -34,7 +34,10 @@ import HEADER from '../../../scripts/build/ascii-header.json';
 import LOADER from '../../../scripts/build/logo-ascii.json';
 import { angles, pieces, SPHERE } from '../../../scripts/lib/armillary-pieces.mjs';
 
-export type GimbalEnding = 'sweep' | 'glyph' | 'alternate';
+/** the ending a click runs: the light sweep, the glyphs, none (the rings settle straight into the logo and hold), or the sweep and the glyphs
+    in turn */
+export type GimbalEnding = 'sweep' | 'glyph' | 'none' | 'alternate';
+type Ending = Exclude<GimbalEnding, 'alternate'>;
 export type GimbalRings = 'plain' | 'full';
 export type GimbalTheme = 'dark' | 'light';
 /** metal: lit and finished; line: every solid flat in the logo's ink; ascii: the frame in the header's round dots, one to a cell; chars: the same cells as typed characters on the ASCII loader's ramp */
@@ -47,7 +50,7 @@ export type GimbalOptions = {
   style: GimbalStyle;
   theme: GimbalTheme;
   autoplay: boolean;
-  onState?: (state: GimbalState, ending: 'sweep' | 'glyph') => void;
+  onState?: (state: GimbalState, ending: Ending) => void;
 };
 
 export type GimbalHandle = {
@@ -167,8 +170,8 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
   /* state */
   let state: GimbalState = 'idle';
   let clock = 0;
-  let ending: 'sweep' | 'glyph' = opts.ending === 'glyph' ? 'glyph' : 'sweep';
-  let lastEnding: 'sweep' | 'glyph' | null = null;
+  let ending: Ending = opts.ending === 'alternate' ? 'sweep' : opts.ending;
+  let lastEnding: Ending | null = null;
   const ring = { g: -40, meridian: 70 };
   let speedScale = 1;
   let hover = false;
@@ -520,7 +523,8 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
       }
       case 'form':
         paint3d(REST, 1, smooth(0, FORM, clock));
-        if (clock >= FORM) go('ending');
+        /* with no ending the settle is the logo itself, which holds */
+        if (clock >= FORM) go(ending === 'none' ? 'flat' : 'ending');
         return;
       case 'unform':
         paint3d(REST, 1, 1 - smooth(0, FORM, clock));
@@ -592,7 +596,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
 
   const toggle = () => {
     if (state === 'idle') approach();
-    else if (state === 'flat') go('unending');
+    else if (state === 'flat') go(ending === 'none' ? 'unform' : 'unending');
     wake();
   };
 
@@ -655,7 +659,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
       const was = opts;
       opts = { ...opts, ...next };
       if (opts.theme !== was.theme || opts.rings !== was.rings || opts.style !== was.style) metalReady = false;
-      if (state !== 'ending' && state !== 'unending' && next.ending && next.ending !== was.ending) ending = next.ending === 'glyph' ? 'glyph' : 'sweep';
+      if (state !== 'ending' && state !== 'unending' && next.ending && next.ending !== was.ending) ending = next.ending === 'alternate' ? 'sweep' : next.ending;
       paintNow();
       wake();
     },

@@ -13,6 +13,7 @@ import {
   GLOBE_FILES,
   GLYPH_FILES,
   LINE_FILES,
+  LINE_LOGO_FILES,
   DOTS_FILES,
   CHARS_FILES,
   METAL_FILES,
@@ -56,6 +57,7 @@ export default function GimbalPage() {
         plainFiles={sized(PLAIN_FILES)}
         glyphFiles={sized(GLYPH_FILES)}
         lineFiles={sized(LINE_FILES)}
+        lineLogoFiles={sized(LINE_LOGO_FILES)}
         dotsFiles={sized(DOTS_FILES)}
         charsFiles={sized(CHARS_FILES)}
         armillaryFiles={sized(ARMILLARY_FILES)}
