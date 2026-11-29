@@ -124,7 +124,6 @@ const lineLook = (theme: GimbalTheme): LineLook => ({
   ink: INK[theme],
   weight: SPHERE.weight as number,
   gap: SPHERE.gap as number,
-  deep: ARMILLARY.deep * SPHERE.ring,
   order: 2 * ARMILLARY.ramp * SPHERE.ring,
 });
 

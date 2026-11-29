@@ -6,11 +6,13 @@
  *
  * Over and under: where two lines cross, the nearer one stands over. The one under is cut square: a sample of it goes wherever its own cross
  * section comes within the gap of the line over it, so each piece it leaves ends straight across the stroke, the gap the same width all
- * round. The T, a plate, is cut by a ring in front of it the other way: the ring's band, the gap wider each side, is taken out of it. Where two
- * lines meet at one depth, as the meridian meets the frame at its poles, the order is set rather than measured: the frame stands over the
- * rings it carries, so a ring tucks under it with a square cut, and as the rings close that cut narrows to nothing, so the ring runs into the
- * frame as the logo draws it. At rest the order between the rings is the logo's: the meridian over the G where it faces the viewer and under
- * it where it faces away, and the G over the T. Nothing is ever merged into a blob, since a line under another is cut before either is drawn.
+ * round. The T is the letter and is never cut: a ring that crosses it or runs beside it gives way to it with the same square cut. The one
+ * exception is the logo's own, the G's far arc drawn across the stem at rest, which slides in over the last frames before the hand-over. Where
+ * two lines meet at one depth, as the meridian meets the frame at its poles, the order is set rather than measured: the frame stands over the
+ * rings it carries, so a ring tucks under it with a square cut, and as the rings close the gap slides to nothing over a few frames, so the
+ * ring runs into the frame as the logo draws it. At rest the order between the rings is the logo's: the meridian over the G where it faces the
+ * viewer and under it where it faces away. A piece a cut leaves shorter than a few weights shrinks to nothing as it shortens, so nothing is
+ * left as a stub and nothing pops.
  *
  * One source for the films (pnpm build:armillary-metal serves this file to headless Chrome with its types stripped) and the live component.
  * It imports nothing at run time.
@@ -23,8 +25,6 @@ export type LineLook = {
   /** the line weight and the gap a line leaves round one passing over it, in the logo's units */
   weight: number;
   gap: number;
-  /** how far out of the T's plane a ring must stand at rest, in the logo's units, to cut the T or be cut by it (armillary.json deep times the ring) */
-  deep: number;
   /** how far the logo's order sets one ring over another at rest, in the logo's units (twice armillary.json ramp times the ring) */
   order: number;
 };
@@ -41,7 +41,7 @@ const FRAME = 0;
 const MERIDIAN = 1;
 const G = 2;
 
-/** The frame's camera as scene.ts sets it: a world point to the screen of a canvas `size` px across, and a screen point to the T's plane. */
+/** The frame's camera as scene.ts sets it: a world point to the screen of a canvas `size` px across. */
 function cameraOf(c: GimbalFrame['cam'], size: number) {
   const D = Math.PI / 180;
   const dir: Vec3 = [Math.sin(c.yaw * D) * Math.cos(c.pitch * D), Math.sin(c.pitch * D), Math.cos(c.yaw * D) * Math.cos(c.pitch * D)];
@@ -65,26 +65,7 @@ function cameraOf(c: GimbalFrame['cam'], size: number) {
     const k = ortho ? size / c.h : half / (depth * tanH);
     return { x: half + (d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2]) * k, y: half - (d[0] * ay[0] + d[1] * ay[1] + d[2] * ay[2]) * k, k, z: dist - depth };
   };
-  /** the depth towards the viewer of the plane z = 0 behind the screen point (x, y), or null where the view runs along it */
-  const plane = (x: number, y: number) => {
-    let o: Vec3;
-    let r: Vec3;
-    if (ortho) {
-      const [u, v] = [((x - half) * c.h) / size, ((half - y) * c.h) / size];
-      o = [pos[0] + ax[0] * u + ay[0] * v, pos[1] + ax[1] * u + ay[1] * v, pos[2] + ax[2] * u + ay[2] * v];
-      r = [-dir[0], -dir[1], -dir[2]];
-    } else {
-      const [u, v] = [((x - half) / half) * tanH, ((half - y) / half) * tanH];
-      o = pos;
-      r = [ax[0] * u + ay[0] * v - dir[0], ax[1] * u + ay[1] * v - dir[1], ax[2] * u + ay[2] * v - dir[2]];
-    }
-    if (Math.abs(r[2]) < 1e-6) return null;
-    const t = -o[2] / r[2];
-    /* depth along the view: the ray's run along -dir */
-    const depth = t * -(r[0] * dir[0] + r[1] * dir[1] + r[2] * dir[2]);
-    return dist - depth;
-  };
-  return { project, plane };
+  return { project };
 }
 
 /** Distance between segments a0-a1 and b0-b1, with how far along b the nearest point lies (0 to 1). */
@@ -124,7 +105,7 @@ function segDist(ax0: number, ay0: number, ax1: number, ay1: number, bx0: number
  * Draws frame `f` as a line drawing on `ctx`, a canvas `size` px across, in `look`'s ink on its ground. `step` is the samples' spacing in px.
  */
 export function drawGimbalLines(ctx: CanvasRenderingContext2D, f: GimbalFrame, look: LineLook, size: number, step = 1) {
-  const { project, plane } = cameraOf(f.cam, size);
+  const { project } = cameraOf(f.cam, size);
   const W = look.weight;
   /* the logo's order takes over from depth only as the rings close the last of the way, where depth no longer tells them apart */
   const lam = smooth(0, 0.05, f.nest);
@@ -133,12 +114,17 @@ export function drawGimbalLines(ctx: CanvasRenderingContext2D, f: GimbalFrame, l
   /* the frame stands over the rings it carries where they meet at one depth, by less than half the room between them, so where they truly
      cross depth still decides */
   const frameOver = 0.5 * Math.max(0, f.ringR - merR) + 0.01;
-  /* a ring beside the frame tucks under it with the logo's gap while the rings stand parted; once they have all but closed it runs into the
-     frame, as the logo draws it, and a ring a sliver inside the frame merges with it, since the frame's own band covers it */
-  const frameGap = f.nest >= 0.15 ? look.gap : -Infinity;
-  const tDeep = (1 - lam) * look.deep + lam * (W / 2);
+  /* a ring beside the frame tucks under it with the logo's gap while the rings stand parted; as they all but close, over four frames of the
+     films, the gap slides through nothing until the ring runs into the frame as the logo draws it, the frame's own band covering a ring a
+     sliver inside it */
+  const joined = 1 - smooth(0.125, 0.21, f.nest);
+  const frameGap = joined >= 1 ? -Infinity : look.gap - (look.gap + W) * joined;
   const bias = (line: number, zw: number) => (line === FRAME ? frameOver : line === MERIDIAN ? (1 - lam) * (zw >= 0 ? K : -K) : 0);
-  const tBias = (1 - lam) * (-K / 2);
+  /* the logo's crossing at rest, the G's far arc across the stem: over the last of the settle its gap against the T slides shut, then its
+     gap opens in the stem, each over four frames of the films, ahead of the hand-over to the logo */
+  const gOver = smooth(0.02, 0.18, f.over);
+  const stemGap = smooth(0.2, 0.4, f.over);
+  const farArc = (s: Strand, i: number) => s.line === G && s.z[i] < -2 * W;
   const margin = 4 * W * (size / Math.max(1, f.cam.h)) + 8;
 
   /* each line sampled `step` px apart on the screen, broken where it runs behind the near plane or far off the canvas */
@@ -171,6 +157,14 @@ export function drawGimbalLines(ctx: CanvasRenderingContext2D, f: GimbalFrame, l
       ks.push(s.k);
       zs.push(p[2]);
     };
+    /* a closed ring broken by the edge or the near plane starts at a break, so no piece of it is split at its seam */
+    if (closed) {
+      const off = pts.findIndex((p) => {
+        const q = project(p);
+        return !q || q.x < -margin || q.y < -margin || q.x > size + margin || q.y > size + margin;
+      });
+      if (off > 0) pts = [...pts.slice(off), ...pts.slice(0, off)];
+    }
     const m = pts.length;
     let whole = true;
     for (let i = 0; i < (closed ? m : m - 1); i++) {
@@ -201,23 +195,6 @@ export function drawGimbalLines(ctx: CanvasRenderingContext2D, f: GimbalFrame, l
   let [tx0, ty0, tx1, ty1] = [Infinity, Infinity, -Infinity, -Infinity];
   for (const poly of tPolys)
     for (let i = 0; i < poly.length; i += 2) [tx0, ty0, tx1, ty1] = [Math.min(tx0, poly[i]), Math.min(ty0, poly[i + 1]), Math.max(tx1, poly[i]), Math.max(ty1, poly[i + 1])];
-  const tCentre = project([0, 0, 0]);
-  /* the bar's and the stem's centre lines on the screen, each [x0, y0, x1, y1] */
-  const tAxes: number[][] = [];
-  if (f.tee) {
-    const e = f.tee;
-    const [barY, stemX] = [(e.top + e.foot) / 2, (e.stemLeft + e.stemRight) / 2];
-    for (const [p, q] of [
-      [[e.left, barY, 0], [e.right, barY, 0]],
-      [[stemX, e.foot, 0], [stemX, e.bottom, 0]],
-    ] as Vec3[][]) {
-      const [a, b] = [project(p), project(q)];
-      if (a && b) tAxes.push([a.x, a.y, b.x, b.y]);
-    }
-    if (tAxes.length < 2) tAxes.length = 0;
-  }
-  /** the T's key at a screen point: its plane's depth there and its order */
-  const tKey = (x: number, y: number) => (plane(x, y) ?? tCentre?.z ?? 0) + tBias;
   /** how far (x, y) lies outside the T's outline, 0 inside it */
   const tDist = (x: number, y: number) => {
     let d = Infinity;
@@ -296,8 +273,6 @@ export function drawGimbalLines(ctx: CanvasRenderingContext2D, f: GimbalFrame, l
    * ends. A stretch with no crossing, where two lines run side by side, goes from the farther one, except that a ring running beside the frame
    * tucks under it, so the frame is never nicked by a ring inside it.
    */
-  /* the samples of each line that run across the T in front of it, which cut the T */
-  const acrossT = strands.map((s) => new Uint8Array(s.n));
   const kept = strands.map((s, si) => {
     const keep = new Uint8Array(s.n).fill(1);
     const selfCut = new Uint8Array(s.n);
@@ -427,54 +402,23 @@ export function drawGimbalLines(ctx: CanvasRenderingContext2D, f: GimbalFrame, l
         }
       }
     }
-    /*
-     * The T and the line. A sample is near the T where its cross section comes within the gap of the T's outline, and on it where its cross
-     * section overlaps the T. Near the T within half the weight and the gap either side of where the line overlaps it, the line
-     * crosses the T, and the nearer one stands over by more than tDeep: the line is cut where the T is, and where the line is, the T is cut.
-     * Farther along, where the line only runs beside the T, the line goes, so the letter keeps its shape. The frame lies in the T's plane
-     * and neither cuts the other, as the bar and the stem run into the ring in the logo.
-     */
+    /* the T: a sample goes wherever its cross section comes within the gap of the T's outline, so a ring crossing the T or running beside it
+       gives way to the letter, square across; the G's far arc, over the last of the settle, with its gap sliding shut */
     if (tPolys.length && s.line !== FRAME) {
-      const nearT = new Uint8Array(s.n);
-      const onT = new Uint8Array(s.n);
       for (let i = 0; i < s.n; i++) {
-        const g = look.gap * s.k[i];
-        const pad = s.h[i] + g;
-        if (s.x[i] < tx0 - pad || s.x[i] > tx1 + pad || s.y[i] < ty0 - pad || s.y[i] > ty1 + pad) continue;
+        const g = look.gap * s.k[i] * (farArc(s, i) ? 1 - gOver : 1);
+        const pad = s.h[i] + Math.max(0, g);
+        if (!keep[i] || s.x[i] < tx0 - pad || s.x[i] > tx1 + pad || s.y[i] < ty0 - pad || s.y[i] > ty1 + pad) continue;
         const [a, b] = [s.closed ? (i - 1 + s.n) % s.n : Math.max(0, i - 1), s.closed ? (i + 1) % s.n : Math.min(s.n - 1, i + 1)];
         let [tx, ty] = [s.x[b] - s.x[a], s.y[b] - s.y[a]];
         const tl = Math.hypot(tx, ty) || 1;
         [tx, ty] = [tx / tl, ty / tl];
         for (let w = 0; w <= 6; w++) {
           const v = (w / 3 - 1) * s.h[i];
-          const d = tDist(s.x[i] - ty * v, s.y[i] + tx * v);
-          if (d === 0) onT[i] = 1;
-          if (d < g) nearT[i] = 1;
-        }
-        /* a line running along the bar or the stem within 30 degrees of it runs beside it, though it overlaps its edge */
-        if (onT[i] && tAxes.length) {
-          const [bar, stem] = tAxes;
-          const along = segDist(s.x[i], s.y[i], s.x[i], s.y[i], bar[0], bar[1], bar[2], bar[3])[0] <= segDist(s.x[i], s.y[i], s.x[i], s.y[i], stem[0], stem[1], stem[2], stem[3])[0] ? bar : stem;
-          const [ax, ay] = [along[2] - along[0], along[3] - along[1]];
-          if (Math.abs(tx * ay - ty * ax) / (Math.hypot(ax, ay) || 1) < 0.5) onT[i] = 0;
-        }
-      }
-      for (const [a, b] of runsOf(nearT, s.n, s.closed)) {
-        const on: number[] = [];
-        for (let q = a; q <= b; q++) if (onT[q % s.n]) on.push(q);
-        for (let q = a; q <= b; q++) {
-          const i = q % s.n;
-          /* the nearest sample on the T, and how far along the line it lies */
-          let at = -1;
-          let len = Infinity;
-          for (const r of on) {
-            let d = 0;
-            for (let k = Math.min(q, r); k < Math.max(q, r); k++) d += Math.hypot(s.x[(k + 1) % s.n] - s.x[k % s.n], s.y[(k + 1) % s.n] - s.y[k % s.n]);
-            if (d < len) [len, at] = [d, r % s.n];
+          if (tDist(s.x[i] - ty * v, s.y[i] + tx * v) < g) {
+            keep[i] = 0;
+            break;
           }
-          if (at < 0 || len > (s.h[i] + look.gap * s.k[i])) keep[i] = 0;
-          else if (tKey(s.x[at], s.y[at]) > s.key[at] + tDeep) keep[i] = 0;
-          else if (s.key[at] > tKey(s.x[at], s.y[at]) + tDeep) acrossT[si][i] = 1;
         }
       }
     }
@@ -486,86 +430,32 @@ export function drawGimbalLines(ctx: CanvasRenderingContext2D, f: GimbalFrame, l
       for (let q = a; q < b; q++) len += Math.hypot(s.x[(q + 1) % s.n] - s.x[q % s.n], s.y[(q + 1) % s.n] - s.y[q % s.n]);
       if (len < look.gap * s.k[a % s.n]) for (let q = a; q <= b; q++) keep[q % s.n] = 1;
     }
-    /* a piece a cut leaves shorter than three times the weight goes, so a cut never leaves a stub */
+    /* a piece a cut leaves shrinks from its cut ends as it shortens, from its whole length at seven weights to nothing at five, and goes
+       once it shows less than one and a half, so no stub or chip is left and a piece leaves within a frame or two */
     for (const [a, b] of runsOf(keep, s.n, s.closed)) {
-      if (a === 0 && b === s.n - 1) continue;
+      if (s.closed && b - a >= s.n) continue;
+      const [cutA, cutB] = [s.closed || a > 0, s.closed || b < s.n - 1];
+      if (!cutA && !cutB) continue;
       let len = 0;
       for (let q = a; q < b; q++) len += Math.hypot(s.x[(q + 1) % s.n] - s.x[q % s.n], s.y[(q + 1) % s.n] - s.y[q % s.n]);
-      if (len < 6 * s.h[a % s.n]) for (let q = a; q <= b; q++) keep[q % s.n] = 0;
+      const [least, whole] = [5 * W * s.k[a % s.n], 7 * W * s.k[a % s.n]];
+      if (len >= whole) continue;
+      const shown = len <= least ? 0 : ((len - least) * whole) / (whole - least);
+      if (shown < 1.5 * W * s.k[a % s.n]) {
+        for (let q = a; q <= b; q++) keep[q % s.n] = 0;
+        continue;
+      }
+      const trim = len - shown;
+      const [fromA, fromB] = cutA && cutB ? [trim / 2, trim / 2] : cutA ? [trim, 0] : [0, trim];
+      let [qa, qb, gone] = [a, b, 0];
+      while (qa < qb && gone < fromA) gone += Math.hypot(s.x[(qa + 1) % s.n] - s.x[qa % s.n], s.y[(qa + 1) % s.n] - s.y[qa % s.n]), (keep[qa++ % s.n] = 0);
+      gone = 0;
+      while (qb > qa && gone < fromB) gone += Math.hypot(s.x[qb % s.n] - s.x[(qb - 1) % s.n], s.y[qb % s.n] - s.y[(qb - 1) % s.n]), (keep[qb-- % s.n] = 0);
     }
-    for (let i = 0; i < s.n; i++) if (!keep[i]) acrossT[si][i] = 0;
     return keep;
   });
 
-  /*
-   * The T's cuts, square across its bar and its stem, as a ring's are: a station along either goes wherever a ring standing in front of the T
-   * by more than tDeep comes within the gap of the station's cross section, and its strip is taken out of the plate. A piece
-   * of the bar or the stem left shorter than twice the weight goes too, unless it is the stretch where the two join.
-   */
-  const tee = f.tee;
-  const tCuts: Vec3[][] = [];
-  if (tee && tPolys.length) {
-    const overT = (x: number, y: number) => {
-      const list = bins.get(binOf(x, y));
-      if (!list) return false;
-      for (let q = 0; q < list.length; q += 2) {
-        const o = strands[list[q]];
-        const j = list[q + 1];
-        const j2 = (j + 1) % o.n;
-        if (!acrossT[list[q]][j] && !acrossT[list[q]][j2]) continue;
-        const [ex, ey] = [o.x[j2] - o.x[j], o.y[j2] - o.y[j]];
-        const u = Math.min(1, Math.max(0, ((x - o.x[j]) * ex + (y - o.y[j]) * ey) / (ex * ex + ey * ey || 1)));
-        const d = Math.hypot(x - o.x[j] - u * ex, y - o.y[j] - u * ey);
-        if (d < o.h[j] + (o.h[j2] - o.h[j]) * u + look.gap * (o.k[j] + (o.k[j2] - o.k[j]) * u)) return true;
-      }
-      return false;
-    };
-    /* one part of the T: along from a to b, its cross section from c to d, `at(s, w)` a point of it in the T's plane, `wide` the span its cut
-       clears across (the fillets with it), `joint` the stretch along it joined to the other part */
-    const part = (a: number, b: number, c: number, d: number, at: (sv: number, wv: number) => Vec3, wide: [number, number], joint: [number, number], free = true) => {
-      const p0 = project(at(a, (c + d) / 2));
-      const p1 = project(at(b, (c + d) / 2));
-      const n = p0 && p1 ? Math.max(2, Math.ceil(Math.hypot(p1.x - p0.x, p1.y - p0.y) / step)) : 2;
-      const sOf = (i: number) => a + ((b - a) * i) / n;
-      const gone = new Uint8Array(n);
-      for (let i = 0; i < n; i++)
-        for (let w = 0; w <= 6 && !gone[i]; w++) {
-          const p = project(at(sOf(i + 0.5), c + ((d - c) * w) / 6));
-          if (p && overT(p.x, p.y)) gone[i] = 1;
-        }
-      if (!gone.some(Boolean)) return;
-      const [j0, j1] = [Math.min(...joint), Math.max(...joint)];
-      /* a cut that stops within the fillet and a weight of the other part runs on to its edge, so no stub of the part is left on the joint */
-      const reach = fillet + W;
-      for (const [edge, side] of [
-        [j0, -1],
-        [j1, 1],
-      ]) {
-        /* the stations outside the joint on this side, nearest the edge first */
-        const out = Array.from({ length: n }, (_, i) => i).filter((i) => (sOf(i + 0.5) - edge) * side > 0);
-        out.sort((p, q) => Math.abs(sOf(p + 0.5) - edge) - Math.abs(sOf(q + 0.5) - edge));
-        const first = out.findIndex((i) => gone[i]);
-        if (first >= 0 && Math.abs(sOf(out[first] + 0.5) - edge) < reach) for (const i of out.slice(0, first)) gone[i] = 1;
-      }
-      for (const [i0, i1] of spans(gone.map((v) => 1 - v) as Uint8Array)) {
-        const [s0, s1] = [sOf(i0), sOf(i1 + 1)];
-        if (Math.abs(s1 - s0) < 2 * W && !(Math.max(s0, s1) > j0 && Math.min(s0, s1) < j1)) gone.fill(1, i0, i1 + 1);
-      }
-      for (const [i0, i1] of spans(gone)) {
-        const out = Math.sign(b - a) * W;
-        const [s0, s1] = [i0 === 0 ? a - out : sOf(i0), i1 === n - 1 ? b + (free ? out : 0) : sOf(i1 + 1)];
-        const box: Vec3[] = [];
-        for (const sv of [s0, s1]) for (const wv of wide) box.push(at(sv, wv));
-        tCuts.push(box);
-      }
-    };
-    const fillet = tee.fillet;
-    const joint: [number, number] = [tee.stemLeft, tee.stemRight];
-    part(tee.left, tee.right, tee.foot, tee.top, (sv, wv) => [sv, wv, 0], [tee.foot - tee.fillet - 1, tee.top + W], joint);
-    part(tee.bottom, tee.foot, tee.stemLeft, tee.stemRight, (sv, wv) => [wv, sv, 0], [tee.stemLeft - fillet - 1, tee.stemRight + fillet + 1], [tee.foot, tee.foot], false);
-  }
-
-  /* the drawing: the ground, the T with its cuts taken out, then the kept runs of the rings */
+  /* the drawing: the ground, the T, with the stem's gap round the G's far arc as it opens, then the kept runs of the rings */
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
@@ -593,8 +483,15 @@ export function drawGimbalLines(ctx: CanvasRenderingContext2D, f: GimbalFrame, l
       t.fill('nonzero');
     };
     fillAll(tPolys);
-    t.globalCompositeOperation = 'destination-out';
-    fillAll(tCuts.map((box) => hull(box.map(project).filter(Boolean) as { x: number; y: number }[])).filter((h) => h.length >= 6));
+    if (gOver > 0) {
+      t.globalCompositeOperation = 'destination-out';
+      t.strokeStyle = '#000';
+      strands.forEach((s, si) => {
+        const over = new Uint8Array(s.n);
+        for (let i = 0; i < s.n; i++) over[i] = kept[si][i] && farArc(s, i) ? 1 : 0;
+        for (const [a, b] of runsOf(over, s.n, s.closed)) strokeRun(t, s, a, b, (i) => s.h[i] + look.gap * s.k[i] * stemGap);
+      });
+    }
     ctx.drawImage(layer, 0, 0);
   }
   ctx.fillStyle = look.ink;
@@ -605,36 +502,6 @@ export function drawGimbalLines(ctx: CanvasRenderingContext2D, f: GimbalFrame, l
     }
   });
   ctx.restore();
-}
-
-/** The runs of set entries of an open list, each [first, last]. */
-function spans(set: Uint8Array) {
-  const out: [number, number][] = [];
-  let from = -1;
-  for (let i = 0; i <= set.length; i++) {
-    if (i < set.length && set[i]) {
-      if (from < 0) from = i;
-    } else if (from >= 0) {
-      out.push([from, i - 1]);
-      from = -1;
-    }
-  }
-  return out;
-}
-
-/** The convex hull of points, as [x0, y0, x1, y1, ...]. */
-function hull(pts: { x: number; y: number }[]) {
-  const p = [...pts].sort((a, b) => a.x - b.x || a.y - b.y);
-  const cross = (o: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-  const half = (list: typeof p) => {
-    const out: typeof p = [];
-    for (const q of list) {
-      while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], q) <= 0) out.pop();
-      out.push(q);
-    }
-    return out.slice(0, -1);
-  };
-  return half(p).concat(half([...p].reverse())).flatMap((q) => [q.x, q.y]);
 }
 
 let tCanvas: HTMLCanvasElement | null = null;

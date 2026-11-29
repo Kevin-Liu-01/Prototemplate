@@ -370,7 +370,7 @@ async function shoot(page, t, film, theme) {
   const o = { ...film.themes[theme], theme: `${film.name}-${theme}`, ground, halo: M.halo, scale: film.scale };
   const g0 = parseInt(ground.slice(1, 3), 16);
   /* the line film is a flat drawing of the same frame (src/lib/gimbal/lines.ts); the others are lit solids */
-  const lines = film.style === 'line' && { ground, ink: lineInk, weight: W, gap: SPHERE.gap, deep: A.deep * SPHERE.ring, order: 2 * A.ramp * SPHERE.ring };
+  const lines = film.style === 'line' && { ground, ink: lineInk, weight: W, gap: SPHERE.gap, order: 2 * A.ramp * SPHERE.ring };
   const solid = grays(await page.evaluate(([fr, op, ln]) => (ln ? window.drawLines(fr, ln) : window.draw(fr, op, true)), [f, o, lines]));
   let bare = null;
   let cov = null;

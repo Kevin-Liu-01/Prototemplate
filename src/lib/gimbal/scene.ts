@@ -27,8 +27,6 @@ export type GimbalFrame = {
   g: Vec3[];
   /** the T's outline in its own plane */
   t: Vec3[];
-  /** the T's bar (left to right, foot to top) and stem (stemLeft to stemRight, bottom to foot) in its plane, z = 0, y up */
-  tee?: { left: number; right: number; top: number; foot: number; stemLeft: number; stemRight: number; fillet: number; bottom: number };
   /** each axle's two ends, none once the rings close */
   axles: [Vec3, Vec3][];
   /** how far the rings stand parted, 0 (the logo) to 1 */
