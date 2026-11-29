@@ -4,15 +4,16 @@
  * width at every sample: a ring is one weight in the logo's units, so its width on the screen follows the view's perspective. The T is the
  * flat letter in its plane.
  *
- * Over and under: where two lines cross, the nearer one stands over. The one under is cut square: a sample of it goes wherever its own cross
- * section comes within the gap of the line over it, so each piece it leaves ends straight across the stroke, the gap the same width all
- * round. The T is the letter and is never cut: a ring that crosses it or runs beside it gives way to it with the same square cut. The one
- * exception is the logo's own, the G's far arc drawn across the stem at rest, which slides in over the last frames before the hand-over. Where
- * two lines meet at one depth, as the meridian meets the frame at its poles, the order is set rather than measured: the frame stands over the
- * rings it carries, so a ring tucks under it with a square cut, and as the rings close the gap slides to nothing over a few frames, so the
- * ring runs into the frame as the logo draws it. At rest the order between the rings is the logo's: the meridian over the G where it faces the
- * viewer and under it where it faces away. A piece a cut leaves shorter than a few weights shrinks to nothing as it shortens, so nothing is
- * left as a stub and nothing pops.
+ * Over and under: a ring is hidden only round a crossing, where another stroke runs across it in front. The one behind is cut square across
+ * its stroke for a stretch round the crossing that clears the stroke in front by the logo's gap. How long that stretch is follows the
+ * crossing continuously: it narrows to nothing as the two strokes come to run along each other, as their depths come level, and as the end
+ * of the stroke in front comes back to the crossing. So a ring never appears or disappears from one frame to the next: a piece only grows
+ * out of a gap or shrinks into one, or slides across the edge. Strokes that run side by side or overlap at a shallow angle simply overlap.
+ * The T is the letter and stands in front of every ring: a ring is hidden where it runs across the T, with the same continuous gap where it
+ * enters and leaves it. The one exception is the logo's own, the G's far arc drawn across the stem at rest, which slides in over the last
+ * frames before the hand-over. The frame and the T lie in one plane and neither cuts the other, as the bar and the stem run into the ring
+ * in the logo. Near rest the order between the rings is the logo's: the meridian over the G where it faces the viewer and under it where it
+ * faces away.
  *
  * One source for the films (pnpm build:armillary-metal serves this file to headless Chrome with its types stripped) and the live component.
  * It imports nothing at run time.
@@ -35,7 +36,21 @@ const smooth = (a: number, b: number, x: number) => {
 };
 
 /** One line on the screen: its samples' places, half widths, keys (depth towards the viewer plus its order) and pixels a unit. */
-type Strand = { line: number; x: Float64Array; y: Float64Array; h: Float64Array; key: Float64Array; k: Float64Array; z: Float64Array; n: number; closed: boolean };
+type Strand = {
+  line: number;
+  x: Float64Array;
+  y: Float64Array;
+  h: Float64Array;
+  key: Float64Array;
+  k: Float64Array;
+  z: Float64Array;
+  /** the length along the strand at each sample, in px */
+  run: Float64Array;
+  n: number;
+  closed: boolean;
+  /** whether the strand's first and last samples are the line's own ends, rather than where it leaves the canvas or runs behind the eye */
+  ends: [boolean, boolean];
+};
 
 const FRAME = 0;
 const MERIDIAN = 1;
@@ -114,18 +129,23 @@ export function drawGimbalLines(ctx: CanvasRenderingContext2D, f: GimbalFrame, l
   /* the frame stands over the rings it carries where they meet at one depth, by less than half the room between them, so where they truly
      cross depth still decides */
   const frameOver = 0.5 * Math.max(0, f.ringR - merR) + 0.01;
-  /* a ring beside the frame tucks under it with the logo's gap while the rings stand parted; as they all but close, over four frames of the
-     films, the gap slides through nothing until the ring runs into the frame as the logo draws it, the frame's own band covering a ring a
-     sliver inside it */
-  const joined = 1 - smooth(0.125, 0.21, f.nest);
-  const frameGap = joined >= 1 ? -Infinity : look.gap - (look.gap + W) * joined;
-  const bias = (line: number, zw: number) => (line === FRAME ? frameOver : line === MERIDIAN ? (1 - lam) * (zw >= 0 ? K : -K) : 0);
+  /* the meridian's order turns over smoothly as it passes edge on, so no crossing's order flips in a frame */
+  const bias = (line: number, zw: number) => (line === FRAME ? frameOver : line === MERIDIAN ? (1 - lam) * K * (2 * smooth(-W, W, zw) - 1) : 0);
   /* the logo's crossing at rest, the G's far arc across the stem: over the last of the settle its gap against the T slides shut, then its
      gap opens in the stem, each over four frames of the films, ahead of the hand-over to the logo */
   const gOver = smooth(0.02, 0.18, f.over);
   const stemGap = smooth(0.2, 0.4, f.over);
   const farArc = (s: Strand, i: number) => s.line === G && s.z[i] < -2 * W;
-  const margin = 4 * W * (size / Math.max(1, f.cam.h)) + 8;
+  /** how far a gap opens with the angle between two strokes (sine), from none along each other to whole from about 20 degrees */
+  const byAngle = (sin: number) => smooth(0.14, 0.34, sin);
+  /** the stretch, in px, a stroke of half width `h` gives way along itself to clear a stroke of half width `ho` crossing it at sine `sin`, by `g`,
+      at most about three weights */
+  const clear = (h: number, ho: number, g: number, sin: number) => {
+    const c = Math.sqrt(Math.max(0, 1 - sin * sin));
+    return Math.min(2 * (ho + g + h), (ho + g) / Math.max(sin, 1e-3) + (h * c) / Math.max(sin, 1e-3)) * byAngle(sin);
+  };
+  /* far enough past the canvas that a crossing off it whose gap could reach onto it is still found */
+  const margin = 12 * W * (size / Math.max(1, f.cam.h)) + 8;
 
   /* each line sampled `step` px apart on the screen, broken where it runs behind the near plane or far off the canvas */
   const strands: Strand[] = [];
@@ -136,12 +156,29 @@ export function drawGimbalLines(ctx: CanvasRenderingContext2D, f: GimbalFrame, l
     const keys: number[] = [];
     const ks: number[] = [];
     const zs: number[] = [];
-    const flush = (wrap: boolean) => {
+    /* whether the samples gathered start at the line's own start */
+    let fromStart = !closed;
+    const flush = (wrap: boolean, toEnd = false) => {
       if (xs.length > 1) {
         const n = xs.length;
-        strands.push({ line, x: Float64Array.from(xs), y: Float64Array.from(ys), h: Float64Array.from(hs), key: Float64Array.from(keys), k: Float64Array.from(ks), z: Float64Array.from(zs), n, closed: wrap });
+        const run = new Float64Array(n);
+        for (let i = 1; i < n; i++) run[i] = run[i - 1] + Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]);
+        strands.push({
+          line,
+          x: Float64Array.from(xs),
+          y: Float64Array.from(ys),
+          h: Float64Array.from(hs),
+          key: Float64Array.from(keys),
+          k: Float64Array.from(ks),
+          z: Float64Array.from(zs),
+          run,
+          n,
+          closed: wrap,
+          ends: [fromStart, toEnd],
+        });
       }
       for (const a of [xs, ys, hs, keys, ks, zs]) a.length = 0;
+      fromStart = false;
     };
     const push = (p: Vec3) => {
       const s = project(p);
@@ -180,7 +217,7 @@ export function drawGimbalLines(ctx: CanvasRenderingContext2D, f: GimbalFrame, l
       }
     }
     if (!closed) push(pts[m - 1]);
-    flush(closed && whole);
+    flush(closed && whole, !closed);
   };
   const ring: Vec3[] = [];
   for (let i = 0; i < 720; i++) ring.push([f.ringR * Math.cos((i * Math.PI) / 360), f.ringR * Math.sin((i * Math.PI) / 360), 0]);
@@ -238,9 +275,20 @@ export function drawGimbalLines(ctx: CanvasRenderingContext2D, f: GimbalFrame, l
     }
   });
 
-  /* where each strand's centre line crosses another's: the sample on each, and which stands over there */
-  type Crossing = { at: number; other: number; over: boolean };
-  const crossings: Crossing[][] = strands.map(() => []);
+  /** the strand's unit direction at sample i */
+  const dirAt = (s: Strand, i: number): [number, number] => {
+    const [a, b] = [s.closed ? (i - 1 + s.n) % s.n : Math.max(0, i - 1), s.closed ? (i + 1) % s.n : Math.min(s.n - 1, i + 1)];
+    const [tx, ty] = [s.x[b] - s.x[a], s.y[b] - s.y[a]];
+    const l = Math.hypot(tx, ty) || 1;
+    return [tx / l, ty / l];
+  };
+  /** how far along strand s, in px, from its length `at` to its nearer own end, Infinity where neither end is the line's */
+  const toEnd = (s: Strand, at: number) => Math.min(s.ends[0] ? at : Infinity, s.ends[1] ? s.run[s.n - 1] - at : Infinity);
+  /* the stretches each strand gives way along, each [from, to] in its own length, a closed strand's wrapping past its whole length */
+  const hidden: [number, number][][] = strands.map(() => []);
+
+  /* every crossing of two strands' centre lines: the one behind gives way round it, by a stretch that grows smoothly with the angle between
+     them, the depth between them and the stroke in front's run past the crossing to its own end */
   strands.forEach((s, si) => {
     const last = s.closed ? s.n : s.n - 1;
     for (let i = 0; i < last; i++) {
@@ -259,198 +307,103 @@ export function drawGimbalLines(ctx: CanvasRenderingContext2D, f: GimbalFrame, l
         const a = ((o.x[j] - s.x[i]) * vy - (o.y[j] - s.y[i]) * vx) / den;
         const b = ((o.x[j] - s.x[i]) * uy - (o.y[j] - s.y[i]) * ux) / den;
         if (a < 0 || a >= 1 || b < 0 || b >= 1) continue;
-        const ks = s.key[i] + (s.key[i2] - s.key[i]) * a;
-        const ko = o.key[j] + (o.key[j2] - o.key[j]) * b;
-        crossings[si].push({ at: a < 0.5 ? i : i2, other: o.line, over: ks > ko });
-        crossings[oi].push({ at: b < 0.5 ? j : j2, other: s.line, over: ko > ks });
+        const sin = Math.abs(den) / ((Math.hypot(ux, uy) || 1) * (Math.hypot(vx, vy) || 1));
+        const at = (st: Strand, k: number, k2: number, u: number) => ({
+          run: st.run[k] + (k2 === 0 && st.closed ? st.run[st.n - 1] + Math.hypot(st.x[0] - st.x[st.n - 1], st.y[0] - st.y[st.n - 1]) - st.run[k] : st.run[k2] - st.run[k]) * u,
+          key: st.key[k] + (st.key[k2] - st.key[k]) * u,
+          h: st.h[k] + (st.h[k2] - st.h[k]) * u,
+          k: st.k[k] + (st.k[k2] - st.k[k]) * u,
+        });
+        const [ps, po] = [at(s, i, i2, a), at(o, j, j2, b)];
+        const front = ps.key > po.key;
+        const [U, P, F, PF] = front ? [oi, po, s, ps] : [si, ps, o, po];
+        /* the gap opens with the depth between them, so an order that turns over passes through no gap at all */
+        const depth = smooth(0, W, Math.abs(ps.key - po.key));
+        /* and with the run of the stroke in front past the crossing to its own end, so an end sweeping over a ring opens its gap from nothing */
+        const reachEnd = smooth(0, P.h + look.gap * P.k, toEnd(F, PF.run));
+        const g = look.gap * P.k;
+        const len = clear(P.h, PF.h, g, sin) * depth * reachEnd;
+        if (len > 0) hidden[U].push([P.run - len, P.run + len]);
       }
     }
   });
 
   /*
-   * Which samples of each strand are kept. Round each line another comes near, a sample is near it where its cross section comes within the
-   * other's half width and the gap. A stretch of such samples round a crossing goes where the strand passes under there, cut square at both
-   * ends. A stretch with no crossing, where two lines run side by side, goes from the farther one, except that a ring running beside the frame
-   * tucks under it, so the frame is never nicked by a ring inside it.
+   * The T, in front of every ring but the frame, as two strokes, the bar and the stem (from the bar's centre line down), each as wide as its
+   * part of the outline. A ring is hidden round where it crosses either one's centre line, by the same stretch as at a crossing of two rings:
+   * it grows from nothing as the ring turns from along the stroke to across it, and as the crossing moves in from either end of the bar or the
+   * stem, so nothing is hidden or shown in a frame. Where a ring only runs beside the T or across its edge, the two overlap. The G's far arc,
+   * over the last of the settle, is hidden less and less, until it runs across the stem.
    */
+  const T = f.t;
+  if (tPolys.length && T.length >= 32) {
+    /* the outline (armillary-pieces.mjs tOutline): 0 the bar's top left, 1 its top right, 2 its bottom right, 16 and 17 the stem's foot */
+    const barY = (T[0][1] + T[2][1]) / 2;
+    const stemX = (T[16][0] + T[17][0]) / 2;
+    const parts = [
+      { from: [T[0][0], barY, 0] as Vec3, to: [T[1][0], barY, 0] as Vec3, half: Math.abs(T[0][1] - T[2][1]) / 2, ends: [true, true] },
+      { from: [stemX, barY, 0] as Vec3, to: [stemX, T[16][1], 0] as Vec3, half: Math.abs(T[16][0] - T[17][0]) / 2, ends: [true, true] },
+    ]
+      .map((p) => ({ ...p, a: project(p.from), b: project(p.to) }))
+      .filter((p) => p.a && p.b) as { a: { x: number; y: number; k: number }; b: { x: number; y: number; k: number }; half: number; ends: boolean[] }[];
+    strands.forEach((s, si) => {
+      if (s.line === FRAME) return;
+      for (let i = 0; i < (s.closed ? s.n : s.n - 1); i++) {
+        const i2 = (i + 1) % s.n;
+        for (const p of parts) {
+          const [ux, uy, vx, vy] = [s.x[i2] - s.x[i], s.y[i2] - s.y[i], p.b.x - p.a.x, p.b.y - p.a.y];
+          const den = ux * vy - uy * vx;
+          if (Math.abs(den) < 1e-12) continue;
+          const a = ((p.a.x - s.x[i]) * vy - (p.a.y - s.y[i]) * vx) / den;
+          const b = ((p.a.x - s.x[i]) * uy - (p.a.y - s.y[i]) * ux) / den;
+          if (a < 0 || a >= 1 || b < 0 || b > 1) continue;
+          const sin = Math.abs(den) / ((Math.hypot(ux, uy) || 1) * (Math.hypot(vx, vy) || 1));
+          const k = s.k[i] + (s.k[i2] - s.k[i]) * a;
+          const h = s.h[i] + (s.h[i2] - s.h[i]) * a;
+          const ho = p.half * (p.a.k + (p.b.k - p.a.k) * b);
+          const run = s.run[i] + (i2 === 0 ? 0 : (s.run[i2] - s.run[i]) * a);
+          const along = Math.hypot(vx, vy);
+          const toEnds = Math.min(p.ends[0] ? b * along : Infinity, p.ends[1] ? (1 - b) * along : Infinity);
+          const reachEnd = smooth(0, h + look.gap * k, toEnds);
+          const len = clear(h, ho, look.gap * k, sin) * reachEnd * (farArc(s, i) ? 1 - gOver : 1);
+          if (len > 0) hidden[si].push([run - len, run + len]);
+        }
+      }
+    });
+  }
+
+  /* each strand's samples kept: every sample outside the stretches it gives way along */
   const kept = strands.map((s, si) => {
     const keep = new Uint8Array(s.n).fill(1);
-    const selfCut = new Uint8Array(s.n);
-    const near = new Uint8Array(s.n);
-    const nearKey = new Float64Array(s.n);
-    /* the strand's length along it at each sample, so a ring seen nearly edge on can tell its far half from its near one */
-    const run = new Float64Array(s.n);
-    for (let i = 1; i < s.n; i++) run[i] = run[i - 1] + Math.hypot(s.x[i] - s.x[i - 1], s.y[i] - s.y[i - 1]);
-    const total = run[s.n - 1] + (s.closed ? Math.hypot(s.x[0] - s.x[s.n - 1], s.y[0] - s.y[s.n - 1]) : 0);
-    for (const line of [FRAME, MERIDIAN, G]) {
-      /* a ring is near itself where its far half runs beside its near half, more than its width and the gap away along it and running the same way */
-      const self = line === s.line;
-      /* once the rings have all but closed, a ring's two halves run into the frame together, as the logo draws them */
-      if (self && (line === FRAME || frameGap === -Infinity)) continue;
-      near.fill(0);
+    const total = s.run[s.n - 1] + (s.closed ? Math.hypot(s.x[0] - s.x[s.n - 1], s.y[0] - s.y[s.n - 1]) : 0);
+    for (const [a, b] of hidden[si]) {
       for (let i = 0; i < s.n; i++) {
-        const [a, b] = [s.closed ? (i - 1 + s.n) % s.n : Math.max(0, i - 1), s.closed ? (i + 1) % s.n : Math.min(s.n - 1, i + 1)];
-        let [tx, ty] = [s.x[b] - s.x[a], s.y[b] - s.y[a]];
-        const tl = Math.hypot(tx, ty) || 1;
-        [tx, ty] = [tx / tl, ty / tl];
-        const [nx, ny] = [-ty * s.h[i], tx * s.h[i]];
-        const list = bins.get(binOf(s.x[i], s.y[i]));
-        if (!list) continue;
-        const gap = (line === FRAME || s.line === FRAME ? frameGap : look.gap) * s.k[i];
-        let best = Infinity;
-        for (let q = 0; q < list.length; q += 2) {
-          const o = strands[list[q]];
-          if (o.line !== line || (self && list[q] !== si)) continue;
-          const j = list[q + 1];
-          const j2 = (j + 1) % o.n;
-          if (self) {
-            const apart = Math.abs(run[i] - run[j]);
-            if (Math.min(apart, s.closed ? total - apart : Infinity) < 1.2 * (2 * s.h[i] + gap)) continue;
-            const [ex, ey] = [o.x[j2] - o.x[j], o.y[j2] - o.y[j]];
-            if (Math.abs(tx * ex + ty * ey) < 0.87 * (Math.hypot(ex, ey) || 1)) continue;
-          }
-          const [d, u] = segDist(s.x[i] - nx, s.y[i] - ny, s.x[i] + nx, s.y[i] + ny, o.x[j], o.y[j], o.x[j2], o.y[j2]);
-          const over = d - (o.h[j] + (o.h[j2] - o.h[j]) * u + gap);
-          if (over < 0 && over < best) {
-            best = over;
-            near[i] = 1;
-            nearKey[i] = o.key[j] + (o.key[j2] - o.key[j]) * u;
-          }
-        }
-      }
-      const cs = crossings[si].filter((c) => c.other === line);
-      for (const [a, b] of runsOf(near, s.n, s.closed)) {
-        const inRun = cs.filter((c) => (b >= s.n ? c.at >= a || c.at <= b - s.n : c.at >= a && c.at <= b));
-        for (let q = a; q <= b; q++) {
-          const i = q % s.n;
-          let cut: boolean;
-          if (inRun.length) {
-            /* the crossing nearest along the strand decides */
-            let nearest = inRun[0];
-            let dist = Infinity;
-            for (const c of inRun) {
-              const d = Math.min(Math.abs(c.at - i), s.closed ? s.n - Math.abs(c.at - i) : Infinity);
-              if (d < dist) [dist, nearest] = [d, c];
-            }
-            cut = !nearest.over;
-          } else cut = line === FRAME ? true : s.line === FRAME ? false : nearKey[i] > s.key[i];
-          if (cut) keep[i] = 0;
-          if (cut && self) selfCut[i] = 1;
-        }
+        const r = s.run[i];
+        if ((r >= a && r <= b) || (s.closed && ((r + total >= a && r + total <= b) || (r - total >= a && r - total <= b)))) keep[i] = 0;
       }
     }
-    /* where a ring seen nearly edge on turns behind itself, the far half's cut runs back as long as the far half's cross section still lies
-       inside the near half's band, so its square end is hidden in the band and leaves no step against it */
-    const covered = (px: number, py: number, i: number) => {
-      const list = bins.get(binOf(px, py));
-      if (!list) return false;
-      for (let q = 0; q < list.length; q += 2) {
-        if (list[q] !== si) continue;
-        const j = list[q + 1];
-        const apart = Math.abs(run[i] - run[j]);
-        if (Math.min(apart, s.closed ? total - apart : Infinity) < 2 * s.h[i]) continue;
-        const j2 = (j + 1) % s.n;
-        const [ex, ey] = [s.x[j2] - s.x[j], s.y[j2] - s.y[j]];
-        const u = Math.min(1, Math.max(0, ((px - s.x[j]) * ex + (py - s.y[j]) * ey) / (ex * ex + ey * ey || 1)));
-        if (Math.hypot(px - s.x[j] - u * ex, py - s.y[j] - u * ey) < s.h[j] - 0.75) return true;
-      }
-      return false;
-    };
-    const tangentAt = (i: number): [number, number] => {
-      const [a2, b2] = [s.closed ? (i - 1 + s.n) % s.n : Math.max(0, i - 1), s.closed ? (i + 1) % s.n : Math.min(s.n - 1, i + 1)];
-      const [tx, ty] = [s.x[b2] - s.x[a2], s.y[b2] - s.y[a2]];
-      const l = Math.hypot(tx, ty) || 1;
-      return [tx / l, ty / l];
-    };
-    for (const [a, b] of runsOf(selfCut, s.n, s.closed)) {
-      for (const [from, dir] of [
-        [a, -1],
-        [b, 1],
-      ]) {
-        /* a tight turn, one that comes back on itself within twice the weight and the gap, goes whole, so the near half ends square before it */
-        const t0 = tangentAt(((from % s.n) + s.n) % s.n);
-        const walked: number[] = [];
-        let len = 0;
-        const limit = 4 * (2 * s.h[((from % s.n) + s.n) % s.n] + look.gap * s.k[((from % s.n) + s.n) % s.n]);
-        let tight = false;
-        for (let q = from + dir; len < limit; q += dir) {
-          if (!s.closed && (q < 0 || q >= s.n)) break;
-          const i = ((q % s.n) + s.n) % s.n;
-          const j = (((q - dir) % s.n) + s.n) % s.n;
-          len += Math.hypot(s.x[i] - s.x[j], s.y[i] - s.y[j]);
-          walked.push(i);
-          const t = tangentAt(i);
-          if (t[0] * t0[0] + t[1] * t0[1] <= -0.8) {
-            tight = true;
-            break;
-          }
-        }
-        if (tight) {
-          for (const k of walked) keep[k] = 0;
-          continue;
-        }
-        for (let q = from + dir, steps = 0; steps < s.n; q += dir, steps++) {
-          if (!s.closed && (q < 0 || q >= s.n)) break;
-          const i = ((q % s.n) + s.n) % s.n;
-          if (!keep[i]) break;
-          const [a2, b2] = [s.closed ? (i - 1 + s.n) % s.n : Math.max(0, i - 1), s.closed ? (i + 1) % s.n : Math.min(s.n - 1, i + 1)];
-          let [tx, ty] = [s.x[b2] - s.x[a2], s.y[b2] - s.y[a2]];
-          const tl = Math.hypot(tx, ty) || 1;
-          [tx, ty] = [tx / tl, ty / tl];
-          if (!covered(s.x[i] - ty * s.h[i], s.y[i] + tx * s.h[i], i) || !covered(s.x[i] + ty * s.h[i], s.y[i] - tx * s.h[i], i)) break;
-          keep[i] = 0;
-        }
-      }
-    }
-    /* the T: a sample goes wherever its cross section comes within the gap of the T's outline, so a ring crossing the T or running beside it
-       gives way to the letter, square across; the G's far arc, over the last of the settle, with its gap sliding shut */
-    if (tPolys.length && s.line !== FRAME) {
-      for (let i = 0; i < s.n; i++) {
-        const g = look.gap * s.k[i] * (farArc(s, i) ? 1 - gOver : 1);
-        const pad = s.h[i] + Math.max(0, g);
-        if (!keep[i] || s.x[i] < tx0 - pad || s.x[i] > tx1 + pad || s.y[i] < ty0 - pad || s.y[i] > ty1 + pad) continue;
-        const [a, b] = [s.closed ? (i - 1 + s.n) % s.n : Math.max(0, i - 1), s.closed ? (i + 1) % s.n : Math.min(s.n - 1, i + 1)];
-        let [tx, ty] = [s.x[b] - s.x[a], s.y[b] - s.y[a]];
-        const tl = Math.hypot(tx, ty) || 1;
-        [tx, ty] = [tx / tl, ty / tl];
-        for (let w = 0; w <= 6; w++) {
-          const v = (w / 3 - 1) * s.h[i];
-          if (tDist(s.x[i] - ty * v, s.y[i] + tx * v) < g) {
-            keep[i] = 0;
-            break;
-          }
-        }
-      }
-    }
-    /* a cut shorter than the gap is no cut, so a stroke never shows a hairline across it */
-    const cut = keep.map((v) => 1 - v) as Uint8Array;
-    for (const [a, b] of runsOf(cut, s.n, s.closed)) {
-      if (!s.closed && (a === 0 || b === s.n - 1)) continue;
-      let len = 0;
-      for (let q = a; q < b; q++) len += Math.hypot(s.x[(q + 1) % s.n] - s.x[q % s.n], s.y[(q + 1) % s.n] - s.y[q % s.n]);
-      if (len < look.gap * s.k[a % s.n]) for (let q = a; q <= b; q++) keep[q % s.n] = 1;
-    }
-    /* a piece a cut leaves shrinks from its cut ends as it shortens, from its whole length at seven weights to nothing at five, and goes
-       once it shows less than one and a half, so no stub or chip is left and a piece leaves within a frame or two */
+    /* a piece a gap ends shows a length that eases from nothing at twice the weight to its whole length at five times, so a piece gaps close
+       on shrinks away to nothing smoothly and one they open grows out of nothing, with no threshold to flip */
     for (const [a, b] of runsOf(keep, s.n, s.closed)) {
       if (s.closed && b - a >= s.n) continue;
+      /* each end of the piece: a cut, the ring's own end, or the edge of the canvas, where a piece slides off rather than shrinking */
       const [cutA, cutB] = [s.closed || a > 0, s.closed || b < s.n - 1];
-      if (!cutA && !cutB) continue;
+      if ((!cutA && !s.ends[0]) || (!cutB && !s.ends[1]) || (!cutA && !cutB)) continue;
       let len = 0;
       for (let q = a; q < b; q++) len += Math.hypot(s.x[(q + 1) % s.n] - s.x[q % s.n], s.y[(q + 1) % s.n] - s.y[q % s.n]);
-      const [least, whole] = [5 * W * s.k[a % s.n], 7 * W * s.k[a % s.n]];
-      if (len >= whole) continue;
-      const shown = len <= least ? 0 : ((len - least) * whole) / (whole - least);
-      if (shown < 1.5 * W * s.k[a % s.n]) {
-        for (let q = a; q <= b; q++) keep[q % s.n] = 0;
-        continue;
+      const unit = W * s.k[a % s.n];
+      if (len >= 5 * unit) continue;
+      const trim = (len * (1 - smooth(2 * unit, 5 * unit, len) ** 3)) / (cutA && cutB ? 2 : 1);
+      for (const [from, dir] of [
+        ...(cutA ? [[a, 1]] : []),
+        ...(cutB ? [[b, -1]] : []),
+      ]) {
+        let gone = 0;
+        for (let q = from; gone < trim && q >= a && q <= b; q += dir) {
+          gone += Math.hypot(s.x[(q + dir + s.n) % s.n] - s.x[q % s.n], s.y[(q + dir + s.n) % s.n] - s.y[q % s.n]);
+          keep[q % s.n] = 0;
+        }
       }
-      const trim = len - shown;
-      const [fromA, fromB] = cutA && cutB ? [trim / 2, trim / 2] : cutA ? [trim, 0] : [0, trim];
-      let [qa, qb, gone] = [a, b, 0];
-      while (qa < qb && gone < fromA) gone += Math.hypot(s.x[(qa + 1) % s.n] - s.x[qa % s.n], s.y[(qa + 1) % s.n] - s.y[qa % s.n]), (keep[qa++ % s.n] = 0);
-      gone = 0;
-      while (qb > qa && gone < fromB) gone += Math.hypot(s.x[qb % s.n] - s.x[(qb - 1) % s.n], s.y[qb % s.n] - s.y[(qb - 1) % s.n]), (keep[qb-- % s.n] = 0);
     }
     return keep;
   });
