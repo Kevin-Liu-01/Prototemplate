@@ -22,6 +22,8 @@ import * as THREE from 'three';
 
 import { alongAt, asciiCells, crisp, inkAt, markReach, TYPE_FACE, TYPE_FAMILY, glyphCells, glyphsAt, GLYPH_FACES, GLYPH_FAMILY, pose, ramped, settle, settleTo, smooth, sweepAt, track } from '@/lib/gimbal/motion';
 import type { GlyphCell, GlyphEnding, SweepEnding } from '@/lib/gimbal/motion';
+import { drawGimbalLines } from '@/lib/gimbal/lines';
+import type { LineLook } from '@/lib/gimbal/lines';
 import { createGimbalScene } from '@/lib/gimbal/scene';
 import type { GimbalFrame, GimbalLook, GimbalScene, GimbalStudio } from '@/lib/gimbal/scene';
 import { GLYPHS } from '@/lib/glyph-inventory';
@@ -113,11 +115,18 @@ const look = (theme: GimbalTheme, rings: GimbalRings, style: GimbalStyle): Gimba
     ground: GROUND[theme],
     halo: M.halo,
     scale: rings === 'full',
-    flat: style === 'line',
-    ink: INK[theme],
-    deep: { lines: ARMILLARY.ramp, ring: ARMILLARY.deep },
   } as GimbalLook;
 };
+
+/** the line style's drawing (src/lib/gimbal/lines.ts), the line film's own */
+const lineLook = (theme: GimbalTheme): LineLook => ({
+  ground: GROUND[theme],
+  ink: INK[theme],
+  weight: SPHERE.weight as number,
+  gap: SPHERE.gap as number,
+  deep: ARMILLARY.deep * SPHERE.ring,
+  order: 2 * ARMILLARY.ramp * SPHERE.ring,
+});
 
 /** the logo's path in a square `side` px across, framed as the films frame it at rest */
 const logoIn = (ctx: CanvasRenderingContext2D, side: number) => {
@@ -291,6 +300,17 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
   const draw3d = (cam: number[], over: number, form: number) => {
     const o = look(opts.theme, opts.rings, opts.style);
     const light = { env: 1, rim: 0.8, turn: -30 + 10 * Math.sin(performance.now() / 4000) };
+    if (opts.style === 'line') {
+      /* a line drawing is drawn flat on the page's canvas, with no 3D scene, and switches to the flat logo, never showing both */
+      drawGimbalLines(pen, frameOf(cam, over, light), lineLook(opts.theme), side, Math.max(1, side / 720));
+      if (form <= 0) return;
+      if (!metalReady) cutMetal();
+      metalReady = true;
+      pen.globalAlpha = crisp(form);
+      pen.drawImage(metal.c, 0, 0);
+      pen.globalAlpha = 1;
+      return;
+    }
     scene.draw(frameOf(cam, over, light), o, true);
     paintGround();
     pen.drawImage(gl, 0, 0);
@@ -300,19 +320,25 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
       cutMetal();
       metalReady = form >= 1;
     }
-    /* a line drawing switches to the flat gimbal's own lines, and never shows both */
-    pen.globalAlpha = opts.style === 'line' ? crisp(form) : form;
+    pen.globalAlpha = form;
     pen.drawImage(metal.c, 0, 0);
     pen.globalAlpha = 1;
   };
 
-  /* the bare metal on the ground, cut to the logo */
+  /* the bare metal on the ground, cut to the logo; for a line drawing, the logo in its ink */
   const cutMetal = () => {
     const x = metal.x;
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.globalCompositeOperation = 'source-over';
     x.fillStyle = GROUND[opts.theme];
     x.fillRect(0, 0, side, side);
+    if (opts.style === 'line') {
+      logoIn(x, side);
+      x.fillStyle = INK[opts.theme];
+      x.fill(logo, 'nonzero');
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      return;
+    }
     x.save();
     logoIn(x, side);
     x.clip(logo, 'nonzero');
@@ -351,7 +377,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     if (metalReady) return;
     const [g, m, n] = [ring.g, ring.meridian, nest];
     [ring.g, ring.meridian, nest] = [0, 0, 0];
-    scene.draw(frameOf(REST, 1), look(opts.theme, opts.rings, opts.style), false);
+    if (opts.style !== 'line') scene.draw(frameOf(REST, 1), look(opts.theme, opts.rings, opts.style), false);
     cutMetal();
     [ring.g, ring.meridian, nest] = [g, m, n];
     metalReady = true;

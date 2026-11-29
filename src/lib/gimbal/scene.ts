@@ -5,9 +5,9 @@
  * brushed, bevelled plate, lit by a black studio of softboxes and a rim
  * light. Each metal solid carries a hull in the ground's color, drawn from
  * behind, so wherever it passes in front of another it leaves a gap round
- * itself, by depth; a flat line drawing makes the same gaps on screen
- * instead (gapLines). The G's far side is drawn again over the T alone as
- * the logo draws its crossing.
+ * itself, by depth. The G's far side is drawn again over the T alone as
+ * the logo draws its crossing. The line gimbal is drawn flat from the same
+ * frame by lines.ts.
  *
  * One source for the films and the live component: pnpm build:armillary-metal
  * serves this file to headless Chrome with its types stripped and reads the
@@ -27,6 +27,8 @@ export type GimbalFrame = {
   g: Vec3[];
   /** the T's outline in its own plane */
   t: Vec3[];
+  /** the T's bar (left to right, foot to top) and stem (stemLeft to stemRight, bottom to foot) in its plane, z = 0, y up */
+  tee?: { left: number; right: number; top: number; foot: number; stemLeft: number; stemRight: number; fillet: number; bottom: number };
   /** each axle's two ends, none once the rings close */
   axles: [Vec3, Vec3][];
   /** how far the rings stand parted, 0 (the logo) to 1 */
@@ -60,12 +62,6 @@ export type GimbalLook = {
   halo: number;
   /** the frame engraved with its degree scale */
   scale: boolean;
-  /** a flat line drawing: every solid in `ink`, unlit and untextured, with the logo's gaps made on screen and nothing else shown */
-  flat?: boolean;
-  ink?: string;
-  /** in a flat look, how far behind a line, as a share of the ring's radius, another must stand for the line's gap to cut it (armillary.json
-      ramp), and how far a line and the outer ring must stand apart for either to cut the other (armillary.json deep) */
-  deep?: { lines: number; ring: number };
 };
 
 export type GimbalScene = {
@@ -164,194 +160,6 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
   let group: ThreeModule.Group | null = null;
   const DEG = Math.PI / 180;
 
-  /*
-   * A line drawing's gaps, made on screen as the logo makes them. Every solid of a line carries the line's number. The frame is drawn twice off
-   * screen: once in ink, and once as each pixel's nearest line and its depth. A pixel of a line is then left as ground wherever another line
-   * stands within the gap's width of it on screen and in front of it by more than the depth the drawn globes cut by (armillary.json ramp between
-   * two rods, deep where the outer ring or the T is one of them). So a ring never cuts itself, every line stays one stroke, two lines running
-   * together at one depth merge, and a gap is the same width all round, with no shell to leave a nub at a crossing or bite a wedge from a stroke.
-   */
-  const LINE = { frame: 1, t: 2, meridian: 3, g: 4, axles: 4 };
-  const size = () => renderer.getDrawingBufferSize(new THREE.Vector2());
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
-  const onScreen = new THREE.Scene();
-  onScreen.add(quad);
-  const screenCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const idMats = new Map<string, ThreeModule.ShaderMaterial>();
-  /*
-   * A line's number and depth from the eye, its direction on screen, and how far across the stroke a pixel lies, from each solid's centre line and
-   * direction (axisPoint and axisDir, in its own space; none for the T, a plate). b holds the direction's angle (10 for none) and a the offset
-   * across, plus the stroke's half width in whole pixels times 4096. The G's stretch drawn over the T stands in front of everything there.
-   */
-  const idMat = (id: number, over: boolean, radius: number) => {
-    const key = `${id}-${over}-${radius.toFixed(3)}`;
-    let m = idMats.get(key);
-    if (!m) {
-      m = new THREE.ShaderMaterial({
-        uniforms: { id: { value: id }, over: { value: over ? 1 : 0 }, radius: { value: radius }, res: { value: new THREE.Vector2(1, 1) } },
-        vertexShader: `
-          attribute vec3 axisPoint; attribute vec3 axisDir;
-          uniform float radius; uniform vec2 res;
-          varying float vDepth; varying vec2 vDir; varying float vOff; varying float vHalf;
-          vec2 screen(vec4 c) { return c.xy / c.w * 0.5 * res; }
-          void main() {
-            vec4 mv = modelViewMatrix * vec4(position, 1.0);
-            vDepth = -mv.z;
-            vec4 cp = projectionMatrix * mv;
-            vec4 av = modelViewMatrix * vec4(axisPoint, 1.0);
-            vec2 s0 = screen(projectionMatrix * av);
-            vec2 s1 = screen(projectionMatrix * modelViewMatrix * vec4(axisPoint + axisDir, 1.0));
-            vec2 t = s1 - s0;
-            float n = length(t);
-            vDir = dot(axisDir, axisDir) > 0.0 && n > 1e-3 ? t / n : vec2(0.0);
-            vOff = dot(screen(cp) - s0, vec2(-vDir.y, vDir.x));
-            vHalf = length(screen(projectionMatrix * (av + vec4(radius, 0.0, 0.0, 0.0))) - s0);
-            gl_Position = cp;
-          }`,
-        fragmentShader: `
-          uniform float id; uniform float over;
-          varying float vDepth; varying vec2 vDir; varying float vOff; varying float vHalf;
-          void main() {
-            float ang = dot(vDir, vDir) > 0.25 ? atan(vDir.y, vDir.x) : 10.0;
-            gl_FragColor = vec4(id, over > 0.5 ? -1.0e4 : vDepth, ang, clamp(vOff, -2000.0, 2000.0) + 4096.0 * floor(vHalf + 0.5));
-          }`,
-        side: THREE.DoubleSide,
-      });
-      if (id === LINE.t) Object.assign(m, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
-      if (over) Object.assign(m, { depthFunc: THREE.AlwaysDepth, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.KeepStencilOp });
-      idMats.set(key, m);
-      owned.push(m);
-    }
-    return m;
-  };
-  const gap = new THREE.ShaderMaterial({
-    uniforms: {
-      inkTex: { value: null },
-      idTex: { value: null },
-      px: { value: new THREE.Vector2() },
-      reach: { value: 0 },
-      deepLines: { value: 0 },
-      deepRing: { value: 0 },
-      ground: { value: new THREE.Color() },
-      inkc: { value: new THREE.Color() },
-    },
-    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: `
-      uniform sampler2D inkTex; uniform sampler2D idTex; uniform vec2 px; uniform float reach; uniform float deepLines; uniform float deepRing;
-      uniform vec3 ground; uniform vec3 inkc;
-      varying vec2 vUv;
-      void main() {
-        float a = clamp(distance(texture2D(inkTex, vUv).rgb, ground) / max(1e-4, distance(inkc, ground)), 0.0, 1.0);
-        vec4 me = texture2D(idTex, vUv);
-        /* a pixel on a line's soft edge takes the nearest line round it */
-        if (me.r < 0.5) {
-          for (int dy = -1; dy <= 1; dy++)
-            for (int dx = -1; dx <= 1; dx++) {
-              vec4 n = texture2D(idTex, vUv + vec2(float(dx), float(dy)) * px);
-              if (n.r > 0.5 && (me.r < 0.5 || n.g < me.g)) me = n;
-            }
-        }
-        float cut = 0.0;
-        if (a > 0.0 && me.r > 0.5) {
-          if (me.b > 9.0) {
-            /* the T: any line within the gap's width that stands in front by the depth rule cuts the pixel */
-            for (int i = 0; i < 32; i++) {
-              float t = float(i) * 6.2831853 / 32.0;
-              vec2 d = vec2(cos(t), sin(t)) * px * reach;
-              for (int k = 1; k <= 6; k++) {
-                vec4 other = texture2D(idTex, vUv + d * float(k) / 6.0);
-                if (other.r > 0.5 && abs(other.r - me.r) > 0.5) {
-                  float deep = (other.r < 2.5 || me.r < 2.5) ? deepRing : deepLines;
-                  if (other.g < me.g - deep) cut = 1.0;
-                }
-              }
-            }
-          } else {
-            /* a stroke is cut square: a pixel goes where the stroke's own cross-section within the gap's width along it meets a line standing in
-               front, so the gap runs straight across the stroke at one width, however the lines cross */
-            vec2 along = vec2(cos(me.b), sin(me.b));
-            vec2 across = vec2(-along.y, along.x);
-            float halfW = floor((me.a + 2048.0) / 4096.0);
-            float off = me.a - 4096.0 * halfW;
-            for (int i = 0; i <= 16; i++) {
-              float s = reach * (float(i) / 8.0 - 1.0);
-              for (int j = 0; j <= 10; j++) {
-                float w = halfW * (float(j) / 5.0 - 1.0) * 0.98 - off;
-                vec4 other = texture2D(idTex, vUv + (along * s + across * w) * px);
-                if (other.r > 0.5 && abs(other.r - me.r) > 0.5) {
-                  float deep = (other.r < 2.5 || me.r < 2.5) ? deepRing : deepLines;
-                  if (other.g < me.g - deep) cut = 1.0;
-                }
-              }
-            }
-          }
-        }
-        gl_FragColor = vec4(mix(ground, inkc, a * (1.0 - cut)), 1.0);
-        #include <colorspace_fragment>
-      }`,
-  });
-  owned.push(quad.geometry, gap);
-  const targets: Record<string, ThreeModule.WebGLRenderTarget> = {};
-  const offscreen = (key: string, w: number, h: number, opts: ThreeModule.RenderTargetOptions) => {
-    let t = targets[key];
-    if (!t || t.width !== w || t.height !== h) {
-      t?.dispose();
-      t = new THREE.WebGLRenderTarget(w, h, opts);
-      targets[key] = t;
-    }
-    return t;
-  };
-  owned.push({ dispose: () => Object.values(targets).forEach((t) => t.dispose()) });
-  /* the frame in ink and as lines and depths, then laid on the canvas with its gaps; `reach` is the gap's width in pixels, and `apart` turns a depth
-     share into units */
-  const gapLines = (parts: ThreeModule.Group, cam: ThreeModule.Camera, o: GimbalLook, reach: number, apart: number) => {
-    const { x: w, y: h } = size();
-    /* half floats, so the ground's dark linear value is kept exactly and the drawing's ground matches the gaps' */
-    const inkT = offscreen('ink', w, h, { samples: 4, type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: true });
-    const idT = offscreen('id', w, h, { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, stencilBuffer: true });
-    renderer.setRenderTarget(inkT);
-    cam.layers.set(0);
-    renderer.render(scene, cam);
-    const swapped: [ThreeModule.Mesh, ThreeModule.Material | ThreeModule.Material[]][] = [];
-    parts.traverse((m) => {
-      const mesh = m as ThreeModule.Mesh;
-      if (!mesh.isMesh || !mesh.userData.line) return;
-      swapped.push([mesh, mesh.material]);
-      const mat = idMat(mesh.userData.line, !!mesh.userData.over, mesh.userData.radius ?? 0);
-      mat.uniforms.res.value.set(w, h);
-      mesh.material = mat;
-    });
-    const ground = scene.background;
-    const was = { color: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha() };
-    scene.background = null;
-    renderer.setClearColor(0x000000, 0);
-    renderer.setRenderTarget(idT);
-    renderer.render(scene, cam);
-    renderer.autoClear = false;
-    cam.layers.set(1);
-    renderer.render(scene, cam);
-    renderer.autoClear = true;
-    cam.layers.set(0);
-    for (const [mesh, mat] of swapped) mesh.material = mat;
-    scene.background = ground;
-    renderer.setClearColor(was.color, was.alpha);
-    const u = gap.uniforms;
-    Object.assign(u.inkTex, { value: inkT.texture });
-    Object.assign(u.idTex, { value: idT.texture });
-    u.px.value.set(1 / w, 1 / h);
-    Object.assign(u.reach, { value: reach });
-    /* depths are taken at the nearer surface of each line, so the share of the ring's radius is measured from one line's far side and its gap,
-       a line and a gap behind its nearer surface, to the other's nearer surface */
-    Object.assign(u.deepLines, { value: (o.deep?.lines ?? 0) * apart + W + o.halo });
-    Object.assign(u.deepRing, { value: (o.deep?.ring ?? 0) * apart + W + o.halo });
-    u.ground.value.set(o.ground);
-    u.inkc.value.set(o.ink ?? o.metal);
-    quad.material = gap;
-    renderer.setRenderTarget(null);
-    renderer.render(onScreen, screenCam);
-  };
-
-
   const clear = () => {
     if (!group) return;
     group.traverse((m) => {
@@ -376,12 +184,8 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
     const parts = new THREE.Group();
     group = parts;
     scene.add(parts);
-    /* a finish's roughness map is a mid gray, so the metal's roughness is twice the theme's where the map is plain; a flat look is ink alone, on
-       both sides, so no seam between a rod and its end shows the ground through */
-    const ink = o.flat ? new THREE.MeshBasicMaterial({ color: o.ink ?? o.metal, toneMapped: false, side: THREE.DoubleSide }) : null;
-    if (ink) ink.userData.own = true;
+    /* a finish's roughness map is a mid gray, so the metal's roughness is twice the theme's where the map is plain */
     const finish = (map: ThreeModule.Texture | null, bump: ThreeModule.Texture | null): ThreeModule.Material => {
-      if (ink) return ink;
       const m = new THREE.MeshStandardMaterial({ color: o.metal, metalness: 1, roughness: o.rough * 2, roughnessMap: map, bumpMap: bump, bumpScale: o.bump });
       m.userData.own = true;
       return m;
@@ -391,43 +195,13 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
     const hull = new THREE.MeshBasicMaterial({ color: o.ground, side: THREE.BackSide, toneMapped: false });
     hull.userData.own = true;
     const halo = hulls ? o.halo : 0;
-    /* a line drawing with its gaps: each solid carries its line's number, and the gaps are made on screen (gapLines below), never by hulls */
-    const lines = !!ink && !!halo;
-    const shell = lines ? 0 : halo;
-    /* a solid's line number and stroke radius, and its centre line and direction at each vertex, in its own space (axis), for the gaps */
-    const tag = <O extends ThreeModule.Mesh>(mesh: O, id: number, radius = 0, axis?: (p: ThreeModule.Vector3, k: number) => [ThreeModule.Vector3, ThreeModule.Vector3]) => {
-      mesh.userData.line = id;
-      mesh.userData.radius = radius;
-      if (lines && axis) {
-        const pos = mesh.geometry.getAttribute('position');
-        const at = new Float32Array(pos.count * 3);
-        const dir = new Float32Array(pos.count * 3);
-        const p = new THREE.Vector3();
-        for (let k = 0; k < pos.count; k++) {
-          const [a, d] = axis(p.fromBufferAttribute(pos, k), k);
-          a.toArray(at, k * 3);
-          d.toArray(dir, k * 3);
-        }
-        mesh.geometry.setAttribute('axisPoint', new THREE.BufferAttribute(at, 3));
-        mesh.geometry.setAttribute('axisDir', new THREE.BufferAttribute(dir, 3));
-      }
-      return mesh;
-    };
-    /* a tube's vertices run ring by ring along its path, radial + 1 to a ring */
-    const tubeAxis = (geo: ThreeModule.TubeGeometry, curve: ThreeModule.Curve<ThreeModule.Vector3>) => {
-      const { tubularSegments, radialSegments } = geo.parameters;
-      return (_: ThreeModule.Vector3, k: number): [ThreeModule.Vector3, ThreeModule.Vector3] => {
-        const i = Math.floor(k / (radialSegments + 1));
-        return [curve.getPointAt(i / tubularSegments), geo.tangents[i].clone()];
-      };
-    };
     /* a rod along the points, its ends cut square, with its hull and round hull ends */
-    const rod = (pts: Vec3[], radius: number, id: number) => {
+    const rod = (pts: Vec3[], radius: number) => {
       const v = pts.map((p) => new THREE.Vector3(...p));
       const curve: ThreeModule.Curve<ThreeModule.Vector3> = v.length > 2 ? new THREE.CatmullRomCurve3(v, false, 'centripetal') : new THREE.LineCurve3(v[0], v[1]);
       const segs = Math.max(2, Math.round(v.length * 2 * detail));
       const tube = new THREE.TubeGeometry(curve, segs, radius, n(28), false);
-      parts.add(tag(new THREE.Mesh(tube, plain), id, radius, tubeAxis(tube, curve)));
+      parts.add(new THREE.Mesh(tube, plain));
       for (const [u, sign] of [
         [0, -1],
         [1, 1],
@@ -436,36 +210,27 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
         const at = curve.getPointAt(u);
         cap.position.copy(at);
         cap.lookAt(at.clone().add(curve.getTangentAt(u).multiplyScalar(sign)));
-        /* a cap lies flat across its end, facing out along the rod: in its own space the centre is its middle and the direction its normal */
-        parts.add(tag(cap, id, radius, () => [new THREE.Vector3(), new THREE.Vector3(0, 0, 1)]));
+        parts.add(cap);
       }
-      if (!shell) return;
-      parts.add(new THREE.Mesh(new THREE.TubeGeometry(curve, segs, radius + shell, n(28), false), hull));
+      if (!halo) return;
+      parts.add(new THREE.Mesh(new THREE.TubeGeometry(curve, segs, radius + halo, n(28), false), hull));
       for (const u of [0, 1]) {
-        const end = new THREE.Mesh(new THREE.SphereGeometry(radius + shell, n(24), n(12)), hull);
+        const end = new THREE.Mesh(new THREE.SphereGeometry(radius + halo, n(24), n(12)), hull);
         end.position.copy(curve.getPointAt(u));
         parts.add(end);
       }
     };
-    rod(f.meridian, W / 2, LINE.meridian);
-    rod(f.g, W / 2, LINE.g);
+    rod(f.meridian, W / 2);
+    rod(f.g, W / 2);
     /* the frame, its scale on the face towards the viewer, or plain */
     const frameMat = o.scale ? finish(scale, scaleBump) : plain;
-    /* the frame's centre line is its ring, round the z axis */
-    parts.add(
-      tag(new THREE.Mesh(new THREE.TorusGeometry(f.ringR, W / 2, n(40), n(480)), frameMat), LINE.frame, W / 2, (p) => {
-        const r = Math.hypot(p.x, p.y) || 1;
-        return [new THREE.Vector3((p.x / r) * f.ringR, (p.y / r) * f.ringR, 0), new THREE.Vector3(-p.y / r, p.x / r, 0)];
-      }),
-    );
-    if (shell) parts.add(new THREE.Mesh(new THREE.TorusGeometry(f.ringR, W / 2 + shell, n(32), n(360)), hull));
+    parts.add(new THREE.Mesh(new THREE.TorusGeometry(f.ringR, W / 2, n(40), n(480)), frameMat));
+    if (halo) parts.add(new THREE.Mesh(new THREE.TorusGeometry(f.ringR, W / 2 + halo, n(32), n(360)), hull));
     /* the axles and their collars, which come out of the joints as the rings part */
-    let axle = LINE.axles;
     for (const [p, q] of f.axles) {
       const len = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
       if (len < 0.2) continue;
-      axle += 1;
-      rod([p, q], W * 0.2, axle);
+      rod([p, q], W * 0.2);
       const grow = Math.min(1, f.nest * 1.4);
       for (const [end, k] of [
         [p, 1],
@@ -475,7 +240,7 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
         const collar = new THREE.Mesh(new THREE.CylinderGeometry(W * 0.36 * grow, W * 0.36 * grow, W * 0.5 * grow, n(32)), plain);
         collar.position.set(...end).add(dir.clone().multiplyScalar(W * 0.25 * grow));
         collar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-        parts.add(tag(collar, axle, W * 0.36 * grow, (p) => [new THREE.Vector3(0, p.y, 0), new THREE.Vector3(0, 1, 0)]));
+        parts.add(collar);
       }
     }
     /* the T as a brushed plate its weight deep, bevelled inside its outline */
@@ -500,18 +265,17 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
       return mesh;
     };
     /* the T keeps a material of its own, since the plate marks the stencil */
-    const tMat = ink ? ink.clone() : finish(brushed, null);
-    tMat.userData.own = true;
+    const tMat = finish(brushed, null);
     if (tMat instanceof THREE.MeshStandardMaterial) tMat.roughness = o.satin * 2;
-    tag(plate(0, tMat), LINE.t);
-    if (shell) {
+    plate(0, tMat);
+    if (halo) {
       const tHull = hull.clone();
       tHull.userData.own = true;
-      plate(shell, tHull);
+      plate(halo, tHull);
     }
     /* the logo draws the G's lower arc across the stem, though the arc lies on the far side of the sphere. Over the last of the turn the G is drawn
        again over the T alone, from a hairline to its weight, with its gap opening in the stem as it grows, so the crossing forms as the logo's other
-       gaps do; in a line drawing it stands in front of the T on screen, so the gaps open round it there */
+       gaps do */
     if (f.over > 0.01) {
       const onT = (mat: ThreeModule.Material) => {
         const m = mat.clone();
@@ -519,11 +283,10 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
         m.userData.own = true;
         return m;
       };
-      const add = (geo: ThreeModule.TubeGeometry, mat: ThreeModule.Material, curve: ThreeModule.Curve<ThreeModule.Vector3>) => {
+      const add = (geo: ThreeModule.TubeGeometry, mat: ThreeModule.Material) => {
         const mesh = new THREE.Mesh(geo, onT(mat));
         mesh.layers.set(1);
-        mesh.userData.over = true;
-        parts.add(tag(mesh, LINE.g, geo.parameters.radius, tubeAxis(geo, curve)));
+        parts.add(mesh);
       };
       /* only the stretches of the G on the far side of the sphere, so its end at the bar's node stays as it is */
       const runs: ThreeModule.Vector3[][] = [[]];
@@ -534,8 +297,8 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
       for (const run of runs.filter((r) => r.length > 2)) {
         const curve = new THREE.CatmullRomCurve3(run, false, 'centripetal');
         const segs = Math.max(2, Math.round(run.length * 2 * detail));
-        add(new THREE.TubeGeometry(curve, segs, (W / 2) * f.over, n(28), false), plain, curve);
-        if (shell) add(new THREE.TubeGeometry(curve, segs, (W / 2 + shell) * f.over, n(28), false), hull, curve);
+        add(new THREE.TubeGeometry(curve, segs, (W / 2) * f.over, n(28), false), plain);
+        if (halo) add(new THREE.TubeGeometry(curve, segs, (W / 2 + halo) * f.over, n(28), false), hull);
       }
     }
 
@@ -559,10 +322,6 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
     cam.up.set(Math.sin(c.roll * DEG), Math.cos(c.roll * DEG), 0);
     cam.lookAt(target);
     cam.layers.set(0);
-    if (lines) {
-      gapLines(parts, cam, o, (o.halo * size().y) / c.h, f.ringR);
-      return;
-    }
     renderer.render(scene, cam);
     if (f.over > 0.01) {
       const ground = scene.background;

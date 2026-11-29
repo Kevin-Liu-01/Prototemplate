@@ -202,7 +202,7 @@ Under reduced motion it is the flat logo on its ground, a still with no WebGL co
 
 ## The gimbal as a line drawing
 
-The same component with `variant='line'`. Every ring and the T are drawn flat in the logo's own ink, with no light, finish or texture, and each crossing is cut on screen as the logo cuts it: where a line passes clearly in front of another, the farther stroke gives way straight across, by the gap's width either side, so every gap has one width and square ends. As in the drawn globes, a ring never cuts itself, every ring stays one continuous stroke, and lines at nearly one depth merge. Each ring end is a clean square cut. The motion and both endings are the metal gimbal's, and the drawing switches into the flat gimbal and breaks into the glyphs with a clean edge.
+The same component with `variant='line'`. It draws no 3D scene: each frame of the same motion is projected through the same camera into flat curves on a 2D canvas (`src/lib/gimbal/lines.ts`), every ring one weight in the logo's own ink and the T a flat letter. Over and under are drawn the way a knot diagram draws them. Where two lines cross, the one underneath is cut square across its stroke at the logo's gap round the one in front, so every gap has one width and square ends. A ring running beside the frame tucks under it with the same gap until the rings have all but closed, when it runs into the frame as the logo draws it. A ring running beside the T gives way to the letter, and a piece shorter than three weights is dropped. The motion and both endings are the metal gimbal's, and the drawing switches into the flat gimbal and breaks into the glyphs with a clean edge.
 
 <GimbalMetalDemo variant='line' />
 

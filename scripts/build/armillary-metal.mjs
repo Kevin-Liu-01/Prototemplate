@@ -156,6 +156,7 @@ ${GLYPH_FACES.map(([name, file]) => `@font-face{font-family:${name};src:url(http
 <script type="module">
 import * as THREE from 'three';
 import { createGimbalScene } from 'http://armillary.local/gimbal/scene.js';
+import { drawGimbalLines } from 'http://armillary.local/gimbal/lines.js';
 const PX = ${PX};
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, stencil: true });
 renderer.setSize(PX, PX);
@@ -170,6 +171,19 @@ window.draw = (f, o, hulls) => {
   const gl = renderer.getContext();
   const buf = new Uint8Array(PX * PX * 4);
   gl.readPixels(0, 0, PX, PX, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+  let s = '';
+  for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+/* the line drawing (src/lib/gimbal/lines.ts) on a 2D canvas, its pixels bottom row first as draw() returns them */
+window.drawLines = (f, look) => {
+  const c = (window.lineCanvas ??= document.createElement('canvas'));
+  c.width = c.height = PX;
+  const x = c.getContext('2d');
+  drawGimbalLines(x, f, look, PX);
+  const px = x.getImageData(0, 0, PX, PX).data;
+  const buf = new Uint8Array(PX * PX * 4);
+  for (let y = 0; y < PX; y++) buf.set(px.subarray((PX - 1 - y) * PX * 4, (PX - y) * PX * 4), y * PX * 4);
   let s = '';
   for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
   return btoa(s);
@@ -351,14 +365,17 @@ const nearOf = (cover, pitch) => {
 async function shoot(page, t, film, theme) {
   const f = frame(t, film);
   const ground = GROUND[theme];
-  /* the line film draws every solid flat in the logo's ink */
+  /* the line film draws its lines in the logo's ink */
   const lineInk = film.style === 'line' ? (film.glyphs ?? film.flat).ink[theme] : undefined;
-  const o = { ...film.themes[theme], theme: `${film.name}-${theme}`, ground, halo: M.halo, scale: film.scale, flat: film.style === 'line', ink: lineInk, deep: { lines: A.ramp, ring: A.deep } };
+  const o = { ...film.themes[theme], theme: `${film.name}-${theme}`, ground, halo: M.halo, scale: film.scale };
   const g0 = parseInt(ground.slice(1, 3), 16);
-  const solid = grays(await page.evaluate(([fr, op]) => window.draw(fr, op, true), [f, o]));
+  /* the line film is a flat drawing of the same frame (src/lib/gimbal/lines.ts); the others are lit solids */
+  const lines = film.style === 'line' && { ground, ink: lineInk, weight: W, gap: SPHERE.gap, deep: A.deep * SPHERE.ring, order: 2 * A.ramp * SPHERE.ring };
+  const solid = grays(await page.evaluate(([fr, op, ln]) => (ln ? window.drawLines(fr, ln) : window.draw(fr, op, true)), [f, o, lines]));
   let bare = null;
   let cov = null;
-  if (f.form > 0) {
+  if (lines && f.form > 0) cov = gimbalCoverage(A, f.a, V.nest, viewOf(f.cam), SIZE);
+  else if (f.form > 0) {
     /* settling into the logo: the metal without hulls, cut to the flat gimbal's frame at the same turns and view, over the solid frame */
     bare = grays(await page.evaluate(([fr, op]) => window.draw(fr, op, false), [f, o]));
     cov = gimbalCoverage(A, f.a, V.nest, viewOf(f.cam), SIZE);
@@ -404,7 +421,8 @@ async function shoot(page, t, film, theme) {
   for (let k = 0; k < px.length; k++) {
     let v = solid[k];
     /* a line drawing switches to the flat gimbal's own lines, and never shows both */
-    if (bare) v += (g0 + (bare[k] - g0) * cov[k] - v) * (film.style === 'line' ? crisp(f.form) : f.form);
+    if (lines && cov) v += (g0 + (parseInt(lineInk.slice(1, 3), 16) - g0) * cov[k] - v) * crisp(f.form);
+    else if (bare) v += (g0 + (bare[k] - g0) * cov[k] - v) * f.form;
     /* on ink a line drawing takes no light, so it comes up out of the dark on the light's own levels */
     if (inkRise < 1) v = g0 + (v - g0) * inkRise;
     if (gl) {
@@ -438,6 +456,7 @@ try {
     const { pathname } = new URL(route.request().url());
     if (pathname === '/index.html') return route.fulfill({ body: HTML, contentType: 'text/html' });
     if (pathname === '/gimbal/scene.js') return route.fulfill({ body: stripTypeScriptTypes(readFileSync(join(ROOT, 'src/lib/gimbal/scene.ts'), 'utf8')), contentType: 'text/javascript' });
+    if (pathname === '/gimbal/lines.js') return route.fulfill({ body: stripTypeScriptTypes(readFileSync(join(ROOT, 'src/lib/gimbal/lines.ts'), 'utf8')), contentType: 'text/javascript' });
     if (pathname.startsWith('/fonts/')) return route.fulfill({ body: readFileSync(join(ROOT, 'public', pathname)), contentType: 'font/woff2' });
     return route.fulfill({ body: readFileSync(join(ROOT, 'node_modules', pathname)), contentType: 'text/javascript' });
   });

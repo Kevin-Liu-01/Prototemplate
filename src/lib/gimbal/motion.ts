@@ -115,6 +115,7 @@ export function settleTo(angle: number, speed: number, seconds: number) {
 }
 
 type Point = { x: number; y: number; z: number };
+type TSpec = { top: number; bottomLeft: number; bottomRight: number; left: number; stemLeft: number; stemRight: number; fillet: number; end: number };
 type Sphere = { centre: readonly [number, number]; meridian: { r: number }; ring: number };
 type Nest = { ring?: number; meridian?: number };
 
@@ -122,7 +123,13 @@ type Nest = { ring?: number; meridian?: number };
  * The gimbal's pieces (armillary-pieces.mjs) set in three.js's axes for the scene, with the axles that hang the meridian on the frame at its poles
  * and the G on the meridian, where the G crosses its bar's level, while the rings stand parted.
  */
-export function pose(S: Sphere, nest: Nest, P: { meridian: Point[]; g: Point[]; t: Point[] }, a: { nest: number }, axles: boolean): Pick<GimbalFrame, 'meridian' | 'g' | 't' | 'axles' | 'nest' | 'ringR'> {
+export function pose(
+  S: Sphere,
+  nest: Nest,
+  P: { meridian: Point[]; g: Point[]; t: Point[]; tSpec?: TSpec },
+  a: { nest: number },
+  axles: boolean,
+): Pick<GimbalFrame, 'meridian' | 'g' | 't' | 'tee' | 'axles' | 'nest' | 'ringR'> {
   const [CX, CY] = S.centre;
   const map = (p: Point): Vec3 => [p.x - CX, -(p.y - CY), p.z];
   const merR = S.meridian.r + (nest.meridian ?? 0) * a.nest;
@@ -135,7 +142,19 @@ export function pose(S: Sphere, nest: Nest, P: { meridian: Point[]; g: Point[]; 
     const r = Math.hypot(at[0], at[2]);
     for (const k of [1, -1]) out.push([[k * at[0], 0, k * at[2]], [(k * at[0] * merR) / r, 0, (k * at[2] * merR) / r]]);
   }
-  return { meridian: P.meridian.map(map), g, t: P.t.map(map), axles: out, nest: a.nest, ringR };
+  /* the T's bar and stem in its own plane, in three.js's axes (y up), for the line drawing, which cuts them square */
+  const T = P.tSpec;
+  const tee = T && {
+    left: T.left - CX,
+    right: T.end - CX,
+    top: -(T.top - CY),
+    foot: -(Math.max(T.bottomLeft, T.bottomRight) - CY),
+    stemLeft: T.stemLeft - CX,
+    stemRight: T.stemRight - CX,
+    fillet: T.fillet,
+    bottom: -(T.end - CY),
+  };
+  return { meridian: P.meridian.map(map), g, t: P.t.map(map), tee, axles: out, nest: a.nest, ringR };
 }
 
 

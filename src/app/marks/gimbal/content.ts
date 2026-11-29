@@ -54,7 +54,7 @@ export const GLYPH_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string }
 export const LINE_ID = 'gimbal-line-glyph';
 export const LINE_TITLE = 'The gimbal as a line drawing';
 export const LINE_LEAD =
-  'The glyph film on the same timeline and the same motion, drawn flat: every ring and the T in the logo’s own ink with no light or finish, the crossings cut as the logo cuts them, until the glyphs break it and print it back as the flat logo.';
+  'The glyph film on the same timeline and the same motion, drawn flat: every ring and the T in the logo’s own ink with no light or finish, each crossing cut square across the line underneath at the logo’s gap, until the glyphs break it and print it back as the flat logo.';
 
 /** The line drawing's films, on ink and on paper. */
 export const LINE_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
@@ -200,6 +200,6 @@ export const BUILD_PARTS: readonly { term: string; body: string }[] = [
   },
   {
     term: 'GimbalMetal',
-    body: 'The live gimbal at the top of the page, src/components/brand/GimbalMetal.tsx. It builds and lights the solids with the films’ own scene (src/lib/gimbal/scene.ts) and moves them on the films’ own curves and endings (src/lib/gimbal/motion.ts). Its variant draws them as metal, as a flat line drawing, in dots or in typed characters, the same four renderings the films are drawn in, and it is documented with its props on /docs/components/marks.',
+    body: 'The live gimbal at the top of the page, src/components/brand/GimbalMetal.tsx. It builds and lights the solids with the films’ own scene (src/lib/gimbal/scene.ts), or draws the line variant flat with the line film’s own drawing (src/lib/gimbal/lines.ts), and moves them on the films’ own curves and endings (src/lib/gimbal/motion.ts). Its variant draws them as metal, as a flat line drawing, in dots or in typed characters, the same four renderings the films are drawn in, and it is documented with its props on /docs/components/marks.',
   },
 ];
