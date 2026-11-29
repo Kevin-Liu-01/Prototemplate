@@ -23,6 +23,12 @@
  */
 import type { GimbalFrame, Vec3 } from './scene';
 
+/**
+ * How far a line drawing has changed at `v` (0 to 1) of a change a lit gimbal fades through: a line takes no grey, so it switches over a
+ * short middle stretch, and a fade never shows two drawings at once.
+ */
+export const crisp = (v: number) => smooth(0.46, 0.54, v);
+
 export const smooth = (a: number, b: number, x: number) => {
   const u = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return u * u * (3 - 2 * u);

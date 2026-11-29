@@ -55,7 +55,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 
 import { GLYPHS } from '../../src/lib/glyph-inventory.ts';
-import { alongAt, asciiCells, inkAt, markReach, TYPE_FACE, TYPE_FAMILY, GLYPH_FACES, GLYPH_FAMILY, glyphCells, glyphsAt, pose, smooth, sweepAt, track, turnAt } from '../../src/lib/gimbal/motion.ts';
+import { alongAt, asciiCells, crisp, inkAt, markReach, TYPE_FACE, TYPE_FAMILY, GLYPH_FACES, GLYPH_FAMILY, glyphCells, glyphsAt, pose, smooth, sweepAt, track, turnAt } from '../../src/lib/gimbal/motion.ts';
 import { angles, gimbalCoverage, pieces, SPHERE } from '../lib/armillary-pieces.mjs';
 import { helpIfAsked } from '../lib/help.mjs';
 import { chromePath, ROOT } from '../lib/site-pages.mjs';
@@ -353,7 +353,7 @@ async function shoot(page, t, film, theme) {
   const ground = GROUND[theme];
   /* the line film draws every solid flat in the logo's ink */
   const lineInk = film.style === 'line' ? (film.glyphs ?? film.flat).ink[theme] : undefined;
-  const o = { ...film.themes[theme], theme: `${film.name}-${theme}`, ground, halo: M.halo, scale: film.scale, flat: film.style === 'line', ink: lineInk };
+  const o = { ...film.themes[theme], theme: `${film.name}-${theme}`, ground, halo: M.halo, scale: film.scale, flat: film.style === 'line', ink: lineInk, deep: { lines: A.ramp, ring: A.deep } };
   const g0 = parseInt(ground.slice(1, 3), 16);
   const solid = grays(await page.evaluate(([fr, op]) => window.draw(fr, op, true), [f, o]));
   let bare = null;
@@ -403,7 +403,8 @@ async function shoot(page, t, film, theme) {
   const px = Buffer.alloc(SIZE * SIZE);
   for (let k = 0; k < px.length; k++) {
     let v = solid[k];
-    if (bare) v += (g0 + (bare[k] - g0) * cov[k] - v) * f.form;
+    /* a line drawing switches to the flat gimbal's own lines, and never shows both */
+    if (bare) v += (g0 + (bare[k] - g0) * cov[k] - v) * (film.style === 'line' ? crisp(f.form) : f.form);
     /* on ink a line drawing takes no light, so it comes up out of the dark on the light's own levels */
     if (inkRise < 1) v = g0 + (v - g0) * inkRise;
     if (gl) {
@@ -411,7 +412,7 @@ async function shoot(page, t, film, theme) {
       /* the metal gives way cell by cell as its glyph appears, the glyphs ink over it, and the print front lays the flat logo over both; a line
          drawing breaks with a clean edge, since a soft one would only grey its ink */
       const gone = gl.gone(x, Math.floor(k / SIZE));
-      v = g0 + (v - g0) * (1 - (film.style === 'line' ? smooth(0.46, 0.54, gone) : gone));
+      v = g0 + (v - g0) * (1 - (film.style === 'line' ? crisp(gone) : gone));
       v += (gl.ink - v) * (gl.cover[k] / 255);
       v += (g0 + (gl.ink - g0) * (gl.mark[k] / 255) - v) * gl.printed(x);
       v = g0 + (v - g0) * gl.fade;

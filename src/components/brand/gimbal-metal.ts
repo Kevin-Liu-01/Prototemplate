@@ -20,7 +20,7 @@
  */
 import * as THREE from 'three';
 
-import { alongAt, asciiCells, inkAt, markReach, TYPE_FACE, TYPE_FAMILY, glyphCells, glyphsAt, GLYPH_FACES, GLYPH_FAMILY, pose, ramped, settle, settleTo, smooth, sweepAt, track } from '@/lib/gimbal/motion';
+import { alongAt, asciiCells, crisp, inkAt, markReach, TYPE_FACE, TYPE_FAMILY, glyphCells, glyphsAt, GLYPH_FACES, GLYPH_FAMILY, pose, ramped, settle, settleTo, smooth, sweepAt, track } from '@/lib/gimbal/motion';
 import type { GlyphCell, GlyphEnding, SweepEnding } from '@/lib/gimbal/motion';
 import { createGimbalScene } from '@/lib/gimbal/scene';
 import type { GimbalFrame, GimbalLook, GimbalScene, GimbalStudio } from '@/lib/gimbal/scene';
@@ -115,6 +115,7 @@ const look = (theme: GimbalTheme, rings: GimbalRings, style: GimbalStyle): Gimba
     scale: rings === 'full',
     flat: style === 'line',
     ink: INK[theme],
+    deep: { lines: ARMILLARY.ramp, ring: ARMILLARY.deep },
   } as GimbalLook;
 };
 
@@ -299,7 +300,8 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
       cutMetal();
       metalReady = form >= 1;
     }
-    pen.globalAlpha = form;
+    /* a line drawing switches to the flat gimbal's own lines, and never shows both */
+    pen.globalAlpha = opts.style === 'line' ? crisp(form) : form;
     pen.drawImage(metal.c, 0, 0);
     pen.globalAlpha = 1;
   };
@@ -393,7 +395,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
       for (let i = 0; i < n; i++) {
         /* a line drawing breaks with a clean edge, since a soft one would only grey its ink */
         const g = gone(((i + 0.5) * side) / n, ((j + 0.5) * side) / n);
-        img.data[(j * n + i) * 4 + 3] = Math.round(255 * (1 - (opts.style === 'line' ? smooth(0.46, 0.54, g) : g)));
+        img.data[(j * n + i) * 4 + 3] = Math.round(255 * (1 - (opts.style === 'line' ? crisp(g) : g)));
       }
     patches.x.putImageData(img, 0, 0);
     const x = tmp.x;

@@ -62,6 +62,9 @@ export type GimbalLook = {
   /** a flat line drawing: every solid in `ink`, unlit and untextured, so the hulls leave the logo's gaps and nothing else shows */
   flat?: boolean;
   ink?: string;
+  /** in a flat look, how far behind a line, as a share of the ring's radius, another must stand for the line's gap to cut it (armillary.json
+      ramp), and how far a line and the outer ring must stand apart for either to cut the other (armillary.json deep) */
+  deep?: { lines: number; ring: number };
 };
 
 export type GimbalScene = {
@@ -160,6 +163,7 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
   let group: ThreeModule.Group | null = null;
   const DEG = Math.PI / 180;
 
+
   const clear = () => {
     if (!group) return;
     group.traverse((m) => {
@@ -185,7 +189,8 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
     group = parts;
     scene.add(parts);
     /* a finish's roughness map is a mid gray, so the metal's roughness is twice the theme's where the map is plain; a flat look is ink alone */
-    const ink = o.flat ? new THREE.MeshBasicMaterial({ color: o.ink ?? o.metal, toneMapped: false }) : null;
+    /* both sides, so no seam between a rod and its end shows the ground through */
+    const ink = o.flat ? new THREE.MeshBasicMaterial({ color: o.ink ?? o.metal, toneMapped: false, side: THREE.DoubleSide }) : null;
     if (ink) ink.userData.own = true;
     const finish = (map: ThreeModule.Texture | null, bump: ThreeModule.Texture | null): ThreeModule.Material => {
       if (ink) return ink;
@@ -198,36 +203,104 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
     const hull = new THREE.MeshBasicMaterial({ color: o.ground, side: THREE.BackSide, toneMapped: false });
     hull.userData.own = true;
     const halo = hulls ? o.halo : 0;
-    /* a rod along the points, its ends cut square, with its hull and round hull ends */
+    /*
+     * A line drawing cuts a line only where another passes over it, never where a ring passes over itself. Each solid's hull marks the stencil
+     * with the solid's own number where it is the nearest hull, and the solid is drawn a second time, through any depth, wherever its own hull
+     * marked, so it fills the gap its own hull cut in it and leaves the gaps it cuts in the others. The T keeps the number 1.
+     */
+    let id = 1;
+    const own = <M extends ThreeModule.Material>(m: M, set: Partial<ThreeModule.Material>) => {
+      const c = m.clone() as M;
+      Object.assign(c, set);
+      c.userData.own = true;
+      return c;
+    };
+    /* a hull set back from the eye by `share` of the ring's radius, so it cuts only what stands clearly behind it, as the drawn globes cut by depth */
+    const setBack = (m: ThreeModule.Material, share: number) => {
+      const back = share * f.ringR;
+      m.onBeforeCompile = (shader) => {
+        shader.uniforms.deep = { value: back };
+        shader.vertexShader = shader.vertexShader
+          .replace('void main() {', 'uniform float deep;\nvoid main() {')
+          .replace('#include <project_vertex>', '#include <project_vertex>\nmvPosition.z -= deep;\ngl_Position = projectionMatrix * mvPosition;');
+      };
+      m.customProgramCacheKey = () => 'gimbal-set-back';
+      return m;
+    };
+    /*
+     * The outer ring and the T of a line drawing are drawn in a pass of their own, after the rest, over a depth that holds only each rod's hull set
+     * back by the ring's depth, unseen: a rod cuts them only where it stands that far in front, so a ring running just inside the frame, or just
+     * in front of the T, merges with it and leaves no sliver. Their own hulls, set back the same, cut the rods in the first pass.
+     */
+    const RING_PASS = 2;
+    const ringCut = (geo: ThreeModule.BufferGeometry) => {
+      const m = setBack(own(hull, { colorWrite: false }), o.deep?.ring ?? 0);
+      const mesh = new THREE.Mesh(geo, m);
+      mesh.layers.set(RING_PASS);
+      parts.add(mesh);
+    };
+    const solid = (geo: ThreeModule.BufferGeometry, mat: ThreeModule.Material, hullGeo: ThreeModule.BufferGeometry[], ring = false) => {
+      const body = new THREE.Mesh(geo, mat);
+      if (ring && ink && halo) body.layers.set(RING_PASS);
+      parts.add(body);
+      if (!halo) return;
+      if (!ink) {
+        for (const g of hullGeo) parts.add(new THREE.Mesh(g, hull));
+        return;
+      }
+      id += 1;
+      /* two rings running together at one depth merge as one line, and a gap leaves no sliver of the farther one beside the nearer */
+      const mark = setBack(own(hull, { stencilWrite: true, stencilRef: id, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }), ring ? (o.deep?.ring ?? 0) : (o.deep?.lines ?? 0));
+      for (const g of hullGeo) parts.add(new THREE.Mesh(g, mark));
+      if (ring) return;
+      for (const g of hullGeo) ringCut(g);
+      const again = new THREE.Mesh(geo, own(ink, { depthFunc: THREE.AlwaysDepth, depthWrite: false, stencilWrite: true, stencilRef: id, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.KeepStencilOp }));
+      again.renderOrder = 2;
+      parts.add(again);
+    };
+    /* a rod along the points, its ends cut square, with its hull: round hull ends round metal, square ones round a line, so a gap follows the end's cut */
     const rod = (pts: Vec3[], radius: number) => {
       const v = pts.map((p) => new THREE.Vector3(...p));
       const curve: ThreeModule.Curve<ThreeModule.Vector3> = v.length > 2 ? new THREE.CatmullRomCurve3(v, false, 'centripetal') : new THREE.LineCurve3(v[0], v[1]);
       const segs = Math.max(2, Math.round(v.length * 2 * detail));
-      parts.add(new THREE.Mesh(new THREE.TubeGeometry(curve, segs, radius, n(28), false), plain));
-      for (const [u, sign] of [
+      const ends = [
         [0, -1],
         [1, 1],
-      ]) {
-        const cap = new THREE.Mesh(new THREE.CircleGeometry(radius, n(28)), plain);
-        const at = curve.getPointAt(u);
-        cap.position.copy(at);
-        cap.lookAt(at.clone().add(curve.getTangentAt(u).multiplyScalar(sign)));
-        parts.add(cap);
-      }
-      if (!halo) return;
-      parts.add(new THREE.Mesh(new THREE.TubeGeometry(curve, segs, radius + halo, n(28), false), hull));
-      for (const u of [0, 1]) {
-        const end = new THREE.Mesh(new THREE.SphereGeometry(radius + halo, n(24), n(12)), hull);
-        end.position.copy(curve.getPointAt(u));
-        parts.add(end);
+      ].map(([u, sign]) => ({ at: curve.getPointAt(u), out: curve.getTangentAt(u).multiplyScalar(sign) }));
+      const capped = (r: number, reach: number) => {
+        const pieces: ThreeModule.BufferGeometry[] = [new THREE.TubeGeometry(curve, segs, r, n(28), false)];
+        for (const { at, out } of ends) {
+          /* a cylinder from the end out by reach, closed, or a flat disc where reach is 0 */
+          const g = reach ? new THREE.CylinderGeometry(r, r, reach, n(28)) : new THREE.CircleGeometry(r, n(28));
+          const m = new THREE.Matrix4();
+          if (reach) m.compose(at.clone().addScaledVector(out, reach / 2), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), out), new THREE.Vector3(1, 1, 1));
+          else m.lookAt(at.clone().add(out), at, new THREE.Vector3(0, 1, 0)).setPosition(at);
+          g.applyMatrix4(m);
+          pieces.push(g);
+        }
+        return pieces;
+      };
+      const body = capped(radius, 0);
+      const hullGeo = !halo
+        ? []
+        : ink
+          ? capped(radius + halo, halo)
+          : [new THREE.TubeGeometry(curve, segs, radius + halo, n(28), false), ...ends.map(({ at }) => new THREE.SphereGeometry(radius + halo, n(24), n(12)).translate(at.x, at.y, at.z))];
+      solid(body[0], plain, hullGeo);
+      for (const g of body.slice(1)) {
+        parts.add(new THREE.Mesh(g, plain));
+        if (ink && halo) {
+          const again = new THREE.Mesh(g, own(ink, { depthFunc: THREE.AlwaysDepth, depthWrite: false, stencilWrite: true, stencilRef: id, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.KeepStencilOp }));
+          again.renderOrder = 2;
+          parts.add(again);
+        }
       }
     };
     rod(f.meridian, W / 2);
     rod(f.g, W / 2);
     /* the frame, its scale on the face towards the viewer, or plain */
     const frameMat = o.scale ? finish(scale, scaleBump) : plain;
-    parts.add(new THREE.Mesh(new THREE.TorusGeometry(f.ringR, W / 2, n(40), n(480)), frameMat));
-    if (halo) parts.add(new THREE.Mesh(new THREE.TorusGeometry(f.ringR, W / 2 + halo, n(32), n(360)), hull));
+    solid(new THREE.TorusGeometry(f.ringR, W / 2, n(40), n(480)), frameMat, halo ? [new THREE.TorusGeometry(f.ringR, W / 2 + halo, n(32), n(360))] : [], true);
     /* the axles and their collars, which come out of the joints as the rings part */
     for (const [p, q] of f.axles) {
       const len = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
@@ -264,16 +337,23 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
       const mesh = new THREE.Mesh(g, mat);
       mesh.renderOrder = 1;
       parts.add(mesh);
+      return mesh;
     };
     /* the T keeps a material of its own, since the plate marks the stencil */
     const tMat = ink ? ink.clone() : finish(brushed, null);
     tMat.userData.own = true;
     if (tMat instanceof THREE.MeshStandardMaterial) tMat.roughness = o.satin * 2;
-    plate(0, tMat);
+    /* in a line drawing the T is drawn in the ring's pass: a rod cuts it only where it stands clear in front, as the drawn globes cut the T */
+    const tBody = plate(0, tMat);
+    if (ink && halo) tBody.layers.set(RING_PASS);
     if (halo) {
       const tHull = hull.clone();
       tHull.userData.own = true;
-      plate(halo, tHull);
+      /* in a line drawing the T cuts a line only where it stands clear in front of it, as the drawn globes cut the T */
+      if (ink) setBack(tHull, o.deep?.ring ?? 0);
+      const tHullMesh = plate(halo, tHull);
+      /* in a line drawing the T cuts the outer ring only where it stands clear in front of it, as a rod does */
+      if (ink) ringCut(tHullMesh.geometry);
     }
     /* the logo draws the G's lower arc across the stem, though the arc lies on the far side of the sphere. Over the last of the turn the G is drawn
        again over the T alone, from a hairline to its weight, with its gap opening in the stem as it grows, so the crossing forms as the logo's other
@@ -325,6 +405,17 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
     cam.lookAt(target);
     cam.layers.set(0);
     renderer.render(scene, cam);
+    if (ink && halo) {
+      const ground = scene.background;
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      scene.background = null;
+      cam.layers.set(RING_PASS);
+      renderer.render(scene, cam);
+      scene.background = ground;
+      renderer.autoClear = true;
+      cam.layers.set(0);
+    }
     if (f.over > 0.01) {
       const ground = scene.background;
       renderer.autoClear = false;
