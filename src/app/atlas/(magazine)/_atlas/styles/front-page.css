@@ -478,7 +478,8 @@
 @keyframes gtp-cover-shut { 0% { transform: scaleX(1); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); } 50%, 100% { transform: scaleX(0); } }
 @keyframes gtp-cover-inside { 0%, 50% { transform: scaleX(0); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); } 100% { transform: scaleX(-1); } }
 @keyframes gtp-leaf-show { to { opacity: 1; } }
-.gtp-nameplate-word { display: block; text-box: trim-both cap alphabetic; }
+/* cv05 keeps the masthead's plain l; from Katagami 1.9 Serif's default l has a tail. */
+.gtp-nameplate-word { display: block; text-box: trim-both cap alphabetic; font-feature-settings: 'kern', 'cv05'; }
 
 /* the controls in one hairline box on the page's ground at the top right, filling the nameplate's band from its cap
    height to its baseline with its right side on the last magazine's: the row and the stack as a two-part switch, the
