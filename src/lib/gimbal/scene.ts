@@ -306,7 +306,8 @@ export function createGimbalScene(THREE: Three, renderer: ThreeModule.WebGLRende
      share into units */
   const gapLines = (parts: ThreeModule.Group, cam: ThreeModule.Camera, o: GimbalLook, reach: number, apart: number) => {
     const { x: w, y: h } = size();
-    const inkT = offscreen('ink', w, h, { samples: 4, depthBuffer: true, stencilBuffer: true });
+    /* half floats, so the ground's dark linear value is kept exactly and the drawing's ground matches the gaps' */
+    const inkT = offscreen('ink', w, h, { samples: 4, type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: true });
     const idT = offscreen('id', w, h, { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, stencilBuffer: true });
     renderer.setRenderTarget(inkT);
     cam.layers.set(0);
