@@ -258,11 +258,15 @@ export type CellSample = { tone: number; flat: number; mark: number; weight?: nu
  * share of a cell the mark must cover to take one). A dot's area follows the metal's light in its cell, a flat cell takes a full dot where the
  * mark covers it and none where it does not, and a cell a glyph of the ending stands on shows the glyph instead, so the glyphs land in the dots'
  * own cells. Returns the dots as [x, y, radius] and the glyphs as [x, y, character, alpha], each at its cell's centre.
+ *
+ * Given `ramp`, each cell is a typed character instead of a dot, as the ASCII loader sets them (scripts/build/logo-ascii.json): a cell whose
+ * level, the same share a dot's area takes, reaches `floor` takes the ramp's entry above as many of `cuts` as the level reaches, so a cell
+ * on the flat logo takes the ramp's last and densest character. Those come back as `typed`, [x, y, character], and `dots` is empty.
  */
 export function asciiCells(
   side: number,
   pitch: number,
-  grid: { dot: number; threshold: number; gamma?: number },
+  grid: { dot: number; threshold: number; gamma?: number; ramp?: { chars: string; cuts: readonly number[]; floor: number } },
   sample: (x: number, y: number) => CellSample,
   glyphs: readonly [number, number, string, number][] = [],
 ) {
@@ -276,6 +280,8 @@ export function asciiCells(
   }
   const dots: [number, number, number][] = [];
   const chars: [number, number, string, number][] = [];
+  const typed: [number, number, string][] = [];
+  const ramp = grid.ramp;
   for (let j = 0; j * pitch < side; j++)
     for (let i = 0; i < cols; i++) {
       const [cx, cy] = [i * pitch + pitch / 2, j * pitch + pitch / 2];
@@ -284,9 +290,19 @@ export function asciiCells(
       const tone = s.tone ** (grid.gamma ?? 1);
       const area = (tone + ((s.mark >= grid.threshold ? 1 : 0) - tone) * s.flat) * (s.weight ?? 1);
       const g = at.get(j * cols + i);
-      const r = full * Math.sqrt(Math.max(0, Math.min(1, area))) * (1 - (g?.[1] ?? 0));
-      if (r > 0.25) dots.push([cx, cy, r]);
+      const level = Math.max(0, Math.min(1, area)) * (1 - (g?.[1] ?? 0));
+      if (ramp) {
+        if (level >= ramp.floor) typed.push([cx, cy, ramp.chars[ramp.cuts.filter((c) => level >= c).length]]);
+      } else {
+        const r = full * Math.sqrt(level);
+        if (r > 0.25) dots.push([cx, cy, r]);
+      }
       if (g && g[1] > 0.01) chars.push([cx, cy, g[0], g[1]]);
     }
-  return { dots, chars };
+  return { dots, chars, typed };
 }
+
+/** The face the typed ASCII gimbal is set in: Katagami Mono, then the system's monospace. */
+export const TYPE_FAMILY = 'KM, ui-monospace, Menlo, monospace';
+/** Katagami Mono by the name TYPE_FAMILY gives it, a file under public/fonts/katagami. */
+export const TYPE_FACE: readonly [string, string] = ['KM', 'KatagamiMono-latin.woff2'];

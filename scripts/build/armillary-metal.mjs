@@ -11,6 +11,7 @@
  *   gt-armillary-gimbal-metal-glyph-{dark,light}.mp4
  *   gt-armillary-gimbal-line-glyph-{dark,light}.mp4
  *   gt-armillary-gimbal-ascii-glyph-{dark,light}.mp4
+ *   gt-armillary-gimbal-chars-glyph-{dark,light}.mp4
  *
  * The gimbal is built at the place scripts/lib/armillary-pieces.mjs gives
  * each piece in every frame: the meridian and the G as round rods, the
@@ -54,7 +55,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 
 import { GLYPHS } from '../../src/lib/glyph-inventory.ts';
-import { alongAt, asciiCells, GLYPH_FACES, GLYPH_FAMILY, glyphCells, glyphsAt, pose, smooth, sweepAt, track, turnAt } from '../../src/lib/gimbal/motion.ts';
+import { alongAt, asciiCells, TYPE_FACE, TYPE_FAMILY, GLYPH_FACES, GLYPH_FAMILY, glyphCells, glyphsAt, pose, smooth, sweepAt, track, turnAt } from '../../src/lib/gimbal/motion.ts';
 import { angles, gimbalCoverage, pieces, SPHERE } from '../lib/armillary-pieces.mjs';
 import { helpIfAsked } from '../lib/help.mjs';
 import { chromePath, ROOT } from '../lib/site-pages.mjs';
@@ -66,6 +67,9 @@ const A = JSON.parse(readFileSync(join(ROOT, 'scripts/build/armillary.json'), 'u
 /** the dot-matrix header's dot and threshold, which the ASCII film's cells keep */
 const HEADER = JSON.parse(readFileSync(join(ROOT, 'scripts/build/ascii-header.json'), 'utf8'));
 const DOTS = { dot: HEADER.dot, threshold: HEADER.mark.threshold, gamma: A.metal.cells.gamma };
+/** the typed ASCII film's ramp, the ASCII loader's own (scripts/build/logo-ascii.json) */
+const LOADER = JSON.parse(readFileSync(join(ROOT, 'scripts/build/logo-ascii.json'), 'utf8'));
+const TYPED = { ...DOTS, ramp: { chars: LOADER.ramp, cuts: LOADER.cuts, floor: LOADER.floor } };
 const M = A.metal;
 const V = A.versions[M.version];
 const arg = (k) => {
@@ -146,6 +150,7 @@ const HTML = `<!doctype html><html><head><style>html,body{margin:0}canvas{displa
 <style>
 ${GLYPH_FACES.map(([name, file]) => `@font-face{font-family:${name};src:url(http://armillary.local/fonts/katagami/${file})}`).join('\n')}
 </style>
+<style>@font-face{font-family:${TYPE_FACE[0]};src:url(http://armillary.local/fonts/katagami/${TYPE_FACE[1]})}</style>
 <script type="importmap">{"imports":{"three":"http://armillary.local/three/build/three.module.js","three/addons/":"http://armillary.local/three/examples/jsm/"}}</script></head><body>
 <script type="module">
 import * as THREE from 'three';
@@ -202,7 +207,8 @@ window.glyphs = async (list, px, inventory) => {
   return btoa(s);
 };
 /* the ASCII film's cells: each dot [x, y, r] and each character [x, y, ch, alpha] in the page's px, filled in white; the cover per pixel */
-window.cells = async (dots, chars, px, inventory) => {
+window.cells = async (dots, chars, px, inventory, typed, typePx) => {
+  await document.fonts.load('400 ' + typePx + 'px ' + ${JSON.stringify(TYPE_FACE[0])}, ${JSON.stringify(LOADER.ramp)});
   await Promise.all(${JSON.stringify(GLYPH_FACES.map(([name]) => name))}.map((f) => document.fonts.load('500 ' + px + 'px ' + f, inventory.join(''))));
   const c = (window.cellCanvas ??= document.createElement('canvas'));
   c.width = c.height = PX;
@@ -213,9 +219,11 @@ window.cells = async (dots, chars, px, inventory) => {
     x.arc(cx, cy, r, 0, 2 * Math.PI);
     x.fill();
   }
-  x.font = '500 ' + px + 'px ' + FAMILY;
   x.textAlign = 'center';
   x.textBaseline = 'middle';
+  x.font = '400 ' + typePx + 'px ' + ${JSON.stringify(TYPE_FAMILY)};
+  for (const [tx, ty, ch] of typed) x.fillText(ch, tx, ty);
+  x.font = '500 ' + px + 'px ' + FAMILY;
   for (const [gx, gy, ch, a] of chars) {
     x.globalAlpha = a;
     x.fillText(ch, gx, gy);
@@ -289,7 +297,7 @@ async function glyphEnd(page, G, f, t, theme) {
  * The ASCII film's frame: the metal's light and the mark's cover taken per cell of the glyph ending's grid, laid out by asciiCells
  * (src/lib/gimbal/motion.ts) as the header's round dots with the ending's glyphs in their own cells, and drawn by the page.
  */
-async function cellsFrame(page, G, tone, mark, flat, glyphs, weight, ink, g0) {
+async function cellsFrame(page, G, tone, mark, flat, glyphs, weight, ink, g0, grid = DOTS) {
   const pitch = (G.pitch * SIZE) / M.size;
   const mean = (arr, cx, cy) => {
     let [acc, n] = [0, 0];
@@ -300,15 +308,19 @@ async function cellsFrame(page, G, tone, mark, flat, glyphs, weight, ink, g0) {
       }
     return n ? acc / n : 0;
   };
-  const { dots, chars } = asciiCells(
+  const { dots, chars, typed } = asciiCells(
     SIZE,
     pitch,
-    DOTS,
+    grid,
     (cx, cy) => ({ tone: mean(tone, cx, cy), flat: flat(cx, cy), mark: mark ? mean((k) => mark[k] / 255, cx, cy) : 0, weight: weight(cx, cy) }),
     glyphs,
   );
   const scale = (list) => list.map(([x, y, ...rest]) => [x * SS, y * SS, ...rest.map((v, i) => (i === 0 && typeof v === 'number' ? v * SS : v))]);
-  const raw = Buffer.from(await page.evaluate(([d, c, px, inv]) => window.cells(d, c, px, inv), [scale(dots), scale(chars), pitch * SS, GLYPHS]), 'base64');
+  /* a typed character fills its square cell at a size a little over the pitch, since a monospace face is taller than it is wide */
+  const raw = Buffer.from(
+    await page.evaluate(([d, c, px, inv, ty, tpx]) => window.cells(d, c, px, inv, ty, tpx), [scale(dots), scale(chars), pitch * SS, GLYPHS, scale(typed), pitch * SS * 1.2]),
+    'base64',
+  );
   const px = Buffer.alloc(SIZE * SIZE);
   for (let y = 0; y < SIZE; y++)
     for (let x = 0; x < SIZE; x++) {
@@ -354,7 +366,7 @@ async function shoot(page, t, film, theme) {
   }
   const G = film.glyphs;
   const gl = G && t > G.break[0] ? await glyphEnd(page, G, f, t, theme) : null;
-  if (film.style === 'ascii') {
+  if (film.style === 'ascii' || film.style === 'chars') {
     /* the metal as the cells see it: its light after the glyphs' patches have taken it, the reveal on paper and the fade at the end */
     const inkV = parseInt(G.ink[theme].slice(1, 3), 16);
     const span = Math.abs(inkV - g0);
@@ -369,7 +381,7 @@ async function shoot(page, t, film, theme) {
       const d = (x + y) / (2 * SIZE);
       return (gl ? gl.fade : 1) * smooth(0, M.soft, r - d) * (1 - smooth(0, M.soft, r - 1 - M.soft - d));
     };
-    return cellsFrame(page, G, tone, gl ? markCover : null, (x) => (gl ? gl.printed(x) : 0), gl ? gl.list : [], weight, inkV, g0);
+    return cellsFrame(page, G, tone, gl ? markCover : null, (x) => (gl ? gl.printed(x) : 0), gl ? gl.list : [], weight, inkV, g0, film.style === 'chars' ? TYPED : DOTS);
   }
   const inkRise = film.style === 'line' && theme !== 'light' ? Math.min(1, Math.max(f.light.env, f.light.rim)) ** 2.2 : 1;
   const px = Buffer.alloc(SIZE * SIZE);

@@ -181,7 +181,7 @@ import GimbalMetal from '@/components/brand/GimbalMetal';
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `variant` | `'metal'`, `'line'` or `'ascii'` | `'metal'` | How the gimbal is drawn: lit metal as the films, a flat line drawing of the mark's own strokes in the logo's ink, or the round dots of the ASCII header, one to a cell. The motion, the endings and the timing are the same in all three. |
+| `variant` | `'metal'`, `'line'`, `'ascii'` or `'chars'` | `'metal'` | How the gimbal is drawn: lit metal as the films, a flat line drawing of the mark's own strokes in the logo's ink, the round dots of the ASCII header, one to a cell, or typed characters on the ASCII loader's ramp in those cells. The motion, the endings and the timing are the same in all four. |
 | `ending` | `'sweep'`, `'glyph'` or `'alternate'` | `'alternate'` | The ending a click runs once the gimbal rests: the light sweep, the glyphs, or each in turn. |
 | `rings` | `'plain'` or `'full'` | `'plain'` | `plain` is the rings and the T alone with a softer shine; `full` adds the frame's degree scale and the axles between the parted rings. |
 | `theme` | `'dark'`, `'light'` or `'auto'` | `'auto'` | The ground and the metal's finish; `auto` follows the page's `html[data-theme]`. |
@@ -215,6 +215,14 @@ The same component with `variant='ascii'`, in the family of the ASCII header. Th
 <GimbalMetalDemo variant='ascii' />
 
 `asciiCells` in `src/lib/gimbal/motion.ts` lays out the dots and the glyphs for the component and the film alike; the dot and the threshold come from `scripts/build/ascii-header.json`. `pnpm build:armillary-metal --film ascii` renders the glyph film in dots to [/marks/gimbal](/marks/gimbal#gimbal-ascii-glyph).
+
+## The gimbal in ASCII
+
+The same component with `variant='chars'`, in typed characters. It takes the dot gimbal's cells and its light, and sets each cell as the ASCII loader sets its glyphs (`scripts/build/logo-ascii.json`): a cell whose level reaches the loader's floor takes the ramp's character, from - to @, above as many of the loader's cuts as the level reaches. The characters are set in Katagami Mono at a little over the cell's width, the glyphs of the ending take their own cells, and the flat logo stands in @.
+
+<GimbalMetalDemo variant='chars' />
+
+`asciiCells` takes the loader's ramp and returns typed characters instead of dots, for the component and the film alike. `pnpm build:armillary-metal --film chars` renders the glyph film in characters to [/marks/gimbal](/marks/gimbal#gimbal-chars-glyph).
 
 ## The dithered shine
 

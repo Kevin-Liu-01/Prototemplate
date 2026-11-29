@@ -22,7 +22,7 @@ export type GimbalMetalProps = {
   autoplay?: boolean;
   /** plain: the rings and the T alone, with a softer shine; full: the frame engraved with its degree scale and the axles between the parted rings */
   rings?: GimbalRings;
-  /** how it is drawn. metal: lit and finished, as the films; line: a flat drawing of the mark's own strokes in the logo's ink; ascii: the header's round dots, one to a cell, the glyph ending's glyphs in their cells */
+  /** how it is drawn. metal: lit and finished, as the films; line: a flat drawing of the mark's own strokes in the logo's ink; ascii: the header's round dots, one to a cell, the glyph ending's glyphs in their cells; chars: the same cells as typed characters on the ASCII loader's ramp, in Katagami Mono */
   variant?: GimbalStyle;
   /** the largest width in CSS pixels; it fills its container up to this */
   size?: number;

@@ -18,6 +18,7 @@ const STYLES = [
   { value: 'metal', label: 'Metal' },
   { value: 'line', label: 'Line' },
   { value: 'ascii', label: 'Dots' },
+  { value: 'chars', label: 'ASCII' },
 ] as const;
 
 const RINGS = [

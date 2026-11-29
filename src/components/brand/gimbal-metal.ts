@@ -20,7 +20,7 @@
  */
 import * as THREE from 'three';
 
-import { alongAt, asciiCells, glyphCells, glyphsAt, GLYPH_FACES, GLYPH_FAMILY, pose, ramped, settle, settleTo, smooth, sweepAt, track } from '@/lib/gimbal/motion';
+import { alongAt, asciiCells, TYPE_FACE, TYPE_FAMILY, glyphCells, glyphsAt, GLYPH_FACES, GLYPH_FAMILY, pose, ramped, settle, settleTo, smooth, sweepAt, track } from '@/lib/gimbal/motion';
 import type { GlyphCell, GlyphEnding, SweepEnding } from '@/lib/gimbal/motion';
 import { createGimbalScene } from '@/lib/gimbal/scene';
 import type { GimbalFrame, GimbalLook, GimbalScene, GimbalStudio } from '@/lib/gimbal/scene';
@@ -29,13 +29,14 @@ import { LOGO } from '@/lib/logo';
 
 import ARMILLARY from '../../../scripts/build/armillary.json';
 import HEADER from '../../../scripts/build/ascii-header.json';
+import LOADER from '../../../scripts/build/logo-ascii.json';
 import { angles, pieces, SPHERE } from '../../../scripts/lib/armillary-pieces.mjs';
 
 export type GimbalEnding = 'sweep' | 'glyph' | 'alternate';
 export type GimbalRings = 'plain' | 'full';
 export type GimbalTheme = 'dark' | 'light';
-/** metal: lit and finished; line: every solid flat in the logo's ink; ascii: the frame in the header's round dots, one to a cell */
-export type GimbalStyle = 'metal' | 'line' | 'ascii';
+/** metal: lit and finished; line: every solid flat in the logo's ink; ascii: the frame in the header's round dots, one to a cell; chars: the same cells as typed characters on the ASCII loader's ramp */
+export type GimbalStyle = 'metal' | 'line' | 'ascii' | 'chars';
 export type GimbalState = 'idle' | 'approach' | 'form' | 'ending' | 'flat' | 'unending' | 'unform' | 'depart';
 
 export type GimbalOptions = {
@@ -96,6 +97,9 @@ const SWEEP_SECONDS = F.sweep[1] - F.sweep[0];
 const GLYPH_SECONDS = G.print[1] - G.break[0];
 /** the ASCII style's dots: the dot-matrix header's dot and threshold, and the curve the metal's light is lifted through */
 const DOTS = { dot: HEADER.dot, threshold: HEADER.mark.threshold, gamma: M.cells.gamma };
+/** the typed style's ramp, the ASCII loader's own */
+const TYPED = { ...DOTS, ramp: { chars: LOADER.ramp, cuts: LOADER.cuts, floor: LOADER.floor } };
+const celled = (style: GimbalStyle) => style === 'ascii' || style === 'chars';
 
 const look = (theme: GimbalTheme, rings: GimbalRings, style: GimbalStyle): GimbalLook => {
   const base = M.themes[theme];
@@ -149,7 +153,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
   let metalReady = false;
 
   /* the faces the glyphs are set in, loaded once */
-  const faces = GLYPH_FACES.map(([name, file]) => new FontFace(name, `url(/fonts/katagami/${file})`, { weight: '500' }));
+  const faces = [...GLYPH_FACES.map(([name, file]) => new FontFace(name, `url(/fonts/katagami/${file})`, { weight: '500' })), new FontFace(TYPE_FACE[0], `url(/fonts/katagami/${TYPE_FACE[1]})`)];
   for (const face of faces) {
     document.fonts.add(face);
     face.load().catch(() => {});
@@ -239,7 +243,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     const g0 = parseInt(GROUND[opts.theme].slice(1, 3), 16);
     const span = Math.abs(parseInt(INK[opts.theme].slice(1, 3), 16) - g0);
     const pitch = mark.pitch;
-    const { dots, chars } = asciiCells(side, pitch, DOTS, (x, y) => {
+    const { dots, chars, typed } = asciiCells(side, pitch, opts.style === 'chars' ? TYPED : DOTS, (x, y) => {
       const k = Math.min(cols - 1, Math.floor(y / pitch)) * cols + Math.min(cols - 1, Math.floor(x / pitch));
       const lum = 0.2126 * px[k * 4] + 0.7152 * px[k * 4 + 1] + 0.0722 * px[k * 4 + 2];
       let t = Math.min(1, Math.abs(lum - g0) / span);
@@ -255,6 +259,11 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
       out.arc(x, y, r, 0, 2 * Math.PI);
     }
     out.fill();
+    /* a typed character fills its square cell at a little over the pitch, since a monospace face is taller than it is wide */
+    out.textAlign = 'center';
+    out.textBaseline = 'middle';
+    out.font = `400 ${pitch * 1.2}px ${TYPE_FAMILY}`;
+    for (const [x, y, ch] of typed) out.fillText(ch, x, y);
     out.font = `500 ${pitch}px ${GLYPH_FAMILY}`;
     out.textAlign = 'center';
     out.textBaseline = 'middle';
@@ -268,7 +277,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
   /* the 3D frame, then over it the bare metal cut to the logo by `form`; in the ASCII style, its cells */
   const paint3d = (cam: number[], over: number, form: number) => {
     draw3d(cam, over, form);
-    if (opts.style === 'ascii') paintCells(() => 0, null, []);
+    if (celled(opts.style)) paintCells(() => 0, null, []);
   };
   const draw3d = (cam: number[], over: number, form: number) => {
     const o = look(opts.theme, opts.rings, opts.style);
@@ -344,7 +353,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     const sw = sweepAt(F, F.sweep[0] + ts, mark.lo, mark.hi);
     paintGround();
     pen.drawImage(metal.c, 0, 0);
-    if (opts.style === 'ascii') {
+    if (celled(opts.style)) {
       paintCells((x, y) => sw.flat(alongAt(x, y, side)), (x, y) => sw.light(alongAt(x, y, side)), []);
       return;
     }
@@ -380,7 +389,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     x.drawImage(patches.c, 0, 0, side, side);
     x.globalCompositeOperation = 'source-over';
     pen.drawImage(tmp.c, 0, 0);
-    if (opts.style === 'ascii') {
+    if (celled(opts.style)) {
       paintCells((cx) => printed(cx), null, list);
       return;
     }
@@ -398,7 +407,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
   };
 
   const paintFlat = () => {
-    if (opts.style === 'ascii') {
+    if (celled(opts.style)) {
       paintGround();
       paintCells(() => 1, null, []);
       return;
@@ -430,7 +439,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
   };
 
   const step = (dt: number) => {
-    pen = opts.style === 'ascii' ? tone.x : out;
+    pen = celled(opts.style) ? tone.x : out;
     clock += dt;
     speedScale += ((hover ? HOVER : 1) - speedScale) * Math.min(1, dt * 3);
     if (!drag.on) {

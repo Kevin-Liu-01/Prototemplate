@@ -73,6 +73,17 @@ export const DOTS_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })
   { file: 'gt-armillary-gimbal-ascii-glyph-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
 ];
 
+export const CHARS_ID = 'gimbal-chars-glyph';
+export const CHARS_TITLE = 'The gimbal in ASCII';
+export const CHARS_LEAD =
+  'The glyph film in typed characters, on the same cells as the dots. Each cell takes a character of the ASCII loader’s ramp, from - to @, by how bright the metal is there, set in Katagami Mono, and at rest the logo stands in @.';
+
+/** The ASCII gimbal's films, on ink and on paper. */
+export const CHARS_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
+  { file: 'gt-armillary-gimbal-chars-glyph-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
+  { file: 'gt-armillary-gimbal-chars-glyph-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
+];
+
 export const ARMILLARY_ID = 'armillary';
 export const ARMILLARY_TITLE = 'The armillary globe';
 export const ARMILLARY_LEAD =
@@ -189,6 +200,6 @@ export const BUILD_PARTS: readonly { term: string; body: string }[] = [
   },
   {
     term: 'GimbalMetal',
-    body: 'The live gimbal at the top of the page, src/components/brand/GimbalMetal.tsx. It builds and lights the solids with the films’ own scene (src/lib/gimbal/scene.ts) and moves them on the films’ own curves and endings (src/lib/gimbal/motion.ts). Its variant draws them as metal, as a flat line drawing or in dots, the same three renderings the films are drawn in, and it is documented with its props on /docs/components/marks.',
+    body: 'The live gimbal at the top of the page, src/components/brand/GimbalMetal.tsx. It builds and lights the solids with the films’ own scene (src/lib/gimbal/scene.ts) and moves them on the films’ own curves and endings (src/lib/gimbal/motion.ts). Its variant draws them as metal, as a flat line drawing, in dots or in typed characters, the same four renderings the films are drawn in, and it is documented with its props on /docs/components/marks.',
   },
 ];
