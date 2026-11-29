@@ -250,7 +250,7 @@ export const GLYPH_FACES: readonly [string, string][] = [
 ];
 
 /** One cell of the ASCII gimbal as the grid samples it: the light of the metal there, how far it has turned flat, and how much of it the mark covers. */
-export type CellSample = { tone: number; flat: number; mark: number; weight?: number; halo?: number; near?: boolean };
+export type CellSample = { tone: number; flat: number; mark: number; weight?: number; near?: boolean };
 
 /**
  * The typed gimbal's hand-over to the vector mark. A character cell near the mark (markReach) clears over the first `clear` of its turn to
@@ -265,9 +265,9 @@ export const clearAt = (flat: number) => 1 - smooth(0, HANDOVER.clear, flat);
 export const inkAt = (flat: number) => smooth(HANDOVER.ink, 1, flat);
 
 /**
- * Each cell of the ASCII grid by how near the mark it lies: 2 where the cell's box, grown by the hand-over's margin, touches the mark (its
- * character clears as the mark inks in), 1 where it touches only once grown by a further pitch (the ring the halo stands in, clear of the
- * strokes), 0 elsewhere. `alpha` is the mark's cover at a pixel, 0 to 1; a summed table of the covered pixels answers each box at once.
+ * Whether each cell of the ASCII grid lies near the mark: true where the cell's box, grown by the hand-over's margin, touches the mark, so its
+ * character clears as the mark inks in. `alpha` is the mark's cover at a pixel, 0 to 1; a summed table of the covered pixels answers each
+ * box at once.
  */
 export function markReach(alpha: (x: number, y: number) => number, side: number, pitch: number) {
   const n = side + 1;
@@ -285,13 +285,10 @@ export function markReach(alpha: (x: number, y: number) => number, side: number,
     return sum[d * n + c] - sum[b * n + c] - sum[d * n + a] + sum[b * n + a] > 0;
   };
   const cols = Math.ceil(side / pitch);
-  const reach = new Uint8Array(cols * cols);
-  for (let j = 0; j < cols; j++)
-    for (let i = 0; i < cols; i++) {
-      const grow = (g: number) => any((i - g) * pitch, (j - g) * pitch, (i + 1 + g) * pitch, (j + 1 + g) * pitch);
-      reach[j * cols + i] = grow(HANDOVER.margin) ? 2 : grow(HANDOVER.margin + 1) ? 1 : 0;
-    }
-  return (x: number, y: number) => reach[Math.min(cols - 1, Math.floor(y / pitch)) * cols + Math.min(cols - 1, Math.floor(x / pitch))] ?? 0;
+  const g = HANDOVER.margin;
+  const near = new Uint8Array(cols * cols);
+  for (let j = 0; j < cols; j++) for (let i = 0; i < cols; i++) near[j * cols + i] = any((i - g) * pitch, (j - g) * pitch, (i + 1 + g) * pitch, (j + 1 + g) * pitch) ? 1 : 0;
+  return (x: number, y: number) => near[Math.min(cols - 1, Math.floor(y / pitch)) * cols + Math.min(cols - 1, Math.floor(x / pitch))] === 1;
 }
 
 /**
@@ -306,14 +303,12 @@ export function markReach(alpha: (x: number, y: number) => number, side: number,
  * on the flat logo takes the ramp's last and densest character. Those come back as `typed`, [x, y, character], and `dots` is empty.
  * With the ramp's `handover`, flat cells take no character: a cell's level is its light where it has not yet turned flat, so the characters
  * step down the ramp and clear, and a cell near the mark (`near`, from markReach) clears on HANDOVER's lead, glyphs and all, before the
- * vector mark the caller draws (through inkAt) inks in, so none shows past its edges. A cell with no character and a `halo` (0 to 1) takes
- * the ramp's character for its `halo` level at that opacity, the sparse characters left in the ring round the strokes for a beat (charHalo).
- * Typed characters come back as [x, y, character, alpha].
+ * vector mark the caller draws (through inkAt) inks in, so none shows past its edges and every character has gone once the mark has printed.
  */
 export function asciiCells(
   side: number,
   pitch: number,
-  grid: { dot: number; threshold: number; gamma?: number; ramp?: { chars: string; cuts: readonly number[]; floor: number; handover?: boolean; halo?: number } },
+  grid: { dot: number; threshold: number; gamma?: number; ramp?: { chars: string; cuts: readonly number[]; floor: number; handover?: boolean } },
   sample: (x: number, y: number) => CellSample,
   glyphs: readonly [number, number, string, number][] = [],
 ) {
@@ -327,7 +322,7 @@ export function asciiCells(
   }
   const dots: [number, number, number][] = [];
   const chars: [number, number, string, number][] = [];
-  const typed: [number, number, string, number][] = [];
+  const typed: [number, number, string][] = [];
   const ramp = grid.ramp;
   for (let j = 0; j * pitch < side; j++)
     for (let i = 0; i < cols; i++) {
@@ -342,9 +337,7 @@ export function asciiCells(
       const ga = (g?.[1] ?? 0) * gate;
       const level = Math.max(0, Math.min(1, area)) * (1 - ga);
       if (ramp) {
-        const halo = (s.halo ?? 0) * (s.weight ?? 1);
-        if (level >= ramp.floor) typed.push([cx, cy, ramp.chars[ramp.cuts.filter((c) => level >= c).length], 1]);
-        else if (ramp.halo && halo > 0.01) typed.push([cx, cy, ramp.chars[ramp.cuts.filter((c) => (ramp.halo ?? 0) >= c).length], halo]);
+        if (level >= ramp.floor) typed.push([cx, cy, ramp.chars[ramp.cuts.filter((c) => level >= c).length]]);
       } else {
         const r = full * Math.sqrt(level);
         if (r > 0.25) dots.push([cx, cy, r]);
@@ -353,14 +346,6 @@ export function asciiCells(
     }
   return { dots, chars, typed };
 }
-
-/**
- * The sparse halo the typed gimbal keeps round the mark as it prints in: about two in five of the cells in the ring a pitch clear of the
- * strokes (`ring`, markReach's 1), each fading in as the print front passes it (`printed`) and out over `clear` seconds from `at`, so
- * no character touches the mark and the frame holds on the clean logo.
- */
-export const charHalo = (i: number, j: number, ring: boolean, printed: number, t: number, at: number, clear = 0.6) =>
-  ring && hash(i, j, 5) < 0.4 ? printed * (1 - smooth(at, at + clear, t)) : 0;
 
 /** The face the typed ASCII gimbal is set in: Katagami Mono, then the system's monospace. */
 export const TYPE_FAMILY = 'KM, ui-monospace, Menlo, monospace';
