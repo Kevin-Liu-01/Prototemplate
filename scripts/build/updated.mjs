@@ -312,6 +312,14 @@ function pages() {
       paths: ['src/app/marks/loading', 'src/components/brand/GtLogoMotion.tsx', 'src/components/brand/GtLogoMotion.css', 'src/components/brand/GtLogoArmillary.tsx', 'src/components/brand/GtLogoArmillary.frame.ts', 'src/components/brand/GtLogoAscii.tsx', 'src/components/brand/GtLogoAscii.frames.ts', 'scripts/build/logo-motion.json', 'scripts/build/logo-ascii.json', 'public/marks/loading', 'public/marks/graticule/motion'],
     },
     {
+      id: '/marks/ascii',
+      paths: ['src/app/marks/ascii', 'src/app/marks/MarkBook.tsx', 'src/app/marks/mark-book.css', 'public/marks/ascii', 'scripts/build/ascii-header.mjs', 'scripts/build/ascii-header.json', 'scripts/lib/dot-grid.mjs'],
+    },
+    {
+      id: '/marks/gimbal',
+      paths: ['src/app/marks/gimbal', 'src/app/marks/MarkBook.tsx', 'src/app/marks/mark-book.css', 'public/marks/gimbal', 'src/components/brand/GimbalMetal.tsx', 'src/components/brand/GimbalMetal.css', 'src/components/brand/gimbal-metal.ts', 'src/components/docs/demos/GimbalMetalDemo.tsx', 'src/lib/gimbal', 'scripts/build/armillary-gif.mjs', 'scripts/build/ascii-armillary.mjs', 'scripts/build/armillary-metal.mjs', 'scripts/build/armillary.json', 'scripts/lib/armillary-pieces.mjs', 'scripts/lib/dot-grid.mjs'],
+    },
+    {
       id: '/blog',
       paths: [
         'src/app/blog/page.tsx',
@@ -335,6 +343,8 @@ function pages() {
       id: '/graphics',
       paths: ['src/app/graphics', 'src/lib/graphics.ts', 'src/lib/graphics-model.ts', 'public/static/blogs', 'public/graphics'],
     },
+    { id: '/socials', paths: ['src/app/socials', 'src/lib/socials.ts', 'public/media/socials'] },
+    { id: '/ideas', paths: ['src/app/ideas', 'src/lib/ideas.ts', 'public/media/ideas'] },
     // motion/ is the Videos session's untracked working folder: the site
     // publishes from public/media and public/motion, so those are listed
     { id: '/motion', paths: ['src/app/motion', 'src/lib/motion.ts', 'src/lib/motion-roster.ts', 'src/lib/kb-films.ts', 'public/motion', 'public/media', 'public/static/videos'] },

@@ -146,6 +146,15 @@ export const SKILLS: readonly Skill[] = [
     files: ['references/gt-ui-rules.md', 'references/line-auditor.md', 'references/page-check.md', 'references/prototemplate-gates.md', 'references/sources.md'],
   },
   {
+    id: 'gt-code-review',
+    name: 'gt-code-review',
+    title: 'Code review',
+    description: 'General Translation\'s code review for gt-cloud and its pipelines: mechanism over patch, reuse, cutover, stack shape, tests, TypeScript, Python, naming, security and a diff scan. Use when reviewing a gt-cloud diff or pull request, or before a push.',
+    areas: ['lints', 'workflow'],
+    updated: '2026-11-26',
+    files: ['references/cutover.md', 'references/mechanism.md', 'references/naming-writing.md', 'references/python.md', 'references/quality.md', 'references/security.md', 'references/sources.md', 'references/stack.md', 'references/tests.md', 'references/typescript.md', 'scripts/scan-diff.mjs', 'scripts/scan-diff.test.mjs', 'scripts/stack-shape.mjs', 'scripts/stack-shape.test.mjs'],
+  },
+  {
     id: 'gt-motion',
     name: 'gt-motion',
     title: 'Motion rules',
@@ -161,7 +170,7 @@ export const SKILLS: readonly Skill[] = [
     description: 'How General Translation\'s blog and brand graphics are made with Prototemplate\'s graphics/ toolchain: product captures at 3 to 5x, labelled crops over glyphfield exports, the 26px text floor for the blog column, the audit and the render, contact sheets, stop-motion clips, webp and GIF export, the hand-off to a post, the General Translation docs measured for drawing, still artwork such as the partnership globes, marketplace listing screenshots, world maps, and the review standard for each. Use when illustrating a blog post, a launch or a feature with real product crops, when drawing the General Translation docs, or when making any still General Translation artwork or store listing.',
     areas: ['graphics'],
     updated: '2026-10-31',
-    files: ['references/capture.md', 'references/docs-tokens.md', 'references/glyphfield-export.md', 'references/sources.md', 'references/still-artwork.md', 'references/stop-motion.md', 'references/traps.md'],
+    files: ['references/capture.md', 'references/docs-tokens.md', 'references/glyphfield-export.md', 'references/social-media.md', 'references/sources.md', 'references/still-artwork.md', 'references/stop-motion.md', 'references/traps.md'],
   },
   {
     id: 'gt-dither',

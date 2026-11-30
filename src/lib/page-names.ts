@@ -21,8 +21,12 @@ export type PageId =
   | 'marks'
   | 'graticule'
   | 'loading'
+  | 'ascii'
+  | 'gimbal'
   | 'blog'
   | 'graphics'
+  | 'socials'
+  | 'ideas'
   | 'motion'
   | 'raise'
   | 'archive'
@@ -50,8 +54,12 @@ export const PAGE_NAMES: Readonly<Record<PageId, PageName>> = {
   marks: { name: 'Marks' },
   graticule: { name: 'Graticule' },
   loading: { name: 'Loading' },
+  ascii: { name: 'ASCII' },
+  gimbal: { name: 'Gimbal' },
   blog: { name: 'Blog' },
   graphics: { name: 'Graphics' },
+  socials: { name: 'Socials' },
+  ideas: { name: 'Ideas' },
   motion: { name: 'Motion' },
   raise: { name: 'Raise' },
   archive: { name: 'Archive' },

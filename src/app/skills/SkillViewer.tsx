@@ -10,6 +10,7 @@ import { Icon } from '@/components/viewer/icons';
 import { InstallField } from '@/components/viewer/InstallField';
 import { Sheet } from '@/components/viewer/Sheet';
 import { ViewerShell } from '@/components/viewer/ViewerShell';
+import { byline } from '@/lib/credit';
 import { PAGE_NAMES } from '@/lib/page-names';
 import type { PageUpdated } from '@/lib/page-updated';
 import type { ShellMode } from '@/lib/shell-data';
@@ -59,8 +60,8 @@ function fileKind(file: string): string {
 }
 
 /**
- * Under the head's rule: what the skill covers, when to use it and the
- * other areas it belongs to, as ruled rows with the label in the book's
+ * Under the head's rule: what the skill covers, when to use it, the
+ * other areas it belongs to and its author, as ruled rows with the label in the book's
  * gutter. The parts come from the description (model.ts, describe()).
  */
 function About({ skill }: { skill: Skill }) {
@@ -86,6 +87,10 @@ function About({ skill }: { skill: Skill }) {
           <dd>{also.join(', ')}</dd>
         </div>
       ) : null}
+      <div>
+        <dt>Author</dt>
+        <dd>{byline()}</dd>
+      </div>
     </dl>
   );
 }

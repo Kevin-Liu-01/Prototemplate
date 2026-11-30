@@ -45,8 +45,8 @@ This file is written by `pnpm build:tools` from `package.json` and the opening c
 | `pnpm lint:skills` | Builds src/lib/skills.ts, the typed registry behind /skills, /skills/\<slug> and the raw files under /skills/\<slug>/, from the curated skills in this repository: skills/\<slug>/SKILL.md and the supporting files beside it. | `scripts/build/skills.mjs --check` |
 | `pnpm lint:static` | Runs every lint and test that needs no running server; the gate CI and each lane run. | `pnpm lint:shell && pnpm lint:practices && pnpm lint:type ...` |
 | `pnpm lint:tools` | Builds docs/TOOLS.md, served at /docs/handbook/tools: every pnpm command in package.json with the first sentence of the opening comment of the file it runs, grouped by its prefix, then every script a skill bundles (skills/\<slug>/scripts/) and the environment the tools read. | `scripts/build/tools.mjs --check` |
-| `pnpm lint:type` | Holds the site's type to one system: the rsms InterVariable through the tokens in src/components/viewer/tokens.css (DESIGN.md section 4, "Book type"; BRAND.md section 6). | `scripts/lint/type.mjs` |
-| `pnpm lint:type:live` | Holds the site's type to one system: the rsms InterVariable through the tokens in src/components/viewer/tokens.css (DESIGN.md section 4, "Book type"; BRAND.md section 6). | `scripts/lint/type.mjs --live` |
+| `pnpm lint:type` | Holds the site's type to one system: Katagami Text through the tokens in src/components/viewer/tokens.css (DESIGN.md section 4, "Book type"; BRAND.md section 6). | `scripts/lint/type.mjs` |
+| `pnpm lint:type:live` | Holds the site's type to one system: Katagami Text through the tokens in src/components/viewer/tokens.css (DESIGN.md section 4, "Book type"; BRAND.md section 6). | `scripts/lint/type.mjs --live` |
 | `pnpm lint:updated` | Builds src/lib/updated.ts: the date each page with a book head last changed, shown in the Updated row of the head's panel (DESIGN.md section 4, The book page). | `scripts/build/updated.mjs --check` |
 
 ## Tests
@@ -87,6 +87,10 @@ This file is written by `pnpm build:tools` from `package.json` and the opening c
 
 | Command | What it does | Runs |
 | --- | --- | --- |
+| `pnpm build:armillary-gif` | Writes the armillary GIFs to public/marks/gimbal, a pair for each version: the logo as an armillary sphere, its pieces each turning on its own (scripts/lib/armillary-pieces.mjs, numbers in scripts/build/armillary.json). | `scripts/build/armillary-gif.mjs` |
+| `pnpm build:armillary-metal` | Writes the metal gimbal's films to public/marks/gimbal, on ink and on paper: the gimbal of scripts/build/armillary.json built as a detailed solid, lit out of the dark and filmed by a moving camera, settling into the logo as its rings close. | `scripts/build/armillary-metal.mjs` |
+| `pnpm build:ascii-armillary` | Writes the ASCII armillary to public/marks/gimbal: the axis armillary GIF's own frames (scripts/lib/armillary-pieces.mjs, the logo's pieces each turning on its own axis) on the dot-matrix header's grid. | `scripts/build/ascii-armillary.mjs` |
+| `pnpm build:ascii-header` | Writes the dot-matrix header to public/marks/ascii: the General Translation globe and the name on two lines, sampled onto one grid of round dots, as the terminal header Kevin sent on 2026-11-25 draws them. | `scripts/build/ascii-header.mjs` |
 | `pnpm build:blog` | Builds src/lib/blog-posts.ts, the post and release list behind /blog, its sidebar run and the search: the frontmatter of every post in content/blog (title, summary, date, authors, tags, covers) with each author's name and avatar from content/authors, and every release of the ... | `scripts/build/blog.mjs` |
 | `pnpm build:brand-kit` | Copies the brand kit's zip, previews and small files into public/brand/kit and writes public/brand/kit/manifest.json, which the brand kit section on /brand reads for every file's name and size. | `scripts/build/brand-kit.mjs` |
 | `pnpm build:deck` | Builds public/brand-deck.html, the standalone brand deck viewer, from the deck source checked in at deck/. | `scripts/build/deck.mjs` |
@@ -135,6 +139,8 @@ Each skill carries the scripts its procedure calls, self-contained so an install
 | Skill | Script | What it does |
 | --- | --- | --- |
 | `gt-aesthetic` | `measure-type.mjs` | measure-type.mjs: reads the type of a page's headings and leads the way Kevin reviews it, at each width and theme, and flags what the gt-aesthetic review standard calls a defect. |
+| `gt-code-review` | `scan-diff.mjs` | The candidate scan of gt-code-review (SKILL.md section 4). |
+| `gt-code-review` | `stack-shape.mjs` | The stack shape check of gt-code-review (references/stack.md). |
 | `gt-deck` | `check-deck.mjs` | Reads the brand deck's source in a Prototemplate checkout and reports where the slide files and the places that restate them disagree. |
 | `gt-deck` | `heroicon-symbol.mjs` | Prints the sprite \<symbol> for one or more Heroicons 20 solid glyphs, in the form deck/parts/head.html uses, read from the @heroicons/react package in a Prototemplate checkout. |
 | `gt-diagrams` | `deck-page.mjs` | Writes the brand deck as one HTML file with its fonts inlined, assembled the way deck/shoot-slide.mjs assembles it (parts/head.html, every slide in order, parts/tail.html, deck/fonts/deck-fonts.css in place of \<!--FONTS-->), so figure-check.mjs can open one slide in present mode ... |

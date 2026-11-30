@@ -126,6 +126,10 @@ const nextConfig: NextConfig = {
       // /raise moved onto the viewer shell on 2026-11-20 with the run of
       // show as its first section, so the old finals page lands there.
       { source: '/raise/finals', destination: '/raise', permanent: true },
+      // The armillary and gimbal files moved from /marks/ascii to their own
+      // page, /marks/gimbal, on 2026-11-28 (Kevin: "a special marks/gimbal
+      // for gimbal stuff"); the films' shared links land on the same file.
+      { source: '/marks/ascii/:file(gt-armillary-.+|gt-ascii-armillary.+)', destination: '/marks/gimbal/:file', permanent: true },
       // The raw skill files moved from /skills/<slug>.md (the generated
       // bodies under public/skills, retired) to the skill's own folder,
       // served by src/app/skills/[slug]/[...path]/route.ts. A retired slug

@@ -43,6 +43,8 @@
 import { clamp01, mulberry32, smoothstep } from '@/lib/math';
 import { prefersReducedMotion } from '@/lib/reduced-motion';
 
+import { GLYPHS } from './glyph-inventory';
+
 export type ScriptSample = {
   tag: string;
   script: string;
@@ -64,21 +66,7 @@ export const SCRIPTS: readonly ScriptSample[] = [
   { tag: 'en', script: 'Latin', word: 'language', lang: 'en' },
 ];
 
-/**
- * The drifting inventory: letters of the eight words themselves (plus 文字,
- * 한 — writing, Korean — from the same vocabulary). Standalone-safe forms
- * only: no combining marks that would render with a dotted circle.
- */
-export const GLYPHS: readonly string[] = [
-  'l', 'a', 'n', 'g', 'e', 't',
-  '语', '言', '文', '字',
-  'ل', 'غ', 'ة',
-  'भ', 'ष', 'म', 'न',
-  'я', 'з', 'ы', 'к',
-  '언', '어', '한',
-  'γ', 'λ', 'σ', 'α',
-  'ภ', 'า', 'ษ',
-];
+export { GLYPHS } from './glyph-inventory';
 
 export const POOL = 1280;
 

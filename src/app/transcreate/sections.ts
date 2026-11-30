@@ -2,15 +2,15 @@ import type { PageId } from '@/lib/page-names';
 import type { ShellItem, ShellSection } from '@/lib/shell-data';
 import { pad2 } from '@/lib/shell-data';
 
-import { DATABRICKS, RAMP, RAMP_VERSIONS, VIDEOS } from './videos';
+import { CANVA, DATABRICKS, GENIE, PROFOUND, RAMP, RAMP_VERSIONS, VIDEOS, VISUAL } from './videos';
 
 /**
  * The five Transcreate pages and the shell's section they share, so every
  * route lists the same rows in the same order. The section opens under
  * Knowledge > Transcreate in the sidebar (`under`) as the row's run: the
- * overview, the videos page with its eight videos after it, the Databricks
+ * overview, the four featured films on it, the videos page with its eight videos after it, the Databricks
  * page with its four videos after it, the Ramp page with its three versions
- * after it, and the credits. Each page's own row
+ * after it, and the credits with the author after them. Each page's own row
  * carries the page's path, so the sidebar marks it as the page the reader
  * is on. A video is selected in place on its own page and is a link to its
  * row there from the other pages,
@@ -37,12 +37,17 @@ export const ROUTE_PAGE: Readonly<Record<TranscreateRoute, PageId>> = {
   credits: 'transcreateCredits',
 };
 
-/** The row ids of the overview's grid, of the videos page's head, of the Databricks and Ramp pages' grids and of the credits. */
+/** The row ids of the overview's four featured films and its grid, of the videos page's head, of the Databricks and Ramp pages' grids, and of the credits page's originals and author. */
+export const PROFOUND_ROW = PROFOUND.slug;
+export const CANVA_ROW = CANVA.slug;
+export const VISUAL_ROW = VISUAL.slug;
+export const GENIE_ROW = GENIE.slug;
 export const GRID_ROW = 'all-eight';
 export const VIDEOS_ROW = 'videos';
 export const DATABRICKS_ROW = 'databricks';
 export const RAMP_ROW = 'ramp';
 export const CREDITS_ROW = 'credits';
+export const AUTHOR_ROW = 'author';
 
 /** A video's row id on the videos page. */
 export function videoRow(slug: string): string {
@@ -60,6 +65,30 @@ export function transcreateSections(route: TranscreateRoute): readonly ShellSect
       under: 'transcreate',
       items: [
         { id: GRID_ROW, title: 'Overview', href: ROUTE_PATH.overview, desc: 'The eight videos in one frame, English and Japanese' },
+        {
+          id: PROFOUND_ROW,
+          title: PROFOUND.name,
+          desc: 'The featured film in English and Japanese, with a Japanese dub',
+          ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${PROFOUND_ROW}` }),
+        },
+        {
+          id: CANVA_ROW,
+          title: CANVA.name,
+          desc: 'The second featured film in English and Japanese, with a Japanese dub',
+          ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${CANVA_ROW}` }),
+        },
+        {
+          id: VISUAL_ROW,
+          title: VISUAL.name,
+          desc: 'The third featured film in English and Japanese, with its original music',
+          ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${VISUAL_ROW}` }),
+        },
+        {
+          id: GENIE_ROW,
+          title: GENIE.name,
+          desc: 'The fourth featured film in English and Japanese, with a Japanese dub',
+          ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${GENIE_ROW}` }),
+        },
         { id: VIDEOS_ROW, title: 'Videos', href: ROUTE_PATH.videos, desc: 'Each video side by side or stacked' },
         ...VIDEOS.map((entry, i) => ({
           id: videoRow(entry.slug),
@@ -85,6 +114,12 @@ export function transcreateSections(route: TranscreateRoute): readonly ShellSect
           ...on('ramp', `${RAMP.slug}-${version.key}`),
         })),
         { id: CREDITS_ROW, title: 'Credits', href: ROUTE_PATH.credits, desc: 'Each original video and the company it belongs to' },
+        {
+          id: AUTHOR_ROW,
+          title: 'Author',
+          desc: 'Kevin Liu designed and built Transcreate',
+          ...(route === 'credits' ? { inPlace: true as const } : { href: `${ROUTE_PATH.credits}#${AUTHOR_ROW}` }),
+        },
       ],
     },
   ];

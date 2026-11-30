@@ -1,6 +1,7 @@
 /**
  * The videos the /transcreate pages show, in page order, and the web copies
- * under public/media/transcreate: the grid of all eight, side by side and as
+ * under public/media/transcreate: the four featured films, Introducing Profound, Introducing Canva Offline,
+ * Introducing the Visual Worksuite and Genie Migrate for Lakehouse, each as one file that packs its original and its Japanese version; the grid of all eight, side by side and as
  * columns, and each video side by side and stacked; then the four Databricks
  * videos, with their grid and each video in Japanese and stacked; then Ramp
  * Procurement in English, Spanish and Japanese, with its grid and each
@@ -10,6 +11,112 @@
  */
 
 export const MEDIA = '/media/transcreate';
+
+/**
+ * A film the compare viewer (PairViewer) plays: one file that packs the
+ * original above its translation, the two paired by frame index, with a
+ * .jpg poster of the same name in the same layout. Every stacked copy on
+ * these pages has that layout, so each one opens in the viewer at
+ * /transcreate/view/<slug>.
+ */
+export type PairFilm = {
+  slug: string;
+  name: string;
+  /** the file stem under MEDIA */
+  file: string;
+  /** the translation's language, as the divider and the sound switch name it */
+  language: 'Japanese' | 'Spanish';
+  /** one picture of the pair */
+  panel: { width: number; height: number };
+  frames: number;
+  fps: number;
+  /**
+   * the sound: `dub` is 5.1 with the original's stereo in the front pair and
+   * the dub's in the surround pair; `original` is the original's stereo; `none` is silent
+   */
+  sound: 'dub' | 'original' | 'none';
+  /** the row the film sits on, where the viewer's back link returns */
+  back: string;
+};
+
+/**
+ * The first featured film: Profound's launch film and its Japanese version. The
+ * Japanese picture is the free agent's run of 2026-11-21 and the dub its
+ * ElevenLabs pass. The poster is frame 552 of the packed picture.
+ */
+export const PROFOUND: PairFilm & { owner: string; seconds: number } = {
+  slug: 'profound',
+  name: 'Introducing Profound',
+  owner: 'Profound',
+  file: 'profound-pair',
+  language: 'Japanese',
+  panel: { width: 1280, height: 720 },
+  frames: 2406,
+  fps: 30000 / 1001,
+  seconds: 80,
+  sound: 'dub',
+  back: '/transcreate#profound',
+};
+
+/**
+ * The second featured film: Canva's Introducing Canva Offline and its Japanese version. The Japanese picture is
+ * the free agent's run of 2026-11-25 with its reruns of 2026-11-26, and the dub is its ElevenLabs pass. The
+ * poster is frame 3780 of the packed picture.
+ */
+export const CANVA: PairFilm & { owner: string; seconds: number } = {
+  slug: 'canva-offline',
+  name: 'Introducing Canva Offline',
+  owner: 'Canva',
+  file: 'canva-offline-pair',
+  language: 'Japanese',
+  panel: { width: 1280, height: 720 },
+  frames: 5371,
+  fps: 30000 / 1001,
+  seconds: 179,
+  sound: 'dub',
+  back: '/transcreate#canva-offline',
+};
+
+/**
+ * The third featured film: Canva's Introducing the Visual Worksuite and its Japanese version. The Japanese picture
+ * is the free agent's run of 2026-11-26 with its reruns of the same day. The film has music and no speech, so the
+ * file holds the original's stereo and the film has no dub. The poster is frame 40 of the packed picture.
+ */
+export const VISUAL: PairFilm & { owner: string; seconds: number } = {
+  slug: 'visual-worksuite',
+  name: 'Introducing the Visual Worksuite',
+  owner: 'Canva',
+  file: 'visual-worksuite-pair',
+  language: 'Japanese',
+  panel: { width: 1280, height: 720 },
+  frames: 1737,
+  fps: 25,
+  seconds: 69,
+  sound: 'original',
+  back: '/transcreate#visual-worksuite',
+};
+
+/**
+ * The fourth featured film: Databricks' Automate Data Warehouse Migration with AI, Genie Migrate for Lakehouse, and
+ * its Japanese version. The Japanese picture is the free agent's run of 2026-11-27, and the dub is its ElevenLabs
+ * pass. The poster is frame 90 of the packed picture.
+ */
+export const GENIE: PairFilm & { owner: string; seconds: number } = {
+  slug: 'genie-migrate',
+  name: 'Genie Migrate for Lakehouse',
+  owner: 'Databricks',
+  file: 'genie-migrate-pair',
+  language: 'Japanese',
+  panel: { width: 1280, height: 720 },
+  frames: 3525,
+  fps: 30,
+  seconds: 117,
+  sound: 'dub',
+  back: '/transcreate#genie-migrate',
+};
+
+/** The featured films in page order. */
+export const FEATURED: readonly (PairFilm & { owner: string; seconds: number })[] = [PROFOUND, CANVA, VISUAL, GENIE];
 
 /** The grid of all eight: side by side at 2560 by 1440, or as columns at 4096 by 576; 30 seconds, no sound. */
 export const GRID = {
@@ -31,25 +138,28 @@ export type TranscreateVideo = {
   seconds: number;
   /** the height of one 1280-wide panel */
   panelHeight: number;
+  /** the stacked copy's frame count and frame rate, which the compare viewer steps by */
+  frames: number;
+  fps: number;
   /** the original video, where its title and address are recorded */
   source?: { title: string; url: string };
 };
 
 export const VIDEOS: readonly TranscreateVideo[] = [
-  { slug: 'notion', name: 'Notion', owner: 'Notion', seconds: 30, panelHeight: 720 },
-  { slug: 'linear-releases', name: 'Linear Releases', owner: 'Linear', seconds: 30, panelHeight: 640 },
-  { slug: 'linear-agents', name: 'Linear Agents', owner: 'Linear', seconds: 30, panelHeight: 720 },
+  { slug: 'notion', frames: 720, fps: 24000 / 1001, name: 'Notion', owner: 'Notion', seconds: 30, panelHeight: 720 },
+  { slug: 'linear-releases', frames: 1800, fps: 60, name: 'Linear Releases', owner: 'Linear', seconds: 30, panelHeight: 640 },
+  { slug: 'linear-agents', frames: 900, fps: 30, name: 'Linear Agents', owner: 'Linear', seconds: 30, panelHeight: 720 },
   {
-    slug: 'ramp-budgets',
+    slug: 'ramp-budgets', frames: 750, fps: 25,
     name: 'Ramp Budgets',
     owner: 'Ramp',
     seconds: 30,
     panelHeight: 720,
     source: { title: 'Introducing Ramp Budgets', url: 'https://www.youtube.com/watch?v=PmhOGrghI5A' },
   },
-  { slug: 'asana', name: 'Asana', owner: 'Asana', seconds: 30, panelHeight: 720 },
+  { slug: 'asana', frames: 720, fps: 24, name: 'Asana', owner: 'Asana', seconds: 30, panelHeight: 720 },
   {
-    slug: 'notion-mail',
+    slug: 'notion-mail', frames: 720, fps: 24,
     name: 'Notion Mail',
     owner: 'Notion',
     seconds: 30,
@@ -57,7 +167,7 @@ export const VIDEOS: readonly TranscreateVideo[] = [
     source: { title: 'Meet Notion Mail', url: 'https://www.youtube.com/watch?v=54l-1NfXnX8' },
   },
   {
-    slug: 'stripe-sessions',
+    slug: 'stripe-sessions', frames: 720, fps: 24000 / 1001,
     name: 'Stripe Sessions',
     owner: 'Stripe',
     seconds: 30,
@@ -65,7 +175,7 @@ export const VIDEOS: readonly TranscreateVideo[] = [
     source: { title: 'Stripe Sessions 2024', url: 'https://www.youtube.com/watch?v=KH0_HM6e66w' },
   },
   {
-    slug: 'miro-canvas',
+    slug: 'miro-canvas', frames: 876, fps: 30,
     name: 'Miro Canvas',
     owner: 'Miro',
     seconds: 29,
@@ -80,6 +190,9 @@ export type DatabricksVideo = {
   name: string;
   /** the running time in whole seconds */
   seconds: number;
+  /** the stacked copy's frame count and frame rate, which the compare viewer steps by */
+  frames: number;
+  fps: number;
   /** true while the video's transcreate run still fixes it: its copies show the newest checkpoint, not a final */
   inProgress?: true;
 };
@@ -94,17 +207,17 @@ export const DATABRICKS_OWNER = 'Databricks';
  * in progress.
  */
 export const DATABRICKS: readonly DatabricksVideo[] = [
-  { slug: 'databricks-how-do-you-genie', name: 'How Do You Genie', seconds: 80 },
-  { slug: 'databricks-agent-memory', name: 'Agent Memory', seconds: 80 },
-  { slug: 'databricks-teach-ai', name: 'Teach AI', seconds: 125 },
-  { slug: 'databricks-full', name: 'Databricks', seconds: 80, inProgress: true },
+  { slug: 'databricks-how-do-you-genie', frames: 4781, fps: 60000 / 1001, name: 'How Do You Genie', seconds: 80 },
+  { slug: 'databricks-agent-memory', frames: 2401, fps: 30, name: 'Agent Memory', seconds: 80 },
+  { slug: 'databricks-teach-ai', frames: 3134, fps: 25, name: 'Teach AI', seconds: 125 },
+  { slug: 'databricks-full', frames: 2403, fps: 30, name: 'Databricks', seconds: 80, inProgress: true },
 ];
 
 /** The grid of the four Databricks videos as columns, English on top: 2560 by 720, 125 seconds, no sound. A shorter video holds its last frame. */
 export const DATABRICKS_GRID = { file: 'databricks-grid', width: 2560, height: 720, seconds: 125 } as const;
 
 /** Ramp Procurement: one Ramp video with no sound, each version 1280 by 1280, 15 seconds at 60 fps. */
-export const RAMP = { slug: 'ramp-procurement', name: 'Ramp Procurement', owner: 'Ramp', seconds: 15, panel: 1280 } as const;
+export const RAMP = { slug: 'ramp-procurement', name: 'Ramp Procurement', owner: 'Ramp', seconds: 15, panel: 1280, frames: 923, fps: 60 } as const;
 
 /** The English original, the Spanish version and the Japanese version of Ramp Procurement as columns: 2556 by 852. */
 export const RAMP_GRID = { file: 'ramp-procurement-grid', width: 2556, height: 852 } as const;
@@ -126,7 +239,56 @@ export const RAMP_VERSIONS: readonly RampVersion[] = [
 ];
 
 /** The companies the originals belong to, each once, in page order. */
-export const OWNERS: readonly string[] = [...new Set([...VIDEOS.map((video) => video.owner), DATABRICKS_OWNER, RAMP.owner])];
+export const OWNERS: readonly string[] = [
+  ...new Set([...FEATURED.map((film) => film.owner), ...VIDEOS.map((video) => video.owner), DATABRICKS_OWNER, RAMP.owner]),
+];
 
-/** Every video on the pages: the eight, the four Databricks videos and Ramp Procurement. */
-export const VIDEO_COUNT = VIDEOS.length + DATABRICKS.length + 1;
+/** Every video on the pages: the four featured films, the eight, the four Databricks videos and Ramp Procurement. */
+export const VIDEO_COUNT = FEATURED.length + VIDEOS.length + DATABRICKS.length + 1;
+
+/** Every film the compare viewer opens, by its slug: the four featured films, the eight, the four Databricks videos and the two Ramp translations. */
+export const PAIR_FILMS: readonly PairFilm[] = [
+  ...FEATURED,
+  ...VIDEOS.map((video) => ({
+    slug: video.slug,
+    name: video.name,
+    file: `${video.slug}-stacked`,
+    language: 'Japanese' as const,
+    panel: { width: PANEL_WIDTH, height: video.panelHeight },
+    frames: video.frames,
+    fps: video.fps,
+    sound: 'original' as const,
+    back: `/transcreate/videos#video-${video.slug}`,
+  })),
+  ...DATABRICKS.map((video) => ({
+    slug: video.slug,
+    name: video.name,
+    file: `${video.slug}-stacked`,
+    language: 'Japanese' as const,
+    panel: { width: PANEL_WIDTH, height: 720 },
+    frames: video.frames,
+    fps: video.fps,
+    sound: 'original' as const,
+    back: `/transcreate/databricks#video-${video.slug}`,
+  })),
+  ...RAMP_VERSIONS.filter((version) => version.translation).map((version) => ({
+    slug: `${RAMP.slug}-${version.key}`,
+    name: RAMP.name,
+    file: `${RAMP.slug}-${version.key}-stacked`,
+    language: version.language as 'Japanese' | 'Spanish',
+    panel: { width: RAMP.panel, height: RAMP.panel },
+    frames: RAMP.frames,
+    fps: RAMP.fps,
+    sound: 'none' as const,
+    back: `/transcreate/ramp#video-${RAMP.slug}-${version.key}`,
+  })),
+];
+
+export function pairFilm(slug: string): PairFilm | undefined {
+  return PAIR_FILMS.find((film) => film.slug === slug);
+}
+
+/** The compare viewer's address for a film. */
+export function pairPath(slug: string): string {
+  return `/transcreate/view/${slug}`;
+}

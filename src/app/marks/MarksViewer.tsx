@@ -33,6 +33,7 @@ import {
   PRODUCTION_MARKS,
   shortlist,
 } from '@/lib/marks';
+import { byline } from '@/lib/credit';
 import type { CatalogMark, HemisphereFamily, HemisphereMark, Mark, MarkFamilyRow, ProductionMark } from '@/lib/marks';
 import { PAGE_NAMES } from '@/lib/page-names';
 import type { PageUpdated } from '@/lib/page-updated';
@@ -669,6 +670,7 @@ function LiveStrip({ onJump }: { onJump: (e: MouseEvent<HTMLAnchorElement>, id: 
   return (
     <div className='mk-live'>
       <p>{BOOK_NOTE}</p>
+      <p>{byline()}</p>
       <div className='mk-live-row'>
         {PRODUCTION_MARKS.map((mark) => (
           <a key={mark.id} className='mk-live-mark' href={`#${PRODUCTION_ID}`} onClick={(e) => onJump(e, PRODUCTION_ID)}>

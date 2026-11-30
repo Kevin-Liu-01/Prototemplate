@@ -171,11 +171,11 @@ Read the instance Chrome rasterised. The DevTools protocol's `CSS.getPlatformFon
 | `InterVariable_opsz200000_wght1F40000` | 0x200000 / 0x10000 = 32 | 0x1F40000 / 0x10000 = 500 | The 44px page title on `/skills/gt-brand` |
 | `InterVariable_opsz180000_wght1F40000` | 0x180000 / 0x10000 = 24 | 500 | A 24px prose h2 on the same page |
 
-The 17px lead on that page reads `opsz110000`, which is 17. A run that reports any other family is a defect unless the exceptions below name it. Check the files with `shasum public/fonts/InterVariable*.woff2`. The brand deck inlines the roman as a data URI, and decoding it gives the same bytes. The live lint (`pnpm lint:type:live`) reads the same values at 1440 and 390 for every visible text group.
+The 17px lead on that page reads `opsz110000`, which is 17. A run that reports any other family is a defect unless the exceptions below name it. Check the files with `shasum public/fonts/InterVariable*.woff2`. The brand deck inlines the roman as a data URI, and decoding it gives the same bytes. The live lint (`pnpm lint:type:live`) reads these names at 1440 and 390 for every visible text group, fails a hub run that is not Katagami Text, and reports the deck's Inter runs as warnings.
 
 ## Glyphs outside the subsets
 
-A character the font does not map falls through to a system face without any warning. The theme button's half-disc `◑` (U+25D1) is outside every Inter subset and renders in Hiragino Sans on macOS, on the hub and in these docs. The live lint's rule L1 reports a Latin run in another face, and its range (`INTER_RANGE` in `scripts/lint/type.mjs`) stops at U+25A0 to U+25A1 in that block, so it never reports this glyph. Read a symbol's face with `CSS.getPlatformFontsForNode`.
+A character the font does not map falls through to a system face without any warning. The theme button's half-disc `◑` (U+25D1) is outside every Inter and Katagami Text subset and renders in Hiragino Sans on macOS, on the hub and in these docs. The live lint's rule L1 reports a Latin run in another face, and its range (`TEXT_RANGE` in `scripts/lint/type.mjs`) stops at U+25A0 to U+25A1 in that block, so it never reports this glyph. Read a symbol's face with `CSS.getPlatformFontsForNode`.
 
 ## The nameplate and the docs header
 

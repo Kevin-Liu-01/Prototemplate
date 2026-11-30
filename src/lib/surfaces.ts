@@ -215,6 +215,22 @@ const KNOWLEDGE: readonly Surface[] = [
     thumb('loading')
   ),
   internal(
+    'ascii',
+    pageLabel('ascii'),
+    '/marks/ascii',
+    'The header as a terminal draws it: the globe and the name on one grid of round dots, as SVG, PNG and plain text.',
+    'Knowledge',
+    thumb('ascii')
+  ),
+  internal(
+    'gimbal',
+    pageLabel('gimbal'),
+    '/marks/gimbal',
+    'The logo as a gimbal: the live metal gimbal to turn and press, its films with two endings, and the armillary laps as GIFs in both themes.',
+    'Knowledge',
+    thumb('gimbal')
+  ),
+  internal(
     'blog',
     pageLabel('blog'),
     '/blog',
@@ -230,6 +246,22 @@ const KNOWLEDGE: readonly Surface[] = [
     'Every illustration of the blog: the docs series by area on its glyphfield grounds, then the covers and figures of the other posts.',
     'Knowledge',
     thumb('graphics')
+  ),
+  internal(
+    'socials',
+    pageLabel('socials'),
+    '/socials',
+    'The skills behind General Translation’s posts on X and LinkedIn, the Series A launch media, and the sizes and card tags each post follows.',
+    'Knowledge',
+    thumb('socials')
+  ),
+  internal(
+    'ideas',
+    pageLabel('ideas'),
+    '/ideas',
+    'What each General Translation surface took its ideas from: the references, then the versions made from them, with the chosen one marked.',
+    'Knowledge',
+    thumb('ideas')
   ),
   internal(
     'motion',

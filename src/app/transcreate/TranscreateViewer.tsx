@@ -7,27 +7,43 @@ import { useRef, useState } from 'react';
 import BrandFilm from '@/app/brand/BrandFilm';
 import type { BookFact } from '@/components/viewer/BookView';
 import { BookHead } from '@/components/viewer/BookView';
+import { Icon } from '@/components/viewer/icons';
 import { Seg } from '@/components/viewer/Seg';
 import { Sheet } from '@/components/viewer/Sheet';
 import { usePtShell } from '@/components/viewer/shell-context';
 import { useReadLine } from '@/components/viewer/useReadLine';
 import { ViewerShell } from '@/components/viewer/ViewerShell';
 import { cn } from '@/lib/cn';
+import { AUTHOR } from '@/lib/credit';
 import { PAGE_NAMES } from '@/lib/page-names';
 import type { PageUpdated } from '@/lib/page-updated';
 import type { ShellMode } from '@/lib/shell-data';
 import { pad2 } from '@/lib/shell-data';
 
+import PairViewer from './PairViewer';
 import type { TranscreateRoute } from './sections';
-import { CREDITS_ROW, DATABRICKS_ROW, GRID_ROW, RAMP_ROW, ROUTE_PAGE, ROUTE_PATH, transcreateSections, videoRow } from './sections';
+import {
+  AUTHOR_ROW,
+  CREDITS_ROW,
+  DATABRICKS_ROW,
+  GRID_ROW,
+  PROFOUND_ROW,
+  RAMP_ROW,
+  ROUTE_PAGE,
+  ROUTE_PATH,
+  transcreateSections,
+  videoRow,
+} from './sections';
 import {
   DATABRICKS,
   DATABRICKS_GRID,
   DATABRICKS_OWNER,
+  FEATURED,
   GRID,
   MEDIA,
   OWNERS,
   PANEL_WIDTH,
+  pairPath,
   RAMP,
   RAMP_GRID,
   RAMP_VERSIONS,
@@ -66,6 +82,8 @@ type Entry = {
   seconds: number;
   /** true for a copy with the original's sound, which starts muted */
   sound: boolean;
+  /** the slug of the film's packed pair (PAIR_FILMS), which opens in the compare viewer */
+  pair?: string;
 };
 
 const RANGE = `Videos 01 to ${pad2(VIDEOS.length)}`;
@@ -98,6 +116,7 @@ const VIDEO_ENTRIES: readonly Entry[] = VIDEOS.map((video, i) => ({
   ],
   seconds: video.seconds,
   sound: true,
+  pair: video.slug,
 }));
 
 const DATABRICKS_GRID_ENTRY: Entry = {
@@ -132,6 +151,7 @@ const DATABRICKS_ENTRIES: readonly Entry[] = DATABRICKS.map((video, i) => ({
   ],
   seconds: video.seconds,
   sound: true,
+  pair: video.slug,
 }));
 
 const RAMP_GRID_ENTRY: Entry = {
@@ -180,6 +200,7 @@ const RAMP_ENTRIES: readonly Entry[] = RAMP_VERSIONS.map((version, i) => {
       : [alone],
     seconds: RAMP.seconds,
     sound: false,
+    pair: version.translation ? file : undefined,
   };
 });
 
@@ -218,7 +239,7 @@ const HEAD: Readonly<Record<TranscreateRoute, { lead: string; facts: readonly [B
     ],
   },
   credits: {
-    lead: 'Each original video belongs to its company. The first eight videos show 29 to 30 seconds of their originals.',
+    lead: 'Each original video belongs to its company. The eight product videos show 29 to 30 seconds of their originals.',
     facts: [
       { icon: 'film', key: 'Videos', value: VIDEO_COUNT },
       { icon: 'people', key: 'Companies', value: OWNERS.length },
@@ -271,14 +292,24 @@ function VideoFigure({ entry }: { entry: Entry }) {
 
   return (
     <>
-      {entry.views.length > 1 ? (
-        <Seg
-          className='tc-seg'
-          label={`Layout of ${entry.name}`}
-          options={entry.views.map((v) => ({ value: v.key, label: v.label, title: v.layout }))}
-          value={view.key}
-          onChange={choose}
-        />
+      {entry.views.length > 1 || entry.pair ? (
+        <div className='tc-tools'>
+          {entry.views.length > 1 ? (
+            <Seg
+              className='tc-seg'
+              label={`Layout of ${entry.name}`}
+              options={entry.views.map((v) => ({ value: v.key, label: v.label, title: v.layout }))}
+              value={view.key}
+              onChange={choose}
+            />
+          ) : null}
+          {entry.pair ? (
+            <Link className='pt-ib tc-compare' href={pairPath(entry.pair)} title={`Open ${entry.title} in the compare viewer`}>
+              <Icon name='compare' />
+              <span className='pt-lb'>Compare</span>
+            </Link>
+          ) : null}
+        </div>
       ) : null}
       <figure
         ref={figureRef}
@@ -298,6 +329,12 @@ function VideoFigure({ entry }: { entry: Entry }) {
 function Credits() {
   return (
     <dl className='tc-credits'>
+      {FEATURED.map((film) => (
+        <div key={film.slug}>
+          <dt>{film.name}</dt>
+          <dd>The original video belongs to {film.owner}.</dd>
+        </div>
+      ))}
       {VIDEOS.map((video) => (
         <div key={video.slug}>
           <dt>{video.name}</dt>
@@ -330,6 +367,37 @@ function Credits() {
   );
 }
 
+/** The methods Kevin Liu devised for Transcreate, each with one sentence, in the order a video meets them. */
+const METHODS: readonly { name: string; text: string }[] = [
+  { name: 'Scene loop', text: 'Each scene gets one agent worker, and a second model that sees only the source and the output names the most visible difference.' },
+  { name: 'Measured end', text: 'A scene ends only when two critic answers in a row name no difference that holds it and no measured check holds the scene.' },
+  { name: 'End by kind', text: 'A minor critic answer ends a scene only when it concerns font or colour.' },
+  { name: 'Flicker measure', text: "A claim of flicker holds only where the output changes beyond the source's own motion, read as optical flow." },
+  { name: 'Letters check', text: 'Every frame of the output is read, and no frame may show a letter of the source text.' },
+  { name: 'Wording ledger', text: 'One wording and one look of each text hold for the whole video, so every scene draws the text the same way.' },
+  { name: 'Weight search', text: "The source's words are drawn back at each weight, and the weight whose strokes match the source is kept." },
+  { name: 'Seams', text: 'A line that crosses a scene cut is drawn in order across the cut, and a check confirms that both sides agree.' },
+  { name: 'Zoom record', text: 'A zoom that spans two scenes is measured once, and both scenes draw from that one record.' },
+  { name: 'Filmed text', text: "The plan names each line as made by the video's makers, staged for the shot, or filmed in the real world. By default every text a viewer can read is translated, and a run option keeps filmed text as it was filmed." },
+  { name: 'Fit ladder', text: 'A longer translation takes a shorter wording, then free room, then a size change no viewer notices, and never narrowed letters.' },
+  { name: 'Layering', text: "What covers what at a text's place is measured, so what stood in front of the text stays in front." },
+  { name: 'Images', text: 'An image that cannot be read natively is converted, and every pixel the work did not change keeps its source value.' },
+];
+
+/** Each of the author's methods with its sentence. */
+function Methods() {
+  return (
+    <dl className='tc-credits'>
+      {METHODS.map((method) => (
+        <div key={method.name}>
+          <dt>{method.name}</dt>
+          <dd>{method.text}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 type RowProps = { id: string; n: string; active: string; children: ReactNode };
 
 function Row({ id, n, active, children }: RowProps) {
@@ -351,6 +419,27 @@ function VideoRow({ entry, active }: { entry: Entry; active: string }) {
       <p>{entry.line}</p>
       <VideoFigure entry={entry} />
     </Row>
+  );
+}
+
+/**
+ * A featured film's row: its number, name and line, then the compare
+ * viewer across the whole column, gutter included, so the film gets the
+ * widest frame the book has.
+ */
+function FeatureRow({ film, n, active }: { film: (typeof FEATURED)[number]; n: number; active: string }) {
+  const on = active === film.slug;
+  return (
+    <article id={film.slug} className={cn('gx-row', on && 'is-active')} data-id={film.slug} aria-current={on ? 'true' : undefined}>
+      <div className='gx-n'>
+        <b>{pad2(n)}</b>
+      </div>
+      <div className='gx-body'>
+        <h3>{film.name}</h3>
+        <p>{film.sound === 'dub' ? 'English to Japanese, with a Japanese dub' : 'English to Japanese, with the original music'}</p>
+      </div>
+      <PairViewer film={film} className='tc-feature-film' />
+    </article>
   );
 }
 
@@ -390,10 +479,10 @@ type TranscreateBookProps = {
 /**
  * One Transcreate page read top to bottom inside the flow sheet, in the
  * graphics book's row grammar: the head, then the page's sections under
- * their dividers. The overview holds the grid of all eight and a contents
+ * their dividers. The overview holds the four featured films (PairViewer), the grid of all eight and a contents
  * list of the five pages, the videos page each video, the Databricks page
  * its grid and each of its videos, the Ramp page its grid and each of its
- * versions, and the credits page the originals. The reading state is the shared read line
+ * versions, and the credits page the originals and the author's methods. The reading state is the shared read line
  * (useReadLine), with /motion's instant jumps: the row under the line is
  * selected through the shell, and a selection from anywhere else jumps the
  * sheet to its row.
@@ -418,9 +507,24 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
         lead={head.lead}
         updated={updated}
         facts={head.facts}
+        note={
+          route === 'credits' ? (
+            `${AUTHOR} designed and built Transcreate and devised the methods it runs on.`
+          ) : (
+            <p>
+              {AUTHOR} designed and built Transcreate. <Link href={`${ROUTE_PATH.credits}#${AUTHOR_ROW}`}>The credits</Link> list the methods he devised.
+            </p>
+          )
+        }
         contents={
           route === 'overview' ? (
             <nav className='gx-toc pt-book-toc' aria-label='Contents'>
+              {FEATURED.map((film) => (
+                <a key={film.slug} href={`#${film.slug}`} onClick={(e) => onContents(e, film.slug)}>
+                  <span>{film.name}</span>
+                  <small>{`${film.seconds} s`}</small>
+                </a>
+              ))}
               <a href={`#${GRID_ROW}`} onClick={(e) => onContents(e, GRID_ROW)}>
                 <span>All eight videos</span>
                 <small>8 videos</small>
@@ -447,9 +551,22 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
       />
 
       {route === 'overview' ? (
-        <Part index={1} id='transcreate-all' label='All eight videos' fact='8 videos' lead='The eight videos play at once in one frame.'>
-          <VideoRow entry={GRID_ENTRY} active={active} />
-        </Part>
+        <>
+          <Part
+            index={1}
+            id='transcreate-featured'
+            label='Featured films'
+            fact={`${FEATURED.length} films`}
+            lead='Each launch film plays beside its Japanese version, and a film with speech has a Japanese dub.'
+          >
+            {FEATURED.map((film, i) => (
+              <FeatureRow key={film.slug} film={film} n={i + 1} active={active} />
+            ))}
+          </Part>
+          <Part index={2} id='transcreate-all' label='All eight videos' fact='8 videos' lead='The eight videos play at once in one frame.'>
+            <VideoRow entry={GRID_ENTRY} active={active} />
+          </Part>
+        </>
       ) : null}
 
       {route === 'videos' ? (
@@ -499,18 +616,32 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
       ) : null}
 
       {route === 'credits' ? (
-        <Part
-          index={1}
-          id='transcreate-originals'
-          label='Original videos'
-          fact={`${VIDEO_COUNT} originals`}
-          lead='Four originals have a recorded title and address, and each title links to it.'
-        >
-          <Row id={CREDITS_ROW} n='' active={active}>
-            <h3>Sources</h3>
-            <Credits />
-          </Row>
-        </Part>
+        <>
+          <Part
+            index={1}
+            id='transcreate-originals'
+            label='Original videos'
+            fact={`${VIDEO_COUNT} originals`}
+            lead='Four originals have a recorded title and address, and each title links to it.'
+          >
+            <Row id={CREDITS_ROW} n='' active={active}>
+              <h3>Sources</h3>
+              <Credits />
+            </Row>
+          </Part>
+          <Part
+            index={2}
+            id='transcreate-author'
+            label='Author'
+            fact={`${METHODS.length} methods`}
+            lead={`${AUTHOR} designed and built Transcreate, and each method below is his.`}
+          >
+            <Row id={AUTHOR_ROW} n='' active={active}>
+              <h3>{AUTHOR}</h3>
+              <Methods />
+            </Row>
+          </Part>
+        </>
       ) : null}
     </div>
   );
@@ -533,7 +664,7 @@ const SECTIONS: Readonly<Record<TranscreateRoute, ReturnType<typeof transcreateS
 
 /** The row each page opens on when the hash names none. */
 const FIRST_ROW: Readonly<Record<TranscreateRoute, string>> = {
-  overview: GRID_ROW,
+  overview: PROFOUND_ROW,
   videos: videoRow(VIDEOS[0]?.slug ?? ''),
   databricks: DATABRICKS_ROW,
   ramp: RAMP_ROW,

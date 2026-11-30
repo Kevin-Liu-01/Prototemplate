@@ -120,9 +120,13 @@ const PAGE_ICON: Readonly<Record<string, IconName>> = {
   marks: 'swatch',
   graticule: 'globe',
   loading: 'sync',
+  ascii: 'grid',
+  gimbal: 'cube',
   blog: 'post',
   atlas: 'book',
   graphics: 'gallery',
+  socials: 'post',
+  ideas: 'sparkles',
   motion: 'film',
   raise: 'film',
   transcreate: 'language',
@@ -147,6 +151,10 @@ const PAGE_KEYWORDS: Readonly<Record<string, string>> = {
   handbook:
     'wiki how kevin works operating principles quality bar done multi-session playbook lanes sessions forks product map glossary terms decisions rulings agents',
   blog: 'posts articles changelog releases devlog docs redesign rewriting fuma nama daniel white cuelume sound designing docs for humans open source grants slash credits carousel spotlight',
+  ideas:
+    'ideas inspiration inspo references moodboard reflex readiness score stripe press atlas magazine brand visual references site redesign directions docs admired versions chosen shipped',
+  socials:
+    'social x twitter linkedin posts launch series a threads banners cards opengraph og meta alt text media sizes attention mechanics eliot',
   graphics: 'illustrations visuals covers carousel slides glyphfield exports pipeline manifest blog posts figures cuelume slash grants fumadocs',
   atlas: 'magazine atlas long writing why notes stripe press looks docs reader fumadocs printed page covers languages locator',
   motion:
@@ -155,7 +163,9 @@ const PAGE_KEYWORDS: Readonly<Record<string, string>> = {
   marks: 'logo axis and meridian behind oval globe axis behind logo state mark monogram wordmark lockup GT shortlist graticule wireframe globe stencil crescent lune bolt needle speed race bars cut plate livery ascii dither production locadex lambda doubled-line hemispheres poster favicon construction closed-top',
   graticule: 'graticule logo progression history picks axis and meridian behind lockup size name beside globe wireframe meridian latitude equator ring jaw thicker no meridian heavy GT G animations animated motion hover loading loader poles fold meridian then G lap rows name language globe turn mark to globe best variations studies oval axis behind depth lockup traced redraws stub gaps crossings thin medium star fillet rounded T curved bar stem short arc plumb slanted chamfered point ends',
   loading: 'loading loader spinner hover draw back meridian then g lap logo motion animation reduced motion compare pane safari webkit property linear easing plus-lighter mask test frames before after fix',
-  transcreate: 'video translation japanese spanish english on-screen text side by side stacked columns notion linear ramp asana stripe miro credits',
+  ascii: 'ascii dot matrix dots characters rings ramp teal terminal header banner cli readme plain text globe name wordmark lockup katagami download svg png',
+  gimbal: 'gimbal armillary sphere rings meridian G T metal chrome three.js webgl live component interactive drag click press film mp4 gif loop globe parted one sphere still T ring turn light sweep glyphs scripts ending logo download',
+  transcreate: 'video translation japanese spanish english on-screen text side by side stacked overlay columns profound canva offline visual worksuite genie migrate lakehouse databricks dub notion linear ramp asana stripe miro credits',
   archive: 'retired versions captures history',
 };
 
