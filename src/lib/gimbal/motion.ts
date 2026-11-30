@@ -2,8 +2,9 @@
  * The metal gimbal's motion and its endings: the curves its camera and
  * light run on, the even turn that slows on a smoothstep into the logo, the
  * same turn run backwards out of it, the pose that sets the gimbal's pieces
- * in three.js's axes, and the two endings that turn the resting metal into
- * the flat logo. One source for pnpm build:armillary-metal, which draws the
+ * in three.js's axes, the two endings of the films that turn the resting
+ * metal into the flat logo, the live gimbal's own transitions (LIVE), and
+ * the carry that bends any move round from the speed on screen. One source for pnpm build:armillary-metal, which draws the
  * endings pixel by pixel, and the live GimbalMetal, which draws them on a
  * canvas. It imports nothing at run time, so Node loads it as written; the
  * glyphs come in from the glyph field's inventory (src/lib/glyph-inventory.ts).
@@ -115,6 +116,28 @@ export function settleTo(angle: number, speed: number, seconds: number) {
   while (left < (Math.abs(speed) * seconds) / 3) left += 360;
   return { degrees: left * dir, s0: left ? (Math.abs(speed) * seconds) / left : 0 };
 }
+
+/**
+ * What a move that sets off at `v0` units a second adds to a plan that starts at rest, `t` seconds in: 0 at both ends, its slope `v0` at the
+ * start and 0 from `tau` on. Added to every channel of a new plan, it carries the speed on screen into the plan, so a press in the middle of
+ * a move bends the move round and never jumps or steps its speed.
+ */
+export const carry = (v0: number, tau: number, t: number) => (t <= 0 || t >= tau ? 0 : v0 * t * (1 - t / tau) ** 2);
+
+/** How far a turn going at `v0` a second has gone at `t` when its speed changes to `v1` on a smoothstep over `ramp` seconds: ramped from any speed. */
+export const respeed = (v0: number, v1: number, ramp: number, t: number) => v0 * t + ramped(v1 - v0, ramp, Math.max(0, t));
+
+/**
+ * The live gimbal's own transitions, on the 0.5 s beat. `turn`: the rings settle one at a time, the frame ring first and the G inside it after
+ * a rest. `trace`: a hairline `hair` CSS px wide runs round each of the logo's outlines at once and rests on the beat, then thickens inward until
+ * the ink fills the logo, its half on the ground narrowing into the outline. `dither`: the metal turns to ink cell by cell in the order of the 8 by 8 Bayer screen, on one grid, as a 1-bit tone mix, `cell` CSS px
+ * a cell.
+ */
+export const LIVE = {
+  turn: { rest: 0.25, seconds: [1.6, 2.6] as const },
+  trace: { draw: [0, 1] as const, fill: [1.5, 2] as const, hair: 2 },
+  dither: { mix: [0, 1] as const, cell: 2 },
+};
 
 type Point = { x: number; y: number; z: number };
 type Sphere = { centre: readonly [number, number]; meridian: { r: number }; ring: number };

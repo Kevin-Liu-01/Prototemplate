@@ -9,14 +9,20 @@ import { DEFAULT_THEME, onThemeChange, readTheme } from '@/lib/theme';
 import { useLayoutWork } from '@/lib/use-layout-work';
 
 import { createGimbalMetal, GROUND, INK } from './gimbal-metal';
-import type { GimbalEnding, GimbalHandle, GimbalRings, GimbalState, GimbalStyle, GimbalTheme } from './gimbal-metal';
+import type { GimbalApproach, GimbalEnding, GimbalHandle, GimbalRings, GimbalState, GimbalStyle, GimbalTheme } from './gimbal-metal';
 
 import './GimbalMetal.css';
 
 export type GimbalMetalProps = {
-  /** the ending a click runs once the gimbal rests on the logo; none holds the logo the rings settle into; alternate takes the light sweep and
-      the glyphs in turn */
+  /** the ending a click runs once the gimbal rests on the logo: the light sweep, the glyphs, a hairline that traces the logo and thickens
+      into it, or the metal dithered to ink cell by cell; none holds the logo the rings settle into; alternate takes the light sweep and the
+      glyphs in turn */
   ending?: GimbalEnding;
+  /** how the rings settle into the logo: together, as the films, or in turn, the frame ring first and the G inside it after a rest */
+  approach?: GimbalApproach;
+  /** set to bring it into the logo (true) or back to 3D (false) from whatever it is doing, at the speed on screen; a click still turns it
+      either way, and onStateChange reports where it heads */
+  logo?: boolean;
   /** the ground and the metal's finish; auto follows the page's html[data-theme] */
   theme?: GimbalTheme | 'auto';
   /** the rings turn by themselves at rest; false leaves them still until a hover or a drag */
@@ -48,11 +54,13 @@ const STILL_VIEW = '-0.6 -0.6 257.2 257.2';
  * metal into the flat logo, a sweep of light or a field of glyphs from the
  * glyph field's eight scripts. `variant` draws the same gimbal, on the same
  * motion, as a flat line drawing in the logo's ink or in the round dots of
- * the dot-matrix header. Another click runs it back to 3D. Under
+ * the dot-matrix header. Another click runs it back to 3D. A click or
+ * `logo` in the middle of a move turns it round from the pose on screen,
+ * each part at its own speed, so it never jumps. Under
  * reduced motion it is the flat logo, still. It draws only while on screen
  * and releases its WebGL context when it unmounts.
  */
-export default function GimbalMetal({ ending = 'alternate', theme = 'auto', autoplay = true, rings = 'plain', variant = 'metal', size = 560, label = 'The General Translation logo as a metal gimbal. Press to turn it into the logo, and again to bring it back.', onStateChange, className }: GimbalMetalProps) {
+export default function GimbalMetal({ ending = 'alternate', approach = 'together', logo, theme = 'auto', autoplay = true, rings = 'plain', variant = 'metal', size = 560, label = 'The General Translation logo as a metal gimbal. Press to turn it into the logo, and again to bring it back.', onStateChange, className }: GimbalMetalProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<GimbalHandle | null>(null);
   const report = useRef(onStateChange);
@@ -60,7 +68,7 @@ export default function GimbalMetal({ ending = 'alternate', theme = 'auto', auto
   const reduced = useSyncExternalStore(onReducedMotionChange, prefersReducedMotion, () => false);
   const page = useSyncExternalStore(onThemeChange, readTheme, () => DEFAULT_THEME);
   const ground: GimbalTheme = theme === 'auto' ? (page === 'light' ? 'light' : 'dark') : theme;
-  const options = { ending, rings, style: variant, theme: ground, autoplay };
+  const options = { ending, approach, rings, style: variant, theme: ground, autoplay };
   const latest = useRef(options);
   latest.current = options;
 
@@ -80,9 +88,16 @@ export default function GimbalMetal({ ending = 'alternate', theme = 'auto', auto
 
   useLayoutWork(
     () => {
-      engine.current?.set({ ending, rings, style: variant, theme: ground, autoplay });
+      engine.current?.set({ ending, approach, rings, style: variant, theme: ground, autoplay });
     },
-    { dependencies: [ending, rings, variant, ground, autoplay] },
+    { dependencies: [ending, approach, rings, variant, ground, autoplay] },
+  );
+
+  useLayoutWork(
+    () => {
+      if (logo !== undefined) engine.current?.aim(logo);
+    },
+    { dependencies: [logo] },
   );
 
   const style = { '--gimbal-size': `${size}px`, '--gimbal-ground': GROUND[ground] } as CSSProperties;

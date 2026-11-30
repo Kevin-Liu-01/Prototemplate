@@ -167,7 +167,7 @@ Under reduced motion both show their still, the logo and the turned logo in ASCI
 
 ## The metal gimbal
 
-`GimbalMetal` is the metal gimbal of the films on [/marks/gimbal](/marks/gimbal), drawn live in three.js. At rest its rings turn slowly, parted, seen from three quarters, and a hover speeds them up a little. A drag turns it, and it eases back when you let go; on a phone a sideways drag turns it and a vertical one scrolls the page. A click or a tap, or Enter or Space, brings it into the logo. Each ring settles from wherever it stands onto the logo with no step in its speed, the rings close, and the camera comes face on. Then the light sweep or the glyph ending turns the metal into the flat logo. Another click runs the ending backwards, and the rings gather speed from rest and part again.
+`GimbalMetal` is the metal gimbal of the films on [/marks/gimbal](/marks/gimbal), drawn live in three.js. At rest its rings turn slowly, parted, seen from three quarters, and a hover speeds them up a little. A drag turns it, and it eases back when you let go; on a phone a sideways drag turns it and a vertical one scrolls the page. A click or a tap, or Enter or Space, brings it into the logo. Each ring settles from wherever it stands onto the logo with no step in its speed, the rings close, and the camera comes face on. With `approach='turn'` the rings settle one at a time, the frame ring first and the G inside it after a rest of a quarter second. Then an ending turns the metal into the flat logo. The light sweep and the glyphs are the films' endings. In the trace a hairline runs round each of the logo's outlines at once, rests on the beat and thickens inward until the ink fills the logo. In the dither the metal turns to ink cell by cell in the order of the 8 by 8 Bayer screen. Another click runs it back: the ending runs backwards, and the rings gather speed and part again. A click in the middle of a move turns it round from the pose on screen. Each part of the pose carries its own speed into the new move, so the gimbal never jumps and no speed steps. The `logo` prop does the same from outside.
 
 <GimbalMetalDemo />
 
@@ -176,13 +176,15 @@ Under reduced motion both show their still, the logo and the turned logo in ASCI
 ```tsx
 import GimbalMetal from '@/components/brand/GimbalMetal';
 
-<GimbalMetal variant='metal' ending='alternate' rings='plain' theme='auto' autoplay size={560} />;
+<GimbalMetal variant='metal' approach='together' ending='alternate' rings='plain' theme='auto' autoplay size={560} />;
 ```
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `variant` | `'metal'`, `'line'`, `'ascii'` or `'chars'` | `'metal'` | How the gimbal is drawn: lit metal as the films, a flat line drawing of the mark's own strokes in the logo's ink, the round dots of the ASCII header, one to a cell, or typed characters on the ASCII loader's ramp in those cells. The motion, the endings and the timing are the same in all four. |
-| `ending` | `'sweep'`, `'glyph'`, `'none'` or `'alternate'` | `'alternate'` | The ending a click runs once the gimbal rests: the light sweep, the glyphs, none (it holds the logo the rings settle into), or the sweep and the glyphs in turn. |
+| `ending` | `'sweep'`, `'glyph'`, `'trace'`, `'dither'`, `'none'` or `'alternate'` | `'alternate'` | The ending a click runs once the gimbal rests: the light sweep, the glyphs, the trace, the dither, none (it holds the logo the rings settle into), or the sweep and the glyphs in turn. The line drawing at rest is already the flat logo, so the trace and the dither leave it as it is. |
+| `approach` | `'together'` or `'turn'` | `'together'` | How the rings settle into the logo: together, as the films do, or one at a time, the frame ring first. |
+| `logo` | boolean | none | Sends it into the logo (`true`) or back to 3D (`false`) from whatever it is doing; a click still turns it either way. |
 | `rings` | `'plain'` or `'full'` | `'plain'` | `plain` is the rings and the T alone with a softer shine; `full` adds the frame's degree scale and the axles between the parted rings. |
 | `theme` | `'dark'`, `'light'` or `'auto'` | `'auto'` | The ground and the metal's finish; `auto` follows the page's `html[data-theme]`. |
 | `autoplay` | boolean | `true` | The rings turn by themselves at rest; `false` leaves them still until a hover or a drag. |
@@ -190,7 +192,7 @@ import GimbalMetal from '@/components/brand/GimbalMetal';
 | `label` | string | the logo as a metal gimbal | The text for assistive technology on the canvas, which is a button. |
 | `onStateChange` | function | none | Called with the state (`idle`, `approach`, `form`, `ending`, `flat`, `unending`, `unform`, `depart`) and the ending it runs. |
 
-The component and the films draw from one source. `src/lib/gimbal/scene.ts` builds and lights the solids, and `pnpm build:armillary-metal` serves the same file to headless Chrome with its types stripped. `src/lib/gimbal/motion.ts` holds the camera's and the light's curves, the brake, the settle, the pose and both endings, with the glyph ending's sheet: square boxes in three sizes packed over the whole frame with none overlapping, kept where the logo covers them. `src/lib/gimbal/sheet.ts` fits each glyph inside its box and clips it there, and the logo's outline cuts the sheet, so a glyph at the logo's edge is cut off and never moved or shrunk. The pieces come from `scripts/lib/armillary-pieces.mjs`, the numbers from the `metal` block of `scripts/build/armillary.json`, and the glyphs from the glyph field's inventory in `src/lib/glyph-inventory.ts`. The component draws each 3D frame offscreen and composites it on a 2D canvas with the metal cut to the logo and the ending over it, so the endings need no WebGL once the gimbal rests.
+The component and the films draw from one source. `src/lib/gimbal/scene.ts` builds and lights the solids, and `pnpm build:armillary-metal` serves the same file to headless Chrome with its types stripped. `src/lib/gimbal/motion.ts` holds the camera's and the light's curves, the brake, the settle, the carry that bends a move round at the speed on screen, the pose and the endings, with the glyph ending's sheet: square boxes in three sizes packed over the whole frame with none overlapping, kept where the logo covers them. `src/lib/gimbal/sheet.ts` fits each glyph inside its box and clips it there, and the logo's outline cuts the sheet, so a glyph at the logo's edge is cut off and never moved or shrunk. The pieces come from `scripts/lib/armillary-pieces.mjs`, the numbers from the `metal` block of `scripts/build/armillary.json`, and the glyphs from the glyph field's inventory in `src/lib/glyph-inventory.ts`. The component draws each 3D frame offscreen and composites it on a 2D canvas with the metal cut to the logo and the ending over it, so the endings need no WebGL once the gimbal rests.
 
 ### When to use it
 

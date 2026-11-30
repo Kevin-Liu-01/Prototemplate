@@ -1,6 +1,6 @@
 /**
- * The words and the files of /marks/gimbal: the plain gimbal's films in metal,
- * glyphs, dots and ASCII first, then the gimbal live, its other films, the
+ * The words and the files of /marks/gimbal: the gimbal live first, then the
+ * plain gimbal's films in metal, glyphs, dots and ASCII, its other films, the
  * armillary and gimbal laps as GIFs, and how they are built. Every file is written by a script (scripts/build/armillary-gif.mjs,
  * scripts/build/ascii-armillary.mjs and scripts/build/armillary-metal.mjs)
  * into public/marks/gimbal.
@@ -13,7 +13,7 @@ export const FILES = '/marks/gimbal';
 export const LIVE_ID = 'live';
 export const LIVE_TITLE = 'The gimbal, live';
 export const LIVE_LEAD =
-  'The metal gimbal of these films, drawn in the page by the same code. Drag it to turn it, press it to bring it into the logo through one of its two endings, and press again to bring it back.';
+  'The metal gimbal of the films below, drawn in the page by the same code. Logo brings it into the logo through the transition chosen and back again from whatever pose it is in, and a press on the gimbal does the same. Drag it to turn it.';
 
 export const METAL_ID = 'gimbal-metal';
 export const METAL_TITLE = 'The gimbal in metal';

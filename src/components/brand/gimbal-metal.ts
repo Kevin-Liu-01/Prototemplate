@@ -10,17 +10,22 @@
  *
  * Its states run in one loop: idle (the rings turning slowly, parted, seen
  * from three quarters), approach (each ring settles from wherever it is onto
- * the logo with no step in its speed, the rings close and the camera comes
- * face on), form (the metal is cut to the logo), ending (the light sweep or
- * the glyphs turn it into the flat logo), flat (the flat logo holds), and
- * back the other way: the ending runs backwards, the metal fills out, and the
- * rings gather speed from rest as the films' brake runs backwards, part and
- * turn away. The loop runs only while the canvas is on screen and the tab is
- * shown, and destroy() releases the WebGL context.
+ * the logo with no step in its speed, together or in turn, the rings close
+ * and the camera comes face on), form (the metal is cut to the logo), ending
+ * (the light sweep, the glyphs, the trace or the dither turn it into the flat
+ * logo), flat (the logo holds), and back the other way: the ending runs
+ * backwards, the metal fills out, and the rings gather speed as the films'
+ * brake runs backwards, part and turn away. A press in any state turns it
+ * round: every move is planned from the pose on screen, and each part of the
+ * pose carries the speed it has on screen into the new move (carry, in
+ * motion.ts), so nothing jumps and no speed steps. The loop runs only while
+ * the canvas is on screen and the tab is shown, and destroy() releases the
+ * WebGL context.
  */
 import * as THREE from 'three';
 
-import { alongAt, asciiCells, crisp, inkAt, markReach, TYPE_FACE, TYPE_FAMILY, glyphCells, glyphSheet, glyphsAt, GLYPH_FACES, GLYPH_FAMILY, pose, ramped, settle, settleTo, sheetAt, smooth, sweepAt, touchesOf, track } from '@/lib/gimbal/motion';
+import { BAYER_8 } from '@/lib/dither';
+import { alongAt, asciiCells, carry, crisp, HANDOVER, inkAt, LIVE, markReach, TYPE_FACE, TYPE_FAMILY, glyphCells, glyphSheet, glyphsAt, GLYPH_FACES, GLYPH_FAMILY, pose, respeed, settle, settleTo, sheetAt, smooth, sweepAt, touchesOf, track } from '@/lib/gimbal/motion';
 import type { GlyphCell, GlyphEnding, SheetBox, SweepEnding } from '@/lib/gimbal/motion';
 import { drawGlyphSheet } from '@/lib/gimbal/sheet';
 import { drawGimbalLines } from '@/lib/gimbal/lines';
@@ -35,9 +40,11 @@ import HEADER from '../../../scripts/build/ascii-header.json';
 import LOADER from '../../../scripts/build/logo-ascii.json';
 import { angles, pieces, SPHERE } from '../../../scripts/lib/armillary-pieces.mjs';
 
-/** the ending a click runs: the light sweep, the glyphs, none (the rings settle straight into the logo and hold), or the sweep and the glyphs
-    in turn */
-export type GimbalEnding = 'sweep' | 'glyph' | 'none' | 'alternate';
+/** the ending a click runs: the light sweep, the glyphs, a hairline that traces the logo and thickens into it, the metal dithered to ink cell
+    by cell, none (the rings settle straight into the logo and hold), or the sweep and the glyphs in turn */
+export type GimbalEnding = 'sweep' | 'glyph' | 'trace' | 'dither' | 'none' | 'alternate';
+/** how the rings settle into the logo: together, as the films do, or in turn, the frame ring first and the G inside it after a rest */
+export type GimbalApproach = 'together' | 'turn';
 type Ending = Exclude<GimbalEnding, 'alternate'>;
 export type GimbalRings = 'plain' | 'full';
 export type GimbalTheme = 'dark' | 'light';
@@ -47,6 +54,7 @@ export type GimbalState = 'idle' | 'approach' | 'form' | 'ending' | 'flat' | 'un
 
 export type GimbalOptions = {
   ending: GimbalEnding;
+  approach: GimbalApproach;
   rings: GimbalRings;
   style: GimbalStyle;
   theme: GimbalTheme;
@@ -55,8 +63,10 @@ export type GimbalOptions = {
 };
 
 export type GimbalHandle = {
-  /** to the logo from 3D, or back to 3D from the logo; ignored while it moves between them */
+  /** toward the logo, or back toward 3D, from the pose on screen at its own speed, whatever it is doing */
   toggle(): void;
+  /** toward the logo when `logo`, else back toward 3D; nothing when it already heads that way */
+  aim(logo: boolean): void;
   set(next: Partial<GimbalOptions>): void;
   destroy(): void;
 };
@@ -101,6 +111,12 @@ const FORM = 0.35;
 const DEPART = 2.2;
 const SWEEP_SECONDS = F.sweep[1] - F.sweep[0];
 const GLYPH_SECONDS = G.print[1] - G.break[0];
+/** each ending's length in seconds */
+const LENGTH: Record<Ending, number> = { sweep: SWEEP_SECONDS, glyph: GLYPH_SECONDS, trace: LIVE.trace.fill[1], dither: LIVE.dither.mix[1], none: 0 };
+/** seconds: how long the speed on screen carries into a new plan, and how long an ending takes to turn round and run the other way, a beat */
+const CARRY = 0.5;
+const TURN_ROUND = 0.5;
+const unit = (v: number) => Math.min(1, Math.max(0, v));
 /** the ASCII style's dots: the dot-matrix header's dot and threshold, and the curve the metal's light is lifted through */
 const DOTS = { dot: HEADER.dot, threshold: HEADER.mark.threshold, gamma: M.cells.gamma };
 /** the typed style's ramp, the ASCII loader's own */
@@ -148,6 +164,20 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
   /* the bare metal cut to the logo, the flat logo in one layer and a mask for the glyphs' patches */
   const metal = layer();
   const tmp = layer();
+  /* the trace's and the dither's ink, the logo where the ending has reached, and the dither's cells drawn one pixel each */
+  const reveal = layer();
+  const bayer = layer();
+  /* the logo's outlines, one path each with its length in the logo's units, so the trace runs round all of them at once */
+  const outlines = LOGO.d
+    .split(/(?=M)/)
+    .filter(Boolean)
+    .map((d) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      el.setAttribute('d', d);
+      return { path: new Path2D(d), length: el.getTotalLength() };
+    });
+  /* how deep the logo's ink runs inside its outline, in its units: the trace's line, thickening inward, fills the logo as it reaches this */
+  let inset = 8;
   const patches = layer();
   const tone = layer();
   const grid = layer();
@@ -173,12 +203,29 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
   let clock = 0;
   let ending: Ending = opts.ending === 'alternate' ? 'sweep' : opts.ending;
   let lastEnding: Ending | null = null;
+  /* which way it heads: toward the logo, or back to 3D */
+  let heading = false;
+  /*
+   * The pose on screen: each ring's turn, how far the rings stand parted (nest), how far the G is drawn over the T, the view, the metal's cut
+   * to the logo (0 to 1) and the seconds into the ending. `vel` is how fast each moves, from the last two frames, so every move sets off from
+   * the frame on screen at the speed on screen.
+   */
   const ring = { g: -40, meridian: 70 };
+  let nest = 1;
+  let over = 0;
+  let cam = [...IDLE_CAM];
+  let form = 0;
+  let into = 0;
+  const vel = { g: 0, meridian: 0, nest: 0, over: 0, cam: IDLE_CAM.map(() => 0), form: 0, into: 0 };
   let speedScale = 1;
   let hover = false;
-  let nest = 1;
-  /* the approach's plan, fixed on the click */
-  let plan = { seconds: 2.6, g: { from: 0, by: 0, s0: 0 }, meridian: { from: 0, by: 0, s0: 0 }, cam: track([[0, ...IDLE_CAM], [1, ...IDLE_CAM]]) };
+  /* the plan the pose follows through a move, made from the pose on screen when the move starts */
+  type Plan = { seconds: number; g: (t: number) => number; meridian: (t: number) => number; nest: (t: number) => number; over: (t: number, cam: number[]) => number; cam: (t: number) => number[] };
+  let plan: Plan = { seconds: 0, g: () => ring.g, meridian: () => ring.meridian, nest: () => nest, over: () => over, cam: () => cam };
+  /* the metal's cut to the logo through form and unform */
+  let lane: { seconds: number; at: (t: number) => number } = { seconds: 0, at: () => 0 };
+  /* the ending's clock: the seconds in where it set off, its rate then and the rate it turns to over a beat */
+  let run = { from: 0, v0: 1, v1: 1 };
   /* the drag: an offset to the view, which eases back to nothing when let go */
   const drag = { yaw: 0, pitch: 0, on: false, x: 0, y: 0, moved: 0, at: 0 };
 
@@ -187,7 +234,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     const next = Math.max(64, Math.round(canvas.clientWidth * dpr));
     if (next === side) return;
     side = next;
-    for (const c of [canvas, metal.c, tmp.c, tone.c]) c.width = c.height = side;
+    for (const c of [canvas, metal.c, tmp.c, tone.c, reveal.c]) c.width = c.height = side;
     renderer.setSize(side, side, false);
     /* the logo's extent along the sweep's diagonal and across, and the cells its glyphs stand on, at this size */
     tmp.x.setTransform(1, 0, 0, 1, 0, 0);
@@ -217,6 +264,31 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
       for (let x = 0; x < side; x++) markCells[Math.floor(y / g.pitch) * cols + Math.floor(x / g.pitch)] += cover[(y * side + x) * 4 + 3] / 255 / (g.pitch * g.pitch);
     /* how near the mark each cell lies, so the typed hand-over clears every cell whose character would touch it */
     near = markReach((x, y) => cover[(y * side + x) * 4 + 3] / 255, side, g.pitch);
+    /* the distance from each inked pixel to the nearest bare one (a two pass chamfer), whose largest is the logo's inset */
+    const dist = new Float32Array(side * side);
+    for (let i = 0; i < side * side; i++) dist[i] = cover[i * 4 + 3] >= 128 ? 1e9 : 0;
+    const R = Math.SQRT2;
+    const pass = (from: number, to: number, dir: number) => {
+      for (let y = from; y !== to; y += dir)
+        for (let x = from; x !== to; x += dir) {
+          const i = y * side + x;
+          if (!dist[i]) continue;
+          const [yb, xa, xb] = [y - dir, x - dir, x + dir];
+          let d = dist[i];
+          if (xa >= 0 && xa < side) d = Math.min(d, dist[i - dir] + 1);
+          if (yb >= 0 && yb < side) {
+            d = Math.min(d, dist[i - dir * side] + 1);
+            if (xa >= 0 && xa < side) d = Math.min(d, dist[i - dir * side - dir] + R);
+            if (xb >= 0 && xb < side) d = Math.min(d, dist[i - dir * side + dir] + R);
+          }
+          dist[i] = d;
+        }
+    };
+    pass(0, side, 1);
+    pass(side - 1, -1, -1);
+    let deep = 0;
+    for (let i = 0; i < side * side; i++) if (dist[i] < 1e9) deep = Math.max(deep, dist[i]);
+    inset = (deep + 1) / (side / REST_H);
     metalReady = false;
   };
 
@@ -463,6 +535,102 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     masked(INK[opts.theme], 0, 0, side, 0, (u) => printed(u * side), around);
   };
 
+  /*
+   * The ink of the trace and the dither `at` seconds in, on the reveal layer: the logo where the ending has reached. The trace strokes each
+   * of the logo's outlines from its start as far as the draw has gone, inside the logo, a hairline that thickens inward to the logo's inset
+   * on the fill. The dither lays the 8 by 8 Bayer screen over one grid (two CSS pixels a cell, or the ASCII styles' own cells) and inks every
+   * cell whose threshold the mix has passed, so each cell turns once and in the screen's order.
+   */
+  const revealAt = (kind: 'trace' | 'dither', at: number) => {
+    const x = reveal.x;
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.globalCompositeOperation = 'source-over';
+    x.clearRect(0, 0, side, side);
+    x.fillStyle = x.strokeStyle = INK[opts.theme];
+    const px = side / Math.max(1, canvas.clientWidth);
+    if (kind === 'trace') {
+      const T = LIVE.trace;
+      const draw = smooth(T.draw[0], T.draw[1], at);
+      if (draw <= 0) return;
+      const fill = smooth(T.fill[0], T.fill[1], at);
+      const hair = (T.hair * px) / (side / REST_H);
+      const strokes = (width: number) => {
+        x.lineWidth = width;
+        for (const o of outlines) {
+          x.setLineDash(draw >= 1 ? [] : [o.length * draw, o.length]);
+          x.stroke(o.path);
+        }
+      };
+      x.save();
+      logoIn(x, side);
+      x.lineJoin = 'round';
+      /* the half of the line on the ground narrows into the outline as the fill comes, so the logo ends on its own edge */
+      if (fill < 1) strokes(hair * (1 - fill));
+      x.clip(logo, 'nonzero');
+      strokes(hair + Math.max(0, 2 * inset - hair) * fill);
+      x.restore();
+      return;
+    }
+    const cell = celled(opts.style) ? mark.pitch : Math.max(1, Math.round(LIVE.dither.cell * px));
+    const n = Math.ceil(side / cell);
+    const k = smooth(LIVE.dither.mix[0], LIVE.dither.mix[1], at);
+    if (bayer.c.width !== n) bayer.c.width = bayer.c.height = n;
+    const img = bayer.x.createImageData(n, n);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if ((BAYER_8[j & 7][i & 7] + 0.5) / 64 < k) img.data[(j * n + i) * 4 + 3] = 255;
+    bayer.x.putImageData(img, 0, 0);
+    x.imageSmoothingEnabled = false;
+    x.drawImage(bayer.c, 0, 0, n * cell, n * cell);
+    x.imageSmoothingEnabled = true;
+    x.globalCompositeOperation = 'source-in';
+    logoIn(x, side);
+    x.fill(logo, 'nonzero');
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.globalCompositeOperation = 'source-over';
+  };
+
+  /* the trace or the dither `at` seconds in: the resting metal with the ink over it where the ending has reached; in the ASCII styles each
+     cell turns flat by how much of its share of the mark the ink covers, and a typed character clears where any ink reaches its cell */
+  const paintReveal = (kind: 'trace' | 'dither', at: number) => {
+    ensureMetal();
+    revealAt(kind, at);
+    paintGround();
+    pen.drawImage(metal.c, 0, 0);
+    if (!celled(opts.style)) {
+      pen.drawImage(reveal.c, 0, 0);
+      return;
+    }
+    const [cols, pitch] = [grid.c.width, mark.pitch];
+    const a = reveal.x.getImageData(0, 0, side, side).data;
+    const inked = new Float32Array(cols * cols);
+    for (let y = 0; y < side; y++)
+      for (let x = 0; x < side; x++) {
+        const v = a[(y * side + x) * 4 + 3];
+        if (v) inked[Math.floor(y / pitch) * cols + Math.floor(x / pitch)] += v / 255 / (pitch * pitch);
+      }
+    /* a cell turns as far as the ink has covered its share of the mark, or the share of a cell beside it, so the cells at the mark's edge
+       that hold little of it clear with their neighbours */
+    const share = new Float32Array(cols * cols);
+    for (let k = 0; k < share.length; k++) share[k] = markCells[k] > 0.02 ? Math.min(1, inked[k] / markCells[k]) : 0;
+    const typed = opts.style === 'chars';
+    paintCells((x, y) => {
+      const [i, j] = [Math.min(cols - 1, Math.floor(x / pitch)), Math.min(cols - 1, Math.floor(y / pitch))];
+      let f = 0;
+      for (let dj = -1; dj <= 1; dj++)
+        for (let di = -1; di <= 1; di++) {
+          const [u, v] = [i + di, j + dj];
+          if (u >= 0 && v >= 0 && u < cols && v < cols) f = Math.max(f, share[v * cols + u]);
+        }
+      return typed && f > 0.005 ? Math.max(f, HANDOVER.clear) : f;
+    }, null, []);
+    if (typed) out.drawImage(reveal.c, 0, 0);
+  };
+
+  const paintEnding = (at: number) => {
+    if (ending === 'sweep') paintSweep(at);
+    else if (ending === 'glyph') paintGlyphs(at);
+    else if (ending === 'trace' || ending === 'dither') paintReveal(ending, at);
+  };
+
   const paintFlat = () => {
     if (opts.style === 'ascii') {
       paintGround();
@@ -478,93 +646,189 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
 
   const idleCam = () => [IDLE_CAM[0] + drag.yaw, IDLE_CAM[1] + drag.pitch, ...IDLE_CAM.slice(2)];
 
-  /* the click: plan the approach from wherever the rings are */
+  /* the ending's turn in its own seconds: the ending runs at one rate and turns round on a smoothstep over a beat when pressed */
+  const intoAt = (t: number) => Math.min(LENGTH[ending], Math.max(0, run.from + respeed(run.v0, run.v1, TURN_ROUND, t)));
+
+  /* the metal's cut from `from`, moving at `v`, to `to` in `seconds`: a smoothstep with the speed on screen carried in */
+  const cutTo = (from: number, v: number, to: number, seconds: number) => {
+    const s = Math.max(0.05, seconds);
+    lane = { seconds: s, at: (t) => unit(from + (to - from) * smooth(0, s, t) + carry(v, Math.min(CARRY, s), t)) };
+  };
+
+  /*
+   * The way into the logo from the pose on screen: each ring settles onto the logo from its angle at its own speed with no step in it, both
+   * at once as the films do, or in turn, the frame ring first and the G after a rest; the rings close and the camera comes face on, and every
+   * channel carries its speed on screen into the plan.
+   */
   const approach = () => {
-    let seconds = 2.6;
-    const first = (k: 'g' | 'meridian') => settleTo(ring[k], FILM_SPEED[k] * IDLE * speedScale, seconds);
-    seconds = Math.min(4.2, Math.max(2.6, ...(['g', 'meridian'] as const).map((k) => Math.abs(first(k).degrees) / (1.6 * Math.abs(FILM_SPEED[k] * IDLE * speedScale)))));
-    const one = (k: 'g' | 'meridian') => {
-      const s = settleTo(ring[k], FILM_SPEED[k] * IDLE * speedScale, seconds);
-      return { from: ring[k], by: s.degrees, s0: s.s0 };
+    const v = { g: vel.g, meridian: vel.meridian };
+    const span = (k: 'g' | 'meridian', angle: number, [lo, hi]: readonly [number, number]) => {
+      const d = Math.abs(settleTo(angle, v[k], lo).degrees);
+      return d && v[k] ? Math.min(hi, Math.max(lo, d / (1.6 * Math.abs(v[k])))) : d ? hi : lo;
     };
-    const from = idleCam();
-    const end = [...REST];
-    plan = { seconds, g: one('g'), meridian: one('meridian'), cam: track([[0, ...from], [0.72 * seconds, ...FACE], [seconds, ...end]]) };
-    ending = opts.ending === 'alternate' ? (lastEnding === 'sweep' ? 'glyph' : 'sweep') : opts.ending;
-    lastEnding = ending;
+    const settles = (k: 'g' | 'meridian', delay: number, seconds: number) => {
+      const [a, w] = [ring[k], v[k]];
+      const s = settleTo(a + w * delay, w, seconds);
+      return (t: number) => (t <= delay ? a + w * t : a + w * delay + s.degrees * settle(s.s0, (t - delay) / seconds));
+    };
+    let T: number;
+    let g: (t: number) => number;
+    let meridian: (t: number) => number;
+    if (opts.approach === 'turn') {
+      const first = span('meridian', ring.meridian, LIVE.turn.seconds);
+      const delay = first + LIVE.turn.rest;
+      const second = span('g', ring.g + v.g * delay, LIVE.turn.seconds);
+      [T, g, meridian] = [delay + second, settles('g', delay, second), settles('meridian', 0, first)];
+    } else {
+      T = Math.max(span('g', ring.g, [2.6, 4.2]), span('meridian', ring.meridian, [2.6, 4.2]));
+      [g, meridian] = [settles('g', 0, T), settles('meridian', 0, T)];
+    }
+    const [c0, cv, n0, nv, o0] = [[...cam], [...vel.cam], nest, vel.nest, over];
+    const tau = Math.min(CARRY, T);
+    const path = track([[0, ...c0], [0.72 * T, ...FACE], [T, ...REST]]);
+    plan = {
+      seconds: T,
+      g,
+      meridian,
+      nest: (t) => unit(n0 * (1 - smooth(0.1 * T, 0.92 * T, t)) + carry(nv, tau, t)),
+      cam: (t) => path(t).map((p, i) => p + carry(cv[i], tau, t)),
+      over: (t, c) => Math.max(o0 * (1 - smooth(0, tau, t)), c[6] <= 1 ? smooth(0.72 * T, T, t) : 0),
+    };
+    if (state === 'idle') {
+      ending = opts.ending === 'alternate' ? (lastEnding === 'sweep' ? 'glyph' : 'sweep') : opts.ending;
+      lastEnding = ending;
+    }
     go('approach');
+  };
+
+  /*
+   * The way back to the turning gimbal from the pose on screen: the films' brake run backwards, each ring changing from its speed on screen to
+   * the idle turn's on a smoothstep, the rings parting and the camera turning away to the idle view, through face on when it sets off from rest.
+   */
+  const depart = (fromRest: boolean) => {
+    const D = DEPART;
+    const [c0, cv, n0, nv, o0] = [[...cam], [...vel.cam], nest, vel.nest, over];
+    const turns = (k: 'g' | 'meridian') => {
+      const [a, v0, v1] = [ring[k], vel[k], opts.autoplay || hover ? FILM_SPEED[k] * IDLE * speedScale : 0];
+      return (t: number) => a + respeed(v0, v1, D, t);
+    };
+    plan = {
+      seconds: D,
+      g: turns('g'),
+      meridian: turns('meridian'),
+      nest: (t) => unit(n0 + (1 - n0) * smooth(0, 0.9 * D, t) + carry(nv, CARRY, t)),
+      /* the idle view is read each frame, so a drag while it departs turns it */
+      cam: (t) => track(fromRest ? [[0, ...c0], [0.28 * D, ...FACE], [D, ...idleCam()]] : [[0, ...c0], [D, ...idleCam()]])(t).map((p, i) => p + carry(cv[i], CARRY, t)),
+      over: (t) => o0 * (1 - smooth(0, 0.28 * D, t)),
+    };
+    go('depart');
   };
 
   const step = (dt: number) => {
     pen = celled(opts.style) ? tone.x : out;
     clock += dt;
+    const was = { state, g: ring.g, meridian: ring.meridian, nest, over, cam, form, into };
     speedScale += ((hover ? HOVER : 1) - speedScale) * Math.min(1, dt * 3);
     if (!drag.on) {
       const k = Math.min(1, dt * 5);
       drag.yaw -= drag.yaw * k;
       drag.pitch -= drag.pitch * k;
     }
-    const turn = (rate: number) => {
-      for (const k of ['g', 'meridian'] as const) ring[k] += FILM_SPEED[k] * IDLE * speedScale * rate * dt;
-    };
     switch (state) {
       case 'idle':
-        nest = 1;
-        if (opts.autoplay || hover || drag.on) turn(1);
-        paint3d(idleCam(), 0, 0);
-        return;
-      case 'approach': {
-        const T = plan.seconds;
-        const u = Math.min(1, clock / T);
-        for (const k of ['g', 'meridian'] as const) ring[k] = plan[k].from + plan[k].by * settle(plan[k].s0, u);
-        nest = 1 - smooth(0.1 * T, 0.92 * T, clock);
-        const cam = plan.cam(Math.min(clock, T));
-        const over = cam[6] <= 1 ? smooth(0.72 * T, T, clock) : 0;
-        if (u >= 1) {
-          ring.g = ring.meridian = 0;
-          nest = 0;
-          paint3d(REST, 1, 0);
-          go('form');
-          return;
-        }
+        [nest, over, cam] = [1, 0, idleCam()];
+        if (opts.autoplay || hover || drag.on) for (const k of ['g', 'meridian'] as const) ring[k] += FILM_SPEED[k] * IDLE * speedScale * dt;
         paint3d(cam, over, 0);
-        return;
+        break;
+      case 'approach':
+      case 'depart': {
+        const t = Math.min(clock, plan.seconds);
+        [ring.g, ring.meridian, nest, cam] = [plan.g(t), plan.meridian(t), plan.nest(t), plan.cam(t)];
+        over = plan.over(t, cam);
+        if (clock >= plan.seconds && state === 'approach') {
+          /* the settle ends on whole turns, the logo */
+          [ring.g, ring.meridian, nest, over, cam, form] = [0, 0, 0, 1, [...REST], 0];
+          cutTo(0, 0, 1, FORM);
+          go('form');
+        } else if (clock >= plan.seconds) go('idle');
+        paint3d(cam, over, 0);
+        break;
       }
       case 'form':
-        paint3d(REST, 1, smooth(0, FORM, clock));
-        /* with no ending the settle is the logo itself, which holds */
-        if (clock >= FORM) go(ending === 'none' ? 'flat' : 'ending');
-        return;
       case 'unform':
-        paint3d(REST, 1, 1 - smooth(0, FORM, clock));
-        if (clock >= FORM) {
-          ring.g = ring.meridian = 0;
-          go('depart');
+        form = lane.at(Math.min(clock, lane.seconds));
+        paint3d(REST, 1, form);
+        if (clock < lane.seconds) break;
+        if (state === 'unform') depart(true);
+        /* with no ending the settle is the logo itself, which holds */
+        else if (ending === 'none') go('flat');
+        else {
+          [into, run] = [0, { from: 0, v0: 1, v1: 1 }];
+          go('ending');
         }
-        return;
+        break;
       case 'ending':
-      case 'unending': {
-        const length = ending === 'sweep' ? SWEEP_SECONDS : GLYPH_SECONDS;
-        const ts = state === 'ending' ? Math.min(length, clock) : Math.max(0, length - clock);
-        if (ending === 'sweep') paintSweep(ts);
-        else paintGlyphs(ts);
-        if (clock >= length) go(state === 'ending' ? 'flat' : 'unform');
-        return;
-      }
+      case 'unending':
+        into = intoAt(clock);
+        paintEnding(into);
+        if (run.v1 > 0 && into >= LENGTH[ending]) go('flat');
+        else if (run.v1 < 0 && into <= 0) {
+          cutTo(1, 0, 0, FORM);
+          go('unform');
+        }
+        break;
       case 'flat':
-        paintFlat();
-        return;
-      case 'depart': {
-        /* the films' brake run backwards: the rings gather speed from rest on a smoothstep, part and turn away to the idle view */
-        for (const k of ['g', 'meridian'] as const) ring[k] = ramped(FILM_SPEED[k] * IDLE * speedScale, DEPART, clock);
-        nest = smooth(0, DEPART * 0.9, clock);
-        const cam = track([[0, ...REST], [DEPART * 0.28, ...FACE], [DEPART, ...idleCam()]])(Math.min(clock, DEPART));
-        const over = cam[6] <= 1 ? 1 - smooth(0, DEPART * 0.28, clock) : 0;
-        paint3d(cam, over, 0);
-        if (clock >= DEPART) go('idle');
-        return;
-      }
+        /* with no ending the logo it holds is the one the rings settled into, the metal cut to it */
+        if (ending === 'none') paint3d(REST, 1, 1);
+        else paintFlat();
+        break;
     }
+    /* the speed of each part of the pose, measured within one state, since a change of state may set a part on whole turns */
+    if (dt > 0 && state === was.state) {
+      vel.g = (ring.g - was.g) / dt;
+      vel.meridian = (ring.meridian - was.meridian) / dt;
+      vel.nest = (nest - was.nest) / dt;
+      vel.over = (over - was.over) / dt;
+      vel.cam = cam.map((c, i) => (c - was.cam[i]) / dt);
+      vel.form = (form - was.form) / dt;
+      vel.into = (into - was.into) / dt;
+    }
+  };
+
+  /* toward the logo or back, from whatever it is doing: each move turns round from the pose on screen at its own speed */
+  const aim = (logo: boolean) => {
+    if (logo === heading) return;
+    heading = logo;
+    switch (state) {
+      case 'idle':
+      case 'depart':
+        if (logo) approach();
+        break;
+      case 'approach':
+        if (!logo) depart(false);
+        break;
+      case 'form':
+      case 'unform':
+        cutTo(form, vel.form, logo ? 1 : 0, FORM * Math.abs((logo ? 1 : 0) - form));
+        go(logo ? 'form' : 'unform');
+        break;
+      case 'ending':
+      case 'unending':
+        run = { from: into, v0: vel.into, v1: logo ? 1 : -1 };
+        go(logo ? 'ending' : 'unending');
+        break;
+      case 'flat':
+        if (logo) break;
+        if (ending === 'none') {
+          cutTo(1, 0, 0, FORM);
+          go('unform');
+        } else {
+          [into, run] = [LENGTH[ending], { from: LENGTH[ending], v0: -1, v1: -1 }];
+          go('unending');
+        }
+        break;
+    }
+    wake();
   };
 
   /* the loop, which runs only on screen and on a shown tab */
@@ -603,11 +867,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
   const visibility = () => (document.hidden ? cancelAnimationFrame(raf) : wake());
   document.addEventListener('visibilitychange', visibility);
 
-  const toggle = () => {
-    if (state === 'idle') approach();
-    else if (state === 'flat') go(ending === 'none' ? 'unform' : 'unending');
-    wake();
-  };
+  const toggle = () => aim(!heading);
 
   /* pointers: a drag turns the view and eases back when let go; a press that barely moves is a click; touch keeps the page's vertical scroll */
   const down = (e: PointerEvent) => {
@@ -664,6 +924,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
 
   return {
     toggle,
+    aim,
     set(next) {
       const was = opts;
       opts = { ...opts, ...next };

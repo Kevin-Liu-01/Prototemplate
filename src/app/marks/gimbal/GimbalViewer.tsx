@@ -96,13 +96,13 @@ type Part = { id: string; title: string; lead: string; fact: string; count: numb
 const films = (n: number) => `${n} films`;
 const gifs = (n: number) => `${n} GIFs`;
 
-/** The page's sections in order: the gimbal live, its films, the laps before it, then how they are built. */
+/** The page's sections in order: the gimbal live first, its films, the laps before it, then how they are built. */
 const PARTS: readonly Part[] = [
+  { id: LIVE_ID, title: LIVE_TITLE, lead: LIVE_LEAD, fact: 'Live', count: 1 },
   { id: PLAIN_ID, title: PLAIN_TITLE, lead: PLAIN_LEAD, fact: films(PLAIN_FILES.length), count: PLAIN_FILES.length },
   { id: GLYPH_ID, title: GLYPH_TITLE, lead: GLYPH_LEAD, fact: films(GLYPH_FILES.length), count: GLYPH_FILES.length },
   { id: DOTS_ID, title: DOTS_TITLE, lead: DOTS_LEAD, fact: films(DOTS_FILES.length), count: DOTS_FILES.length },
   { id: CHARS_ID, title: CHARS_TITLE, lead: CHARS_LEAD, fact: films(CHARS_FILES.length), count: CHARS_FILES.length },
-  { id: LIVE_ID, title: LIVE_TITLE, lead: LIVE_LEAD, fact: 'Live', count: 1 },
   { id: METAL_ID, title: METAL_TITLE, lead: METAL_LEAD, fact: films(METAL_FILES.length), count: METAL_FILES.length },
   { id: LINE_ID, title: LINE_TITLE, lead: LINE_LEAD, fact: films(LINE_FILES.length), count: LINE_FILES.length },
   { id: LINE_LOGO_ID, title: LINE_LOGO_TITLE, lead: LINE_LOGO_LEAD, fact: films(LINE_LOGO_FILES.length), count: LINE_LOGO_FILES.length },
