@@ -56,7 +56,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 
 import { GLYPHS } from '../../src/lib/glyph-inventory.ts';
-import { alongAt, asciiCells, crisp, inkAt, markReach, TYPE_FACE, TYPE_FAMILY, GLYPH_FACES, GLYPH_FAMILY, glyphCells, glyphsAt, pose, smooth, sweepAt, track, turnAt } from '../../src/lib/gimbal/motion.ts';
+import { alongAt, asciiCells, crisp, inkAt, markReach, TYPE_FACE, TYPE_FAMILY, GLYPH_FACES, GLYPH_FAMILY, glyphCells, glyphSheet, glyphsAt, pose, sheetAt, smooth, sweepAt, touchesOf, track, turnAt } from '../../src/lib/gimbal/motion.ts';
 import { angles, gimbalCoverage, pieces, SPHERE } from '../lib/armillary-pieces.mjs';
 import { helpIfAsked } from '../lib/help.mjs';
 import { chromePath, ROOT } from '../lib/site-pages.mjs';
@@ -163,6 +163,7 @@ ${GLYPH_FACES.map(([name, file]) => `@font-face{font-family:${name};src:url(http
 import * as THREE from 'three';
 import { createGimbalScene } from 'http://armillary.local/gimbal/scene.js';
 import { drawGimbalLines } from 'http://armillary.local/gimbal/lines.js';
+import { drawGlyphSheet } from 'http://armillary.local/gimbal/sheet.js';
 const PX = ${PX};
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, stencil: true });
 renderer.setSize(PX, PX);
@@ -207,21 +208,20 @@ window.flat = (d, view, size) => {
   for (let i = 3; i < px.length; i += 4) s += String.fromCharCode(px[i]);
   return btoa(s);
 };
-/* glyphs at their places, each [x, y, character, alpha] in the page's px, filled in white at one size; the cover per pixel, top row first */
 const FAMILY = ${JSON.stringify(GLYPH_FAMILY)};
-window.glyphs = async (list, px, inventory) => {
-  await Promise.all(${JSON.stringify(GLYPH_FACES.map(([name]) => name))}.map((f) => document.fonts.load('500 ' + px + 'px ' + f, inventory.join(''))));
-  const c = (window.glyphCanvas ??= document.createElement('canvas'));
+/* the glyph sheet (src/lib/gimbal/sheet.ts), each glyph [x, y, side, character, alpha] in the page's px, filled in white and cut by the
+   flat logo's path over the view; the cover per pixel, top row first */
+window.sheet = async (list, inventory, d, view) => {
+  await Promise.all(${JSON.stringify(GLYPH_FACES.map(([name]) => name))}.map((f) => document.fonts.load('500 32px ' + f, inventory.join(''))));
+  const c = (window.sheetCanvas ??= document.createElement('canvas'));
   c.width = c.height = PX;
   const x = c.getContext('2d');
   x.fillStyle = '#ffffff';
-  x.font = '500 ' + px + 'px ' + FAMILY;
-  x.textAlign = 'center';
-  x.textBaseline = 'middle';
-  for (const [gx, gy, ch, a] of list) {
-    x.globalAlpha = a;
-    x.fillText(ch, gx, gy);
-  }
+  drawGlyphSheet(x, list, FAMILY);
+  const k = PX / view[2];
+  x.globalCompositeOperation = 'destination-in';
+  x.setTransform(k, 0, 0, k, -view[0] * k, -view[1] * k);
+  x.fill(new Path2D(d), 'nonzero');
   const data = x.getImageData(0, 0, PX, PX).data;
   let s = '';
   for (let i = 3; i < data.length; i += 4) s += String.fromCharCode(data[i]);
@@ -296,21 +296,32 @@ async function markOf(page, path, view) {
   return flats[key];
 }
 
-/** The glyph ending at second `t` (glyphsAt in src/lib/gimbal/motion.ts), its glyphs drawn by the page at the film's size. */
-async function glyphEnd(page, G, f, t, theme) {
+/**
+ * The glyph ending at second `t`. The metal and line films cut their glyphs from the sheet (sheetAt in src/lib/gimbal/motion.ts), drawn and
+ * cut by the logo in the page; the ASCII styles take one glyph to a cell of their grid (glyphsAt) and draw it themselves.
+ */
+async function glyphEnd(page, G, f, t, theme, style) {
   const fl = await markOf(page, G.path, viewOf(f.cam));
-  fl.cells ??= glyphCells(G, SIZE, M.size, fl.on);
-  const { cells, pitch, size } = fl.cells;
-  const { list, printed, gone } = glyphsAt(G, t, cells, pitch, fl.left, fl.right, GLYPHS);
-  const shown = list.map(([x, y, ch, a]) => [x * SS, y * SS, ch, a]);
-  const raw = Buffer.from(await page.evaluate(([l, px, inv]) => window.glyphs(l, px, inv), [shown, size * SS, GLYPHS]), 'base64');
-  const cover = Buffer.alloc(SIZE * SIZE);
-  for (let y = 0; y < SIZE; y++)
-    for (let x = 0; x < SIZE; x++) {
-      let acc = 0;
-      for (let dy = 0; dy < SS; dy++) for (let dx = 0; dx < SS; dx++) acc += raw[(y * SS + dy) * PX + x * SS + dx];
-      cover[y * SIZE + x] = Math.round(acc / (SS * SS));
-    }
+  const pitch = (G.pitch * SIZE) / M.size;
+  let at;
+  let cover = null;
+  if (style === 'ascii' || style === 'chars') {
+    fl.cells ??= glyphCells(G, SIZE, M.size, fl.on);
+    at = glyphsAt(G, t, fl.cells.cells, fl.cells.pitch, fl.left, fl.right, GLYPHS);
+  } else {
+    fl.boxes ??= glyphSheet(G.sheet, SIZE, M.size, touchesOf((x, y) => fl.cover[y * SIZE + x] / 255, SIZE, 0.5));
+    at = sheetAt(G, t, fl.boxes, pitch, fl.left, fl.right, GLYPHS);
+    const shown = at.list.map(([x, y, s, ch, a]) => [x * SS, y * SS, s * SS, ch, a]);
+    const raw = Buffer.from(await page.evaluate(([l, inv, d, v]) => window.sheet(l, inv, d, v), [shown, GLYPHS, G.path, viewOf(f.cam)]), 'base64');
+    cover = Buffer.alloc(SIZE * SIZE);
+    for (let y = 0; y < SIZE; y++)
+      for (let x = 0; x < SIZE; x++) {
+        let acc = 0;
+        for (let dy = 0; dy < SS; dy++) for (let dx = 0; dx < SS; dx++) acc += raw[(y * SS + dy) * PX + x * SS + dx];
+        cover[y * SIZE + x] = Math.round(acc / (SS * SS));
+      }
+  }
+  const { list, printed, gone } = at;
   return { list, cover, mark: fl.cover, printed, gone, ink: parseInt(G.ink[theme].slice(1, 3), 16), fade: 1 - smooth(G.out[0], G.out[1], t) };
 }
 
@@ -412,7 +423,7 @@ async function shoot(page, t, film, theme) {
     ink = parseInt(F.ink[theme].slice(1, 3), 16);
   }
   const G = film.glyphs;
-  const gl = G && t > G.break[0] ? await glyphEnd(page, G, f, t, theme) : null;
+  const gl = G && t > G.break[0] ? await glyphEnd(page, G, f, t, theme, film.style) : null;
   if (film.style === 'ascii' || film.style === 'chars') {
     /* the metal as the cells see it: its light after the glyphs' patches have taken it, the reveal on paper and the fade at the end */
     const inkV = parseInt(G.ink[theme].slice(1, 3), 16);
@@ -470,6 +481,7 @@ try {
     const { pathname } = new URL(route.request().url());
     if (pathname === '/index.html') return route.fulfill({ body: HTML, contentType: 'text/html' });
     if (pathname === '/gimbal/scene.js') return route.fulfill({ body: stripTypeScriptTypes(readFileSync(join(ROOT, 'src/lib/gimbal/scene.ts'), 'utf8')), contentType: 'text/javascript' });
+    if (pathname === '/gimbal/sheet.js') return route.fulfill({ body: stripTypeScriptTypes(readFileSync(join(ROOT, 'src/lib/gimbal/sheet.ts'), 'utf8')), contentType: 'text/javascript' });
     if (pathname === '/gimbal/lines.js') return route.fulfill({ body: stripTypeScriptTypes(readFileSync(join(ROOT, 'src/lib/gimbal/lines.ts'), 'utf8')), contentType: 'text/javascript' });
     if (pathname.startsWith('/fonts/')) return route.fulfill({ body: readFileSync(join(ROOT, 'public', pathname)), contentType: 'font/woff2' });
     return route.fulfill({ body: readFileSync(join(ROOT, 'node_modules', pathname)), contentType: 'text/javascript' });

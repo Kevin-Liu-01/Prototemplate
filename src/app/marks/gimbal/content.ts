@@ -42,7 +42,7 @@ export const PLAIN_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string }
 export const GLYPH_ID = 'gimbal-metal-glyph';
 export const GLYPH_TITLE = 'The plain gimbal into glyphs';
 export const GLYPH_LEAD =
-  'The plain gimbal in metal with another ending. Once it rests on the logo, the metal gives way in soft patches to a field of glyphs from eight scripts, Han, Arabic, Devanagari, Cyrillic, Hangul, Greek, Thai and Latin, set on the logo’s own shape. The glyphs change script and slow, and the flat logo prints over them from the left, as the glyph field prints its word, then holds before the film loops.';
+  'The plain gimbal in metal with another ending. Once it rests on the logo, the metal gives way in soft patches to glyphs from eight scripts, Han, Arabic, Devanagari, Cyrillic, Hangul, Greek, Thai and Latin. They are set in three sizes on one sheet, packed edge to edge with none on another, and the logo’s outline cuts them out, so the glyphs at its edges are cut off. The glyphs change script inside their own boxes and slow, and the flat logo prints over them from the left, as the glyph field prints its word, then holds before the film loops.';
 
 /** The glyph ending's films, on ink and on paper. */
 export const GLYPH_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [

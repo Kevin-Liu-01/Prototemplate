@@ -12,14 +12,16 @@
  * left to the top right on a smoothstep, and behind it the metal is the flat
  * logo; the band glows on the mark alone.
  *
- * The glyphs, as the glyph field condenses its word: the mark is cut into
- * cells at the field's pitch, and a glyph stands on every cell whose own
- * width round its place lies on the mark, so the glyphs draw the mark's
- * shape and never scatter. Over break each cell's metal gives way in soft
- * patches as its glyph appears; the glyphs change script, quickly and then
- * slower, each on its own phase, and drift a fraction of a cell off their
- * places and back; over print a front crosses the mark from the left,
- * laying the flat logo down and taking the glyphs it passes.
+ * The glyphs, as a sheet of type cut out by the logo: the whole frame is
+ * packed with square boxes of three sizes that never overlap (glyphSheet),
+ * each holding one glyph fitted inside it (src/lib/gimbal/sheet.ts), and the
+ * logo's outline cuts the sheet, so a glyph at the logo's edge is cut off
+ * and never moved or shrunk. Over break the metal gives way in soft patches
+ * as each box's glyph appears; the glyphs change script, quickly and then
+ * slower, each on its own phase, inside their own boxes; over print a front
+ * crosses the mark from the left, laying the flat logo down and taking the
+ * glyphs it passes. The ASCII styles keep one glyph to a cell of their grid
+ * (glyphCells and glyphsAt), which drift a fraction of a cell and back.
  */
 import type { GimbalFrame, Vec3 } from './scene';
 
@@ -151,7 +153,18 @@ export type GlyphEnding = {
   pitch: number;
   size: number;
   patch: number;
+  /** the sheet the logo cuts its glyphs from (glyphSheet) */
+  sheet: GlyphSheet;
 };
+
+/**
+ * The glyph sheet, in px of a film `size` px across: `unit` is the side of its largest boxes, `whole` the share of those left whole, and
+ * `fine` the share of the half boxes cut again into quarters.
+ */
+export type GlyphSheet = { unit: number; whole: number; fine: number };
+
+/** One box of the glyph sheet: its top left corner and its side in px, and its number, which picks its glyphs. */
+export type SheetBox = { x: number; y: number; s: number; k: number };
 
 /** how far a point lies along the sweep's diagonal of a square `side` across, 0 at the bottom left corner and 1 at the top right */
 export const alongAt = (x: number, y: number, side: number) => (x + (side - 1 - y)) / (2 * (side - 1));
@@ -218,10 +231,11 @@ export function glyphCells(G: GlyphEnding, side: number, film: number, on: (x: n
 }
 
 /**
- * The glyph ending at second `t` over a mark that runs from `left` to `right` px: each glyph as [x, y, character, alpha], how far a point is
- * printed flat, and how far the metal at a point has given way.
+ * The glyph ending's clock at second `t` over a mark that runs from `left` to `right` px, for glyphs on a grid `pitch` px apart: how far a
+ * glyph whose patch breaks at `r` has appeared, the order the patches break in, how far a point is printed flat, the turns of script so far
+ * and how far a glyph has drifted.
  */
-export function glyphsAt(G: GlyphEnding, t: number, cells: GlyphCell[], pitch: number, left: number, right: number, inventory: readonly string[]) {
+function endingClock(G: GlyphEnding, t: number, pitch: number, left: number, right: number) {
   const u = (t - G.break[0]) / (G.break[1] - G.break[0]);
   const appear = (r: number) => smooth(0, 1, (u - r * 0.75) / 0.25);
   /* the order the mark breaks in: a soft noise some cells across, so the metal gives way in soft patches and never in squares */
@@ -233,6 +247,15 @@ export function glyphsAt(G: GlyphEnding, t: number, cells: GlyphCell[], pitch: n
   const settle = Math.min(1, Math.max(0, (t - G.break[0]) / (G.print[0] - G.break[0])));
   const turned = G.turns * (1 - (1 - settle) ** 3);
   const reach = G.drift * pitch * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - G.break[0]) / (G.print[1] - G.break[0]))));
+  return { appear, order, printed, turned, reach, gone: (x: number, y: number) => appear(order(x, y)) };
+}
+
+/**
+ * The ASCII styles' glyph ending at second `t` over a mark that runs from `left` to `right` px: each glyph as [x, y, character, alpha], one
+ * to a cell, how far a point is printed flat, and how far the metal at a point has given way.
+ */
+export function glyphsAt(G: GlyphEnding, t: number, cells: GlyphCell[], pitch: number, left: number, right: number, inventory: readonly string[]) {
+  const { appear, order, printed, turned, reach, gone } = endingClock(G, t, pitch, left, right);
   const list: [number, number, string, number][] = [];
   for (const { i, j, cx, cy } of cells) {
     const a = appear(Math.min(1, order(cx, cy) + 0.12 * hash(i, j))) * (1 - printed(cx));
@@ -241,7 +264,56 @@ export function glyphsAt(G: GlyphEnding, t: number, cells: GlyphCell[], pitch: n
     const ch = inventory[Math.floor(hash(i, j, Math.floor(turned + hash(i, j, 3))) * inventory.length)];
     list.push([cx + Math.cos(angle) * reach, cy + Math.sin(angle) * reach, ch, a]);
   }
-  return { list, printed, gone: (x: number, y: number) => appear(order(x, y)) };
+  return { list, printed, gone };
+}
+
+/**
+ * The glyph sheet over a square `side` px across that films `G` would draw `film` px across: the frame packed with square boxes that never
+ * overlap, each a unit box left whole or cut into four halves, and each half left whole or cut into four quarters, so the sheet holds three
+ * sizes packed edge to edge. Only the boxes that `touches` (a box's corners, in px) finds on the mark are kept, since the logo cuts away the
+ * rest.
+ */
+export function glyphSheet(S: GlyphSheet, side: number, film: number, touches: (x0: number, y0: number, x1: number, y1: number) => boolean): SheetBox[] {
+  const unit = (S.unit * side) / film;
+  const boxes: SheetBox[] = [];
+  const keep = (x: number, y: number, s: number) => {
+    if (touches(x, y, x + s, y + s)) boxes.push({ x, y, s, k: boxes.length });
+  };
+  const cols = Math.ceil(side / unit);
+  for (let j = 0; j < cols; j++)
+    for (let i = 0; i < cols; i++) {
+      const [x, y] = [i * unit, j * unit];
+      if (hash(i, j, 21) < S.whole) {
+        keep(x, y, unit);
+        continue;
+      }
+      for (let q = 0; q < 4; q++) {
+        const [hx, hy, h] = [x + (q % 2) * (unit / 2), y + Math.floor(q / 2) * (unit / 2), unit / 2];
+        if (hash(i, j, 22 + q) >= S.fine) {
+          keep(hx, hy, h);
+          continue;
+        }
+        for (let r = 0; r < 4; r++) keep(hx + (r % 2) * (h / 2), hy + Math.floor(r / 2) * (h / 2), h / 2);
+      }
+    }
+  return boxes;
+}
+
+/**
+ * The sheet's glyphs at second `t` over a mark that runs from `left` to `right` px: each as [x, y, side, character, alpha], the box it is
+ * fitted into, with how far a point is printed flat and how far the metal at a point has given way. A glyph never leaves its box.
+ */
+export function sheetAt(G: GlyphEnding, t: number, boxes: readonly SheetBox[], pitch: number, left: number, right: number, inventory: readonly string[]) {
+  const { appear, order, printed, turned, gone } = endingClock(G, t, pitch, left, right);
+  const list: [number, number, number, string, number][] = [];
+  for (const { x, y, s, k } of boxes) {
+    const [cx, cy] = [x + s / 2, y + s / 2];
+    const a = appear(Math.min(1, order(cx, cy) + 0.12 * hash(k, 5))) * (1 - printed(cx));
+    if (a < 0.01) continue;
+    const ch = inventory[Math.floor(hash(k, 9, Math.floor(turned + hash(k, 3))) * inventory.length)];
+    list.push([x, y, s, ch, a]);
+  }
+  return { list, printed, gone };
 }
 
 /** The faces the glyphs are set in: Katagami Text and its companions, then the system's faces for any script they lack. */
@@ -271,25 +343,32 @@ export const clearAt = (flat: number) => 1 - smooth(0, HANDOVER.clear, flat);
 export const inkAt = (flat: number) => smooth(HANDOVER.ink, 1, flat);
 
 /**
- * Whether each cell of the ASCII grid lies near the mark: true where the cell's box, grown by the hand-over's margin, touches the mark, so its
- * character clears as the mark inks in. `alpha` is the mark's cover at a pixel, 0 to 1; a summed table of the covered pixels answers each
- * box at once.
+ * Whether a box, by its corners in px, holds any pixel the mark covers to at least `floor` (0 to 1), in a square `side` px across. `alpha`
+ * is the mark's cover at a pixel; a summed table of the covered pixels answers each box at once.
  */
-export function markReach(alpha: (x: number, y: number) => number, side: number, pitch: number) {
+export function touchesOf(alpha: (x: number, y: number) => number, side: number, floor: number) {
   const n = side + 1;
   const sum = new Uint32Array(n * n);
   for (let y = 0; y < side; y++) {
     let row = 0;
     for (let x = 0; x < side; x++) {
-      row += alpha(x, y) >= 0.02 ? 1 : 0;
+      row += alpha(x, y) >= floor ? 1 : 0;
       sum[(y + 1) * n + x + 1] = sum[y * n + x + 1] + row;
     }
   }
   const clamp = (v: number) => Math.max(0, Math.min(side, Math.round(v)));
-  const any = (x0: number, y0: number, x1: number, y1: number) => {
+  return (x0: number, y0: number, x1: number, y1: number) => {
     const [a, b, c, d] = [clamp(x0), clamp(y0), clamp(x1), clamp(y1)];
     return sum[d * n + c] - sum[b * n + c] - sum[d * n + a] + sum[b * n + a] > 0;
   };
+}
+
+/**
+ * Whether each cell of the ASCII grid lies near the mark: true where the cell's box, grown by the hand-over's margin, touches the mark, so its
+ * character clears as the mark inks in. `alpha` is the mark's cover at a pixel, 0 to 1, and touchesOf answers each box.
+ */
+export function markReach(alpha: (x: number, y: number) => number, side: number, pitch: number) {
+  const any = touchesOf(alpha, side, 0.02);
   const cols = Math.ceil(side / pitch);
   const g = HANDOVER.margin;
   const near = new Uint8Array(cols * cols);

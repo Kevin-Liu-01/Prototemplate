@@ -20,8 +20,9 @@
  */
 import * as THREE from 'three';
 
-import { alongAt, asciiCells, crisp, inkAt, markReach, TYPE_FACE, TYPE_FAMILY, glyphCells, glyphsAt, GLYPH_FACES, GLYPH_FAMILY, pose, ramped, settle, settleTo, smooth, sweepAt, track } from '@/lib/gimbal/motion';
-import type { GlyphCell, GlyphEnding, SweepEnding } from '@/lib/gimbal/motion';
+import { alongAt, asciiCells, crisp, inkAt, markReach, TYPE_FACE, TYPE_FAMILY, glyphCells, glyphSheet, glyphsAt, GLYPH_FACES, GLYPH_FAMILY, pose, ramped, settle, settleTo, sheetAt, smooth, sweepAt, touchesOf, track } from '@/lib/gimbal/motion';
+import type { GlyphCell, GlyphEnding, SheetBox, SweepEnding } from '@/lib/gimbal/motion';
+import { drawGlyphSheet } from '@/lib/gimbal/sheet';
 import { drawGimbalLines } from '@/lib/gimbal/lines';
 import type { LineLook } from '@/lib/gimbal/lines';
 import { createGimbalScene } from '@/lib/gimbal/scene';
@@ -157,7 +158,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
   let near: (x: number, y: number) => boolean = () => false;
 
   let side = 0;
-  let mark = { lo: 0, hi: 1, left: 0, right: 1, cells: [] as GlyphCell[], pitch: 1, size: 1 };
+  let mark = { lo: 0, hi: 1, left: 0, right: 1, cells: [] as GlyphCell[], boxes: [] as SheetBox[], pitch: 1, size: 1 };
   let metalReady = false;
 
   /* the faces the glyphs are set in, loaded once */
@@ -203,7 +204,9 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
         }
     const on = (x: number, y: number) => cover[(Math.min(side - 1, Math.max(0, Math.round(y))) * side + Math.min(side - 1, Math.max(0, Math.round(x)))) * 4 + 3] >= 128;
     const g = glyphCells(G, side, M.size, on);
-    mark = { lo, hi, left, right, cells: g.cells, pitch: g.pitch, size: g.size };
+    /* the boxes of the glyph sheet the logo cuts */
+    const boxes = glyphSheet(G.sheet, side, M.size, touchesOf((x, y) => cover[(y * side + x) * 4 + 3] / 255, side, 0.5));
+    mark = { lo, hi, left, right, cells: g.cells, boxes, pitch: g.pitch, size: g.size };
     const n = Math.ceil(side / (g.pitch / 2));
     patches.c.width = patches.c.height = n;
     /* the mark's cover in each cell of the ASCII grid, the glyph ending's own cells */
@@ -404,11 +407,15 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     if (sw.glow > 0.001) masked(INK.dark, 0, side - 1, side - 1, 0, sw.light, [sw.pos - 2 * F.band, sw.pos + 2 * F.band]);
   };
 
-  /* the glyph ending `ts` seconds in: the metal giving way in patches, the glyphs on the mark, and the flat logo printing from the left */
+  /* the glyph ending `ts` seconds in: the metal giving way in patches, the glyphs on the mark (the sheet cut by the logo, or for the ASCII
+     styles one to a cell), and the flat logo printing from the left */
   const paintGlyphs = (ts: number) => {
     ensureMetal();
     const t = G.break[0] + ts;
-    const { list, printed, gone } = glyphsAt(G, t, mark.cells, mark.pitch, mark.left, mark.right, GLYPHS);
+    const cells = opts.style === 'ascii' || opts.style === 'chars';
+    const grid = cells ? glyphsAt(G, t, mark.cells, mark.pitch, mark.left, mark.right, GLYPHS) : null;
+    const sheet = cells ? null : sheetAt(G, t, mark.boxes, mark.pitch, mark.left, mark.right, GLYPHS);
+    const { printed, gone } = grid ?? (sheet as NonNullable<typeof sheet>);
     paintGround();
     /* the metal where it has not yet given way, through a mask of the patches drawn small and laid over smoothly */
     const n = patches.c.width;
@@ -432,25 +439,27 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     pen.drawImage(tmp.c, 0, 0);
     const band = 3 * mark.pitch;
     const around: [number, number] = [(mark.left - band) / side, (mark.right + band) / side];
-    if (opts.style === 'ascii') {
-      paintCells((cx) => printed(cx), null, list);
+    if (grid && opts.style === 'ascii') {
+      paintCells((cx) => printed(cx), null, grid.list);
       return;
     }
-    if (opts.style === 'chars') {
+    if (grid) {
       /* the characters on the mark step down the ramp and clear as the vector mark prints in from the left */
-      paintCells((cx) => printed(cx), null, list);
+      paintCells((cx) => printed(cx), null, grid.list);
       masked(INK[opts.theme], 0, 0, side, 0, (u) => inkAt(printed(u * side)), around, out);
       return;
     }
-    out.fillStyle = INK[opts.theme];
-    out.font = `500 ${mark.size}px ${GLYPH_FAMILY}`;
-    out.textAlign = 'center';
-    out.textBaseline = 'middle';
-    for (const [gx, gy, ch, a] of list) {
-      out.globalAlpha = a;
-      out.fillText(ch, gx, gy);
-    }
-    out.globalAlpha = 1;
+    /* the sheet's glyphs, each fitted into its own box, cut by the logo's outline */
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, side, side);
+    x.fillStyle = INK[opts.theme];
+    drawGlyphSheet(x, sheet?.list ?? [], GLYPH_FAMILY);
+    x.globalCompositeOperation = 'destination-in';
+    logoIn(x, side);
+    x.fill(logo, 'nonzero');
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.globalCompositeOperation = 'source-over';
+    out.drawImage(tmp.c, 0, 0);
     masked(INK[opts.theme], 0, 0, side, 0, (u) => printed(u * side), around);
   };
 
