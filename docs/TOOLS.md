@@ -45,8 +45,8 @@ This file is written by `pnpm build:tools` from `package.json` and the opening c
 | `pnpm lint:skills` | Builds src/lib/skills.ts, the typed registry behind /skills, /skills/\<slug> and the raw files under /skills/\<slug>/, from the curated skills in this repository: skills/\<slug>/SKILL.md and the supporting files beside it. | `scripts/build/skills.mjs --check` |
 | `pnpm lint:static` | Runs every lint and test that needs no running server; the gate CI and each lane run. | `pnpm lint:shell && pnpm lint:practices && pnpm lint:type ...` |
 | `pnpm lint:tools` | Builds docs/TOOLS.md, served at /docs/handbook/tools: every pnpm command in package.json with the first sentence of the opening comment of the file it runs, grouped by its prefix, then every script a skill bundles (skills/\<slug>/scripts/) and the environment the tools read. | `scripts/build/tools.mjs --check` |
-| `pnpm lint:type` | Holds the site's type to one system: the rsms InterVariable through the tokens in src/components/viewer/tokens.css (DESIGN.md section 4, "Book type"; BRAND.md section 6). | `scripts/lint/type.mjs` |
-| `pnpm lint:type:live` | Holds the site's type to one system: the rsms InterVariable through the tokens in src/components/viewer/tokens.css (DESIGN.md section 4, "Book type"; BRAND.md section 6). | `scripts/lint/type.mjs --live` |
+| `pnpm lint:type` | Holds the site's type to one system: Katagami Text through the tokens in src/components/viewer/tokens.css (DESIGN.md section 4, "Book type"; BRAND.md section 6). | `scripts/lint/type.mjs` |
+| `pnpm lint:type:live` | Holds the site's type to one system: Katagami Text through the tokens in src/components/viewer/tokens.css (DESIGN.md section 4, "Book type"; BRAND.md section 6). | `scripts/lint/type.mjs --live` |
 | `pnpm lint:updated` | Builds src/lib/updated.ts: the date each page with a book head last changed, shown in the Updated row of the head's panel (DESIGN.md section 4, The book page). | `scripts/build/updated.mjs --check` |
 
 ## Tests

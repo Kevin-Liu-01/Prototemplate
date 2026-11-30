@@ -69,6 +69,7 @@
   font-weight: var(--pt-w-text);
   font-size: var(--pt-t-meta);
   line-height: var(--pt-t-meta-lh);
+  letter-spacing: normal; /* weight 400 text is never tracked; the heading's label tracking stops here */
   color: var(--pt-ink-2);
 }
 

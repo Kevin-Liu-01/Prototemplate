@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 
-import { heavyWeight, lintBindings, lintCss, lintTsx, lintType, parseCss, PATHS, ratchet, shorthandFamily } from './type.mjs';
+import { checkGroups, heavyWeight, lintBindings, lintCss, lintTsx, lintType, parseCss, PATHS, ratchet, shorthandFamily } from './type.mjs';
 import { ROOT } from '../lib/root.mjs';
 
 const SHEET = 'src/app/example/example.css';
@@ -185,4 +185,37 @@ describe('the escape hatch', () => {
   test('a hatch with a reason passes the line under it', () =>
     passes('.a {\n  /* lint-type: allow a specimen of the old face */\n  font-family: Georgia;\n}'));
   test('a hatch without a reason fails', () => fails('.a {\n  /* lint-type: allow */\n  font-family: Georgia;\n}', 'H0'));
+});
+
+describe('the live rules', () => {
+  const FF = "'liga' 1, 'calt' 1";
+  /** One collected page holding one body run, rendered by the faces named. */
+  const page = (platform, style = {}) => ({
+    deck: false,
+    ff: { text: FF, display: 'normal' },
+    ladder: [],
+    groups: [
+      {
+        selector: 'p',
+        tag: 'p',
+        text: 'Every product in every language',
+        style: { family: 'ptInter', size: 16, weight: 400, lsEm: 0, ffs: FF, wrap: 'wrap', ...style },
+        face: false,
+        craft: false,
+        specimen: false,
+        display: false,
+        heading: null,
+        mixed: false,
+        platform: platform.map((name) => ({ name, custom: true, glyphs: 31 })),
+      },
+    ],
+  });
+  const ids = (p) => checkGroups(p).failures.map((f) => f.split(' ')[0]);
+
+  test('a run in Katagami Text passes', () => assert.deepEqual(ids(page(['KatagamiText-Regular'])), []));
+  test('a run in the italic passes', () => assert.deepEqual(ids(page(['KatagamiText-Italic'])), []));
+  test('a run in the retired InterVariable fails L1', () => assert.deepEqual(ids(page(['InterVariable'])), ['L1']));
+  test('a run that falls to a system face fails L1', () => assert.deepEqual(ids(page(['KatagamiText-Regular', 'Helvetica'])), ['L1']));
+  test('positive tracking on Katagami Text fails L3', () => assert.ok(ids(page(['KatagamiText-Regular'], { lsEm: 0.02 })).includes('L3')));
+  test('weight 600 on Katagami Text fails L5', () => assert.deepEqual(ids(page(['KatagamiText-SemiBold'], { weight: 600 })), ['L5']));
 });

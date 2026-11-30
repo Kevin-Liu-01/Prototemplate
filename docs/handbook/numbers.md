@@ -6,7 +6,7 @@ This page collects the numbers that General Translation design and engineering w
 
 ## Type
 
-The site sets one face, the self-hosted rsms InterVariable 4.1, with an optical-size axis from 14 to 32 and a weight axis from 100 to 900. The one exception is the name in the lockup, Katagami Text 400 at -0.0496 em as outlines (the Marks table below).
+The site sets one face, the self-hosted Katagami Text, with a weight axis from 100 to 900 and no optical-size axis. The name in the lockup is the same face, Katagami Text 400 at -0.0496 em, drawn as outlines (the Marks table below).
 
 | Value | Reason | Token or constant | Held by | Explained in |
 | --- | --- | --- | --- | --- |
@@ -20,7 +20,6 @@ The site sets one face, the self-hosted rsms InterVariable 4.1, with an optical-
 | -0.01em and -0.005em | Labels at 13 to 18px and group labels at 12 to 12.5px are set at weight 500, which tightens with size. | `--pt-track-label`, `--pt-track-group` in `tokens.css` | `pnpm lint:type` R2 ratchets literal tracking | [Type: tracking by role](https://www.prototemplate.com/docs/craft/type#tracking-by-role) |
 | 0 at weight 400, and nothing positive | Running text is never tracked, and positive tracking on Inter is a defect at every size. | The comment under the text ladder in `tokens.css` | `pnpm lint:type` T8; `pnpm lint:type:live` L3 | [Type: tracking by role](https://www.prototemplate.com/docs/craft/type#tracking-by-role) |
 | 500 at most | The brand stops at 500, and the browser's `bolder` computes `b` and `strong` to 700. | `--pt-w-display`, `--pt-w-strong` and the `:is(b, strong)` base rule in `tokens.css` | `pnpm lint:type` T6; `pnpm lint:type:live` L5 | [Type: weight and stack traps](https://www.prototemplate.com/docs/craft/type#weight-and-stack-traps) |
-| opsz equal to the font size, clamped to 14 to 32 | With `font-optical-sizing: auto` the browser follows the size, so the Display design starts at 32px and the axis tightens spacing by itself. | No token; `font-variation-settings` is never written | `pnpm lint:type` T5; `pnpm lint:type:live` L4 | [Type: optical size](https://www.prototemplate.com/docs/craft/type#optical-size) |
 | 398.55px against 380.81px | A 44px line tracked -0.025em measures the first without `calt` named and the second with it, because Chrome drops contextual alternates under letter-spacing. | `--pt-ff-text` and `--pt-ff-display` in `tokens.css` | `pnpm lint:type` T4; `pnpm lint:type:live` L2 and L7 | [Type: contextual alternates under letter-spacing](https://www.prototemplate.com/docs/craft/type#contextual-alternates-under-letter-spacing) |
 | 32em for body text and 30em for a lead | Inter prose averages about 0.45em a character, so both hold about 66 characters a line. | `--pt-measure`, `--pt-measure-lead` in `tokens.css` | `skills/gt-aesthetic/scripts/measure-type.mjs --strict` exits 1 past 75 characters; `pnpm lint:type:live` L8 | [Type: measure](https://www.prototemplate.com/docs/craft/type#measure) |
 | 83 to 86 characters in `62ch` at 17px | The `ch` unit is the width of a zero, about 0.63em in Inter, so a measure in `ch` holds far more text than its number suggests. | None; measures are set in em | `measure-type.mjs --strict` | [Type: measure](https://www.prototemplate.com/docs/craft/type#measure) |

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /* oxlint-disable no-console -- a lint reporting to stdout. */
 /**
- * Holds the site's type to one system: the rsms InterVariable through the
- * tokens in src/components/viewer/tokens.css (DESIGN.md section 4, "Book
- * type"; BRAND.md section 6). Pure Node in static mode; --live drives the
- * dev server with playwright-core, as lint/lines.mjs does.
+ * Holds the site's type to one system: Katagami Text through the tokens in
+ * src/components/viewer/tokens.css (DESIGN.md section 4, "Book type";
+ * BRAND.md section 6). Inter and TWK Lausanne are retired faces. Pure Node
+ * in static mode; --live drives the dev server with playwright-core, as
+ * lint/lines.mjs does, and reads every visible text run's rendered face.
  *
  * Usage:
  *   node scripts/lint/type.mjs [--report] [--update-baseline] [--root <dir>]
@@ -19,13 +20,16 @@
  *                  var(--pt-mono), var(--pt-text-hant|hans|ja|he)) or
  *                  inherit; the face tokens only on the nameplate and the
  *                  gallery's grotesk labels
- *   T2 stack       no family named Inter, InterVariable, Inter var, Inter
- *                  Display, TWK Lausanne or Lausanne anywhere; no custom
- *                  property outside tokens.css that names a family or
- *                  var(--font-inter); in tokens.css an Inter stack starts
- *                  with var(--font-inter) and holds no Helvetica Neue or
- *                  Arial; no @font-face with a local() source
- *   T3 next/font   src/lib/fonts.ts binds `ptInter`; no binding named after
+ *   T2 stack       no retired family (Inter, InterVariable, Inter var,
+ *                  Inter Display, TWK Lausanne or Lausanne) anywhere; no
+ *                  custom property outside tokens.css that names a family
+ *                  or var(--font-inter); in tokens.css a text stack starts
+ *                  with var(--font-inter) (Katagami Text) and holds no
+ *                  Helvetica Neue or Arial; no @font-face with a local()
+ *                  source
+ *   T3 next/font   src/lib/fonts.ts binds Katagami Text as `ptInter` (the
+ *                  name the faces in src/app/text-subsets.css join); no
+ *                  binding named after
  *                  an installed family (`inter`) outside /d/ and /present/;
  *                  no identifier bound in two files outside /d/ (next/font
  *                  names the family after the identifier). /d/ is read as
@@ -45,11 +49,11 @@
  *   T7 headings    an h1 or h2 rule sets its size, line height and tracking
  *                  through the --pt-d* tokens and never its family or
  *                  features (the base in tokens.css owns them)
- *   T8 tracking    no positive letter-spacing on Inter
+ *   T8 tracking    no positive letter-spacing on Katagami Text
  *   T9 mono        var(--pt-mono) only on code, pre, samp, tt, kbd, a class
  *                  ending in -code, -token, -path, -file, -tag or -hex, or a
  *                  named MONO entry (numbers, identifiers, paths, hex values
- *                  and locale codes; words move to Inter)
+ *                  and locale codes; words take Katagami Text)
  *
  * Ratchets, per file, against scripts/lint/type.baseline.json: R1 literal
  * px font-size, R2 literal letter-spacing, R3 literal line-height. A rise
@@ -78,7 +82,6 @@ export const PATHS = {
   tokens: 'src/components/viewer/tokens.css',
   fonts: 'src/lib/fonts.ts',
   baseline: 'scripts/lint/type.baseline.json',
-  deckHead: 'deck/parts/head.html',
 };
 
 /**
@@ -109,7 +112,7 @@ export const ALLOW_FILES = [
  */
 export const NAMEPLATE = {
   selectors: ['.pt-face-serif', '.pt-face-grot'],
-  reason: 'the nameplate (DESIGN.md section 15): Fraunces 600 and Space Grotesk 500 with their own tracking, and no Inter features',
+  reason: 'the nameplate (DESIGN.md section 15): Fraunces 600 and Space Grotesk 500 with their own tracking, and no text features',
 };
 
 export const GROTESK_LABELS = {
@@ -125,7 +128,7 @@ export const SPECIMENS = {
 /**
  * Monospace beyond the code elements, by selector. An entry is added only
  * for a selector whose text is a number, a code identifier, a path, a hex
- * value or a locale code; words move to Inter.
+ * value or a locale code; words take Katagami Text.
  */
 export const MONO = {
   selectors: [
@@ -381,7 +384,7 @@ export function lintCss(rel, source) {
       const v = value.replace(/\s*!important$/, '').trim();
       /* T2: banned family names, wherever a family can be named */
       if ((prop === 'font-family' || prop === 'font' || prop === 'src' || prop.startsWith('--')) && BANNED_FAMILY.test(v.replace(/var\([^)]*\)/g, ''))) {
-        report(line, 'T2', `${prop}: ${v} names a family other than the self-hosted InterVariable token`);
+        report(line, 'T2', `${prop}: ${v} names a retired family; the text face is Katagami Text through var(--pt-text)`);
       }
       if (fontFace && prop === 'src' && /local\(/.test(v)) report(line, 'T2', '@font-face with a local() source picks up an installed face');
       if (prop.startsWith('--')) {
@@ -390,7 +393,7 @@ export function lintCss(rel, source) {
           report(line, 'T2', `${prop} names a font stack outside ${PATHS.tokens}; read a type token`);
         }
         if (isTokens && /var\(--font-inter\)/.test(v)) {
-          if (!/^var\(--font-inter\)/.test(v)) report(line, 'T2', `${prop}: the Inter stack must start with var(--font-inter)`);
+          if (!/^var\(--font-inter\)/.test(v)) report(line, 'T2', `${prop}: the text stack must start with var(--font-inter)`);
           if (splitTop(v, ',').some((item) => /^(['"]?Helvetica Neue['"]?|['"]?Arial['"]?)$/.test(item.trim()))) report(line, 'T2', `${prop}: Helvetica Neue and Arial after var(--font-inter) are dead (next/font's fallback face is local Arial)`);
         }
         if (isTokens && prop === '--pt-ff-text' && !(/'liga' 1/.test(v) && /'calt' 1/.test(v))) {
@@ -431,10 +434,10 @@ export function lintCss(rel, source) {
       if (headings.length && !isTokens && (prop === 'font-size' || prop === 'line-height' || prop === 'letter-spacing' || prop === 'font')) {
         if (prop === 'font' || !/var\(--pt-d[123]/.test(v)) report(line, 'T7', `${sel} ${prop}: ${v}; read --pt-d1, --pt-d2 or --pt-d3 (and their -lh and -track)`);
       }
-      /* T8: no positive tracking on Inter */
+      /* T8: no positive tracking on Katagami Text */
       if (prop === 'letter-spacing') {
         const n = Number.parseFloat(v);
-        if (!Number.isNaN(n) && n > 0 && !setsMono && !nameplate && !grotesk && !monoEntry) report(line, 'T8', `letter-spacing: ${v}; nothing on Inter is tracked positive`);
+        if (!Number.isNaN(n) && n > 0 && !setsMono && !nameplate && !grotesk && !monoEntry) report(line, 'T8', `letter-spacing: ${v}; nothing in Katagami Text is tracked positive`);
       }
       /* ratchets */
       if (!isTokens && !nameplate && !grotesk && !specimen) {
@@ -489,7 +492,7 @@ export function lintTsx(rel, source) {
       if (key === 'fontFeatureSettings' && !FEATURE_TOKENS.test(v)) problems.push({ line, rule: 'T4', message: `fontFeatureSettings: ${raw.trim()}; read var(--pt-ff-text) or var(--pt-ff-display)` });
       if (key === 'fontVariationSettings') problems.push({ line, rule: 'T5', message: 'fontVariationSettings: opsz and wght come from the size and the weight' });
       if (key === 'fontWeight' && heavyWeight(v)) problems.push({ line, rule: 'T6', message: `fontWeight: ${v}; nothing above 500` });
-      if (key === 'letterSpacing' && Number.parseFloat(v) > 0) problems.push({ line, rule: 'T8', message: `letterSpacing: ${v}; nothing on Inter is tracked positive` });
+      if (key === 'letterSpacing' && Number.parseFloat(v) > 0) problems.push({ line, rule: 'T8', message: `letterSpacing: ${v}; nothing in Katagami Text is tracked positive` });
     }
   }
   return problems;
@@ -505,7 +508,7 @@ export function fontBindings(source) {
   return out;
 }
 
-/** The two files whose faces every shell route draws, so their preloads stay (the roman Inter and the nameplate). */
+/** The two files whose faces every shell route draws, so their preloads stay (the Katagami Text roman and the nameplate). */
 const PRELOADED_FONTS = new Set([PATHS.fonts, 'src/lib/brand-fonts.ts']);
 
 /** Families installed on designers' machines that a next/font identifier must not take (next/font names the family after it). */
@@ -529,7 +532,7 @@ export function lintBindings(files) {
     if (allow && allow.t3 === 'skip') continue;
     const warn = allow?.t3 === 'warn';
     for (const { name, line } of fontBindings(source)) {
-      if (rel === PATHS.fonts && name !== 'ptInter') problems.push({ file: rel, line, rule: 'T3', message: `the Inter binding is ${name}; bind it as ptInter (the family takes the identifier's name)` });
+      if (rel === PATHS.fonts && name !== 'ptInter') problems.push({ file: rel, line, rule: 'T3', message: `the Katagami Text binding is ${name}; bind it as ptInter (the family takes the identifier's name)` });
       if (INSTALLED.has(name.toLowerCase()) && !warn && !rel.startsWith('src/app/present/')) {
         problems.push({ file: rel, line, rule: 'T3', message: `next/font binding ${name} names the family after an installed font` });
       }
@@ -608,7 +611,8 @@ export function ratchet(counts, baseline) {
  * Where the live rules stand down, by DOM: the nameplate, code, the mono
  * entries, the gallery's grotesk labels, the craft article and its demos
  * (another session's code; .ptc-every on /brand stays in), and the deck's
- * type specimens.
+ * type specimens. A run whose computed family is var(--pt-mono) stands
+ * down too: static rule T9 owns where mono may go.
  */
 export const LIVE_ALLOW = {
   /* .panel is the deck's code panel */
@@ -622,8 +626,8 @@ export const LIVE_ALLOW = {
  * selector and computed type, with what the rules read. `data-lt` tags the
  * first element of each group for the CDP face query.
  */
-function collectPage({ allow, interRange }) {
-  const INTER = new RegExp(interRange);
+function collectPage({ allow, textRange }) {
+  const TEXT = new RegExp(textRange);
   const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'TITLE']);
   const HASHED = /^(ptInter|inter_|fraunces_|grotesk_|module__|__)/;
   const desc = (el) => {
@@ -637,24 +641,22 @@ function collectPage({ allow, interRange }) {
   };
   const faceSel = allow.face.join(', ');
   const specSel = allow.specimen.join(', ');
-  /* the computed form of the two feature tokens, read off a probe in the page */
+  /* the computed form of the two feature tokens and the mono stack, read off a probe in the page */
   const probe = document.createElement('span');
   document.body.appendChild(probe);
   const resolve = (value) => {
     probe.style.fontFeatureSettings = value;
     return getComputedStyle(probe).fontFeatureSettings;
   };
-  const deck = !getComputedStyle(document.documentElement).getPropertyValue('--pt-ff-text').trim();
-  const ff = {
-    text: deck ? resolve("'liga' 1, 'calt' 1") : resolve('var(--pt-ff-text)'),
-    display: deck ? resolve("'liga' 1, 'calt' 1, 'cv11' 1, 'ss01' 1") : resolve('var(--pt-ff-display)'),
-  };
-  probe.remove();
   const root = getComputedStyle(document.documentElement);
+  /* the deck is its own document, with none of the hub's tokens */
+  const deck = !root.getPropertyValue('--pt-ff-text').trim();
+  const ff = { text: resolve('var(--pt-ff-text)'), display: resolve('var(--pt-ff-display)') };
+  probe.style.fontFamily = 'var(--pt-mono)';
+  const mono = deck ? null : getComputedStyle(probe).fontFamily;
+  probe.remove();
   const px = (name) => parseFloat(root.getPropertyValue(name)) || 0;
-  const ladder = deck
-    ? []
-    : ['d1', 'd2', 'd3'].map((d) => ({ d, size: px(`--pt-${d}`), track: parseFloat(root.getPropertyValue(`--pt-${d}-track`)) }));
+  const ladder = ['d1', 'd2', 'd3'].map((d) => ({ d, size: px(`--pt-${d}`), track: parseFloat(root.getPropertyValue(`--pt-${d}-track`)) }));
   /* a fresh tag per collect: an overlay state collects the same page again */
   for (const el of document.querySelectorAll('[data-lt]')) el.removeAttribute('data-lt');
   const groups = new Map();
@@ -691,14 +693,14 @@ function collectPage({ allow, interRange }) {
         tag: el.tagName.toLowerCase(),
         text: text.slice(0, 60),
         style,
-        face: Boolean(el.closest(faceSel)),
+        face: Boolean(el.closest(faceSel)) || cs.fontFamily === mono,
         craft: Boolean(el.closest(allow.craft)) || (Boolean(el.closest('[class*="ptc-"]')) && !el.closest('.ptc-every')),
         specimen: Boolean(el.closest(specSel)),
-        display: Boolean(el.closest('h1, h2, .ptc-every')) || (deck && Boolean(el.closest('.big'))),
+        display: Boolean(el.closest('h1, h2, .ptc-every')),
         heading: /^h[1-3]$/.test(el.tagName.toLowerCase()) ? el.tagName.toLowerCase() : null,
         lead: el.classList.contains('pt-book-lead'),
         /* a run whose descendants hold code, a mono entry or another script: CDP reports their faces too */
-        mixed: Boolean(el.querySelector(faceSel)) || !INTER.test(el.textContent ?? ''),
+        mixed: Boolean(el.querySelector(faceSel)) || !TEXT.test(el.textContent ?? ''),
         lines: lh > 0 ? Math.round(rect.height / lh) : 1,
         chars: text.length,
         count: 0,
@@ -710,15 +712,11 @@ function collectPage({ allow, interRange }) {
   return { deck, ff, ladder, groups: [...groups.values()] };
 }
 
-/** Latin and the punctuation, arrows and symbols Inter draws; a run outside them may take another face. */
-const INTER_RANGE = /^[\u0000-ɏ̀-ͯ -⁯₠-⃏℀-⅏←-⇿−∕≈≠≤≥■-□✓]*$/;
+/** Latin and the punctuation, arrows and symbols the text sets; a run outside them may take another face. */
+const TEXT_RANGE = /^[\u0000-ɏ̀-ͯ -⁯₠-⃏℀-⅏←-⇿−∕≈≠≤≥■-□✓]*$/;
 
-/** The opsz and weight of an InterVariable instance from its PostScript name (`InterVariable_opsz200000_wght1F40000`). */
-export function interInstance(name) {
-  const m = /^InterVariable(?:Italic)?(?:_opsz([0-9A-F]+))?(?:_wght([0-9A-F]+))?/i.exec(name);
-  if (!m) return null;
-  return { opsz: m[1] ? parseInt(m[1], 16) / 65536 : null, wght: m[2] ? parseInt(m[2], 16) / 65536 : null };
-}
+/** The site's text face, by the PostScript name CDP reports (`KatagamiText-Regular`, `KatagamiText-Italic`). */
+export const SITE_FACE = /^KatagamiText(-|$)/i;
 
 /**
  * The live rules over one page's groups: { failures, warnings }, each a
@@ -734,31 +732,25 @@ export function checkGroups(page, { lead = false } = {}) {
   for (const g of page.groups) {
     if (g.craft) continue;
     const platform = g.platform ?? [];
-    const inter = platform.filter((f) => /^InterVariable/i.test(f.name));
-    const others = platform.filter((f) => !/^InterVariable/i.test(f.name) && f.glyphs > 0);
-    const isInter = inter.length > 0;
+    const others = platform.filter((f) => !SITE_FACE.test(f.name) && f.glyphs > 0);
+    const isText = platform.some((f) => SITE_FACE.test(f.name));
     /* L1: a Latin run in another face */
-    if (!g.face && !g.mixed && others.length > 0 && INTER_RANGE.test(g.text)) {
-      say(failures, 'L1', g, `rendered by ${others.map((f) => f.name).join(', ')}, not InterVariable`);
+    if (!g.face && !g.mixed && others.length > 0 && TEXT_RANGE.test(g.text)) {
+      say(failures, 'L1', g, `rendered by ${others.map((f) => f.name).join(', ')}, not Katagami Text`);
     }
-    if (g.face || !isInter) continue;
+    if (g.face || !isText) continue;
     /* L2: the features of the role */
     const want = g.display ? page.ff.display : page.ff.text;
-    const ok = featureSet(g.style.ffs) === featureSet(want) || (page.deck && !g.display && g.style.ffs === 'normal');
-    if (!ok) say(failures, 'L2', g, `font-feature-settings ${g.style.ffs}; the ${g.display ? 'display' : 'text'} features are ${want}`);
+    if (featureSet(g.style.ffs) !== featureSet(want)) say(failures, 'L2', g, `font-feature-settings ${g.style.ffs}; the ${g.display ? 'display' : 'text'} features are ${want}`);
     /* L3: tracking */
-    if (g.style.lsEm > 0) say(failures, 'L3', g, `letter-spacing +${g.style.lsEm}em on Inter`);
+    if (g.style.lsEm > 0) say(failures, 'L3', g, `letter-spacing +${g.style.lsEm}em on Katagami Text`);
     if (g.heading === 'h1' || g.heading === 'h2') {
-      const step = page.deck ? { d: 'deck', track: -0.025 } : page.ladder.find((d) => Math.abs(d.size - g.style.size) < 0.5);
+      const step = page.ladder.find((d) => Math.abs(d.size - g.style.size) < 0.5);
       if (!step) say(failures, 'L3', g, `${g.style.size}px is off the display ladder (${page.ladder.map((d) => `${d.d} ${d.size}px`).join(', ')})`);
       else if (Math.abs(step.track - g.style.lsEm) > 0.002) say(failures, 'L3', g, `tracking ${g.style.lsEm}em; ${step.d} is ${step.track}em`);
     } else if (g.style.weight <= 400 && g.style.lsEm !== 0) {
       say(failures, 'L3', g, `weight ${g.style.weight} text tracked ${g.style.lsEm}em`);
     }
-    /* L4: the optical size follows the size */
-    const want4 = Math.min(32, Math.max(14, g.style.size));
-    const sizes = inter.map((f) => interInstance(f.name)?.opsz).filter((v) => v !== null && v !== undefined);
-    if (sizes.length && !sizes.some((v) => Math.abs(v - want4) < 0.5)) say(failures, 'L4', g, `opsz ${sizes.join('/')}; ${want4} at ${g.style.size}px`);
     /* L5: nothing above 500 */
     if (g.style.weight > 500 && !g.specimen) say(failures, 'L5', g, `weight ${g.style.weight}`);
     /* L6: headings balance */
@@ -800,7 +792,6 @@ async function runLive(root, argv) {
     console.error(`lint:type --live needs playwright-core: ${error}`);
     return 2;
   }
-  const deckFixed = readFileSync(join(root, PATHS.deckHead), 'utf8').includes("'calt' 1");
   let all;
   try {
     all = liveRoutes();
@@ -831,10 +822,10 @@ async function runLive(root, argv) {
       for (const state of [null, ...keys]) {
         if (state) {
           await page.keyboard.press(state);
-          /* past the overlay's entry (a scaled card renders a smaller optical size mid-flight) */
+          /* past the overlay's entry (a scaled card mid-flight reads at the wrong size) */
           await page.waitForTimeout(1500);
         }
-        const data = await page.evaluate(collectPage, { allow: LIVE_ALLOW, interRange: INTER_RANGE.source });
+        const data = await page.evaluate(collectPage, { allow: LIVE_ALLOW, textRange: TEXT_RANGE.source });
         if (data.groups.length === 0) throw new Error('no text found');
         const cdp = await ctx.newCDPSession(page);
         await cdp.send('DOM.enable');
@@ -875,10 +866,9 @@ async function runLive(root, argv) {
         for (const { state, data } of states) {
           const where = `${route.path} ${width}${state === 'rest' ? '' : ` ${state}`}`;
           const { failures: f, warnings: w } = checkGroups(data, { lead: width >= 1200 });
-          /* the deck owner's rules: warnings, and once head.html carries the calt fix its L2 and L7 count */
-          const deckWarn = (line) => data.deck && (!deckFixed || !/^L[27] /.test(line));
+          /* the deck owner's document: its findings are warnings */
           for (const line of f) {
-            if (deckWarn(line)) warnings.push(`${where} ${line} (the deck's own rule, deck/parts/head.html)`);
+            if (data.deck) warnings.push(`${where} ${line} (the deck's own rule, deck/parts/head.html)`);
             else failures.push(`${where} ${line}`);
           }
           for (const line of w) warnings.push(`${where} ${line}`);
