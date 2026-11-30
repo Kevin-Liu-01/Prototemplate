@@ -8,11 +8,11 @@ import HubFigures from '@/components/docs/HubFigures';
 
 Three folders at the repository root make media, and each has its own build, its own written rules and a skill that carries those rules into agent sessions. Each writes its finished files into `public/` or into a generated registry, so the site serves the results without running the toolchain.
 
-| Folder | Makes | Builds with | Served at | Rules | Skill |
-| --- | --- | --- | --- | --- | --- |
-| `deck/` | The brand deck, one HTML file per slide | `pnpm build:deck` | `/deck` | `deck/DECK-GRAMMAR.md` | [gt-deck](/skills/gt-deck) |
-| `graphics/` | Blog illustrations, covers, social cards and clips | `pnpm graphics:gen`, `graphics:render`, `graphics:export` | `/graphics` and the blog | `docs/GRAPHICS.md` | [gt-graphics](/skills/gt-graphics) |
-| `motion/` | The films: brand film, blog trailers, stings and the translation series | `node kit/film.mjs` in `motion/`, then `pnpm build:motion` | `/motion` | `motion/MOTION.md` | [gt-films](/skills/gt-films) |
+| Folder | Makes | Served at | Skill |
+| --- | --- | --- | --- |
+| `deck/` | The brand deck, one HTML file per slide | `/deck` | [gt-deck](/skills/gt-deck) |
+| `graphics/` | Blog illustrations, covers, social cards and clips | `/graphics` and the blog | [gt-graphics](/skills/gt-graphics) |
+| `motion/` | The films: the brand film, blog trailers, stings and the translation series | `/motion` | [gt-films](/skills/gt-films) |
 
 <HubFigures ids={['deck', 'graphics', 'motion']} />
 
@@ -20,6 +20,7 @@ Three folders at the repository root make media, and each has its own build, its
 
 The brand deck is General Translation's identity in slides. Its sources are in `deck/`, and the build serves it as one document at `/deck`.
 
+- `deck/DECK-GRAMMAR.md` is the written grammar: the sheet, the type sizes, the color tokens, the layout classes and what counts as a defect.
 - `deck/slides/NN-slug.html` holds one slide per file, in order. Each file is one `<section class="slide">` preceded by a comment that names the slide.
 - `deck/parts/head.html` holds the tokens, the slide CSS and the viewer markup, and `deck/parts/tail.html` holds the surfaces panel, the help card and the viewer's script. Neither changes without its owner's instruction.
 - Every slide is drawn on a 1600 by 900 sheet. The viewer draws two rails and two rules 56px in from the edges, and a slide's usable area is about 1326 by 642. Text below 15px on the sheet is a defect.
