@@ -1,0 +1,78 @@
+---
+title: The hub, route by route
+description: "Every route Prototemplate serves: what each page holds, the folder its code lives in, the files that feed it and the command that rebuilds them."
+icon: Pages
+---
+
+import HubFigures from '@/components/docs/HubFigures';
+
+Every route of the hub reads its content from a file in the repository, and most of those files are written by a script. The tables below give, for each route, its code under `src/app`, the source it renders and the command that rebuilds that source. The captures are each page's first fold in your theme, shot by `pnpm capture:pages`.
+
+## The frame around the pages
+
+`ViewerShell` in `src/components/viewer` frames every route except `/deck`, `/present`, `/blog`, `/docs` and the `/d/` pages. The shell draws the sidebar, the 52px toolbar, the stage, the index panel, the search palette and the hover preview, and the route renders its content inside the stage. The sidebar's rows come from `src/lib/surfaces.ts`, and each route section hangs under its page row. [Pages and the viewer shell](/docs/pages) gives the shell's state, the book page standard and its numbers.
+
+## The pages
+
+<HubFigures ids={['gallery', 'brand', 'deck', 'press', 'present', 'compare']} />
+
+| Route | Code | Source and its build |
+| --- | --- | --- |
+| `/` | `src/app/page.tsx`, `GalleryViewer.tsx` | The design lab: the directions in `src/lib/directions.ts`, read as an article, one live exhibit at a time, or a grid of captures from `public/shots/`. `AnatomyWall` reads the capture files on the server |
+| `/brand` | `src/app/brand` | The brand book in fourteen sections, set out in `brand-sections.ts`: the naming system, the palette, the logo system, the type, the brand kit and the profile banners |
+| `/deck` | `deck/`, served as `public/brand-deck.html` | The brand deck's slides. `pnpm build:deck` assembles them, and `next.config.ts` rewrites `/deck` to the built file ([The deck](/docs/toolchains#the-deck)) |
+| `/atlas` | `src/app/atlas/(magazine)` | Atlas, the General Translation magazine: each story an issue with its own cover, art and palette. `/atlas/notes` records why long writing is published this way |
+| `/present` | `src/app/present` | A full-screen walkthrough of the redesign with the first prototypes running live |
+| `/compare` | `src/app/compare` | Two directions side by side in scroll-synced frames |
+| `/docs` | `src/app/docs`, `content/docs/` | These docs, on Fumadocs' notebook layout outside the shell. `pnpm install` compiles the MDX into `.source/` |
+
+## Knowledge
+
+<HubFigures ids={['skills', 'components', 'handbook', 'blog', 'graphics', 'socials', 'ideas', 'motion']} />
+
+| Route | Code | Source and its build |
+| --- | --- | --- |
+| `/skills`, `/skills/<slug>` | `src/app/skills` | `skills/<slug>/`. `pnpm build:skills` checks the contract and writes `src/lib/skills.ts` and `skills/README.md` ([Skills](/docs/skills)) |
+| `/components` | `src/app/components` | The component library as one book, read at build time from the Components tab of these docs, with each plate mounted only while its row is near the reader |
+| `/docs/handbook` | `content/docs/(guide)/handbook` | The handbook and the canon. Each page includes its repository file, listed in `src/app/handbook/registry.ts`; `/handbook` and `/handbook/<slug>` answer 308 with these addresses |
+| `/marks` and its four pages | `src/app/marks` | The marks, the graticule family, the loader, the ASCII header and the gimbal, each file written by a script in `scripts/build/` ([Marks and the gimbal](/docs/marks)) |
+| `/blog`, `/blog/<slug>` | `src/app/blog` | The published posts in `content/blog` and the changelog. `pnpm build:blog` writes the list to `src/lib/blog-posts.ts`, and the bodies stay on disk |
+| `/graphics` | `src/app/graphics` | Every blog illustration: the generator's manifest, the exports, the glyphfield grounds and the contact sheets under `public/graphics/` ([The graphics](/docs/toolchains#the-graphics)) |
+| `/socials` | `src/app/socials` | The social work, read from `src/lib/socials.ts`: the skills behind the posts, the launch media and the size and card standards |
+| `/ideas` | `src/app/ideas` | The references behind each surface and the versions made from them, read from `src/lib/ideas.ts` |
+| `/motion`, `/motion/<slug>` | `src/app/motion` | The film roster. `pnpm build:motion` reads `motion/` and writes `src/lib/motion.ts` ([The films](/docs/toolchains#the-films)) |
+| `/raise` | `src/app/raise` | The funding announcement's media in posting order, read from a Blob store through `src/lib/raise.ts`; a store that cannot be read shows one line in the shell |
+
+## Directions and the shipped site
+
+<HubFigures ids={['production', 'singularity-dossier', 'event-horizon', 'glyph-rain']} />
+
+The design lab's directions are whole pages, each self-contained under `src/app/d/<slug>` with its own type and colors. The shell's chrome rules do not reach them.
+
+| Route | What it serves |
+| --- | --- |
+| `/d/<slug>` | A direction itself. `src/app/d/toolchain` holds the source the forks import |
+| `/directions/<slug>` | One direction presented with its captures |
+| `/d/production/...` | The shipped generaltranslation.com rebuilt page for page, with the dashboard's sign-in and onboarding states. Each file copied from gt-cloud is pinned by its hash in `scripts/lint/copies.json`, and `pnpm lint:copies` fails a copy that drifted |
+| `/archive/<slug>` | A retired direction, kept as a full-page capture at its own address (`src/lib/archive.ts`) |
+
+A new direction adds its entry to `DIRECTIONS` in `src/lib/directions.ts` and its captures under `public/shots/light/` and `public/shots/dark/`, then runs `pnpm build:thumbs`. [The design lab and the directions](/docs/directions) covers the gallery, the directions and the production mirror in full.
+
+## The agent files
+
+Every page has a form an agent can read without a browser:
+
+| Address | What it holds |
+| --- | --- |
+| `/llms.txt` | The site described for agents: every docs page, every skill, the hub's pages and the directions, each docs page with its Markdown twin |
+| `/llms-full.txt` | The text of every docs page in the sidebar's order, the handbook included, in one request |
+| `/docs/<slug>.md` | One docs page as Markdown, the handbook's included files expanded |
+| `/skills/index.json` | The whole skill set with every file and its install line |
+| `/skills/<slug>/SKILL.md` | One skill's raw file; its references sit beside it |
+| `/sitemap.xml` | Every public route, each dated by its last commit through `src/lib/updated.ts` |
+
+The [SEO system](/docs/seo) builds the head, the social card and the JSON-LD of each route from one `seoRoute()` call.
+
+## What a new route touches
+
+A route appears in several hand-kept lists, and the commit that adds it updates each one: `src/lib/surfaces.ts` (the sidebar and the preview layer), `src/lib/search-index.ts` (the palette), `src/lib/page-names.ts` (its plain name), `scripts/build/updated.mjs` (its date), `siteRoutes()` in `scripts/lib/site-pages.mjs` (the route list every browser tool reads), and its own `seoRoute()` call. `pnpm lint:registries` names a list the change missed. [What a change touches](/docs/internals#what-a-change-touches) gives the full list for each kind of change.

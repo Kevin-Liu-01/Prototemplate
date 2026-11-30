@@ -1,6 +1,6 @@
 ---
 title: Pages and the viewer shell
-description: Every route and what it holds, the viewer shell that frames most of them, the book page standard, and the registries a new page touches.
+description: The viewer shell that frames most routes, its state before first paint, the book page standard and its numbers, and the registries a new page touches.
 icon: Pages
 sources:
   - src/components/viewer/tokens.css
@@ -11,23 +11,7 @@ sources:
 
 ## The routes
 
-| Route | What it holds |
-| --- | --- |
-| `/` | The design lab: the directions read as an article, one live exhibit at a time, or as a grid of captures |
-| `/brand` | The brand book, the identity canon in ten sections |
-| `/docs` | These docs, in five tabs: the Guide with the handbook, Components with the blog globe figure, Craft, Engineering and Internals |
-| `/deck` | The brand deck, served as its own document |
-| `/present` | The presenter: a full-screen walkthrough of the redesign with the first 16 prototypes live |
-| `/compare` | Two directions side by side in scroll-synced frames |
-| `/skills`, `/skills/<slug>` | The curated skills, one page each, with the raw files beside them |
-| `/docs/handbook`, `/docs/handbook/<slug>` | The handbook and the canon, a section of these docs; `/handbook` and `/handbook/<slug>` answer 308 with them |
-| `/marks` | The mark explorations, each drawn in one color |
-| `/blog`, `/blog/<slug>` | The General Translation blog as published: every post and the changelog |
-| `/graphics` | Every illustration of the blog: the series by area, then the other posts |
-| `/motion`, `/motion/<slug>` | The film roster and the research packages of the translation series |
-| `/directions/<slug>` | One direction presented with its captures |
-| `/archive/<slug>` | A retired direction, kept as a full-page capture |
-| `/d/<slug>` | The directions themselves, self-contained |
+[The hub, route by route](/docs/routes) gives every route with its code under `src/app`, the source it renders and the command that rebuilds that source. This page covers what frames those routes and what a new one must add.
 
 ## The viewer shell
 

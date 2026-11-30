@@ -1,0 +1,62 @@
+---
+title: Marks and the gimbal
+description: "The five marks pages, the logo's one drawing that every mark file is written from, and the scripts and checks that keep each file true to it."
+icon: Swatch
+---
+
+import HubFigures from '@/components/docs/HubFigures';
+
+General Translation ships two marks: the logo, a globe whose lines draw the letters G and T, and the Locadex mark. Every other mark on the hub is an exploration kept for the record. The five marks pages show the logo, its states and its films, and every file on them is written by a script from one drawing.
+
+<HubFigures ids={['marks', 'graticule', 'loading', 'ascii', 'gimbal']} />
+
+## The five pages
+
+| Route | What it holds | Sections |
+| --- | --- | --- |
+| `/marks` | The two marks in production, the shortlist led by the logo, then every family of marks by the idea it draws | The shortlist, the hemispheres round, the speed marks with their register, the earlier rounds with the globe concepts, and the two marks in production |
+| `/marks/graticule` | Every mark cut from one wireframe globe, whose ring, latitudes, meridians and equator draw its letters; the logo is one of them | Marks, Animations, Best, Variations, Progression and Globe rows |
+| `/marks/loading` | The logo while a page loads, running live, with the hovers and the checks that hold the motion | The loader, the armillary loader, the ASCII loader, the hovers, how it is built, the checks, reduced motion, on `/compare`, and the before and after |
+| `/marks/ascii` | The header as a terminal draws it: the globe and the name on one grid of round dots | The header, as plain text, and how it is built |
+| `/marks/gimbal` | The logo as a gimbal: a live gimbal to turn and press, its films and the armillary laps as GIFs | The live gimbal, its films in metal, line, dots and ASCII, the armillary GIFs, and how it is built |
+
+Every mark is one path in `currentColor` on a 256 unit square, so it takes the ink of whatever it sits on. The catalog the pages read is `src/lib/marks.ts`: `CATALOG`, `SHORTLIST` and `FAMILIES`, which hold every mark as one row shape with its notes as data.
+
+## The logo's one drawing
+
+`LOGO` in `src/lib/logo.ts` is the logo: one path with the nonzero fill rule on the 256 unit square. The chrome's mark, the `/brand` figure, the docs demos, the masters, the tab icon and the deck's symbol all read this constant. Its construction is `src/lib/logo-construction.json`, which gives each oval its own centre and radii, a line weight of 13.2 units and the gaps round each crossing.
+
+| Command | Reads | Writes |
+| --- | --- | --- |
+| `pnpm build:logo` | `LOGO` | The masters in `public/brand/`: `gt-globe-logo.svg` in `currentColor`, the ink and paper squares, the tab icon and the `.ico`, and the PNG cuts |
+| `pnpm build:logo-motion` | `logo-construction.json`, `scripts/build/logo-motion.json` | The hover and the loader in SVG and CSS alone: `GtLogoMotion.geometry.ts` and `GtLogoMotion.css` in `src/components/brand/` |
+| `pnpm build:logo-armillary` | The `armillary` block of `logo-motion.json` | `GtLogoArmillary.geometry.ts`, the numbers the armillary loader draws its open and close beats from |
+| `pnpm build:ascii-header` | `public/brand/gt-globe-logo.svg`, `scripts/build/ascii-header.json` | The dot-matrix header in `public/marks/ascii/` as SVG, PNG and plain text |
+| `pnpm build:armillary-gif` | `scripts/build/armillary.json` | The armillary and gimbal laps as GIFs in `public/marks/gimbal/`, in 16 grays with no dithering |
+| `pnpm build:ascii-armillary` | The axis lap and the header's grid | The ASCII armillary in `public/marks/gimbal/` |
+| `pnpm build:armillary-metal` | `armillary.json` with its camera path and lighting cue | The metal, plain, glyph, line and ASCII gimbal films as MP4s on ink and on paper |
+| `pnpm build:locadex-logo` | `public/marks/locadex/locadex-logo.svg` | The Locadex logo's brand files in `public/brand/`, its path copied byte for byte |
+| `pnpm build:marks` | The geometry in `scripts/build/speed-marks.mjs` | The speed marks under `public/marks`, each one color with a tight viewBox |
+| `pnpm import:marks` | A manifest kept outside the repository | Finished marks into `public/marks/dynamic` and `public/marks/locadex`, after the mark checker reads each file |
+
+A mark file changes only through its script. The numbers each script reads live in a JSON file beside it, so a change to a lap, a threshold or a timing is one edit followed by one run.
+
+## The gimbal
+
+The gimbal is the logo taken apart: its rings part, the G and the meridian turn inside them, and the rings close back into the logo. `/marks/gimbal` opens on `GimbalMetal` (`src/components/brand/GimbalMetal.tsx`), which draws the gimbal live in the page from the films' own scene, curves and endings in `src/lib/gimbal/`. A reader can drag it to turn it, and a press or the Logo button brings it back into the logo from whatever pose it holds.
+
+The films below it come from `pnpm build:armillary-metal`, which builds the gimbal's pieces as detailed solids, has three.js draw each frame in Chrome along the camera path kept in `scripts/build/armillary.json`, and settles the closing frames into the flat logo. The server page reads each file's size and each version's lap from the same JSON, so the page and the films never disagree.
+
+## The loader
+
+The loader on `/marks/loading` runs the logo while a page loads. The meridian draws back once, then a line runs once round the meridian and the G draws off and back on once round the equator, for as long as the page loads. Its beats in milliseconds come from `scripts/build/logo-motion.json` through the server page, so the timing table on the page and the component read one source.
+
+## The checks
+
+| Command | What it holds |
+| --- | --- |
+| `pnpm lint:logo` | Every logo file to `LOGO`, and with `--pixels` every picture or film frame that shows the previous mark, unless the logo manifest lists it as history |
+| `pnpm test:marks` | The catalog, the mark files and the logo motion, with `LOGO` and `public/marks/graticule/variations/logo.svg` held to the same path |
+| `pnpm build:previous-mark` | `src/lib/previous-mark.json` from the logo manifest's history, so a page labels a picture that shows the previous mark; `pnpm lint:logo` fails while the file is stale |
+
+The pre-push hook runs `pnpm lint:logo --pixels`, so a push that adds a picture of the previous mark stops until the manifest names it. [Marks](/docs/components/marks) in the component library mounts the mark components with their props.

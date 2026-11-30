@@ -28,14 +28,35 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
     href: '/docs',
     title: 'What Prototemplate is',
     description:
-      "Prototemplate is Kevin Liu's hub and working wiki for General Translation work: what it holds, who reads it and the order to read it in.",
+      "Prototemplate is Kevin Liu's hub and working wiki for General Translation work: what it holds, how its parts connect and the order to read it in.",
   },
   {
     slug: 'get-started',
     href: '/docs/get-started',
     title: 'Get started',
     description:
-      'Clone the repository, install it, check the machine with the doctor, run the dev server, and work beside other sessions in a worktree.',
+      'Clone and run the site, find your way around the repository, make a first change, pass the gates and install the skills in another project.',
+  },
+  {
+    slug: 'routes',
+    href: '/docs/routes',
+    title: 'The hub, route by route',
+    description:
+      'Every route Prototemplate serves: what each page holds, the folder its code lives in, the files that feed it and the command that rebuilds them.',
+  },
+  {
+    slug: 'toolchains',
+    href: '/docs/toolchains',
+    title: 'The toolchains',
+    description:
+      "The three folders that make General Translation's media: deck/ for the brand deck, graphics/ for blog illustrations and motion/ for the films.",
+  },
+  {
+    slug: 'marks',
+    href: '/docs/marks',
+    title: 'Marks and the gimbal',
+    description:
+      "The five marks pages, the logo's one drawing that every mark file is written from, and the scripts and checks that keep each file true to it.",
   },
   {
     slug: 'components',
@@ -364,7 +385,7 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
     href: '/docs/pages',
     title: 'Pages and the viewer shell',
     description:
-      'Every route and what it holds, the viewer shell that frames most of them, the book page standard, and the registries a new page touches.',
+      'The viewer shell that frames most routes, its state before first paint, the book page standard and its numbers, and the registries a new page touches.',
   },
   {
     slug: 'directions',

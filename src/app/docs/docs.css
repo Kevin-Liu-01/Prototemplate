@@ -285,6 +285,14 @@
   mask-repeat: no-repeat;
   mask-position: 0 0;
 }
+/* the drawn path is the desktop's one rail at every depth: fumadocs' folder
+   rail and active segment never paint here, even before SidebarMotion
+   mounts, because they sit a step inboard of the path and would show as a
+   second line beside every nested folder */
+#nd-sidebar [data-radix-scroll-area-viewport] div[data-state] > div[data-state]::before,
+#nd-sidebar [data-radix-scroll-area-viewport] [data-active='true']::before {
+  display: none;
+}
 #nd-sidebar .docs-sb-thumb,
 #nd-sidebar .docs-sb-thumb-hover {
   position: absolute;
@@ -403,6 +411,69 @@
 }
 :is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] a[data-active='true'] {
   font-weight: var(--pt-w-label);
+}
+
+/* the route captures (HubFigures): two up, one up on a phone, each
+   capture shown in the reader's theme on its plate */
+.docs-hub {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 20px;
+  margin: 24px 0 32px;
+}
+@media (max-width: 640px) {
+  .docs-hub {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.docs-hub-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--pt-ink);
+  text-decoration: none;
+}
+.docs-hub-shot {
+  display: block;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 10px;
+  overflow: hidden;
+  border: 1px solid var(--color-fd-border);
+  border-radius: var(--pt-radius-card);
+  background: var(--pt-plate);
+}
+.docs-hub-card:hover .docs-hub-shot {
+  border-color: var(--pt-edge);
+}
+.docs-hub-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+:root[data-theme='light'] .docs-hub-dark,
+:root:not([data-theme='light']) .docs-hub-light {
+  display: none;
+}
+.docs-hub-name {
+  font-size: var(--pt-t-body);
+  line-height: var(--pt-t-body-lh);
+  font-weight: var(--pt-w-label);
+  letter-spacing: var(--pt-track-label);
+}
+.docs-hub-path {
+  font-family: var(--pt-mono);
+  font-size: var(--pt-t-meta);
+  line-height: var(--pt-t-meta-lh);
+  color: var(--pt-ink-2);
+}
+.docs-hub-desc {
+  margin-top: 4px;
+  font-size: var(--pt-t-small);
+  line-height: var(--pt-t-small-lh);
+  color: var(--pt-ink-2);
+  text-wrap: pretty;
 }
 
 /* the portals: the search dialog and the popovers render into body,

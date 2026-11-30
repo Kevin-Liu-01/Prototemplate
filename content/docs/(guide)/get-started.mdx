@@ -1,6 +1,6 @@
 ---
 title: Get started
-description: Clone the repository, install it, check the machine with the doctor, run the dev server, and work beside other sessions in a worktree.
+description: Clone and run the site, find your way around the repository, make a first change, pass the gates and install the skills in another project.
 icon: Rocket
 ---
 
@@ -20,6 +20,63 @@ pnpm dev
 - `pnpm run doctor` checks Node at the `.nvmrc` major, pnpm at `package.json`'s `packageManager`, the installed packages, the Chrome for Testing build the browser tools launch (`pnpm exec playwright-core install chromium`, or `CHROME_PATH`), and Python 3 with the packages in `requirements.txt`. ffmpeg and the HyperFrames CLI are optional; only the films need them. Each missing item prints the command that fixes it. Write `pnpm run doctor`: a bare `pnpm doctor` runs pnpm's own command.
 - The pre-push hook in `.githooks/` runs `pnpm lint:public` and stops a push on any finding: a key shape, a machine path or, with `PT_DENYLIST` set, a term from the private denylist. Then it runs `pnpm lint:logo --pixels`, which stops a push on a picture or film frame that shows the previous mark unless the logo manifest lists it as history.
 - `pnpm dev` serves the site at `http://localhost:3005`.
+
+## The repository map
+
+| Folder | What it holds |
+| --- | --- |
+| `src/app` | One folder per route: the gallery at `/`, `/brand`, `/docs`, `/skills`, `/marks`, `/graphics`, `/motion`, `/d/<slug>` and the rest ([The hub, route by route](/docs/routes)) |
+| `src/components` | `viewer` (the shell), `shared`, `shell`, `plate` (the sign-in port), `book` (the handbook's addresses and the Markdown renderer the skills pages use), `brand` (the live logo, its motion and the gimbal), `docs` (this site's parts, with `docs/demos`, the live plates) and `blog-globe` (the globe figures) |
+| `src/lib` | The registries (`surfaces.ts`, `search-index.ts`, `page-names.ts`, `directions.ts`), the generated data (`skills.ts`, `motion.ts`, `updated.ts`), the engines, and `seo/`, the SEO system |
+| `scripts` | `build` (the generators), `lint` (the static and live lints), `check` (captures and the page check), `skills` (install and usage), `lib` and `media`; [Scripts and generated files](/docs/scripts) covers them |
+| `content` | `docs/` (these pages), `blog/` and `authors/` |
+| `deck` | The brand deck's slides, its head and tail, and the grammar ([The toolchains](/docs/toolchains#the-deck)) |
+| `graphics` | The blog illustration toolchain: generators, captures, grounds and renders ([The toolchains](/docs/toolchains#the-graphics)) |
+| `motion` | The films: one HyperFrames composition per film, the shared kit and the brief ([The toolchains](/docs/toolchains#the-films)) |
+| `skills` | The curated skills, one folder each ([Skills](/docs/skills)) |
+| `docs` | The handbook, the ship loop, the libraries index, the graphics pipeline and the tools index |
+| `public` | Captures, thumbnails, marks, fonts, media and the built deck |
+
+`AGENTS.md` at the root is the agent's entry point, and `README.md`, `ARCHITECTURE.md`, `DESIGN.md` and `BRAND.md` hold the routes, the code map, the visual laws and the identity. `docs/TOOLS.md` lists every script with what it reads and writes, and `pnpm build:tools` keeps it current.
+
+## Make a first change
+
+A new docs page is the smallest change that touches every list a change can miss. Each step names the file it edits.
+
+1. Write `<slug>.mdx` in the tab's folder, or in a `(group)` folder inside it, which adds no URL segment. Its frontmatter carries a `title` and a `description` of 50 to 160 characters.
+2. Add the slug to that folder's `meta.json`, in the place the sidebar should show it.
+3. Add the page's row to `DOCS_PAGES` in `src/components/docs/pages.ts`, with the same title and description. The shell's Documents rows, the search palette and `/llms.txt` read this list.
+4. Run `pnpm build:updated`, which dates the page from its last commit and writes `src/lib/updated.ts`.
+5. Run `pnpm lint:registries`. It compares `DOCS_PAGES` with the frontmatter and every `meta.json`, and it names the list that disagrees.
+6. With the dev server running, shoot the page's capture with `pnpm capture:pages --only docs-<slug>` (a folder's slash becomes a hyphen) and cut its thumbnail with `pnpm build:thumbs`.
+
+A page in the viewer shell, a handbook document and a skill each touch a longer list. [What a change touches](/docs/internals#what-a-change-touches) gives each list with the check that catches a miss.
+
+## Run the gates
+
+| Command | What it checks | Time |
+| --- | --- | --- |
+| `pnpm exec tsc --noEmit` | The types. `next.config.ts` sets `typescript.ignoreBuildErrors`, so the build never type-checks | 3 to 5 minutes |
+| `pnpm lint:static` | Every static lint and test: the shell's colors, the type tokens, the radius tokens, the book heads, the skills contract, the registries, the page dates, the public-file scan, oxlint and the script tests | A few minutes |
+| `pnpm lint:all` | `lint:static`, then the live audits against the dev server at `PT_BASE`: the lines, the type, the radius and the heads on the rendered pages | About 25 minutes |
+| `pnpm check:pages --preset quick --pages <ids>` | The touched routes on eight devices in dark and at 1440 by 900 in light, with every declared interaction; it exits 1 on any defect | Minutes per page |
+| `pnpm build` | The production build, with the key scan, the picture, type, radius and head lints before it and the SEO and logo checks on its output | Several minutes |
+
+The live audits and the page check read `PT_BASE`, which defaults to `http://localhost:3005`; a worktree on another port sets it, as in `PT_BASE=http://localhost:3022 pnpm lint:all`. Run the browser gates one at a time, because two captures at once on one dev server make the line audit fail. [Gates](/docs/gates) explains each lint and its traps.
+
+## Use the skills in another project
+
+The curated skills in `skills/` install into any project from a checkout:
+
+```bash
+pnpm skills:install --project ../my-app --dry-run
+pnpm skills:install --project ../my-app
+pnpm skills:install gt-voice gt-brand --project ../my-app --copy
+```
+
+- The first line prints every action and writes nothing. The second links every skill into `../my-app/.claude/skills` and `../my-app/.agents/skills`, where Claude Code, Codex and other agents load them.
+- Naming slugs installs only those, and `--copy` vendors the folders, which a teammate's clone needs when the project is a git repository of its own.
+- The installer never writes over a skill it does not own. [Skills](/docs/skills) gives the contract each skill keeps and the rules for a slug collision.
 
 ## Work beside other sessions
 
@@ -45,20 +102,3 @@ Several sessions on one machine share its processes and its shell, so a command 
 3. Stop a server by the process that listens on its port: `kill $(lsof -ti tcp:<port> -sTCP:LISTEN)`. Without `-sTCP:LISTEN`, `lsof` also returns the browser connected to the port, and the command kills it.
 
 [Agents on one machine](/docs/handbook/shared-machine) holds the full set, with memory, disk and long-running commands. [Dev servers and builds](/docs/engineering/dev-servers#failure-modes-of-next-dev) covers the failures of `next dev` itself, such as the half-written `.next/dev/prerender-manifest.json` that turns every route into a 500 with "Unexpected non-whitespace character after JSON".
-
-## The repository map
-
-| Folder | What it holds |
-| --- | --- |
-| `src/app` | One folder per route: the gallery, `/brand`, `/docs`, `/skills`, `/motion`, `/d/<slug>` and the rest |
-| `src/components` | `viewer` (the shell), `shared`, `shell`, `plate` (the sign-in port), `book` (the handbook's addresses and the Markdown renderer the skills pages use), `docs` (this site's parts, with `docs/demos`, the live plates) and `blog-globe` (the globe figures) |
-| `src/lib` | Registries, generated data, the engines, and `seo/`, the SEO system |
-| `scripts` | `lib`, `lint`, `check`, `build`, `skills` and `media`; [Scripts and generated files](/docs/scripts) covers them |
-| `content` | `docs/` (these pages), `blog/` and `authors/` |
-| `deck` | The brand deck's slides and parts |
-| `graphics` | The illustration toolchain |
-| `skills` | The curated skills, one folder each |
-| `docs` | The handbook, the ship loop, the libraries index, the graphics pipeline and the tools index |
-| `public` | Captures, thumbnails, fonts, media and the built deck |
-
-`AGENTS.md` at the root is the agent's entry point, and `README.md`, `ARCHITECTURE.md`, `DESIGN.md` and `BRAND.md` hold the routes, the code map, the visual laws and the identity.

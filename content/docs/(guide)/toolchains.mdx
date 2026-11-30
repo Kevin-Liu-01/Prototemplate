@@ -1,0 +1,84 @@
+---
+title: The toolchains
+description: "The three folders that make General Translation's media: deck/ for the brand deck, graphics/ for blog illustrations and motion/ for the films."
+icon: Command
+---
+
+import HubFigures from '@/components/docs/HubFigures';
+
+Three folders at the repository root make media, and each has its own build, its own written rules and a skill that carries those rules into agent sessions. Each writes its finished files into `public/` or into a generated registry, so the site serves the results without running the toolchain.
+
+| Folder | Makes | Served at | Skill |
+| --- | --- | --- | --- |
+| `deck/` | The brand deck, one HTML file per slide | `/deck` | [gt-deck](/skills/gt-deck) |
+| `graphics/` | Blog illustrations, covers, social cards and clips | `/graphics` and the blog | [gt-graphics](/skills/gt-graphics) |
+| `motion/` | The films: the brand film, blog trailers, stings and the translation series | `/motion` | [gt-films](/skills/gt-films) |
+
+<HubFigures ids={['deck', 'graphics', 'motion']} />
+
+## The deck
+
+The brand deck is General Translation's identity in slides. Its sources are in `deck/`, and the build serves it as one document at `/deck`.
+
+- `deck/DECK-GRAMMAR.md` is the written grammar: the sheet, the type sizes, the color tokens, the layout classes and what counts as a defect.
+- `deck/slides/NN-slug.html` holds one slide per file, in order. Each file is one `<section class="slide">` preceded by a comment that names the slide.
+- `deck/parts/head.html` holds the tokens, the slide CSS and the viewer markup, and `deck/parts/tail.html` holds the surfaces panel, the help card and the viewer's script. Neither changes without its owner's instruction.
+- Every slide is drawn on a 1600 by 900 sheet. The viewer draws two rails and two rules 56px in from the edges, and a slide's usable area is about 1326 by 642. Text below 15px on the sheet is a defect.
+- `deck/shots/` holds the screenshots slides reference, with an optional `data-dark` twin. A new visual is inline SVG; mood slides carry dithered artifact pictures cut by `pnpm mood-tone`.
+
+```bash
+cd deck && node shoot-slide.mjs 8 15   # preview/s08-light.jpg, preview/s08-dark.jpg, and slide 15
+pnpm build:deck                        # public/brand-deck.html and public/deck-assets/
+```
+
+`shoot-slide.mjs` renders each named slide in both themes and prints every element that leaves the sheet, so it runs after every edit. `pnpm build:deck` assembles the slides into `public/brand-deck.html` and writes each picture to `public/deck-assets/` under a name made from a hash of its bytes, so a changed picture never shows its old bytes from a cache. [The brand deck](/docs/deck) covers the viewer and how `/deck` is served.
+
+## The graphics
+
+`graphics/` makes the illustrations of the General Translation blog. A visual is one HTML page at 1600 by 900, rendered at 7680 wide and downsampled to 3840. It holds real product captures cut into padded crops, labels and leader lines drawn once, and a glyphfield export as its ground.
+
+| Step | Command | Writes |
+| --- | --- | --- |
+| Serve the folder for review | `pnpm graphics:serve` | `graphics/` on `http://127.0.0.1:8765` |
+| Generate the visuals | `pnpm graphics:gen` | `build/visuals/*.html` and `build/manifest.json` |
+| Check the text floor | `pnpm graphics:audit` | A failure for any label under 26px after zoom-to-fit |
+| Render | `pnpm graphics:render [id ...]` | `out/<id>.png` at 3840 wide |
+| Contact sheets | `python3 graphics/build/sheet.py [id ...]` | `out/_sheet*.png`, copied to `public/graphics/sheets/` as lossless WebP when a set ships |
+| Export to the blog | `pnpm graphics:export -- --covers` | The post's images under `public/static/blogs` |
+
+- The article column is about 700 CSS px wide, so a 1600px stage shows at 0.44 times its size. Every size is set for that column: labels at 28px, lines at 3px and crops at 1.2 times or larger.
+- Product captures live in `graphics/shots/hi/` at 3 to 5 times device scale, as lossless WebP. The glyphfield grounds live in `public/graphics/bg/`, which `graphics/bg` links to, so `/graphics` shows them at native size.
+- An image carries no text but its labels, one idea per slide, and real crops only. Red marks what was removed and blue marks the page and what replaced it.
+
+[Graphics pipeline](/docs/handbook/graphics) is the long form, with the procedure, the capture steps and the hand-off to a post.
+
+## The films
+
+`motion/` makes the General Translation films. Every film is a HyperFrames composition: HTML with a seekable timeline that renders frame by frame, so two renders of the same source match.
+
+| Path | What it holds |
+| --- | --- |
+| `motion/MOTION.md` | The brief every film follows, with the roster under its "The films" section |
+| `motion/films/<slug>/` | One film: `index.html`, `film.json` (its kind, render path, frame rate and records), `SCRIPT.md` for its words and `CONCEPT.md` for its pictures |
+| `motion/kit/` | The shared kit: the series end card, the gem smoke material (`gemsmoke.js`), the dither screen, the audio and sound tools, the tokens and `film.mjs` |
+| `motion/stills/` | Still artwork made with the same kit, such as the partnership globe |
+
+```bash
+cd motion
+node kit/film.mjs check blog-fuma-nama    # hyperframes check and film.json against its schema
+node kit/film.mjs draft blog-fuma-nama    # the 30 fps draft at films/blog-fuma-nama/renders/draft.mp4
+node kit/film.mjs final blog-fuma-nama    # two delivery renders, their comparison and the master
+node kit/film.mjs status                  # every film's kind, final, draft and last render pair
+```
+
+`pnpm build:motion` reads `motion/` and never writes there. It parses the roster in `MOTION.md` and each film's `BRIEF.md`, reads each film's status from its files (rendered, in production or planned), and writes `src/lib/motion.ts` for `/motion`. `public/motion/published.json` pins the cut each film shows on the site by the SHA-256 of its video and audio streams, and the build throws when a web copy differs from its pin, so a newer cut waits in review until Kevin approves it with `--pin <slug>`.
+
+[Films](/docs/craft/films) records the render traps, and the [gt-films](/skills/gt-films) skill holds the script, pacing and narration rules.
+
+## The marks
+
+The marks are made by generators in `scripts/build/`, each reading the logo's one drawing and writing files into `public/marks/` and `public/brand/`. [Marks and the gimbal](/docs/marks) gives each generator with the page that shows its output.
+
+## Who owns each folder
+
+The deck and the films each belong to one session lane, and a change from another lane goes to that session by name. The onboarding and dashboard session owns `deck/`. The Videos session owns `motion/`; it makes the films there and Prototemplate publishes them through `/motion`. The Prototemplate session does the site work. The [multi-session playbook](/docs/handbook/multi-session-playbook) holds the rules for lanes.
