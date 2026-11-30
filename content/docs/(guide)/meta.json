@@ -1,11 +1,14 @@
 {
   "title": "Guide",
-  "description": "What Prototemplate is, running it, and the handbook of how General Translation work is done",
+  "description": "The hub, its routes and toolchains, and the handbook",
   "icon": "Book",
   "root": true,
   "pages": [
     "index",
     "get-started",
+    "routes",
+    "toolchains",
+    "marks",
     "handbook"
   ]
 }

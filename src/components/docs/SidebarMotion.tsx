@@ -18,12 +18,12 @@ import { useMountEffect } from '@/lib/use-mount-effect';
 //    tinted pill travels with the thumb and lands a shade stronger.
 //  - Click: the thumb and the pill travel at once and the link reads as
 //    current before the page arrives; they settle when navigation commits.
-// Styles live in globals.css.
+// Styles live in src/app/docs/docs.css.
 
 const VIEWPORT_SELECTOR = '#nd-sidebar [data-radix-scroll-area-viewport]';
 const ROW_SELECTOR = 'a[href], button[type="button"]';
 const PENDING_CLASS = 'docs-sb-pending';
-// the rail sits 12px before the row text (globals.css ladder)
+// the rail sits 12px before the row text (the docs.css row step)
 const RAIL_BEFORE_TEXT = 12;
 // rows carry 6px of vertical padding; the line's per-row segment spans the
 // text, and the 12px between rows is where a bend lives
@@ -315,9 +315,8 @@ function setup(): (() => void) | null {
 
   buildRails();
   markCurrent(currentActiveRow(), true);
-  // Only now do fumadocs' own rail and active tint stand down (globals.css
-  // gates both on [data-sb-ready]). Before this point they are what the
-  // reader sees, so the sidebar is never marked-up-but-unmarked.
+  // Only now does fumadocs' active tint stand down (docs.css gates it on
+  // [data-sb-ready]), so the current row is tinted from first paint.
   const shell = viewport.closest<HTMLElement>('#nd-sidebar');
   shell?.setAttribute('data-sb-ready', '');
 
