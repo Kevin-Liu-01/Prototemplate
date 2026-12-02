@@ -1,7 +1,7 @@
 ---
 name: gt-brand
 description: >-
-  Brand rules: name, colors, Katagami Text, marks, avoid list. Use before
+  The brand's name, colors, Katagami Text, marks and avoid list. Use before
   making anything branded.
 metadata:
   title: Brand and Katagami Text

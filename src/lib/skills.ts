@@ -113,7 +113,7 @@ export const SKILLS: readonly Skill[] = [
     id: 'gt-brand',
     name: 'gt-brand',
     title: 'Brand and Katagami Text',
-    description: 'Brand rules: name, colors, Katagami Text, marks, avoid list. Use before making anything branded.',
+    description: 'The brand\'s name, colors, Katagami Text, marks and avoid list. Use before making anything branded.',
     areas: ['aesthetic'],
     updated: '2026-12-02',
     files: ['references/color.md', 'references/language.md', 'references/marks.md', 'references/sources.md', 'references/third-party.md', 'references/type.md'],

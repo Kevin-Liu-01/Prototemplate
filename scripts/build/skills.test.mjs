@@ -24,7 +24,7 @@ after(() => {
   for (const root of ROOTS) rmSync(root, { recursive: true, force: true });
 });
 
-const SKILL = `---\nname: fixture\ndescription: >-\n  A fixture skill. Use when testing the contract.\nmetadata:\n  title: Fixture\n  areas: lints\n  updated: 2026-10-10\n  origin: prototemplate\n  owner: P\n---\n\n# Fixture\n\n## Sources\n`;
+const SKILL = `---\nname: fixture\ndescription: >-\n  A fixture skill for the build tests. Use when testing the contract.\nmetadata:\n  title: Fixture\n  areas: lints\n  updated: 2026-10-10\n  origin: prototemplate\n  owner: P\n---\n\n# Fixture\n\n## Sources\n`;
 
 /** A git-less checkout holding the build script, its two helpers and one skill with a file of each type. */
 function fixture() {
@@ -79,6 +79,15 @@ describe('skill file contract', () => {
     const run = build(root, '--check');
     assert.equal(run.status, 1);
     assert.match(run.stderr, /metadata\.owner '' is not one of P, V, O/);
+  });
+
+  it('fails a description whose skill page description runs under 50 characters', () => {
+    const root = fixture();
+    const file = join(root, 'skills/fixture/SKILL.md');
+    writeFileSync(file, readFileSync(file, 'utf8').replace('A fixture skill for the build tests.', 'A fixture skill.'));
+    const run = build(root, '--check');
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /skill page's description "A fixture skill\. Use when testing the contract\." runs 47 characters/);
   });
 
   describe('the SKILL.md byte budget', () => {

@@ -31,7 +31,7 @@ The curated skills of Prototemplate, Kevin Liu's hub for General Translation wor
 | Skill | Title | What it is | Also in |
 | --- | --- | --- | --- |
 | [`gt-aesthetic`](gt-aesthetic/SKILL.md) | Taste and the review standard | Kevin's design taste and review loop. | Website, Landing pages, Components |
-| [`gt-brand`](gt-brand/SKILL.md) | Brand and Katagami Text | Brand rules. |  |
+| [`gt-brand`](gt-brand/SKILL.md) | Brand and Katagami Text | The brand's name, colors, Katagami Text, marks and avoid list. |  |
 | [`gt-deck`](gt-deck/SKILL.md) | Brand deck | The brand deck in deck/. | Graphics |
 | [`gt-explorations`](gt-explorations/SKILL.md) | Exploration rounds and convergence | Design rounds from research to Kevin's pick. | Website, Landing pages, Graphics |
 

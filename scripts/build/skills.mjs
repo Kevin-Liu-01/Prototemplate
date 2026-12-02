@@ -11,7 +11,9 @@
 //     the skill ("Use when", or "Use before", "Use after", "Use for"). The
 //     cap keeps every skill's description loaded in Antigravity, whose 20k-token
 //     budget for skills drops the longest descriptions to a name first
-//     (Kevin, 2026-12-02: "Shorten them");
+//     (Kevin, 2026-12-02: "Shorten them"). Its summary and its "Use when"
+//     sentence together run at least 50 characters, the skill page's
+//     shortest meta description that lint:seo accepts;
 //   - `metadata.title` is set, names the thing with no leading "The"
 //     (Kevin, 2026-10-07: "fix the The titles"), and the body's first h1
 //     repeats it;
@@ -134,6 +136,8 @@ const WHEN = /\bUse (when|before|after|for)\b/;
 /* the types the raw route (src/app/skills/[slug]/[...path]/route.ts) serves; skills.test.mjs keeps the lists equal */
 const SUPPORT = /\.(md|mjs|json|py|sh|txt|js)$/;
 const MAX_DESCRIPTION = 100;
+/* the shortest head description lint:seo accepts; a skill page's is its summary and its "Use when" sentence */
+const MIN_HEAD = 50;
 const EM_DASH = '\u2014';
 const HOME_PATH = /\/Users\/[^/\s]+/;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
@@ -317,6 +321,11 @@ for (const slug of readdirSync(SOURCE).sort()) {
   else {
     if (description.length > MAX_DESCRIPTION) fail(slug, `the description is ${description.length} characters (at most ${MAX_DESCRIPTION})`);
     if (!WHEN.test(description)) fail(slug, 'the description does not say when to use the skill ("Use when ...")');
+    else {
+      // src/app/skills/[slug]/page.tsx (skillDescription) builds the page's meta description this way.
+      const head = `${summaryOf(description)} ${description.slice(description.search(WHEN))}`;
+      if (head.length < MIN_HEAD) fail(slug, `the skill page's description "${head}" runs ${head.length} characters; lint:seo wants ${MIN_HEAD} or more, so lengthen the summary or the "Use when" sentence`);
+    }
   }
   if (!title) fail(slug, 'no metadata.title');
   else {
