@@ -1,21 +1,12 @@
 ---
 name: gt-diagrams
 description: >-
-  How General Translation diagrams are drawn: when a diagram earns its place,
-  the existing diagram components to mount first, inline SVG with ink, mid and
-  hairline strokes, label sizes per surface, the doubled-line connector and its
-  pulse, crossings and straight taps, theme-safe fills, and the check at 2x
-  crops; and the isometric family: the 30 degree projection in iso.ts, light
-  from the upper left, the extrusion recipe, one accent object, marks seated
-  as alpha masks, the DitheredMark shimmer, the build and scan animations
-  and the reference drawings such as the Locadex iso. Use when drawing a
-  flow, an architecture, a stack, a before and after, a timeline or an
-  isometric figure for a page, a slide, a post graphic or a film, or when
-  reviewing a figure's junctions and labels.
+  Diagrams and isometric figures. Use when drawing a flow, stack or timeline
+  figure.
 metadata:
   title: Drawing diagrams
   areas: diagrams, isometry
-  updated: 2026-10-10
+  updated: 2026-12-02
   origin: prototemplate
   owner: P
 ---

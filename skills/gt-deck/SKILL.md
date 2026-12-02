@@ -1,20 +1,12 @@
 ---
 name: gt-deck
 description: >-
-  How the General Translation brand deck in Prototemplate's deck/ folder is
-  built and edited: the 1600 by 900 sheet, the type sizes and color
-  tokens, the layout classes, icons from the Heroicons 20 solid sprite,
-  diagrams, openers and mood slides as artifact pictures, the speed mark
-  slides kept as history, slide-scoped CSS, both themes, the build and shoot scripts, the
-  registries a new slide touches, what counts as a defect, and how any General Translation
-  presentation's story is written. Use when adding or editing a slide,
-  rebuilding or checking the deck, reviewing a slide lane's work, writing
-  another General Translation presentation, or borrowing the deck's grammar for another
-  surface.
+  The brand deck in deck/. Use when editing slides or writing any General
+  Translation presentation.
 metadata:
   title: Brand deck
   areas: aesthetic, graphics
-  updated: 2026-11-09
+  updated: 2026-12-02
   origin: prototemplate
   owner: P
 ---

@@ -1,21 +1,12 @@
 ---
 name: prototemplate
 description: >-
-  How to work in Prototemplate, Kevin's hub and wiki for General Translation
-  work: what each route holds, the repository map, the viewer shell and its
-  props, the registries that move together (surfaces, search index, the
-  handbook, the docs pages, src/lib/seo, captures), the chrome and sidebar
-  rules, the book page standard, adding a page, a docs page, a handbook
-  document or a skill, the
-  build scripts, the shared checkout and its session lanes, the gates and
-  landing, keeping the hub current with gt-cloud, and the curated skills
-  with their contract and install. Use when changing anything in the
-  Prototemplate repository, when adding a route, document or skill to it, or
-  when building on it from another project.
+  How Prototemplate works. Use when changing anything in the Prototemplate
+  repository.
 metadata:
   title: Working in Prototemplate
   areas: website, components
-  updated: 2026-10-30
+  updated: 2026-12-02
   origin: prototemplate
   owner: P
 ---
@@ -139,7 +130,7 @@ Kevin reviews on http://localhost:3005 first. New explorations and redesign roun
 
 The curated skills live in `skills/<slug>/`, one canonical copy each, chosen by use (Kevin, 2026-10-05: "we only need to show and store the ones weve actually been using and updating ... dont just smash a bunch of thigns in there"). `skills/README.md`, written by `pnpm build:skills`, lists them by area. `references/skills.md` holds the full contract, the install and the other skill homes; `pnpm build:skills` checks it.
 
-- **Frontmatter.** Agent Skills fields only: `name` (the folder's slug), `description` (what it covers, then "Use when", at most 1024 characters), and string `metadata`: `title` (the h1, no leading "The"), `areas` (from the fixed set; the first files it on /skills), `updated`, `origin: prototemplate` and `owner` (`P`, `V` or `O`, the session lane that keeps it and reviews every diff to it).
+- **Frontmatter.** Agent Skills fields only: `name` (the folder's slug), `description` (what it covers, then "Use when", at most 100 characters so Antigravity loads every one), and string `metadata`: `title` (the h1, no leading "The"), `areas` (from the fixed set; the first files it on /skills), `updated`, `origin: prototemplate` and `owner` (`P`, `V` or `O`, the session lane that keeps it and reviews every diff to it).
 - **Body.** An h1 equal to the title and two or three sentences, the sections, a Review checklist where the skill governs reviewable output, a Related skills line, and `## Sources` last as a short pointer to `references/sources.md`, where every added line cites its memory note, transcript or inventory row and its date. The body stays under 24,000 bytes: detail moves to `references/`, and trimming moves a rule and never deletes it. Every skill is written to gt-voice, holds no keys, email addresses, personal details, company numbers or machine paths, and names paths relative to a named checkout.
 - **Supporting files** are `.md`, `.mjs`, `.json`, `.py`, `.sh`, `.txt` or `.js`, served raw. A script is self-contained, with a header that gives its purpose, usage, `Requires:` and `Last real run:` (a date and session, or `none (kept for: <trigger>)`), and an offline test that `pnpm test:skill-scripts` runs.
 - **Kept by use.** `pnpm skills:usage` counts loads; thirty days after distribution a skill with no loads and a script still at `none` are cut unless Kevin keeps them by name.

@@ -1,19 +1,12 @@
 ---
 name: gt-performance
 description: >-
-  How General Translation keeps visual surfaces fast with no change to how
-  they look: measure first with the machine's load recorded, 60 fps motion
-  and no lag on first use, quality tiers driven by measured frame time, one
-  WebGL context per engine and full cleanup on unmount, frozen previews in
-  galleries, shader and module weight cut with a pixel-identity proof while
-  the library API stays, Lighthouse on production builds, live values
-  hydrated on static pages, and budgets that exit 1 on a breach. Use when a
-  page or animation lags, before shipping a shader, canvas or heavy
-  component, and when Kevin asks for Lighthouse or performance work.
+  Fast surfaces with no visual change. Use when a page lags or before
+  shipping a shader or canvas.
 metadata:
   title: Performance without visual loss
   areas: website, landing, motion
-  updated: 2026-10-10
+  updated: 2026-12-02
   origin: prototemplate
   owner: P
 ---

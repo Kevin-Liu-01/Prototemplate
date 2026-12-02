@@ -1,20 +1,12 @@
 ---
 name: gt-orchestration
 description: >-
-  How General Translation work runs across many agents and over long
-  autonomous runs: when to fan out and when to stay linear, the spec before a
-  build fan-out, lanes that own files, lane prompts that open with Kevin's
-  words, the self-contained brief for a subagent, a task chip or another
-  session, critic-scored convergence against a named reference, adversarial
-  verification of findings, keeping going and resuming dead agents,
-  heartbeats and spend caps for paid model campaigns, corrective handoffs,
-  and closing a round. Use when planning or running a workflow, spawning
-  subagents or task chips, writing a brief or handoff for another agent, or
-  resuming work after an interruption.
+  Agent fleets and long runs. Use when fanning out agents, writing a brief
+  or resuming a run.
 metadata:
   title: Running agent fleets and long autonomous runs
   areas: workflow
-  updated: 2026-11-02
+  updated: 2026-12-02
   origin: prototemplate
   owner: P
 ---

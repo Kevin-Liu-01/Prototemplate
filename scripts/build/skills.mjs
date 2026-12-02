@@ -7,8 +7,11 @@
 // Every SKILL.md follows one contract, and the build fails on any break:
 //   - the folder name is a slug (lowercase letters, digits and hyphens, never
 //     `index`) and the frontmatter `name` equals it;
-//   - `description` is present, at most 1024 characters, and says when to use
-//     the skill ("Use when", or "Use before", "Use after", "Use for");
+//   - `description` is present, at most 100 characters, and says when to use
+//     the skill ("Use when", or "Use before", "Use after", "Use for"). The
+//     cap keeps every skill's description loaded in Antigravity, whose 20k-token
+//     budget for skills drops the longest descriptions to a name first
+//     (Kevin, 2026-12-02: "Shorten them");
 //   - `metadata.title` is set, names the thing with no leading "The"
 //     (Kevin, 2026-10-07: "fix the The titles"), and the body's first h1
 //     repeats it;
@@ -130,7 +133,7 @@ const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const WHEN = /\bUse (when|before|after|for)\b/;
 /* the types the raw route (src/app/skills/[slug]/[...path]/route.ts) serves; skills.test.mjs keeps the lists equal */
 const SUPPORT = /\.(md|mjs|json|py|sh|txt|js)$/;
-const MAX_DESCRIPTION = 1024;
+const MAX_DESCRIPTION = 100;
 const EM_DASH = '\u2014';
 const HOME_PATH = /\/Users\/[^/\s]+/;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;

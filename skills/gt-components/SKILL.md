@@ -1,19 +1,12 @@
 ---
 name: gt-components
 description: >-
-  The components General Translation work reuses before writing new ones:
-  gt-cloud's packages/ui (header, footer, theme toggle, language selector,
-  LocaleFlag, ScrollArea, Button), the landing's Cta and Bento primitives, the
-  gt-ui design rules and the oxlint rules that hold them, the icon tiers, the
-  React and translation rules, Prototemplate's instruments library (dither,
-  studio field, glyph field, DoubledLine, EdgeGlobe, LocaleTag, RevealSeam,
-  EverySentence) and its viewer shell, and when an outside library is the
-  right call. Use when building or reviewing UI in gt-cloud or Prototemplate,
-  or before adding a component.
+  Components to reuse in gt-cloud and Prototemplate. Use when building UI or
+  adding a component.
 metadata:
   title: Components to reuse
   areas: components, landing, website
-  updated: 2026-11-02
+  updated: 2026-12-02
   origin: prototemplate
   owner: P
 ---

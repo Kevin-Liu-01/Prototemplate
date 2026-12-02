@@ -1,18 +1,12 @@
 ---
 name: gt-voice
 description: >-
-  How Kevin writes for General Translation: plain technical English for site
-  copy, docs, decks, captions, films, UI strings, PR text and Slack; sentence
-  shape; the heading and casing rules; writing for a stranger; the humanizer
-  pass that strips AI patterns; code comments, commit messages and PR
-  descriptions; and the first-person register for Kevin's own posts and
-  reviews. Use when writing or editing any text Kevin will ship, publish or
-  read, including code comments and PR descriptions, and before showing him
-  a draft.
+  Kevin's plain technical English. Use when writing any text he will ship,
+  publish or read.
 metadata:
   title: Voice and the humanizer
   areas: voice
-  updated: 2026-10-30
+  updated: 2026-12-02
   origin: prototemplate
   owner: P
 ---

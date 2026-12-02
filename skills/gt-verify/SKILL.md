@@ -1,19 +1,12 @@
 ---
 name: gt-verify
 description: >-
-  How to prove General Translation work is done before saying so: measure
-  what renders at the spot Kevin flagged, run the real gesture and the real
-  flow, walk the stress matrix for scroll stories and animated sections,
-  cover the viewports, themes, browsers, accessibility and edge counts that
-  check:pages misses, re-check what was already right, verify the live
-  deployment, sweep the whole class of a defect, find the root cause and
-  guard it, compare a whole page set before and after an upgrade, and report
-  how each item was verified. Use before reporting any fix or feature as
-  done, when Kevin says something is still broken, and when closing a round.
+  Proving work is done before saying so. Use before reporting a fix or a
+  feature as done.
 metadata:
   title: Proving work is done
   areas: workflow, lints, website, aesthetic, motion
-  updated: 2026-10-10
+  updated: 2026-12-02
   origin: prototemplate
   owner: P
 ---

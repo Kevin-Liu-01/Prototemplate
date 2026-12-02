@@ -1,20 +1,12 @@
 ---
 name: gt-explorations
 description: >-
-  How a General Translation design exploration runs from research to one
-  landed design: reading Kevin's sources and measuring the reference sites,
-  writing the page as text first, directions that differ in silhouette,
-  material and action, one registry and one place to compare them live,
-  in-page switches for effect variants, picks by Kevin's numbers, forks that
-  never overwrite a version, critic composites against the reference,
-  removing the losers and archiving retired versions, and keeping rounds
-  local until he lands them. Use when Kevin asks for options, versions,
-  variations, directions or "try N approaches", when he links a post or
-  product to learn from, and when converging a design toward his pick.
+  Design rounds from research to Kevin's pick. Use when he asks for options
+  or directions.
 metadata:
   title: Exploration rounds and convergence
   areas: aesthetic, website, landing, graphics
-  updated: 2026-10-30
+  updated: 2026-12-02
   origin: prototemplate
   owner: P
 ---

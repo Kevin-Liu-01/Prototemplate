@@ -405,7 +405,7 @@ const AREAS = ['voice', 'website', 'landing', 'aesthetic', 'lints', 'motion', 'g
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SUPPORT = /\.(md|mjs|json|py|sh|txt|js)$/;
 const MAX_LINES = 500;
-const MAX_DESCRIPTION = 1024;
+const MAX_DESCRIPTION = 100; /* scripts/build/skills.mjs gives the reason */
 
 /** The frontmatter keys this contract uses: top-level scalars and folded blocks, and the metadata map. */
 function frontmatter(text) {

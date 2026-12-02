@@ -81,3 +81,9 @@ Provenance for `prototemplate`. The first list is the skill's sources as written
 | --- | --- | --- |
 | `/graphics` lists every illustration of the blog, one section per post, newest first, each cover ahead of its figures | `references/hub.md` | Kevin's note of 2026-11-20 that the graphics sidebar's section titles and order were wrong |
 | A book head ends its panel with a Skill row linking the skill that holds the page's work | `references/chrome.md` | Kevin's request of 2026-11-20 that each main page link the skill related to it |
+
+## Added or changed on 2026-12-02
+
+| Line | Where | Source |
+| --- | --- | --- |
+| A description is at most 100 characters, so Antigravity loads every skill's description beside the wiki library instead of cutting the longest to a name | SKILL.md section 10, `references/skills.md`, `MAX_DESCRIPTION` in `scripts/build/skills.mjs` and `scripts/lint/registries.mjs` | Kevin's answer "Shorten them" of 2026-12-02, after a T3 Code thread in Prototemplate showed 20 of the 22 skills cut to a name by Antigravity's 20k-token skill budget |

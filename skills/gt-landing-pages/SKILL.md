@@ -1,17 +1,12 @@
 ---
 name: gt-landing-pages
 description: >-
-  The page grammar for General Translation landing and marketing pages: one
-  rail, bands and hatch spacers, heads with a heading and one lead, the
-  shared Cta with Title Case labels, the two icon tiers, Katagami Text only, the
-  mobile type ladder, the svh and dvh law, the read lines for scroll stories,
-  and the rule that mock layouts and the toolchain prototypes are literal
-  specs. Use when designing, building or reviewing a landing page, a home
-  band, or a pricing, enterprise or careers page.
+  Landing page grammar: rail, bands, heads, Cta. Use when building or
+  reviewing a marketing page.
 metadata:
   title: Landing page grammar
   areas: landing, aesthetic
-  updated: 2026-11-09
+  updated: 2026-12-02
   origin: prototemplate
   owner: P
 ---

@@ -1,20 +1,12 @@
 ---
 name: gt-graphics
 description: >-
-  How General Translation's blog and brand graphics are made with
-  Prototemplate's graphics/ toolchain: product captures at 3 to 5x, labelled
-  crops over glyphfield exports, the 26px text floor for the blog column,
-  the audit and the render, contact sheets, stop-motion clips, webp
-  and GIF export, the hand-off to a post, the General Translation docs measured for drawing,
-  still artwork such as the partnership globes, marketplace listing
-  screenshots, world maps, and the review standard for each. Use when
-  illustrating a blog post, a launch or a feature with real product crops,
-  when drawing the General Translation docs, or when making any still General Translation artwork or store
-  listing.
+  Blog and brand graphics from graphics/. Use when illustrating a post,
+  launch or store listing.
 metadata:
   title: Blog and brand graphics
   areas: graphics
-  updated: 2026-10-31
+  updated: 2026-12-02
   origin: prototemplate
   owner: P
 ---

@@ -14,7 +14,7 @@ The frontmatter uses Agent Skills fields only, so Claude Code, Codex and other l
 ---
 name: gt-voice
 description: >-
-  <what it covers, then 'Use when ...'; at most 1024 characters, about 600>
+  <what it covers, then 'Use when ...'; at most 100 characters>
 metadata:
   title: Voice and the humanizer
   areas: voice

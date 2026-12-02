@@ -10,78 +10,78 @@ The curated skills of Prototemplate, Kevin Liu's hub for General Translation wor
 
 | Skill | Title | What it is | Also in |
 | --- | --- | --- | --- |
-| [`gt-voice`](gt-voice/SKILL.md) | Voice and the humanizer | How Kevin writes for General Translation. |  |
+| [`gt-voice`](gt-voice/SKILL.md) | Voice and the humanizer | Kevin's plain technical English. |  |
 
 ## Website
 
 | Skill | Title | What it is | Also in |
 | --- | --- | --- | --- |
-| [`gt-website`](gt-website/SKILL.md) | General Translation website | How generaltranslation.com is built and changed in gt-cloud's apps/landing. |  |
-| [`prototemplate`](prototemplate/SKILL.md) | Working in Prototemplate | How to work in Prototemplate, Kevin's hub and wiki for General Translation work. | Components |
-| [`gt-performance`](gt-performance/SKILL.md) | Performance without visual loss | How General Translation keeps visual surfaces fast with no change to how they look. | Landing pages, Motion |
+| [`gt-website`](gt-website/SKILL.md) | General Translation website | generaltranslation.com in gt-cloud's apps/landing. |  |
+| [`prototemplate`](prototemplate/SKILL.md) | Working in Prototemplate | How Prototemplate works. | Components |
+| [`gt-performance`](gt-performance/SKILL.md) | Performance without visual loss | Fast surfaces with no visual change. | Landing pages, Motion |
 
 ## Landing pages
 
 | Skill | Title | What it is | Also in |
 | --- | --- | --- | --- |
-| [`gt-landing-pages`](gt-landing-pages/SKILL.md) | Landing page grammar | The page grammar for General Translation landing and marketing pages. | Aesthetic |
+| [`gt-landing-pages`](gt-landing-pages/SKILL.md) | Landing page grammar | Landing page grammar. | Aesthetic |
 
 ## Aesthetic
 
 | Skill | Title | What it is | Also in |
 | --- | --- | --- | --- |
-| [`gt-aesthetic`](gt-aesthetic/SKILL.md) | Taste and the review standard | Kevin's taste for General Translation work and the review he applies to it. | Website, Landing pages, Components |
-| [`gt-brand`](gt-brand/SKILL.md) | Brand and Katagami Text | The General Translation identity as rules. |  |
-| [`gt-deck`](gt-deck/SKILL.md) | Brand deck | How the General Translation brand deck in Prototemplate's deck/ folder is built and edited. | Graphics |
-| [`gt-explorations`](gt-explorations/SKILL.md) | Exploration rounds and convergence | How a General Translation design exploration runs from research to one landed design. | Website, Landing pages, Graphics |
+| [`gt-aesthetic`](gt-aesthetic/SKILL.md) | Taste and the review standard | Kevin's design taste and review loop. | Website, Landing pages, Components |
+| [`gt-brand`](gt-brand/SKILL.md) | Brand and Katagami Text | Brand rules. |  |
+| [`gt-deck`](gt-deck/SKILL.md) | Brand deck | The brand deck in deck/. | Graphics |
+| [`gt-explorations`](gt-explorations/SKILL.md) | Exploration rounds and convergence | Design rounds from research to Kevin's pick. | Website, Landing pages, Graphics |
 
 ## Lints
 
 | Skill | Title | What it is | Also in |
 | --- | --- | --- | --- |
-| [`gt-lints`](gt-lints/SKILL.md) | Lints and gates | Every lint and gate that holds General Translation's design and copy rules, what each catches, where it runs and how to fix a failure. |  |
-| [`gt-code-review`](gt-code-review/SKILL.md) | Code review | General Translation's code review for gt-cloud and its pipelines. | Workflow |
+| [`gt-lints`](gt-lints/SKILL.md) | Lints and gates | Every lint and gate, and how to fix one. |  |
+| [`gt-code-review`](gt-code-review/SKILL.md) | Code review | Code review for gt-cloud and its pipelines. | Workflow |
 
 ## Motion
 
 | Skill | Title | What it is | Also in |
 | --- | --- | --- | --- |
-| [`gt-motion`](gt-motion/SKILL.md) | Motion rules | The motion rules General Translation work follows on the web and in films. | Landing pages, Videos, Diagrams |
+| [`gt-motion`](gt-motion/SKILL.md) | Motion rules | Motion rules for the web and films. | Landing pages, Videos, Diagrams |
 
 ## Graphics
 
 | Skill | Title | What it is | Also in |
 | --- | --- | --- | --- |
-| [`gt-graphics`](gt-graphics/SKILL.md) | Blog and brand graphics | How General Translation's blog and brand graphics are made with Prototemplate's graphics/ toolchain. |  |
-| [`gt-dither`](gt-dither/SKILL.md) | Dither and artifact pictures | General Translation's 1-bit material and its artifact pictures. | Aesthetic |
+| [`gt-graphics`](gt-graphics/SKILL.md) | Blog and brand graphics | Blog and brand graphics from graphics/. |  |
+| [`gt-dither`](gt-dither/SKILL.md) | Dither and artifact pictures | The 1-bit dither material and mood pictures. | Aesthetic |
 
 ## Videos
 
 | Skill | Title | What it is | Also in |
 | --- | --- | --- | --- |
-| [`gt-films`](gt-films/SKILL.md) | Making a film | How General Translation films are made in Prototemplate's motion/ folder with HyperFrames. | Motion |
+| [`gt-films`](gt-films/SKILL.md) | Making a film | Films made with HyperFrames in motion/. | Motion |
 
 ## Diagrams
 
 | Skill | Title | What it is | Also in |
 | --- | --- | --- | --- |
-| [`gt-diagrams`](gt-diagrams/SKILL.md) | Drawing diagrams | How General Translation diagrams are drawn. | Isometry |
+| [`gt-diagrams`](gt-diagrams/SKILL.md) | Drawing diagrams | Diagrams and isometric figures. | Isometry |
 
 ## Components
 
 | Skill | Title | What it is | Also in |
 | --- | --- | --- | --- |
-| [`gt-components`](gt-components/SKILL.md) | Components to reuse | The components General Translation work reuses before writing new ones. | Landing pages, Website |
-| [`gt-product-surfaces`](gt-product-surfaces/SKILL.md) | Product surfaces | A map of General Translation's product surfaces (the sign-in plate and the auth pages, the four-step onboarding, the dashboard shell, plans and billing, the partner credit pages on the plate) to the skills that own their rules, and the state gallery method for reviewing a flow. | Aesthetic, Workflow |
+| [`gt-components`](gt-components/SKILL.md) | Components to reuse | Components to reuse in gt-cloud and Prototemplate. | Landing pages, Website |
+| [`gt-product-surfaces`](gt-product-surfaces/SKILL.md) | Product surfaces | Sign-in, onboarding, dashboard and billing, mapped to their skills. | Aesthetic, Workflow |
 
 ## Workflow
 
 | Skill | Title | What it is | Also in |
 | --- | --- | --- | --- |
-| [`gt-local-dev`](gt-local-dev/SKILL.md) | Review servers and local environments | How General Translation apps run locally so Kevin can review and try them. | Website |
-| [`gt-verify`](gt-verify/SKILL.md) | Proving work is done | How to prove General Translation work is done before saying so. | Lints, Website, Aesthetic, Motion |
-| [`gt-ship`](gt-ship/SKILL.md) | Branches, PRs and landing | How General Translation work moves from a worktree to main. | Lints |
-| [`gt-reporting`](gt-reporting/SKILL.md) | Reporting to Kevin | How to report to Kevin during and after General Translation work. | Voice |
-| [`gt-orchestration`](gt-orchestration/SKILL.md) | Running agent fleets and long autonomous runs | How General Translation work runs across many agents and over long autonomous runs. |  |
+| [`gt-local-dev`](gt-local-dev/SKILL.md) | Review servers and local environments | Local review servers and their ports. | Website |
+| [`gt-verify`](gt-verify/SKILL.md) | Proving work is done | Proving work is done before saying so. | Lints, Website, Aesthetic, Motion |
+| [`gt-ship`](gt-ship/SKILL.md) | Branches, PRs and landing | Worktrees, commits, PRs, review bots and deploys. | Lints |
+| [`gt-reporting`](gt-reporting/SKILL.md) | Reporting to Kevin | Reporting results and decisions to Kevin. | Voice |
+| [`gt-orchestration`](gt-orchestration/SKILL.md) | Running agent fleets and long autonomous runs | Agent fleets and long runs. |  |
 
 This index is written by `pnpm build:skills` from each skill's frontmatter, and `pnpm lint:skills` fails while it is stale. To change a row, edit the skill's `SKILL.md` and run the script. The contract a skill follows is in [`prototemplate`](prototemplate/SKILL.md) section 10.

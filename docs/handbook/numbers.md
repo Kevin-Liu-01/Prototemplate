@@ -198,7 +198,7 @@ Bounce, elastic and back overshoot are not used, and every number here has a red
 
 | Value | Reason | Token or constant | Held by | Explained in |
 | --- | --- | --- | --- | --- |
-| 1024 characters | A skill's description says what it covers and when to use it within the length agents load. | `MAX_DESCRIPTION` in `scripts/build/skills.mjs` | `pnpm lint:skills` | [Skills: the contract](https://www.prototemplate.com/docs/skills#the-contract) |
+| 100 characters | A skill's description says what it covers and when to use it, short enough that Antigravity's skill budget loads all of them beside the wiki library. | `MAX_DESCRIPTION` in `scripts/build/skills.mjs` | `pnpm lint:skills` | [Skills: the contract](https://www.prototemplate.com/docs/skills#the-contract) |
 | 24,000 bytes | A SKILL.md body stays under this budget, and detail moves to `references/` without deleting a rule. | `BUDGET` in `scripts/build/skills.mjs`; exemptions with reasons and expiry dates in `scripts/build/skills.budget.json` | `pnpm lint:skills` | [Skills: the contract](https://www.prototemplate.com/docs/skills#the-contract) |
 | 30 days | A skill with no loads thirty days after distribution is cut unless Kevin keeps it by name. | `DAYS` in `scripts/skills/usage.mjs` | `pnpm skills:usage` | [Skills: kept by use](https://www.prototemplate.com/docs/skills#kept-by-use) |
 

@@ -1,21 +1,12 @@
 ---
 name: gt-reporting
 description: >-
-  How to report to Kevin during and after General Translation work: show
-  every result as crops, a running page, a gallery or files he can grab;
-  state each item's exact ship state with its SHA, PR or URL; keep a
-  numbered ledger of every ask; close a turn with what shipped, what only
-  Kevin can do and numbered risks; draft the PR slate across gt-cloud, gt
-  and content; batch decisions with recommendations; map his screenshot
-  notes to fixes; and write one-sentence explanations, end-of-day recaps and
-  stop-and-handover reports. Use when ending every turn that changed
-  something, when Kevin asks "show me", "is it on main", "give me my PR
-  list", "what did you do" or "what do you need from me", and when a round
-  produces decisions for him.
+  Reporting results and decisions to Kevin. Use when ending a turn that
+  changed something.
 metadata:
   title: Reporting to Kevin
   areas: workflow, voice
-  updated: 2026-10-10
+  updated: 2026-12-02
   origin: prototemplate
   owner: P
 ---

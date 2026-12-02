@@ -1,19 +1,12 @@
 ---
 name: gt-ship
 description: >-
-  How General Translation work moves from a worktree to main: one session
-  per lane and one worktree per branch, the commit identity gt-cloud's
-  deploys require, staging by explicit path, PR size discipline, the PR body
-  with before and after crops, the review bots and required checks, Linear
-  and reviewer requests, stacked PRs, the parity gate for onboarding and
-  auth, and Prototemplate's rules for a shared checkout, local review and
-  its Vercel deploys. Use when committing, opening, describing or updating
-  a PR, answering Greptile or Bugbot, restacking after a merge, or landing
-  work in gt-cloud or Prototemplate.
+  Worktrees, commits, PRs, review bots and deploys. Use when committing,
+  opening or landing a PR.
 metadata:
   title: Branches, PRs and landing
   areas: workflow, lints
-  updated: 2026-11-02
+  updated: 2026-12-02
   origin: prototemplate
   owner: P
 ---

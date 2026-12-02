@@ -1,19 +1,12 @@
 ---
 name: gt-films
 description: >-
-  How General Translation films are made in Prototemplate's motion/ folder with
-  HyperFrames: Kevin's standing rules for scripts, pacing and narration, the
-  brief, directors and a judge, the kit and its sound tools, ElevenLabs
-  narration and music, the mix targets, renders and their records, the
-  critic, which motion/ sources the public repository tracks, and how a film
-  reaches /motion; and the short media around a launch. Use when planning,
-  scripting, building, critiquing or rendering a film, trailer, sting,
-  showreel, promo or demo GIF, when tracking or publishing a film's sources,
-  or when reviewing one against Kevin's standard.
+  Films made with HyperFrames in motion/. Use when scripting, critiquing or
+  rendering a film.
 metadata:
   title: Making a film
   areas: videos, motion
-  updated: 2026-10-30
+  updated: 2026-12-02
   origin: prototemplate
   owner: V
 ---

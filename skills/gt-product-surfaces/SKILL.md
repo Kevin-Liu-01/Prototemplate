@@ -1,19 +1,12 @@
 ---
 name: gt-product-surfaces
 description: >-
-  A map of General Translation's product surfaces (the sign-in plate and the
-  auth pages, the four-step onboarding, the dashboard shell, plans and
-  billing, the partner credit pages on the plate) to the skills that own
-  their rules, and the state gallery method for reviewing a flow: every
-  state reachable from one console, screenshots taken from it, and each new
-  state added with the flow. It holds no rules of its own. Use when starting
-  work on a General Translation product surface, to find which skill holds its rules, and
-  before showing Kevin the states of a sign-in, onboarding or CLI login
-  flow.
+  Sign-in, onboarding, dashboard and billing, mapped to their skills. Use
+  when starting product work.
 metadata:
   title: Product surfaces
   areas: components, aesthetic, workflow
-  updated: 2026-10-10
+  updated: 2026-12-02
   origin: prototemplate
   owner: O
 ---

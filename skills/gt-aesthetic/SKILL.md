@@ -1,20 +1,12 @@
 ---
 name: gt-aesthetic
 description: >-
-  Kevin's taste for General Translation work and the review he applies to it.
-  The brand deck (deck/parts/head.html and DECK-GRAMMAR.md) is the reference
-  for product surfaces and the shipped generaltranslation.com is the
-  reference for the site. Covers contrast and hierarchy, the rhythm numbers,
-  single lines whose weight carries meaning, one material per surface, type
-  polish for heads and leads, the dated record of what Kevin rejected and
-  why, and the review loop of one exemplar, a local review, then landing,
-  with a script that measures a page's heads and leads. Use when designing
-  or polishing any General Translation surface, when Kevin says something looks bad, busy or
-  ugly, and before showing him design work.
+  Kevin's design taste and review loop. Use when polishing a surface or
+  before showing design work.
 metadata:
   title: Taste and the review standard
   areas: aesthetic, website, landing, components
-  updated: 2026-11-09
+  updated: 2026-12-02
   origin: prototemplate
   owner: P
 ---

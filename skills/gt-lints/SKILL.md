@@ -1,21 +1,12 @@
 ---
 name: gt-lints
 description: >-
-  Every lint and gate that holds General Translation's design and copy rules,
-  what each catches, where it runs and how to fix a failure: Prototemplate's
-  line auditor, shell token lint, practices ratchet, picture lint, type lint,
-  gt-ui oxlint copy, the public scan (lint:public), the copies manifest
-  (lint:copies), the registries check (lint:registries), the tools index
-  (lint:tools), the SEO lint (lint:seo) and page check, and gt-cloud's oxlint plugins, email
-  identity check and oxfmt. Also covers how a new rule becomes a lint and the
-  gate hygiene that keeps a red gate from passing (chained gates, real exit
-  codes, one browser gate at a time). Use before committing in either
-  repository, when a lint or a build gate fails, or when Kevin asks for a new
-  rule to be enforced.
+  Every lint and gate, and how to fix one. Use before committing or when a
+  gate fails.
 metadata:
   title: Lints and gates
   areas: lints
-  updated: 2026-10-15
+  updated: 2026-12-02
   origin: prototemplate
   owner: P
 ---

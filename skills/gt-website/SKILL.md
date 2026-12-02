@@ -1,18 +1,12 @@
 ---
 name: gt-website
 description: >-
-  How generaltranslation.com is built and changed in gt-cloud's apps/landing:
-  the app map, the engine CSS and the shared packages, translation in the
-  site code, the Fumadocs docs and their agent-readable twins, the blog and its
-  content submodule, the pages with rules of their own, crawlers, deploys and
-  performance traps, the routing matrix, gt-next in other sites, and the
-  checks before a pull request. Use when working on any page, doc, blog
-  post, route or build of the General Translation website, together with gt-cloud's own
-  gt-landing skill, which owns the file map.
+  generaltranslation.com in gt-cloud's apps/landing. Use when changing a
+  page, doc, post or route.
 metadata:
   title: General Translation website
   areas: website
-  updated: 2026-10-31
+  updated: 2026-12-02
   origin: prototemplate
   owner: O
 ---

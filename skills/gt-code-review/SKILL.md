@@ -1,14 +1,12 @@
 ---
 name: gt-code-review
 description: >-
-  General Translation's code review for gt-cloud and its pipelines: mechanism
-  over patch, reuse, cutover, stack shape, tests, TypeScript, Python, naming,
-  security and a diff scan. Use when reviewing a gt-cloud diff or pull request,
-  or before a push.
+  Code review for gt-cloud and its pipelines. Use when reviewing a diff or
+  PR, or before a push.
 metadata:
   title: Code review
   areas: lints, workflow
-  updated: 2026-11-26
+  updated: 2026-12-02
   origin: prototemplate
   owner: P
 ---

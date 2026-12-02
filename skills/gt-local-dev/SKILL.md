@@ -1,19 +1,12 @@
 ---
 name: gt-local-dev
 description: >-
-  How General Translation apps run locally so Kevin can review and try
-  them: the review servers and their ports (the gt-cloud landing on 3001,
-  Prototemplate on 3005, the dashboard environment on 1355), the order of
-  checks when he cannot see a change, the per-worktree dashboard
-  environment (set up through gt-cloud's README and gt-dashboard skill),
-  real providers only with his approval, a CLI login he can try without
-  touching his credentials, and keeping servers current and few. Use when starting, restarting or debugging a local server for
-  General Translation work, when Kevin asks to see or try something locally, or when
-  setting up a new machine or worktree.
+  Local review servers and their ports. Use when starting or debugging a
+  local server.
 metadata:
   title: Review servers and local environments
   areas: workflow, website
-  updated: 2026-10-10
+  updated: 2026-12-02
   origin: prototemplate
   owner: O
 ---
