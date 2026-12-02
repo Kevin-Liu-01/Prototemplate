@@ -51,6 +51,7 @@ The skills live in `skills/<slug>/SKILL.md`. In this repository they are already
 | Workflows, subagents, briefs, handoffs, resuming after a stop | `gt-orchestration` | `pnpm skills:usage` |
 | Animation of any kind | `gt-motion` | `pnpm check:pages` (interactions) |
 | A blog or launch graphic | `gt-graphics` | none; the toolchain in `graphics/` (docs/GRAPHICS.md) |
+| A product still on a shader ground: changelog, X or blog | `gt-ui-capture` | `pnpm graphics:capture` |
 | Dithered fields and artifact pictures | `gt-dither` | `pnpm mood-tone`, `pnpm lint:pictures` |
 | A film, trailer, promo or demo GIF | `gt-films` | `pnpm build:motion` |
 | A diagram or an isometric drawing | `gt-diagrams` | none |

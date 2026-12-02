@@ -118,6 +118,7 @@ const ORDER = [
   'gt-code-review',
   'gt-motion',
   'gt-graphics',
+  'gt-ui-capture',
   'gt-dither',
   'gt-films',
   'gt-diagrams',

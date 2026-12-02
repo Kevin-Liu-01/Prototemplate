@@ -1,0 +1,106 @@
+{
+  "$comment": "ui-capture presets (skills/gt-ui-capture). grounds: a Glyphfield material id, a three-color palette (the first is the ground's base) and numeric settings, sent to design.capture. images: one named still each. Colors are the General Translation inks: ink #070707, raised ink #101010, titanium #8a8f98, paper #ffffff and #f2f2f0, the accent #2f5ce0 on paper and its lift #86a8ff on ink.",
+  "defaults": {
+    "viewport": [
+      1440,
+      900
+    ],
+    "theme": "dark",
+    "ground": "ink-grain",
+    "padding": 0.1,
+    "radius": 8,
+    "shadow": true,
+    "settle": 1500,
+    "read": true,
+    "hide": [
+      "nextjs-portal"
+    ],
+    "hideFixed": true,
+    "reducedMotion": true
+  },
+  "grounds": {
+    "ink-grain": {
+      "why": "Grain gradient on ink with the accent lift: the default for dark stills and X images.",
+      "material": "paper-grain-gradient",
+      "palette": [
+        "#070707",
+        "#101010",
+        "#86a8ff"
+      ],
+      "settings": {
+        "grain": 40
+      }
+    },
+    "ink-mesh": {
+      "why": "Mesh gradient from ink into the accent: a smooth ground for changelog stills.",
+      "material": "paper-mesh-gradient",
+      "palette": [
+        "#070707",
+        "#101010",
+        "#2f5ce0"
+      ]
+    },
+    "ink-warp": {
+      "why": "Warp bands in ink and raised ink with one accent band: a busier ground for one small capture.",
+      "material": "paper-warp",
+      "palette": [
+        "#070707",
+        "#101010",
+        "#2f5ce0"
+      ]
+    },
+    "ink-dither": {
+      "why": "Paper Dithering (its Warp preset) in the accent on ink: the 1-bit ground.",
+      "material": "paper-dithering-warp",
+      "palette": [
+        "#070707",
+        "#2f5ce0",
+        "#86a8ff"
+      ]
+    },
+    "paper-grain": {
+      "why": "Grain gradient on paper with the accent: the default for light stills.",
+      "material": "paper-grain-gradient",
+      "palette": [
+        "#ffffff",
+        "#f2f2f0",
+        "#2f5ce0"
+      ],
+      "settings": {
+        "grain": 30,
+        "brightness": 1.1
+      }
+    }
+  },
+  "images": {
+    "landing-hero-dark": {
+      "url": "/en-US",
+      "selector": "#top",
+      "theme": "dark",
+      "ground": "ink-dither",
+      "read": false
+    },
+    "landing-hero-light": {
+      "url": "/en-US",
+      "selector": "#top",
+      "theme": "light",
+      "ground": "paper-grain",
+      "read": false
+    },
+    "landing-locadex-card": {
+      "url": "/en-US",
+      "selector": "#locadex .tc-card",
+      "theme": "dark",
+      "ground": "ink-grain",
+      "padding": 0.14
+    },
+    "landing-developers": {
+      "url": "/en-US",
+      "selector": "#developers",
+      "theme": "dark",
+      "ground": "ink-mesh",
+      "padding": 0.06,
+      "read": false
+    }
+  }
+}

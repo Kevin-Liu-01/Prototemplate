@@ -53,6 +53,7 @@ The curated skills of Prototemplate, Kevin Liu's hub for General Translation wor
 | Skill | Title | What it is | Also in |
 | --- | --- | --- | --- |
 | [`gt-graphics`](gt-graphics/SKILL.md) | Blog and brand graphics | Blog and brand graphics from graphics/. |  |
+| [`gt-ui-capture`](gt-ui-capture/SKILL.md) | UI captures on Glyphfield grounds | Product stills on Glyphfield grounds. |  |
 | [`gt-dither`](gt-dither/SKILL.md) | Dither and artifact pictures | The 1-bit dither material and mood pictures. | Aesthetic |
 
 ## Videos

@@ -89,13 +89,15 @@
     "skills:stale": "node scripts/skills/usage.mjs --stale",
     "test:skill-scripts": "node scripts/skills/script-tests.mjs",
     "doctor": "node scripts/doctor.mjs",
-    "lint:static": "pnpm lint:shell && pnpm lint:practices && pnpm lint:type && pnpm lint:radius && pnpm lint:heads && pnpm lint:skills && pnpm lint:registries && pnpm lint:updated && pnpm lint:tools && pnpm lint:blog && pnpm lint:copies && pnpm lint:logo && pnpm lint:public && pnpm lint:seo && pnpm lint:code && pnpm lint:pictures && pnpm test:pictures && pnpm test:type && pnpm test:radius && pnpm test:heads && pnpm test:updated && pnpm test:skills && pnpm test:copies && pnpm test:logo && pnpm test:brand-kit && pnpm test:public && pnpm test:seo && pnpm test:access && pnpm test:skill-scripts && pnpm test:marks && pnpm test:line-globe && pnpm test:every-lines && pnpm test:glyph-globe && pnpm test:pagecheck",
+    "lint:static": "pnpm lint:shell && pnpm lint:practices && pnpm lint:type && pnpm lint:radius && pnpm lint:heads && pnpm lint:skills && pnpm lint:registries && pnpm lint:updated && pnpm lint:tools && pnpm lint:blog && pnpm lint:copies && pnpm lint:logo && pnpm lint:public && pnpm lint:seo && pnpm lint:code && pnpm lint:pictures && pnpm test:pictures && pnpm test:type && pnpm test:radius && pnpm test:heads && pnpm test:updated && pnpm test:skills && pnpm test:copies && pnpm test:logo && pnpm test:brand-kit && pnpm test:public && pnpm test:seo && pnpm test:access && pnpm test:skill-scripts && pnpm test:marks && pnpm test:line-globe && pnpm test:every-lines && pnpm test:glyph-globe && pnpm test:pagecheck && pnpm test:capture",
     "lint:all": "pnpm lint:static && pnpm lint:lines:shell && pnpm lint:type:live && pnpm lint:radius:live && pnpm lint:heads:live",
     "graphics:serve": "node graphics/serve/server.js graphics",
     "graphics:gen": "node graphics/build/gen-visuals.js",
     "graphics:render": "graphics/build/render.sh",
     "graphics:export": "python3 graphics/build/export-blog.py",
-    "graphics:audit": "node graphics/build/audit.js"
+    "graphics:audit": "node graphics/build/audit.js",
+    "graphics:capture": "python3 graphics/capture/capture.py",
+    "test:capture": "python3 -m unittest discover -s graphics/capture -p 'test_*.py'"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

@@ -32,3 +32,7 @@ Where every line of `SKILL.md` and the files beside it comes from. Each line add
 ## Added 2026-11-26
 
 - The 9:16 row for the X video feed and its line in `references/social-media.md`: Maran's notes on X's ranking after its change of 2026-11-25 (x.com/TheMaran/status/2125596121754173810), which name vertical 9:16 clips of 15 to 60 seconds with the hook in the first one or two seconds as the video feed's best format, and say square and 16:9 video still play in the main feed. Kevin sent the post on 2026-11-26 through the Graphics session. The platform side of the rule is in the wiki's `social-draft`.
+
+## Added 2026-12-02
+
+- "Grounds" and the related skills line point to gt-ui-capture, built from Kevin's directive of 2026-11-09 to make capy-style captures on Glyphfield grounds and rebuilt on Glyphfield's `design.capture` on 2026-12-02 (`skills/gt-ui-capture/references/sources.md`).

@@ -71,6 +71,7 @@ rather than to enlarge the type. `MIN_TEXT` in `gen-lib.js` holds the floor.
 | `graphics/build/manifest.json` | the generated index of visuals: id, area, name, background, why, size, animated; `/graphics` reads it |
 | `graphics/serve/server.js` | the static server on 127.0.0.1:8765; also accepts POSTs into `inbox/` for the DOM-capture trick |
 | `graphics/glyph/` | the glyphfield studio scripts and Kevin's project source |
+| `graphics/capture/` | `pnpm graphics:capture`: one surface framed at 16:9 on a Glyphfield ground by Glyphfield's `design.capture`, with the named grounds and images in `presets.json` (the `gt-ui-capture` skill) |
 | `public/graphics/bg/` | the glyphfield exports, lossless webp identical to the PNG originals: `user/` the palette, `blue/` the blue duotone and light variants; `graphics/bg` links here so the toolchain and the site read one set |
 | `graphics/shots/hi/` | the product captures at 3 to 5x, lossless webp |
 | `graphics/fonts/` | Inter and Geist Mono variable |

@@ -52,6 +52,7 @@ const DESCRIBE = {
   'graphics:serve': 'Serves graphics/ on port 8765 for the illustration toolchain (docs/GRAPHICS.md).',
   'graphics:gen': 'Writes the illustration pages from graphics/build/manifest.json.',
   'graphics:render': 'Renders the illustrations through agent-browser (docs/GRAPHICS.md).',
+  'test:capture': 'Runs the offline tests of graphics:capture: its layout, capture density, presets and the design.capture request, with no browser or network.',
 };
 
 /** The environment every browser tool and generator reads (P3: flag, then variable, then a default). */
@@ -63,6 +64,8 @@ const ENVIRONMENT = [
   ['GLYPHFIELD', 'A Glyphfield checkout, for lint:logo --external notes on its copies of the logo.', 'none'],
   ['TURBOSLIDE', 'A Turboslide checkout, for lint:logo --external notes on its copies of the logo.', 'none'],
   ['MOTION_DIR', 'The motion folder build:motion reads.', '`<repo>/motion`'],
+  ['UICAP_BASE', 'The base URL graphics:capture resolves relative routes against.', '`http://localhost:3001`'],
+  ['GLYPHFIELD_URL', 'The Glyphfield studio graphics:capture asks to frame each still.', '`https://www.glyphfield.com`'],
   ['PT_DENYLIST', 'The private term list lint:public reads; skipped under VERCEL or CI.', 'none'],
   ['PT_PUBLIC_NO_DENYLIST', 'Set to 1 to let the pre-push hook run without the private term list, in a clone that has none.', 'unset'],
   ['LOCKED_BLOB_READ_WRITE_TOKEN', "The read-write token of the locked areas' own private Blob store, which sync:locked writes and the locked routes read.", 'none'],

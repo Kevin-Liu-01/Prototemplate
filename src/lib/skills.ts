@@ -173,6 +173,15 @@ export const SKILLS: readonly Skill[] = [
     files: ['references/capture.md', 'references/docs-tokens.md', 'references/glyphfield-export.md', 'references/social-media.md', 'references/sources.md', 'references/still-artwork.md', 'references/stop-motion.md', 'references/traps.md'],
   },
   {
+    id: 'gt-ui-capture',
+    name: 'gt-ui-capture',
+    title: 'UI captures on Glyphfield grounds',
+    description: 'Product stills on Glyphfield grounds. Use when making a changelog, X or blog still from a surface.',
+    areas: ['graphics'],
+    updated: '2026-12-02',
+    files: ['references/sources.md'],
+  },
+  {
     id: 'gt-dither',
     name: 'gt-dither',
     title: 'Dither and artifact pictures',

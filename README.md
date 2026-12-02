@@ -138,6 +138,7 @@ reader on GitHub or in an imported copy; `pnpm build:skills` writes it.
 | Lints | Code review | [`gt-code-review`](./skills/gt-code-review/SKILL.md) | Workflow |
 | Motion | Motion rules | [`gt-motion`](./skills/gt-motion/SKILL.md) | Landing pages, Videos, Diagrams |
 | Graphics | Blog and brand graphics | [`gt-graphics`](./skills/gt-graphics/SKILL.md) |  |
+| Graphics | UI captures on Glyphfield grounds | [`gt-ui-capture`](./skills/gt-ui-capture/SKILL.md) |  |
 | Graphics | Dither and artifact pictures | [`gt-dither`](./skills/gt-dither/SKILL.md) | Aesthetic |
 | Videos | Making a film | [`gt-films`](./skills/gt-films/SKILL.md) | Motion |
 | Diagrams | Drawing diagrams | [`gt-diagrams`](./skills/gt-diagrams/SKILL.md) | Isometry |

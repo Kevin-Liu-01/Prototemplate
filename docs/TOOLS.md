@@ -55,6 +55,7 @@ This file is written by `pnpm build:tools` from `package.json` and the opening c
 | --- | --- | --- |
 | `pnpm test:access` | Tests for src/lib/access.ts and LOCKED in src/lib/seo/policy.ts, loaded through Node's type stripping: the environment failing closed, the key check, the session cookie (signed, tampered, expired, revoked), isLocked, the next-path guard, the gate's answers and the proxy's ... | `scripts/lint/access.test.mjs scripts/locked/sync.test.mjs` |
 | `pnpm test:brand-kit` | Tests for scripts/build/brand-kit.mjs: node --test scripts/build/brand-kit.test.mjs (pnpm test:brand-kit). | `scripts/build/brand-kit.test.mjs` |
+| `pnpm test:capture` | Runs the offline tests of graphics:capture: its layout, capture density, presets and the design.capture request, with no browser or network. | `-m unittest discover -s graphics/capture -p 'test_*.py'` |
 | `pnpm test:copies` | Tests for scripts/lint/copies.mjs: node --test scripts/lint/copies.test.mjs (pnpm test:copies). | `scripts/lint/copies.test.mjs` |
 | `pnpm test:every-lines` | Tests for src/lib/every-lines.ts, loaded through Node's type stripping: EverySentence's dust sampler groups a hidden copy's glyph boxes into the browser's own line boxes, so the ink it samples breaks where the print does. | `scripts/lint/every-lines.test.mjs` |
 | `pnpm test:glyph-globe` | Tests for the glyph globe configurator (src/components/docs/demos/GlyphGlobeDemo.tsx): every control and every group has its own accessible name, as Chrome for Testing computes them through playwright-core from the rendered markup, and under every preset each slider ... | `scripts/lint/glyph-globe.test.mjs` |
@@ -127,6 +128,7 @@ This file is written by `pnpm build:tools` from `package.json` and the opening c
 | Command | What it does | Runs |
 | --- | --- | --- |
 | `pnpm graphics:audit` | Audit the generated visuals in a real browser: every visible text must be at least MIN_TEXT px on the 1600px stage after zoom-to-fit (declared size × fit scale), and content boxes should not overlap. | `graphics/build/audit.js` |
+| `pnpm graphics:capture` | ui-capture: a General Translation surface set at 16:9 on a Glyphfield ground. | `graphics/capture/capture.py` |
 | `pnpm graphics:export` | Export the rendered visuals for the gt-cloud blog post. | `graphics/build/export-blog.py` |
 | `pnpm graphics:gen` | Writes the illustration pages from graphics/build/manifest.json. | `graphics/build/gen-visuals.js` |
 | `pnpm graphics:render` | Renders the illustrations through agent-browser (docs/GRAPHICS.md). | `graphics/build/render.sh` |
@@ -177,6 +179,8 @@ Each tool reads its setting from a flag first, then the variable, then the defau
 | `GLYPHFIELD` | A Glyphfield checkout, for lint:logo --external notes on its copies of the logo. | none |
 | `TURBOSLIDE` | A Turboslide checkout, for lint:logo --external notes on its copies of the logo. | none |
 | `MOTION_DIR` | The motion folder build:motion reads. | `<repo>/motion` |
+| `UICAP_BASE` | The base URL graphics:capture resolves relative routes against. | `http://localhost:3001` |
+| `GLYPHFIELD_URL` | The Glyphfield studio graphics:capture asks to frame each still. | `https://www.glyphfield.com` |
 | `PT_DENYLIST` | The private term list lint:public reads; skipped under VERCEL or CI. | none |
 | `PT_PUBLIC_NO_DENYLIST` | Set to 1 to let the pre-push hook run without the private term list, in a clone that has none. | unset |
 | `LOCKED_BLOB_READ_WRITE_TOKEN` | The read-write token of the locked areas' own private Blob store, which sync:locked writes and the locked routes read. | none |

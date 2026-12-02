@@ -25,6 +25,7 @@ python3 build/export-covers.py     # the published covers with only that group r
 | `build/` | `gen-lib.js`, `gen-visuals.js`, `render.sh`, `export-blog.py`, `composite-videos.sh`, `capture-sidebar.sh`, `rewriting-covers.py`, `cover-grounds.py`, `gen-covers.js`, `export-covers.py`, `sheet.py`, `gen-gallery.js`, `manifest.json`, `icons/` |
 | `serve/` | the static server (`node serve/server.js [root]`) |
 | `glyph/` | glyphfield studio scripts and the project source (`load.js`) |
+| `capture/` | `pnpm graphics:capture`: a surface framed at 16:9 on a Glyphfield ground; grounds and images in `presets.json` (`skills/gt-ui-capture`) |
 | `bg/` | a link to `public/graphics/bg/`, the glyphfield exports (lossless webp, pixel-identical to the PNG originals): `user/` the palette, `blue/` the cover variants; served, so `/graphics` shows them at native size |
 | `shots/hi/` | product captures at 3 to 5x (lossless webp) |
 | `shots/covers/` | the covers as first published; `cover-grounds.py` lifts their old mark and its words off |

@@ -1,5 +1,5 @@
 # Python packages the scripts import: pip install -r requirements.txt (pnpm run doctor checks them).
-# Pillow: scripts/media/mood-tone, graphics/build and skills/gt-verify/scripts/row-diff.py; fonttools and brotli: pnpm build:inter;
+# Pillow: scripts/media/mood-tone, graphics/build, graphics/capture and skills/gt-verify/scripts/row-diff.py; fonttools and brotli: pnpm build:inter;
 # numpy: graphics/build/rewriting-covers.py and skills/gt-verify/scripts/row-diff.py.
 Pillow>=11
 fonttools>=4.50
