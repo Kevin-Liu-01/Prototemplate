@@ -4,7 +4,7 @@ import { useId, useRef } from 'react';
 
 import { useMountEffect } from '@/lib/use-mount-effect';
 
-import { gapTurnAt, gapTurnFrame, gapTurnLap } from './GtLogoGapTurn.frame';
+import { gapTurnAt, gapTurnCuts, gapTurnFrame, gapTurnLap } from './GtLogoGapTurn.frame';
 import { GT_LOGO_GAP_TURN as T } from './GtLogoGapTurn.geometry';
 import { GT_LOGO_MOTION as G } from './GtLogoMotion.geometry';
 import { subscribeLogoClock, whileVisible } from './logo-clock';
@@ -15,9 +15,10 @@ import './GtLogoGapTurn.css';
 /**
  * The logo as a globe whose lines turn in their own planes, a loader for a
  * stage of 32 px or more. The meridian and the latitude stay on their own
- * ellipses; once a lap their arcs slide one full turn along them, so each
- * arc keeps its length and only the gaps travel (GtLogoGapTurn.frame.ts).
- * The ring, the bar and the stem never move, and the stem's cut opens only
+ * ellipses; once a lap their arcs slide one full turn along them through
+ * the logo's gaps at the crossings, which stay, so each line keeps the ink
+ * it draws and only its open gaps travel (GtLogoGapTurn.frame.ts). The
+ * ring, the bar and the stem never move, and the stem's cut opens only
  * where the latitude is drawn across it.
  *
  * Its rest frame is the logo's own path, so a server render, a page without
@@ -38,6 +39,7 @@ export type GtLogoGapTurnProps = {
 };
 
 const LAP = gapTurnLap(T);
+const CUTS = gapTurnCuts(T);
 const S = T.stem;
 /** rows of the stem drawn whole on either side of the stretch the latitude's cut can reach */
 const PATCH_TOP = S.top - 9;
@@ -63,7 +65,7 @@ export default function GtLogoGapTurn({ size = 56, label = 'Loading', at, classN
       if (frame.moving) {
         meridianRef.current?.setAttribute('d', frame.meridian);
         latitudeRef.current?.setAttribute('d', frame.latitude);
-        cutRef.current?.setAttribute('d', frame.cut);
+        cutRef.current?.setAttribute('d', frame.stemCut);
       }
       if (frame.moving !== live.moving) {
         live.moving = frame.moving;
@@ -104,7 +106,16 @@ export default function GtLogoGapTurn({ size = 56, label = 'Loading', at, classN
           {/* the stem is cut by the latitude widened by the logo's gap, wherever the latitude is drawn */}
           <mask id={id('stem')} {...SQUARE}>
             <rect width='256' height='256' fill='#fff' />
-            <path ref={cutRef} d={first.cut} fill='#000' />
+            <path ref={cutRef} d={first.stemCut} fill='#000' />
+          </mask>
+          {/* the logo's gaps beside the crossings, which stay while the arcs slide through them */}
+          <mask id={id('meridian-cuts')} {...SQUARE}>
+            <rect width='256' height='256' fill='#fff' />
+            <path d={CUTS.meridian} fill='#000' />
+          </mask>
+          <mask id={id('latitude-cuts')} {...SQUARE}>
+            <rect width='256' height='256' fill='#fff' />
+            <path d={CUTS.latitude} fill='#000' />
           </mask>
         </defs>
         <path className='gt-logo-gap-turn-rest' fillRule={G.rest.fillRule} d={G.rest.d} />
@@ -115,8 +126,8 @@ export default function GtLogoGapTurn({ size = 56, label = 'Loading', at, classN
           <rect x={S.left} y='128' width={stemWidth} height={PATCH_TOP + 1 - 128} />
           <rect x={S.left} y={PATCH_TOP} width={stemWidth} height={PATCH_BOTTOM - PATCH_TOP} mask={`url(#${id('stem')})`} />
           <rect x={S.left} y={PATCH_BOTTOM - 1} width={stemWidth} height={S.end - PATCH_BOTTOM + 1} />
-          <path ref={meridianRef} d={first.meridian} />
-          <path ref={latitudeRef} d={first.latitude} />
+          <path ref={meridianRef} d={first.meridian} mask={`url(#${id('meridian-cuts')})`} />
+          <path ref={latitudeRef} d={first.latitude} mask={`url(#${id('latitude-cuts')})`} />
         </g>
       </svg>
       <span className='gt-logo-motion-label'>{label}</span>
