@@ -84,6 +84,23 @@ export const ARMILLARY_SIZES: readonly { size: number; where: string }[] = [
   { size: 32, where: 'The smallest size it is made for' },
 ];
 
+export const GAP_TURN_ID = 'gap-turn';
+export const GAP_TURN_TITLE = 'The lines turn in place';
+export const GAP_TURN_LEAD =
+  'An exploration beside the armillary, for comparison. The meridian and the latitude never leave their own ovals and never change length. Once a lap the arcs the logo draws slide one full turn along their ovals, so only the gaps travel, and the ring, the bar and the stem hold still. Where a gap passes the stem, the stem’s cut closes.';
+
+/** The beats of the gap turn as rows of its timing table, from GtLogoGapTurn.geometry.ts. */
+export const gapTurnRows = (lap: { rest: number; turn: number }): readonly { name: string; ms: number; note: string }[] => [
+  { name: 'Rest', ms: Math.round(lap.rest * 1000), note: 'The still logo, its own path.' },
+  { name: 'Turn', ms: Math.round(lap.turn * 1000), note: 'Both lines’ arcs slide one turn clockwise along their ovals, easing in and out. Each end squares off as it leaves its place and takes the logo’s cut again as it lands.' },
+];
+
+/** The gap turn at the sizes it is made for; the armillary at 56 px sits after them to compare. */
+export const GAP_TURN_SIZES: readonly { size: number; where: string }[] = [
+  { size: 56, where: 'A prototype’s frame' },
+  { size: 32, where: 'The smallest size it is made for' },
+];
+
 export const ASCII_ID = 'ascii';
 export const ASCII_TITLE = 'The ASCII loader';
 export const ASCII_LEAD =

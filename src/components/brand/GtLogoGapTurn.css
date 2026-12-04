@@ -1,0 +1,13 @@
+/* GtLogoGapTurn. The box, the hidden label and the hidden moving layer are
+   GtLogoMotion.css's (the root carries .gt-logo-motion with no mode, so none
+   of its animations run); the script marks the root data-moving while a
+   frame is not the still logo. Only motion allowed swaps the layers. */
+@media (prefers-reduced-motion: no-preference) {
+  .gt-logo-gap-turn[data-moving] .gt-logo-gap-turn-rest {
+    visibility: hidden;
+  }
+
+  .gt-logo-gap-turn[data-moving] .gt-logo-gap-turn-move {
+    visibility: visible;
+  }
+}

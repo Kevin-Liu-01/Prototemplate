@@ -38,6 +38,7 @@
     "build:marks": "node scripts/build/speed-marks.mjs",
     "build:logo": "node scripts/build/logo.mjs",
     "build:logo-armillary": "node scripts/build/logo-armillary.mjs",
+    "build:logo-gap-turn": "node scripts/build/logo-gap-turn.mjs",
     "build:logo-ascii": "node scripts/build/logo-ascii.mjs",
     "build:ascii-header": "node scripts/build/ascii-header.mjs",
     "build:armillary-gif": "node scripts/build/armillary-gif.mjs",
