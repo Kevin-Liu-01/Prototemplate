@@ -16,7 +16,9 @@ import type { GT_LOGO_GAP_TURN } from './GtLogoGapTurn.geometry';
  *
  * A lap (GtLogoGapTurn.geometry.ts, `lap`): `rest` seconds of the still
  * logo, then `turn` seconds in which both lines' arcs make one turn,
- * clockwise, easing in and out, landing where they started.
+ * clockwise, easing in and out, landing where they started. Staggered, the
+ * latitude starts its turn `stagger` seconds after the meridian and the lap
+ * is that much longer, so both have landed before the rest.
  */
 export type GapTurnGeometry = typeof GT_LOGO_GAP_TURN;
 type Line = GapTurnGeometry['lines']['meridian'] | GapTurnGeometry['lines']['latitude'];
@@ -239,17 +241,17 @@ export function easeInOut(u: number): number {
 }
 
 /** One lap in seconds. */
-export function gapTurnLap(G: GapTurnGeometry): number {
-  return G.lap.rest + G.lap.turn;
+export function gapTurnLap(G: GapTurnGeometry, stagger = false): number {
+  return G.lap.rest + G.lap.turn + (stagger ? G.lap.stagger : 0);
 }
 
-/** The lines with their arcs slid `shift` of a turn (0 and 1 are the logo, under the cuts). */
-export function gapTurnAt(G: GapTurnGeometry, shift: number): Omit<GapTurnFrame, 'moving'> {
-  const { meridian, latitude } = G.lines;
+/** The lines with their arcs slid `meridian` and `latitude` of a turn (0 and 1 are the logo, under the cuts). */
+export function gapTurnAt(G: GapTurnGeometry, meridian: number, latitude = meridian): Omit<GapTurnFrame, 'moving'> {
+  const lines = G.lines;
   return {
-    meridian: arcsAt(meridian, G.weight, G.weight, shift),
-    latitude: arcsAt(latitude, G.weight, G.weight, shift),
-    stemCut: arcsAt(latitude, G.weight, G.weight + 2 * G.stem.gap, shift),
+    meridian: arcsAt(lines.meridian, G.weight, G.weight, meridian),
+    latitude: arcsAt(lines.latitude, G.weight, G.weight, latitude),
+    stemCut: arcsAt(lines.latitude, G.weight, G.weight + 2 * G.stem.gap, latitude),
   };
 }
 
@@ -260,10 +262,11 @@ export function gapTurnCuts(G: GapTurnGeometry): { meridian: string; latitude: s
   return { meridian: cutsOf(meridian, G.weight, width), latitude: cutsOf(latitude, G.weight, width) };
 }
 
-/** The frame `t` seconds into the lap. */
-export function gapTurnFrame(G: GapTurnGeometry, t: number): GapTurnFrame {
-  const lap = gapTurnLap(G);
+/** The frame `t` seconds into the lap, with the latitude `stagger`ed behind the meridian or not. */
+export function gapTurnFrame(G: GapTurnGeometry, t: number, stagger = false): GapTurnFrame {
+  const lap = gapTurnLap(G, stagger);
   const s = ((t % lap) + lap) % lap;
   if (s < G.lap.rest) return { moving: false, ...gapTurnAt(G, 0) };
-  return { moving: true, ...gapTurnAt(G, easeInOut((s - G.lap.rest) / G.lap.turn)) };
+  const shift = (start: number) => easeInOut((s - start) / G.lap.turn);
+  return { moving: true, ...gapTurnAt(G, shift(G.lap.rest), shift(G.lap.rest + (stagger ? G.lap.stagger : 0))) };
 }

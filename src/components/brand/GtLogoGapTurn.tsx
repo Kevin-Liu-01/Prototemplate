@@ -19,7 +19,8 @@ import './GtLogoGapTurn.css';
  * the logo's gaps at the crossings, which stay, so each line keeps the ink
  * it draws and only its open gaps travel (GtLogoGapTurn.frame.ts). The
  * ring, the bar and the stem never move, and the stem's cut opens only
- * where the latitude is drawn across it.
+ * where the latitude is drawn across it. Staggered, the latitude starts
+ * its turn a beat after the meridian, and both land before the rest.
  *
  * Its rest frame is the logo's own path, so a server render, a page without
  * script, reduced motion and the rest beat all show the still logo, and the
@@ -33,12 +34,13 @@ export type GtLogoGapTurnProps = {
   size?: number;
   /** the loader's text for assistive technology */
   label?: string;
+  /** the latitude starts its turn after the meridian's, by the geometry's `lap.stagger` */
+  stagger?: boolean;
   /** draws the frame this many seconds into the lap and does not animate */
   at?: number;
   className?: string;
 };
 
-const LAP = gapTurnLap(T);
 const CUTS = gapTurnCuts(T);
 const S = T.stem;
 /** rows of the stem drawn whole on either side of the stretch the latitude's cut can reach */
@@ -46,10 +48,10 @@ const PATCH_TOP = S.top - 9;
 const PATCH_BOTTOM = S.bottom + 9;
 const SQUARE = { maskUnits: 'userSpaceOnUse', x: '0', y: '0', width: '256', height: '256' } as const;
 
-export default function GtLogoGapTurn({ size = 56, label = 'Loading', at, className }: GtLogoGapTurnProps) {
+export default function GtLogoGapTurn({ size = 56, label = 'Loading', stagger = false, at, className }: GtLogoGapTurnProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const id = (name: string) => `${uid}-${name}`;
-  const first = at === undefined ? { moving: false, ...gapTurnAt(T, 0) } : gapTurnFrame(T, at);
+  const first = at === undefined ? { moving: false, ...gapTurnAt(T, 0) } : gapTurnFrame(T, at, stagger);
 
   const rootRef = useRef<HTMLSpanElement>(null);
   const meridianRef = useRef<SVGPathElement>(null);
@@ -59,9 +61,10 @@ export default function GtLogoGapTurn({ size = 56, label = 'Loading', at, classN
   useMountEffect(() => {
     const root = rootRef.current;
     if (at !== undefined || !root) return;
+    const lap = gapTurnLap(T, stagger);
     const live = { t: 0, last: -1, moving: false };
     const draw = (t: number) => {
-      const frame = gapTurnFrame(T, t);
+      const frame = gapTurnFrame(T, t, stagger);
       if (frame.moving) {
         meridianRef.current?.setAttribute('d', frame.meridian);
         latitudeRef.current?.setAttribute('d', frame.latitude);
@@ -76,7 +79,7 @@ export default function GtLogoGapTurn({ size = 56, label = 'Loading', at, classN
     const tick = (now: number) => {
       const dt = live.last < 0 ? 0 : Math.min(0.1, now - live.last);
       live.last = now;
-      live.t = (live.t + dt) % LAP;
+      live.t = (live.t + dt) % lap;
       draw(live.t);
     };
     return whileVisible(root, () => {

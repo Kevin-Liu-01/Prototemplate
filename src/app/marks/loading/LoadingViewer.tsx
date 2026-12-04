@@ -7,6 +7,7 @@ import { useRef } from 'react';
 import GtLogoArmillary from '@/components/brand/GtLogoArmillary';
 import { GT_LOGO_ARMILLARY } from '@/components/brand/GtLogoArmillary.geometry';
 import GtLogoGapTurn from '@/components/brand/GtLogoGapTurn';
+import { gapTurnLap } from '@/components/brand/GtLogoGapTurn.frame';
 import { GT_LOGO_GAP_TURN } from '@/components/brand/GtLogoGapTurn.geometry';
 import GtLogoAscii from '@/components/brand/GtLogoAscii';
 import GtLogoMotion from '@/components/brand/GtLogoMotion';
@@ -58,6 +59,9 @@ import {
   FORM_LOOP,
   FORM_TITLE,
   formRows,
+  GAP_STAGGER_ID,
+  GAP_STAGGER_LEAD,
+  GAP_STAGGER_TITLE,
   GAP_TURN_ID,
   GAP_TURN_LEAD,
   GAP_TURN_SIZES,
@@ -105,7 +109,8 @@ const PARTS: readonly Part[] = [
   { id: REDUCED_ID, title: REDUCED_TITLE, lead: REDUCED_LEAD, count: REDUCED_NOTES.length },
   { id: COMPARE_ID, title: COMPARE_TITLE, lead: COMPARE_LEAD, count: COMPARE_NOTES.length },
   { id: ARMILLARY_ID, title: ARMILLARY_TITLE, lead: ARMILLARY_LEAD, count: ARMILLARY_SIZES.length + 1 },
-  { id: GAP_TURN_ID, title: GAP_TURN_TITLE, lead: GAP_TURN_LEAD, count: GAP_TURN_SIZES.length + 2 },
+  { id: GAP_TURN_ID, title: GAP_TURN_TITLE, lead: GAP_TURN_LEAD, count: GAP_TURN_SIZES.length + 3 },
+  { id: GAP_STAGGER_ID, title: GAP_STAGGER_TITLE, lead: GAP_STAGGER_LEAD, count: GAP_TURN_SIZES.length + 3 },
   { id: ASCII_ID, title: ASCII_TITLE, lead: ASCII_LEAD, count: 2 },
   { id: FIX_ID, title: FIX_TITLE, lead: FIX_LEAD, count: 5 },
 ];
@@ -115,6 +120,7 @@ const FACTS: Readonly<Record<string, (part: Part) => string>> = {
   [LOADER_ID]: () => 'Live',
   [ARMILLARY_ID]: () => 'Exploration',
   [GAP_TURN_ID]: () => 'Exploration',
+  [GAP_STAGGER_ID]: () => 'Exploration',
   [ASCII_ID]: () => 'Exploration',
   [HOVER_ID]: (part) => `${part.count - 1} videos`,
   [FORM_ID]: () => 'For videos',
@@ -251,6 +257,74 @@ function Notes({ items }: { items: readonly string[] }) {
 type SectionProps = { id: string; n: number; fact: string; title: string; lead: string; active: boolean; children: ReactNode };
 
 /** One section of the book: the shared divider, its h2 and its lead, and its fact in the gutter note. */
+/** The gap turn's section body, plain or with the latitude staggered behind the meridian; the size row ends on the other one at 56 px to compare. */
+function GapTurnBody({ stagger }: { stagger: boolean }) {
+  const name = stagger ? 'The lines turning in turn' : 'The lines turning in place';
+  return (
+    <div className='ld-body'>
+      <div className='ld-hero'>
+        <figure className='ld-fig ld-stage'>
+          <GtLogoGapTurn size={200} stagger={stagger} label={`${name}, running`} />
+          <figcaption>
+            <h3>{stagger ? GAP_STAGGER_TITLE : GAP_TURN_TITLE}</h3>
+            <p>At 200 pixels, live. Its rest frame is the logo’s own path, and every arc keeps its length on its centre line through the turn.</p>
+          </figcaption>
+        </figure>
+        <table className='ld-timing'>
+          <caption>One lap takes {Math.round(gapTurnLap(GT_LOGO_GAP_TURN, stagger) * 1000)} ms and repeats while the page loads.</caption>
+          <thead>
+            <tr>
+              <th scope='col'>Beat</th>
+              <th scope='col'>Time</th>
+              <th scope='col'>What moves</th>
+            </tr>
+          </thead>
+          <tbody>
+            {gapTurnRows(GT_LOGO_GAP_TURN.lap, stagger).map((row) => (
+              <tr key={row.name}>
+                <th scope='row'>{row.name}</th>
+                <td>{row.ms} ms</td>
+                <td>{row.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className='ld-sizes'>
+        {GAP_TURN_SIZES.map(({ size, where }) => (
+          <figure key={size} className='ld-fig ld-size'>
+            <div className='ld-size-box'>
+              <GtLogoGapTurn size={size} stagger={stagger} label={`${name} at ${size} pixels`} />
+            </div>
+            <figcaption>
+              <h3>{size} px</h3>
+              <p>{where}</p>
+            </figcaption>
+          </figure>
+        ))}
+        <figure className='ld-fig ld-size'>
+          <div className='ld-size-box'>
+            <GtLogoGapTurn size={56} stagger={!stagger} label={`${stagger ? 'The lines turning in place' : 'The lines turning in turn'} at 56 pixels, to compare`} />
+          </div>
+          <figcaption>
+            <h3>{stagger ? 'Together' : 'Staggered'}, 56 px</h3>
+            <p>{stagger ? 'Both lines turn at once' : 'The latitude follows the meridian a beat behind'}</p>
+          </figcaption>
+        </figure>
+        <figure className='ld-fig ld-size'>
+          <div className='ld-size-box'>
+            <GtLogoArmillary size={56} label='The armillary loader at 56 pixels, to compare' />
+          </div>
+          <figcaption>
+            <h3>The armillary, 56 px</h3>
+            <p>The loader before it, whose rings turn out of their planes</p>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  );
+}
+
 function Section({ id, n, fact, title, lead, active, children }: SectionProps) {
   return (
     <section className={cn('pt-book-part ld-sec', active && 'is-active')} data-id={id} aria-labelledby={`ld-${id}`}>
@@ -377,61 +451,8 @@ function LoadingBook({ sheetRef, jumpRef, activeOut, updated, timing }: BookProp
           </div>
         </div>
       );
-    if (id === GAP_TURN_ID)
-      return (
-        <div className='ld-body'>
-          <div className='ld-hero'>
-            <figure className='ld-fig ld-stage'>
-              <GtLogoGapTurn size={200} label='The lines turning in place, running' />
-              <figcaption>
-                <h3>The lines turn in place</h3>
-                <p>At 200 pixels, live. Its rest frame is the logo’s own path, and every arc keeps its length on its centre line through the turn.</p>
-              </figcaption>
-            </figure>
-            <table className='ld-timing'>
-              <caption>One lap takes {Math.round((GT_LOGO_GAP_TURN.lap.rest + GT_LOGO_GAP_TURN.lap.turn) * 1000)} ms and repeats while the page loads.</caption>
-              <thead>
-                <tr>
-                  <th scope='col'>Beat</th>
-                  <th scope='col'>Time</th>
-                  <th scope='col'>What moves</th>
-                </tr>
-              </thead>
-              <tbody>
-                {gapTurnRows(GT_LOGO_GAP_TURN.lap).map((row) => (
-                  <tr key={row.name}>
-                    <th scope='row'>{row.name}</th>
-                    <td>{row.ms} ms</td>
-                    <td>{row.note}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className='ld-sizes'>
-            {GAP_TURN_SIZES.map(({ size, where }) => (
-              <figure key={size} className='ld-fig ld-size'>
-                <div className='ld-size-box'>
-                  <GtLogoGapTurn size={size} label={`The lines turning in place at ${size} pixels`} />
-                </div>
-                <figcaption>
-                  <h3>{size} px</h3>
-                  <p>{where}</p>
-                </figcaption>
-              </figure>
-            ))}
-            <figure className='ld-fig ld-size'>
-              <div className='ld-size-box'>
-                <GtLogoArmillary size={56} label='The armillary loader at 56 pixels, to compare' />
-              </div>
-              <figcaption>
-                <h3>The armillary, 56 px</h3>
-                <p>The loader before it, whose rings turn out of their planes</p>
-              </figcaption>
-            </figure>
-          </div>
-        </div>
-      );
+    if (id === GAP_TURN_ID) return <GapTurnBody stagger={false} />;
+    if (id === GAP_STAGGER_ID) return <GapTurnBody stagger />;
     if (id === ASCII_ID)
       return (
         <div className='ld-body'>
