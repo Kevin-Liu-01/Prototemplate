@@ -16,7 +16,7 @@
  */
 export const GT_LOGO_GAP_TURN = {
   weight: 13.2021,
-  lap: { rest: 0.4, turn: 2.4, stagger: 0.4 },
+  lap: { rest: 0.4, turn: 2.4, stagger: 0.8 },
   lines: {
   meridian: {
     cx: 127.746,

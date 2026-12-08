@@ -266,7 +266,7 @@ const text = `/* Written by pnpm build:logo-gap-turn (scripts/build/logo-gap-tur
  */
 export const GT_LOGO_GAP_TURN = {
   weight: ${W},
-  lap: { rest: 0.4, turn: 2.4, stagger: 0.4 },
+  lap: { rest: 0.4, turn: 2.4, stagger: 0.8 },
   lines: {
   ${lineText('meridian')},
   ${lineText('latitude')},
