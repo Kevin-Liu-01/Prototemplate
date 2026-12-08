@@ -20,7 +20,7 @@ import './GtLogoGapTurn.css';
  * it draws and only its open gaps travel (GtLogoGapTurn.frame.ts). The
  * ring, the bar and the stem never move, and the stem's cut opens only
  * where the latitude is drawn across it. Staggered, the latitude makes
- * its turn and lands, then the meridian makes its own.
+ * its turn and the meridian starts its own just before the latitude lands.
  *
  * Its rest frame is the logo's own path, so a server render, a page without
  * script, reduced motion and the rest beat all show the still logo, and the
@@ -34,7 +34,7 @@ export type GtLogoGapTurnProps = {
   size?: number;
   /** the loader's text for assistive technology */
   label?: string;
-  /** the lines take their turns one after the other, the latitude's then the meridian's */
+  /** the lines take their turns one after the other, the latitude's then the meridian's, on the geometry's `stagger` timing */
   stagger?: boolean;
   /** draws the frame this many seconds into the lap and does not animate */
   at?: number;

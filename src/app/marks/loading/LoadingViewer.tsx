@@ -280,7 +280,7 @@ function GapTurnBody({ stagger }: { stagger: boolean }) {
             </tr>
           </thead>
           <tbody>
-            {gapTurnRows(GT_LOGO_GAP_TURN.lap, stagger).map((row) => (
+            {gapTurnRows(stagger ? GT_LOGO_GAP_TURN.stagger : GT_LOGO_GAP_TURN.lap).map((row) => (
               <tr key={row.name}>
                 <th scope='row'>{row.name}</th>
                 <td>{row.ms} ms</td>

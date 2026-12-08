@@ -16,9 +16,10 @@ import type { GT_LOGO_GAP_TURN } from './GtLogoGapTurn.geometry';
  *
  * A lap (GtLogoGapTurn.geometry.ts, `lap`): `rest` seconds of the still
  * logo, then `turn` seconds in which both lines' arcs make one turn,
- * clockwise, easing in and out, landing where they started. Staggered, the
- * lines take their turns one after the other, the latitude's then the
- * meridian's, and the lap is a turn longer.
+ * clockwise, easing in and out, landing where they started. Staggered
+ * (`stagger`), the latitude makes its turn and the meridian starts its own
+ * `overlap` seconds before the latitude lands, so the lap ends as the
+ * meridian lands.
  */
 export type GapTurnGeometry = typeof GT_LOGO_GAP_TURN;
 type Line = GapTurnGeometry['lines']['meridian'] | GapTurnGeometry['lines']['latitude'];
@@ -242,7 +243,9 @@ export function easeInOut(u: number): number {
 
 /** One lap in seconds. */
 export function gapTurnLap(G: GapTurnGeometry, stagger = false): number {
-  return G.lap.rest + G.lap.turn * (stagger ? 2 : 1);
+  if (!stagger) return G.lap.rest + G.lap.turn;
+  const S = G.stagger;
+  return S.rest + 2 * S.turn - S.overlap;
 }
 
 /** The lines with their arcs slid `meridian` and `latitude` of a turn (0 and 1 are the logo, under the cuts). */
@@ -266,8 +269,9 @@ export function gapTurnCuts(G: GapTurnGeometry): { meridian: string; latitude: s
 export function gapTurnFrame(G: GapTurnGeometry, t: number, stagger = false): GapTurnFrame {
   const lap = gapTurnLap(G, stagger);
   const s = ((t % lap) + lap) % lap;
-  if (s < G.lap.rest) return { moving: false, ...gapTurnAt(G, 0) };
-  const shift = (start: number) => easeInOut((s - start) / G.lap.turn);
-  if (!stagger) return { moving: true, ...gapTurnAt(G, shift(G.lap.rest)) };
-  return { moving: true, ...gapTurnAt(G, shift(G.lap.rest + G.lap.turn), shift(G.lap.rest)) };
+  const { rest, turn } = stagger ? G.stagger : G.lap;
+  if (s < rest) return { moving: false, ...gapTurnAt(G, 0) };
+  const shift = (start: number) => easeInOut((s - start) / turn);
+  if (!stagger) return { moving: true, ...gapTurnAt(G, shift(rest)) };
+  return { moving: true, ...gapTurnAt(G, shift(rest + turn - G.stagger.overlap), shift(rest)) };
 }

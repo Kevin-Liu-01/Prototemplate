@@ -89,11 +89,11 @@ export const GAP_TURN_TITLE = 'The lines turn in place';
 export const GAP_TURN_LEAD =
   'An exploration beside the armillary, for comparison. The meridian and the latitude never leave their own ovals and never change length. Once a lap the arcs the logo draws slide one full turn along their ovals, so only the gaps travel, and the ring, the bar and the stem hold still. Where a gap passes the stem, the stem’s cut closes.';
 
-/** The beats of the gap turn as rows of its timing table, from GtLogoGapTurn.geometry.ts; staggered, the latitude turns and then the meridian. */
-export const gapTurnRows = (lap: { rest: number; turn: number }, stagger: boolean): readonly { name: string; ms: number; note: string }[] => {
+/** The beats of the gap turn as rows of its timing table, from GtLogoGapTurn.geometry.ts (`lap`, or `stagger` for the staggered loader). */
+export const gapTurnRows = (lap: { rest: number; turn: number; overlap?: number }): readonly { name: string; ms: number; note: string }[] => {
   const ms = (s: number) => Math.round(s * 1000);
   const rest = { name: 'Rest', ms: ms(lap.rest), note: 'The still logo, its own path.' };
-  if (!stagger)
+  if (lap.overlap === undefined)
     return [
       rest,
       { name: 'Turn', ms: ms(lap.turn), note: 'Both lines’ arcs slide one turn clockwise along their ovals, easing in and out. Each end squares off as it leaves its place and takes the logo’s cut again as it lands.' },
@@ -101,14 +101,14 @@ export const gapTurnRows = (lap: { rest: number; turn: number }, stagger: boolea
   return [
     rest,
     { name: 'Latitude', ms: ms(lap.turn), note: 'The latitude’s arcs slide one turn clockwise along its oval, easing in and out, and land. The meridian holds still.' },
-    { name: 'Meridian', ms: ms(lap.turn), note: 'As the latitude lands, the meridian’s arcs make the same turn and land on the logo. The latitude holds still.' },
+    { name: 'Meridian', ms: ms(lap.turn), note: `${ms(lap.overlap)} ms before the latitude lands, the meridian’s arcs start the same turn and land on the logo. The latitude holds still.` },
   ];
 };
 
 export const GAP_STAGGER_ID = 'gap-turn-stagger';
 export const GAP_STAGGER_TITLE = 'The lines turn in turn';
 export const GAP_STAGGER_LEAD =
-  'The same turn, one line at a time. The latitude makes its turn while the meridian holds still, and as it lands the meridian makes its own, back onto the still logo.';
+  'The same turn, one line at a time. The latitude makes its turn while the meridian holds still, and just before it lands the meridian starts its own, back onto the still logo.';
 
 /** The gap turn at the sizes it is made for; the armillary at 56 px sits after them to compare. */
 export const GAP_TURN_SIZES: readonly { size: number; where: string }[] = [
