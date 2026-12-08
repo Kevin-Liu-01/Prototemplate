@@ -6,53 +6,75 @@ Every command runs from a gt-cloud checkout or worktree (`$GT_CLOUD`).
 
 ## Shape
 
-Kevin reviews from the PR page and from the running app. On #5007 he asked to
-"make this pr page much much easier to read and show the images" (Kevin,
-2026-09-28). The body that answered him has this order:
+Kevin reviews from the PR page and from the running app, and reviewers read
+the first three lines. On #5007 he asked to "make this pr page much much
+easier to read and show the images" (2026-09-28), and on 2026-11-28 he asked
+for titles and bodies that are "not verbose and super super digestible", in
+standard simple technical English. The form follows the team's own PRs
+(#6197, #6200 and #6210) and holds for every gt-cloud PR and for new PRs in
+Kevin's own repositories.
+
+The title is `type(scope): summary` (section 3 of the skill) in 72
+characters or fewer. It states one idea: a title that needs "and" or a comma
+names two PRs. The summary starts with a plain verb (add, move, fix, remove,
+split, bill, check) and uses words a new teammate knows, with no internal
+names, round numbers or review codes.
+
+The body runs to about 40 lines and 2,500 characters, not counting the bots'
+blocks, in this order. A section with nothing to say is left out.
 
 1. **Stack line**, only above the bottom of a stack: `Stacked on #N. Merge
    that first.`
-2. **Summary**: two sentences. What the PR delivers and what changes for a
-   user or a system. gt-cloud's `pr-desc` skill sets the standard: outcome
-   first, no line-by-line narration, file names only when a reviewer should
-   look at them.
-3. **What to look at**: one `###` heading per surface (sign-in, consent, the
-   hero), one or two sentences each, then that surface's before and after
-   crops.
-4. **Short closing sections**, a few lines each, only the ones that apply:
-   the lints added or changed, the parity record for an onboarding or auth
-   change (section 7 of the skill), the dependency change behind a lockfile
-   diff, and **Checks**: the gates run, with counts ("13 pass"), and what was
-   measured by hand.
-5. **The bot blocks**, untouched, at the end.
+2. `## Summary`: two to four sentences on what the PR does and why. gt-cloud's
+   `pr-desc` skill sets the same standard: outcome first, no line-by-line
+   narration, file names only when a reviewer should look at them.
+3. `## Changes`: at most six bullets, one change each.
+4. `## Screenshots`, for a change a user can see: the before and after crops
+   of each changed surface, one bold caption line per pair (below).
+5. `## Review order`: only when the diff passes 1,000 lines, at most five
+   files in reading order.
+6. `## Testing`: the commands that ran and their counts, in two to four
+   lines.
+7. `## Notes`: at most four bullets: the base PR and the merge order, known
+   gaps, the dependency behind a lockfile change, the parity record of an
+   onboarding or auth change (section 7 of the skill), and the decisions
+   that wait on Kevin, each marked "Kevin to confirm".
+8. **The bot blocks**, untouched, at the end.
 
-Keep the prose under about 500 words. Write it to `gt-voice`: plain
-declarative sentences, no em dashes, no headings that end in a period.
-`gt-voice` also holds the casing and footer rules for Kevin's PR text.
+Write it to `gt-voice`: short sentences in plain technical English with one
+claim each, no em or en dashes, no marketing words and no headings that end
+in a period. Leave out review history, round sections, finding codes (P1,
+Q20, M9), session or agent names, commit hashes, and the commits, branches
+or PRs of another repository (`gt-code-review` rule C6). A long design
+explanation moves into the package README or the code docs, or goes when
+nothing needs it. `gt-voice` also holds the casing and footer rules for
+Kevin's PR text.
+
+Before posting, count the title's characters and the body's lines and
+characters without the bots' blocks, then read the body as a reviewer who
+has never seen the stack.
 
 A stacked PR body in this shape, with the facts of #4815:
 
 ```markdown
 Stacked on #5054. Merge that first.
 
+## Summary
 Docs pages paid for a marketing 404 page, 746 kb of fonts and a sidebar
 that prefetched every visible row on load. This PR removes those three
 costs and changes nothing else.
 
-## What to look at
+## Changes
+- ...
 
-### The sidebar
-...
-
-## Checks
-...
+## Testing
+- ...
 ```
 
 ## Screenshots
 
-- **From the first push.** A `## Screenshots` section (or the crops inside
-  What to look at) goes in with the first push and is refreshed after every
-  visible change: "add the screenshots of this to the pr the whole time"
+- **From the first push.** The `## Screenshots` section goes in with the
+  first push and is refreshed after every visible change: "add the screenshots of this to the pr the whole time"
   (Kevin, 2026-09-25).
 - **Crops.** Full-page captures in a two-column table render as strips
   nobody can read. Crop to the changed elements: their bounding boxes plus
@@ -166,9 +188,14 @@ write it from a heredoc on the same `&&` chain as a commit message: zsh feeds
 heredocs in operator order and once put a script into a pushed commit
 message (#4689).
 
-An edit made right after a force push can race Bugbot's own rewrite of its
-block and bring back the stale summary. Read the body again a minute later;
-if the Cursor block names an old commit, comment `bugbot run`.
+Cursor Bugbot writes its summary by rewriting the whole body from the copy
+it read before it started, so an edit that lands while it works is lost. A
+read-back right after posting passes, and a minute later the bot's write
+puts the old human part back: on #6298 an edit was reverted this way twice
+on 2026-11-29.
+After a push, post a body edit, wait for Bugbot's next summary edit, then
+compare the live human part with the local file and post again if they
+differ. If the Cursor block names an old commit, comment `bugbot run`.
 
 ## Sources
 
@@ -180,5 +207,11 @@ if the Cursor block names an old commit, comment `bugbot run`.
 - Claude memory: pr-screenshots-and-gallery.md, pr-bot-review-loop.md,
   pr-stacks-2026-10.md, landing-deploy-failures.md, zsh-shell-traps.md.
 - Kevin, 2026-09-25 (screenshots the whole time); Kevin, 2026-09-28 (the
-  readable PR page).
+  readable PR page); Kevin, 2026-11-28, the PR style for gt-cloud and his
+  own repositories ("make sure our pr templates and titles are not verbose
+  and super super digestible and use standard simple technical english"),
+  written up that day as the coordinator's PR-STYLE-1128 and recorded in
+  the translation pipeline's memory note `pr-style-1128`.
+- The Bugbot race: the translation pipeline's memory note `bugbot-body-race`
+  (#6298, 2026-11-29).
 - The three scripts (added 2026-10-10): `references/sources.md`.

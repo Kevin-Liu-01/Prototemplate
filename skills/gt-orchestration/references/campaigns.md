@@ -74,3 +74,49 @@ Model calls are one cost; hosted checks are another.
 - A documentation-only push runs the smoke check alone.
 - Git preview deployments for the gt-cloud landing are off: on 2026-09-15 Kevin asked for a PR to stop them because they were "running up a lot of costs" (`gt-website`).
 - A paid service proposed for a design is challenged with the free alternatives and their numbers first (memory turboslide-pipeline-cost-rules).
+
+## An agent built to run alone
+
+Some work builds an agent that will run in production without anyone
+prompting it, such as the video translation agent. Kevin, 2026-11-20: "the
+best results i got from you were repeatedly prompting you giving ixes
+suggestions etc, but opus 5.5 fast high is also capable of doing this on
+its own, which is what we need for prod". The runs that judge such an agent
+follow these rules.
+
+- **The agent plans first.** Its first act on an input is a plan in words:
+  what each part does over time, what it must become in the target
+  language and how it will be done. It then splits the work among
+  subagents and tools from that plan, and every reader of its work
+  (session, reviewer, fixer, judge) gets the plan. When judging a stage,
+  ask whether it knew what the part was meant to do before it acted.
+- **Guidance over harness rules.** The agent's prompt gives a short goal,
+  the facts and the tools, and lets it write its own plan. It gets truthful
+  feedback: a way to see its output against the original, and a critic
+  that names the most visible fault as Kevin would. Kevin, after its first
+  free run: "it seems that it doesnt even need like enforcement so as much
+  as guidance".
+- **Ask what the agent lacked.** When a fault shows, ask first what the
+  agent lacked to see the fault and fix it alone (a clear goal, a view of
+  its output against the original, freedom to act where a fixed command
+  falls short, a critic that sees the fault), and build that general move.
+  A rule, a check, a flag or a prompt paragraph tuned to one input comes
+  last. Count the machinery added against what the agent can now do alone.
+- **The agent's run is the proof.** A result a builder reaches by hand shows
+  that a tool can do it, not that the agent will. Reports lead with what
+  the agent did in a run by itself (`gt-reporting` section 4), and a first
+  run of anything new is on parts of more than one input (`gt-verify`
+  section 5).
+- **The newest green head gets the run slot.** A run on an older head stops
+  for it, unless a reviewers' round is using that run, and the newest
+  head's faults are found by running it. Holding an agent run needs a
+  stronger reason than "a builder has not shown it by hand" (Kevin,
+  2026-11-18: "wasn't part of our goals testing the new transcreate? why
+  are we testing old code?").
+- **A fault found at night lands in the package** as a tool, a card and a
+  test, in the same turn, not as a one-off patch of a run (2026-11-12).
+
+Sources: the translation pipeline's memory notes `agent-plans-first`
+(Kevin, 2026-11-20), `agent-does-it-not-builders` (Kevin, 2026-11-18) and
+`two-products` (Kevin, 2026-11-12), collected in the weekly harvest of his
+rules, which he approved on 2026-12-08.

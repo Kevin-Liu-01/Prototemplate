@@ -24,3 +24,7 @@ Where every line of `SKILL.md` and the files beside it comes from. Each line add
 ## Lines added on 2026-11-09
 
 - `references/behavior.md` section 13, "Loading states", and its summary in `SKILL.md` ("Behavior", Loading): Kevin's ruling of 2026-11-09 that the logo's motion is `GtLogoMotion` (the Meridian, then G loader and the draw-back hover) and that every surface showing a loading state, or a still logo where a loader belongs, uses it.
+
+## Lines added on 2026-12-08
+
+- `SKILL.md` "Selectors" and `references/behavior.md` section 4, the language selector as the landing's full dropdown, which replaces the flags-and-short-codes rule of 2026-09-03; `references/behavior.md` section 3, the mark in the plate's head, chrome that holds still and text that morphs. Sources are listed in `references/behavior.md`; the rules came from the weekly harvest of Kevin's rules, which he approved on 2026-12-08.

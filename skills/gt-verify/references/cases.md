@@ -108,3 +108,24 @@ From section 11.
 
 - **Headless only.** Both scripts, check:pages and the harnesses run headless. Never launch a headed browser or open a URL in Kevin's browser to test. Put "headless only, no visible windows" in every brief that has an agent drive a browser. On 2026-09-25 agents measuring frame times opened headed windows over his work: "stop opening testing instances so much that go into the top layer of my screen".
 - **Leave Kevin's sessions alone.** A funnel that signs out runs against the seeded dev-environment session, and seeding again restores it afterwards (`gt-local-dev` section 4). A CLI login under test runs with `XDG_STATE_HOME=<scratch>`. The `gt` CLI keeps its sign-in state under that folder, so his stored login stays untouched (`gt-local-dev` section 5). A server Kevin started is never stopped (`gt-local-dev` section 6).
+
+## Agent pipelines on many inputs
+
+Detail for section 5, "Many inputs". On 2026-11-18 an afternoon of proofs
+for the video translation pipeline was shown to Kevin on one sign from one
+clip, and he answered: "lets evaluate on more clips!". A mechanism shown on
+one scene is not shown to generalize.
+
+- Ask a builder for each tool change on scenes from at least three clips
+  before accepting it, and say in the report which clips a result was shown
+  on.
+- A change that removes pixels (a cut, a fill, a test of what is in front)
+  also lists the things beside the line that must stay, and proves that 0 px
+  was taken from each. On 2026-11-20 a cut accepted on one letter's proof
+  erased part of a picture above a headline on four frames, and no test
+  held it.
+- When a commit lands after the proof ran, prove again on the final commit,
+  or count the lines the diff can reach from the code. A builder's sentence
+  about a commit's reach is not a run.
+- Production's output for the same clip is the baseline panel beside the
+  local build's, and the review shows the same frame from both.

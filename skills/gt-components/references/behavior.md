@@ -34,6 +34,16 @@ conventions stay in gt-cloud's `.agents/skills/gt-dashboard`.
 - Remove navigation that adds nothing.
 - Chrome built for one surface stays on it. A presenter rail that leaked
   onto other pages was removed (2026-07-30).
+- On the plate pages (sign-in and onboarding) the mark sits in the plate's
+  head, never in a separate header bar.
+- Chrome holds still. On scroll a bar may only fade its fill in: it never
+  translates, shrinks or scales the logo. A control whose label changes,
+  such as a picker that names the current choice, keeps one width. Kevin,
+  2026-10-26: "dont make the navbar on top wobble and shrink and logo move
+  or anything, its annoying".
+- Text morphs and never snaps. The old text blurs out as the new text
+  sharpens in, and the two cross at the midpoint. State applied on load
+  lands at once, with no morph (2026-10-26).
 
 ## 4. Dropdowns and selectors
 
@@ -42,8 +52,11 @@ conventions stay in gt-cloud's `.agents/skills/gt-dashboard`.
 - Flags render only through `LocaleFlag` (or `LocaleTag` in Prototemplate).
   Emoji flags and emoji-presentation arrows are out (2026-08-14: "NO
   EMOJIS!!! USE OUR FLAGF BLIB RARY!!!").
-- A locale selector shows flags and short codes, with full names in the
-  dropdown (2026-09-03).
+- The language selector is the landing's full dropdown: the translate
+  glyph and the language name on the trigger, a flag and the full name on
+  each row (`LanguageSelector`, variant `full`). Kevin rejected the compact
+  flag-and-code trigger on the plate pages (2026-09-25), which replaces the
+  flags-and-short-codes rule of 2026-09-03.
 - A new control matches the nearest existing one: the language selector,
   the card radius, equal-width paired buttons.
 
@@ -157,3 +170,11 @@ docked. Hover and pointer events inside it keep working.
 - gt-cloud: `.agents/skills/gt-dashboard/references/conventions.md`;
   `packages/ui/src/components/ui/LocaleFlag.tsx`, `button.tsx`.
 - Prototemplate: `src/components/viewer/InstallField.tsx`.
+- Added 2026-12-08 from the weekly harvest of Kevin's rules, which he
+  approved that day: the language selector's full dropdown, which replaces
+  the rule of 2026-09-03 (Kevin, 2026-09-25, on the compact control: "it
+  should still be the same kind of dropdown we use in landing with that
+  specific icon"), and the mark in the plate's head, both from Claude memory
+  (gt-cloud project) `dashboard-deck-grammar`; chrome that holds still and
+  text that morphs (Kevin, 2026-10-26), from the memory note
+  `web-static-dynamic-rules`.

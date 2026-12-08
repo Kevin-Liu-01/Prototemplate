@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Brand and Katagami Text
   areas: aesthetic
-  updated: 2026-12-02
+  updated: 2026-12-08
   origin: prototemplate
   owner: P
 ---
@@ -145,7 +145,7 @@ The brand questionnaire was finalised on 2026-08-11. Its avoid list, BRAND.md se
 | smooth scrolling, scroll hijacking and inertia libraries; native scroll everywhere | gt-ui `no-smooth-scroll` |
 | robot and sparkle iconography for AI, including lucide's Bot | review |
 | flag soup; flags appear only as SVG chips beside a locale code, never as emoji | gt-ui `no-raw-locale-flags` |
-| iridescent AI gradients (outside the horizon ring) and glassmorphism | review |
+| iridescent AI gradients (outside the horizon ring) and glassmorphism, except the overlay the product draws over another application's window: white glass, no blue border, no wordmark (Kevin, 2026-12-03) | review |
 | eyebrow labels that have not earned their place; functional tags and labels are fine | gt-ui `no-eyebrow` |
 | em dashes in rendered text (Kevin, 2026-08-11: zero on the site) | gt-ui `no-em-dash` |
 | exclamation marks | review |

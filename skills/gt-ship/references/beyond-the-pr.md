@@ -19,11 +19,23 @@ approval through the `&&` build gate.
 ## 2. Kevin's personal repositories
 
 - The loop in his own repositories is commit, push main, deploy, then verify
-  production.
+  production. Kevin, 2026-10-16: "ok absolutely no waiting polling or stuff
+  that takes hours". Before the push run only the type check, the
+  generators and the formatter: no review rounds, end-to-end suites, dev
+  servers or screenshots first. Merge finished branches and push once.
+  Never sit polling a deploy; read its log later in one command. Reviews and
+  tests run on production after the deploy, and their fixes ship the same
+  way. Long work ships in pieces as each piece is committed.
+- A type check misses failures that only the build finds. In a TanStack
+  Start app, a module the page imports calls `getRequest`, `setCookie` or
+  `setResponseStatus` only inside a `createServerFn` handler, never in an
+  exported function or a default parameter; that broke three Vercel builds
+  on 2026-10-16.
 - When Kevin says so, a slow optional suite may trail the push. Write the
   incomplete check down and fix its failures in a follow-up (2026-10-02).
 - This loop never relaxes Prototemplate's land-on-approval rule and its
-  `&&` build gate (section 8), or gt-cloud's PR flow.
+  `&&` build gate (section 8), or gt-cloud's PR flow. gt-cloud work still
+  goes through PR review, and its CI is never polled in a background loop.
 
 ## 3. Grouping is Kevin's call
 
@@ -172,6 +184,9 @@ shell PR stayed open):
   2026-10-02), teammates' branches (2026-08-27, 2026-09-03), upstream PRs
   (2026-10-03, 2026-10-05), the interim value (2026-08-18), the relayed
   approval (2026-08-16) and the personal-repository loop (2026-10-02).
+- Deploy before testing: Kevin, 2026-10-16, in the Turboslide round, which
+  deploys from main; Claude memory (gt-cloud project) `deploy-before-testing`,
+  which also holds the three TanStack Start build failures of that day.
 - gt-cloud: `packages/node/src/database/featureFlags/isFeatureEnabled.ts`
   and `apps/admin/src/components/featureFlags/` at origin/main e17fce499
   (2026-10-05); PRs #4359, #4825 and #5091; content#517.

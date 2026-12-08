@@ -8,7 +8,7 @@ Commands run from a gt-cloud checkout with `gh` signed in.
 
 | Reviewer | Where it writes | Runs | Re-trigger |
 | --- | --- | --- | --- |
-| Greptile (`greptile-apps`) | a summary block in the PR body with `Confidence Score: N/5` and `Last reviewed commit`, plus review threads | on open; not on every push here | comment `@greptile review` (first run) or `@greptile review again`; about 4 to 5 minutes |
+| Greptile (`greptile-apps`) | a summary block in the PR body with `Confidence Score: N/5` and `Last reviewed commit`, plus review threads | on open; not on later pushes | comment `@greptile` from Kevin's account after every push (`@greptile review again` also works); about 4 to 5 minutes |
 | Cursor Bugbot (`cursor`) | a summary block in the PR body naming the reviewed commit, plus review threads | on every push | comment `bugbot run` |
 | Devin (`devin-ai-integration`) | a badge block in the body, sometimes threads | on open | none needed |
 | Cursor Approval Agent | a review labelled with a risk level | on open | none |
@@ -35,10 +35,23 @@ Commands run from a gt-cloud checkout with `gh` signed in.
 2. Reply on each Greptile or Bugbot thread with the commit that fixes it, then
    resolve the thread. A thread resolved with no reply still reads as
    unanswered to a reviewer.
-3. Comment `@greptile review again` and wait about five minutes.
+3. Comment `@greptile` with `gh pr comment <n> --body "@greptile"`, which
+   posts from Kevin's account because `gh` is signed in as him, and wait
+   about five minutes. Do this after every push, not only when the score
+   is low: Greptile reviews a PR on open and never again by itself, and on
+   2026-12-02 eleven open PRs had heads newer than its last review. "it
+   helps to ping @greptile from me on the prs after you make pushes on the
+   prs and keep going until there are no more" (Kevin, 2026-12-02).
 4. Run `node $PROTOTEMPLATE/skills/gt-ship/scripts/pr-bots.mjs <n>`. Repeat
-   until it reads 5/5 on the head commit with no unresolved bot thread and
-   prints `ready for review`.
+   until a Greptile pass on the head commit finds nothing new, it reads 5/5
+   with no unresolved bot thread, and the script prints `ready for review`.
+   The review's commit is the head when
+   `gh api repos/generaltranslation/gt-cloud/pulls/<n>/reviews` shows the
+   `greptile-apps[bot]` review's `commit_id` equal to `headRefOid`.
+
+When a coordinator runs several sessions' PRs, it sends each real finding to
+the session that owns the PR, reads that session's fix before it is pushed,
+and comments `@greptile` again after the push.
 
 Classify every finding before acting on it:
 
@@ -177,6 +190,7 @@ review is missing.
   documentation for the `pull_request` event (no runs while a merge
   conflict stands).
 - Claude memory: pr-bot-review-loop.md (2026-09-04 to 2026-10-02),
-  pr-stacks-2026-10.md.
+  pr-stacks-2026-10.md; the translation pipeline's `greptile-after-push`
+  (Kevin, 2026-12-02, and the count of eleven PRs read that day).
 - wiki: skills/productivity/agent-iteration-loop/SKILL.md (phases 7 and 8,
   finding classes).

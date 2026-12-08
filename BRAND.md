@@ -420,7 +420,9 @@ directions as the working record of how we got there. From 2026-08-06 to
   - robot and sparkle iconography for AI.
   - the flag-soup cliche; flags are functional data chips only, printed as
     SVG, never emoji.
-  - iridescent AI gradients and glassmorphism.
+  - iridescent AI gradients and glassmorphism. The one exception is the
+    overlay the product draws over another application's window: white
+    glass, no blue border and no wordmark (Kevin, 2026-12-03).
   - eyebrow text that has not earned its place; three stacked lines saying
     the same thing is noise, functional tags and labels are fine.
   - em dashes in rendered prose.

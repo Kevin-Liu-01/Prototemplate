@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Making a film
   areas: videos, motion
-  updated: 2026-12-02
+  updated: 2026-12-08
   origin: prototemplate
   owner: V
 ---
@@ -56,9 +56,10 @@ These hold for every film (Kevin's notes, 2026-10-01 to 2026-10-10). A film's ow
 
 - Read `motion/MOTION.md` whole before writing a frame. Its dated sections at the top override the older sections below them ("Dithered artifact pictures (2026-10-05)", "Round 7 direction", "Round 4 direction"); a film's own SCRIPT, CONCEPT and NOTES files record later rounds for that film; section 2 above overrides both where they differ.
 - The roster is MOTION.md's `## The films`, one entry per film headed `### <slug>: <title> (<length>)`, whose first paragraph is the public summary. `scripts/build/motion.mjs` parses both, so keep their form.
-- Three kinds of film:
+- Four kinds of film:
   - **Blog and brand films** (blog-fuma-nama, blog-designing-docs, the brand film, the mark sting, the release board, the showreel) follow MOTION.md's look: material palettes, two-line headings, the end card (`references/look.md`).
   - **Announcement films** (slash-announcement) follow the partner's post and Kevin's own script, in a palette measured from the partner's material (`references/look.md`).
+  - **Product films** (formerly the KB series) go on product pages: each card states one thing General Translation does, with General Translation as the subject (`references/look.md`).
   - **Translation series films** (jihe-yuanben, journey-to-the-west, modern-hebrew) are free of the palette and layout rules (Kevin, 2026-10-02: "you can just take whatever creative liberties you need"). Each stays bound by its `BRIEF.md` facts and hedges, section 2, public-domain or credited sources and deterministic rendering.
 - The standard is a studio reel: every move explains structure (things assemble, reveal, connect or translate), timing is designed, type and lines are crafted at the pixel, and one idea holds each beat.
 

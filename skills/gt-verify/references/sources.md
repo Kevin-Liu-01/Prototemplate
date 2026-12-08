@@ -28,3 +28,7 @@ Where every rule, number and script in `gt-verify` comes from. This list moved o
 ## Added 2026-11-25
 
 - "Cards" names `gt-graphics` (`references/social-media.md`) as the owner of the tag list and the card image as well as the design, so the tags are written down once.
+
+## Added 2026-12-08
+
+- Section 5, "Many inputs", and `references/cases.md`, "Agent pipelines on many inputs": Kevin, 2026-11-18 ("lets evaluate on more clips!", and the production clips as the baseline that evening), and the two lessons of 2026-11-20; the translation pipeline's memory note `builders-prove-on-many-clips`, collected in the weekly harvest of his rules, which he approved on 2026-12-08.

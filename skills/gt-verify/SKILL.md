@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Proving work is done
   areas: workflow, lints, website, aesthetic, motion
-  updated: 2026-12-02
+  updated: 2026-12-08
   origin: prototemplate
   owner: P
 ---
@@ -107,6 +107,7 @@ node skills/gt-verify/scripts/stress.mjs http://localhost:3001/en-US \
 - **Counts.** Render every list and grid at 0, 1, 2, a typical count, its cap, the cap plus one and a large count. Rows keep their height with few items, nothing overflows with many, and past the cap the layout switches (a denser grid, a pager). Fixtures or the dashboard's `/dev/states` gallery (`gt-local-dev` section 4) supply the states.
 - **The longest translation.** Measure every locale's string after fonts load and reserve its lines: "make the text larger and take up 2 lines so all language lengths fit. test at longest translation" (Kevin, 2026-08-07). The landing's locales are generated at deploy, so read them on production (recipes).
 - **Scripts.** CJK full-width punctuation takes a full em and must not push its neighbours. RTL runs are isolated (`dir` on the node, `unicode-bidi: isolate`), and Arabic stays joined, which needs one shaped text node with no per-character spans (DESIGN.md section 8). Devanagari keeps its matras. Every layout is checked in CJK, RTL and Indic text as well as Latin (BRAND.md section 6).
+- **Many inputs.** A tool change in an agent pipeline is accepted only with proof on scenes from at least three clips, the report names them, and a commit that lands after the proof ran is proved again. Production's output is the baseline beside the local build's (Kevin, 2026-11-18).
 
 ## 6. Regression baselines
 

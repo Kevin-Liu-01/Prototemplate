@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Blog and brand graphics
   areas: graphics
-  updated: 2026-12-02
+  updated: 2026-12-08
   origin: prototemplate
   owner: P
 ---
@@ -25,7 +25,7 @@ The page holds four kinds of content:
 - leader lines and elbows at 3px (`line()`, `elbow()`);
 - a glyphfield export as the ground, set by `stage()`.
 
-Every label names something the reader can find in the product. Nothing in a visual is invented.
+Every label names something the reader can find in the product. Nothing in a visual is invented. Where a picture needs a stand-in customer or company, it is named by what it is ("An online store", "A bank"), never by an invented brand (Kevin, 2026-11-26).
 
 The review of the September 2026 set settled these rules (`docs/GRAPHICS.md`, What a visual is):
 
@@ -54,7 +54,7 @@ The article column is about 700 CSS px wide on desktop: 720px on Prototemplate's
 | Crop corners | 8px radius with a 1px `#3f3f46` border; highlight boxes 6px |
 | Ground | twice the stage height, aspect kept, `image-rendering: pixelated`; dimmed to 36 percent under article visuals (`BG_WASH = 0.64`), covers at their own light wash of 0.1 to 0.3 |
 
-Blog graphics set labels in Katagami Text and code, file paths, tokens and locale codes in Katagami Mono (Kevin, 2026-11-18). `graphics/fonts/` holds Katagami Text 1.7, a byte copy of `public/fonts/katagami/`, whose capitals stand at 0.728 em like Mono's. Its x-height is 0.519 em against Mono's 0.546, so a Text label beside mono is set 1px larger at 26 to 28px to match it by eye: a 29px label chip next to a 28px mono chip, a 27px card header over 26px code. Katagami Mono advances 0.625 em a character (16.25px at 26px), wider than Geist Mono's 0.6, so measure a code panel's width from that advance before checking the floor. `graphics/` still sets Inter and Geist Mono until it switches; new work follows these sizes.
+Blog graphics set labels in Katagami Text and code, file paths, tokens and locale codes in Katagami Mono (Kevin, 2026-11-18). `graphics/fonts/` holds Katagami Text 1.7 (`public/fonts/katagami/` has moved on to 1.9.1 with the same metrics), whose capitals stand at 0.728 em like Mono's. Its x-height is 0.519 em against Mono's 0.546, so a Text label beside mono is set 1px larger at 26 to 28px to match it by eye: a 29px label chip next to a 28px mono chip, a 27px card header over 26px code. Katagami Mono advances 0.625 em a character (16.25px at 26px), wider than Geist Mono's 0.6, so measure a code panel's width from that advance before checking the floor. `graphics/` still sets Inter and Geist Mono until it switches; new work follows these sizes.
 
 The stage script (`CENTER_SCRIPT` in `gen-lib.js`) centres the composition. When the composition is larger than 90 percent of the frame it scales it down to fit, never below 0.8 and never above 1, and the labels shrink with it. Covers (area `H`) skip the fit. When the audit reports text under the floor, make the composition narrower with smaller crops, shorter labels or one label column. Enlarging the type makes the composition wider, and the fit then scales it back down.
 

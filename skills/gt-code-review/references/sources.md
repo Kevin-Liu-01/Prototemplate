@@ -161,3 +161,26 @@ Read on 2026-11-26 for `references/quality.md`:
   `packages/translation/tsconfig.json`, `apps/admin/tsconfig.json`,
   `.oxlintrc.json`, and `packages/node/package.json` for the ICU parser
   dependency.
+
+## Added 2026-12-08
+
+From the weekly harvest of Kevin's rules, approved by Kevin on 2026-12-08.
+
+- Section 1, the review before every push, with step 2's answers in the
+  report: Kevin, 2026-11-27 ("are you running our code review skills on all
+  our prs and stacks ... you better be. remember a good thing to always do
+  is to question yourself and literally prompt yourself 'tell me whats
+  wrong with this approach' and fix those"); the translation pipeline's
+  memory notes `question-the-approach` and `production-grade-before-push`.
+- Step 2, a caveat a user can hit is fixed before the report: the captions
+  stack's fourth round, 2026-11-27, where Bugbot opened most later threads
+  on caveats the agents had written one push before (wiki inbox note of
+  that day on this skill).
+- Section 2, "The clean-code bar", rule M16 and rule T7: Kevin, 2026-11-28
+  (his words are under M16), and the coordinator's write-up of that day,
+  which replaced the earlier sanity bar and set the scope, the zero target,
+  the regex table, the seams, the keepers list and the inventory with
+  counts; recorded in the memory note `pr-style-1128`.
+- Rule K4's bound was confirmed by Kevin on 2026-11-26 (commit 5a7ed349 of
+  this repository); the 2026-12-08 harvest still listed it as proposed, and
+  the rule stays as written.

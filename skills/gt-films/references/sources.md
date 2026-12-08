@@ -58,3 +58,11 @@ Where each rule of `gt-films` comes from, with dates. Paths are relative to `$PR
 
 - Section 7, Music: Kevin's ruling of 2026-11-09 that U1 Dawn is the film score, which replaces the round 5 bed for the blog films and the Music API compositions for the rest.
 - `SKILL.md` (Type, the kit table) and `references/look.md` and `references/kit.md` (type, the end card): Kevin's request of 2026-11-09 to re-cut every published film to the current brand ("Yes, re-cut them", relayed by the Graphics session), with Katagami Text as on generaltranslation.com (gt-cloud#5765), and his approval of the 5.2 s looping end card on the kb-what-is-locadex pilot ("Yes, roll it out").
+
+## Lines changed on 2026-12-08
+
+From the weekly harvest of Kevin's rules, approved by Kevin on 2026-12-08.
+
+- Section 4, "Product films", and `references/look.md`, "Product films": Kevin, 2026-10-13 ("we're like narrating the answer to the question on screen, when instead we should be like General translation allows you to..."), his pick of the answer-alone card from four mock-ups, and the move of these films from the knowledge base to product pages; Claude memory (gt-cloud project) `film-script-rules`.
+- `references/sound.md`, the npx respelling: Kevin, 2026-10-13; the same memory note.
+- `references/look.md`, the logo line's additions (the marks film on /marks, the comparison with `public/brand/gt-globe-logo.svg` before a final, and the name "the logo"): Claude memory (gt-cloud project) `film-logo-rule`, and Kevin's word of 2026-11-18 on calling it the logo.

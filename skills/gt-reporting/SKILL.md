@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Reporting to Kevin
   areas: workflow, voice
-  updated: 2026-12-02
+  updated: 2026-12-08
   origin: prototemplate
   owner: P
 ---
@@ -33,6 +33,7 @@ Every visual or audible result reaches Kevin as something he can see or hear, in
 - "Where is this visible" gets the URL in the first line, with the server already running. Kevin, 2026-08-11: "where is this visiible. start building".
 - "Show me everything" gets one page that holds the whole session's output, published as an Artifact or opened locally (2026-10-02, 2026-10-05).
 - A claim about size or spacing carries the value measured in the browser, such as "both buttons read 9.5px from label to glyph".
+- Every picture says in its first words who made it, a builder by hand or an agent in a run, and whether its code has the fixes Kevin has already seen. A picture from before a fix is called a baseline (2026-11-18).
 - Say which kind of check passed. A page that loads at the right size has passed a proxy check. The visual check is a person or a critic comparing the crop with the reference (`docs/handbook/quality-bar.md`).
 - Shoot crops and try copy buttons outside the in-app browser pane, which blanks canvases and blocks clipboard writes (`gt-aesthetic` "Local review", `gt-local-dev`). Send Kevin to Chrome for anything that copies.
 
@@ -89,6 +90,8 @@ A turn that changed something ends in this order.
 - Leave out workflow internals: lane and agent names, harness and monitor states, bot rounds, lint runs, rebases, and follow-up PRs opened along the way. Kevin cut "got 4213 merged mid-push, spun up follow-up pr 4240" from a recap as unimportant (2026-08-08).
 - Kevin's "give me a shorter summary oof your accomplishments and what you need from me" (2026-09-28) means items 2 and 4 only, in under fifteen lines.
 - Write to `gt-voice`: plain sentences, no em dashes, no hype, and no narration of steps such as "Starting the build now".
+- A report on a build that runs for days, such as the video translation work, opens with Kevin's goals for it and where it stands against his timeline, before any detail. He asked for them three times between 2026-11-19 and 2026-11-23.
+- When the work builds an agent, the report names two products apart: the building system (the sessions that run, diagnose and fix) and the package that ships (the loop, tools, skills and prompts). It says what the first found and fixed, what the package can now do with counts against the bar, and what the next check will and will not hold, in numbers (Kevin, 2026-11-12). It leads with what an agent did by itself in a run and on which inputs; results a builder reached by hand come after it and apart (2026-11-18).
 
 ## 5. The PR slate
 
@@ -134,6 +137,7 @@ At a checkpoint ("put everything on main and give me decisions", 2026-09-25), ba
 - When a new state resembles an existing one, reuse the existing behavior and say so.
 - A single question is for one real choice or a real ambiguity: one multiple-choice question with the recommended option first.
 - Kevin's "look through all prev conversations and tell me the open questions you had" (2026-09-14) means reading the memory notes, the plan and spec files, and the session transcripts (`~/.claude/projects/<project>/<session>.jsonl` and `~/.codex/sessions/`, searched by topic), then listing each undecided item with the default the work has run under.
+- Before listing anything as open, search Kevin's messages in every related session and the spec files, and list only what nothing answers. Where his newer words contradict an older rule, the newer words win and the rule is fixed (2026-10-31: "what are the questions? i told you what we liked already").
 - After Kevin answers, carry out every answer and report each by its id in the ledger.
 
 ## 7. Reading Kevin's feedback

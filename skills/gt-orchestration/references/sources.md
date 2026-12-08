@@ -48,3 +48,10 @@ Quotes moved out of SKILL.md on 2026-10-10, with their dates:
 | Line | Where | Source |
 | --- | --- | --- |
 | The session lanes by date after the 2026-10-05 map: Glyphfield (2026-10-13), the component cleanup session for Prototemplate docs work (2026-10-21), the Website session (2026-10-21), films on `/motion` and still artwork on `/graphics`. The 2026-10-03 ruling stays quoted in `gt-ship` section 1 and `prototemplate` section 8 only | SKILL.md section 2 and the list of references, `references/session-lanes.md` | memory session-lanes-prototemplate (gt-cloud project; its rulings of 2026-10-13 and 2026-10-21, the note as of 2026-10-30) and memory website-main-thread (2026-10-21) |
+
+## Added on 2026-12-08
+
+From the weekly harvest of Kevin's rules, which he approved on 2026-12-08.
+
+- Section 1, "The lead plans first", and `references/campaigns.md`, "An agent built to run alone": Kevin, 2026-11-20 ("i think this is much better in having the agent comprehensively plan and then decide how to use subagents, tools, etc"), 2026-11-18 (the run slot and the agent's own run as the proof) and 2026-11-12 (the two products); the translation pipeline's memory notes `agent-plans-first`, `agent-does-it-not-builders` and `two-products`.
+- Section 3, "Kevin's standing answers": Kevin, 2026-10-31, when answers he had given were listed again as open; Claude memory (gt-cloud project) `decisions-already-made`.
