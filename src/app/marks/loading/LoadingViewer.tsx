@@ -257,7 +257,7 @@ function Notes({ items }: { items: readonly string[] }) {
 type SectionProps = { id: string; n: number; fact: string; title: string; lead: string; active: boolean; children: ReactNode };
 
 /** One section of the book: the shared divider, its h2 and its lead, and its fact in the gutter note. */
-/** The gap turn's section body, plain or with the latitude staggered behind the meridian; the size row ends on the other one at 56 px to compare. */
+/** The gap turn's section body, plain or with the lines turning one after the other; the size row ends on the other one at 56 px to compare. */
 function GapTurnBody({ stagger }: { stagger: boolean }) {
   const name = stagger ? 'The lines turning in turn' : 'The lines turning in place';
   return (
@@ -308,7 +308,7 @@ function GapTurnBody({ stagger }: { stagger: boolean }) {
           </div>
           <figcaption>
             <h3>{stagger ? 'Together' : 'Staggered'}, 56 px</h3>
-            <p>{stagger ? 'Both lines turn at once' : 'The latitude follows the meridian a beat behind'}</p>
+            <p>{stagger ? 'Both lines turn at once' : 'The latitude turns, then the meridian'}</p>
           </figcaption>
         </figure>
         <figure className='ld-fig ld-size'>

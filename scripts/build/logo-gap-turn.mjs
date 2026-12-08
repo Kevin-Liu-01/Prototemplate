@@ -261,12 +261,11 @@ const text = `/* Written by pnpm build:logo-gap-turn (scripts/build/logo-gap-tur
  * \`bar\` is the bar, from just under the meridian into the ring. \`stem\`
  * is the stem: its sides, the gap its cut leaves each side of the
  * latitude, the rows where the logo's cut starts and ends, and its end in
- * the ring. \`lap\` is in seconds; \`stagger\` is how long the latitude
- * starts after the meridian in the staggered loader.
+ * the ring. \`lap\` is in seconds.
  */
 export const GT_LOGO_GAP_TURN = {
   weight: ${W},
-  lap: { rest: 0.4, turn: 2.4, stagger: 0.8 },
+  lap: { rest: 0.4, turn: 2.4 },
   lines: {
   ${lineText('meridian')},
   ${lineText('latitude')},
