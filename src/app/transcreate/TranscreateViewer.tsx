@@ -26,8 +26,8 @@ import {
   AUTHOR_ROW,
   CREDITS_ROW,
   DATABRICKS_ROW,
+  FILM_ROW,
   GRID_ROW,
-  PROFOUND_ROW,
   RAMP_ROW,
   ROUTE_PAGE,
   ROUTE_PATH,
@@ -39,6 +39,7 @@ import {
   DATABRICKS_GRID,
   DATABRICKS_OWNER,
   FEATURED,
+  FILM,
   GRID,
   MEDIA,
   OWNERS,
@@ -89,6 +90,17 @@ type Entry = {
 const RANGE = `Videos 01 to ${pad2(VIDEOS.length)}`;
 const DATABRICKS_RANGE = `Videos 01 to ${pad2(DATABRICKS.length)}`;
 const RAMP_RANGE = `Versions 01 to ${pad2(RAMP_VERSIONS.length)}`;
+
+const FILM_ENTRY: Entry = {
+  id: FILM_ROW,
+  n: '01',
+  title: FILM.name,
+  line: 'A draft. Each launch clip plays in English, then turns to Japanese.',
+  name: 'the Transcreate film',
+  views: [{ key: 'film', label: 'Film', file: FILM.file, width: FILM.width, height: FILM.height, layout: 'English, then Japanese' }],
+  seconds: FILM.seconds,
+  sound: true,
+};
 
 const GRID_ENTRY: Entry = {
   id: GRID_ROW,
@@ -479,7 +491,7 @@ type TranscreateBookProps = {
 /**
  * One Transcreate page read top to bottom inside the flow sheet, in the
  * graphics book's row grammar: the head, then the page's sections under
- * their dividers. The overview holds the four featured films (PairViewer), the grid of all eight and a contents
+ * their dividers. The overview holds the film, the four featured films (PairViewer), the grid of all eight and a contents
  * list of the five pages, the videos page each video, the Databricks page
  * its grid and each of its videos, the Ramp page its grid and each of its
  * versions, and the credits page the originals and the author's methods. The reading state is the shared read line
@@ -519,6 +531,10 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
         contents={
           route === 'overview' ? (
             <nav className='gx-toc pt-book-toc' aria-label='Contents'>
+              <a href={`#${FILM_ROW}`} onClick={(e) => onContents(e, FILM_ROW)}>
+                <span>{FILM.name}</span>
+                <small>{`${FILM.seconds} s`}</small>
+              </a>
               {FEATURED.map((film) => (
                 <a key={film.slug} href={`#${film.slug}`} onClick={(e) => onContents(e, film.slug)}>
                   <span>{film.name}</span>
@@ -552,8 +568,11 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
 
       {route === 'overview' ? (
         <>
+          <Part index={1} id='transcreate-film' label='The film' fact='Draft' lead='The film shows Transcreate on the launch films, one clip after another.'>
+            <VideoRow entry={FILM_ENTRY} active={active} />
+          </Part>
           <Part
-            index={1}
+            index={2}
             id='transcreate-featured'
             label='Featured films'
             fact={`${FEATURED.length} films`}
@@ -563,7 +582,7 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
               <FeatureRow key={film.slug} film={film} n={i + 1} active={active} />
             ))}
           </Part>
-          <Part index={2} id='transcreate-all' label='All eight videos' fact='8 videos' lead='The eight videos play at once in one frame.'>
+          <Part index={3} id='transcreate-all' label='All eight videos' fact='8 videos' lead='The eight videos play at once in one frame.'>
             <VideoRow entry={GRID_ENTRY} active={active} />
           </Part>
         </>
@@ -664,7 +683,7 @@ const SECTIONS: Readonly<Record<TranscreateRoute, ReturnType<typeof transcreateS
 
 /** The row each page opens on when the hash names none. */
 const FIRST_ROW: Readonly<Record<TranscreateRoute, string>> = {
-  overview: PROFOUND_ROW,
+  overview: FILM_ROW,
   videos: videoRow(VIDEOS[0]?.slug ?? ''),
   databricks: DATABRICKS_ROW,
   ramp: RAMP_ROW,

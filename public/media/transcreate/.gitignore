@@ -1,6 +1,8 @@
 # The web copies the /transcreate pages play, with their posters.
 *
 !.gitignore
+!transcreate-film.mp4
+!transcreate-film.jpg
 !profound-pair.mp4
 !profound-pair.jpg
 !canva-offline-pair.mp4

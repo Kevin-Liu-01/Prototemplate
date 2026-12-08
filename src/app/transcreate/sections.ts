@@ -2,7 +2,7 @@ import type { PageId } from '@/lib/page-names';
 import type { ShellItem, ShellSection } from '@/lib/shell-data';
 import { pad2 } from '@/lib/shell-data';
 
-import { CANVA, DATABRICKS, GENIE, PROFOUND, RAMP, RAMP_VERSIONS, VIDEOS, VISUAL } from './videos';
+import { CANVA, DATABRICKS, FILM, GENIE, PROFOUND, RAMP, RAMP_VERSIONS, VIDEOS, VISUAL } from './videos';
 
 /**
  * The five Transcreate pages and the shell's section they share, so every
@@ -37,7 +37,8 @@ export const ROUTE_PAGE: Readonly<Record<TranscreateRoute, PageId>> = {
   credits: 'transcreateCredits',
 };
 
-/** The row ids of the overview's four featured films and its grid, of the videos page's head, of the Databricks and Ramp pages' grids, and of the credits page's originals and author. */
+/** The row ids of the overview's film, its four featured films and its grid, of the videos page's head, of the Databricks and Ramp pages' grids, and of the credits page's originals and author. */
+export const FILM_ROW = FILM.slug;
 export const PROFOUND_ROW = PROFOUND.slug;
 export const CANVA_ROW = CANVA.slug;
 export const VISUAL_ROW = VISUAL.slug;
@@ -65,6 +66,12 @@ export function transcreateSections(route: TranscreateRoute): readonly ShellSect
       under: 'transcreate',
       items: [
         { id: GRID_ROW, title: 'Overview', href: ROUTE_PATH.overview, desc: 'The eight videos in one frame, English and Japanese' },
+        {
+          id: FILM_ROW,
+          title: FILM.name,
+          desc: 'A draft: each launch clip turns from English to Japanese',
+          ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${FILM_ROW}` }),
+        },
         {
           id: PROFOUND_ROW,
           title: PROFOUND.name,

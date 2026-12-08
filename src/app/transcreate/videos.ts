@@ -118,6 +118,12 @@ export const GENIE: PairFilm & { owner: string; seconds: number } = {
 /** The featured films in page order. */
 export const FEATURED: readonly (PairFilm & { owner: string; seconds: number })[] = [PROFOUND, CANVA, VISUAL, GENIE];
 
+/**
+ * The Transcreate film, a draft: its launch clips each play in English and
+ * turn to Japanese, with their own sound; 1920 by 1080, 64 seconds.
+ */
+export const FILM = { slug: 'film', name: 'The Transcreate film', file: 'transcreate-film', width: 1920, height: 1080, seconds: 64 } as const;
+
 /** The grid of all eight: side by side at 2560 by 1440, or as columns at 4096 by 576; 30 seconds, no sound. */
 export const GRID = {
   side: { file: 'all-side', width: 2560, height: 1440 },
