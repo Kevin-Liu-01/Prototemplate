@@ -5,7 +5,7 @@ import { useState } from 'react';
 import GimbalMetal from '@/components/brand/GimbalMetal';
 import type { GimbalApproach, GimbalEnding, GimbalRings, GimbalState, GimbalStyle } from '@/components/brand/gimbal-metal';
 
-import { Choice, Toggle } from './controls';
+import { Action, Choice, Toggle } from './controls';
 import Plate from './Plate';
 
 type Transition = 'settle' | 'turn' | 'sweep' | 'glyph' | 'trace' | 'dither';
@@ -39,6 +39,14 @@ const GROUNDS = [
   { value: 'light', label: 'Paper' },
 ] as const;
 
+const SPEEDS = [
+  { value: '0.5', label: '0.5×' },
+  { value: '1', label: '1×' },
+  { value: '2', label: '2×' },
+  { value: '4', label: '4×' },
+] as const;
+type Speed = (typeof SPEEDS)[number]['value'];
+
 const SAYS: Record<GimbalState, string> = {
   idle: 'Turning',
   approach: 'Settling into the logo',
@@ -57,16 +65,30 @@ const TOWARD = new Set<GimbalState>(['approach', 'form', 'ending', 'flat']);
 
 /**
  * The gimbal live. Logo brings it into the logo through the transition chosen and back again, from whatever it is doing, and a click on the
- * gimbal does the same. Style, Transition, Rings and Ground set its props, and Turn stops the idle turn. `variant` sets the style it opens in.
+ * gimbal does the same. Style, Transition, Rings, Ground and Speed set its props, and Turn stops the idle turn. Home brings back the
+ * gimbal it opened with: every control at its first value and the rings turning from their first pose. `variant` sets the style it opens in.
  */
 export default function GimbalMetalDemo({ variant: initial = 'metal' }: { variant?: GimbalStyle }) {
   const [variant, setVariant] = useState<GimbalStyle>(initial);
   const [transition, setTransition] = useState<Transition>('sweep');
   const [rings, setRings] = useState<GimbalRings>('plain');
   const [ground, setGround] = useState<'auto' | 'dark' | 'light'>('auto');
+  const [speed, setSpeed] = useState<Speed>('1');
   const [autoplay, setAutoplay] = useState(true);
   const [logo, setLogo] = useState(false);
+  const [home, setHome] = useState(0);
   const [now, setNow] = useState<{ state: GimbalState; ending: string }>({ state: 'idle', ending: 'sweep' });
+  const goHome = () => {
+    setVariant(initial);
+    setTransition('sweep');
+    setRings('plain');
+    setGround('auto');
+    setSpeed('1');
+    setAutoplay(true);
+    setLogo(false);
+    setNow({ state: 'idle', ending: 'sweep' });
+    setHome((n) => n + 1);
+  };
   const { approach, ending } = TRANSITIONS[transition];
   return (
     <Plate
@@ -78,11 +100,15 @@ export default function GimbalMetalDemo({ variant: initial = 'metal' }: { varian
       tag={`<GimbalMetal variant='${variant}' approach='${approach}' ending='${ending}' rings='${rings}' />`}
       controls={
         <>
+          <Action onClick={goHome} title='Every control back to its first value, the rings turning from their first pose'>
+            Home
+          </Action>
           <Toggle label='Logo' pressed={logo} onChange={setLogo} />
           <Choice label='Transition' options={TRANSITION_OPTIONS} value={transition} onChange={setTransition} />
           <Choice label='Style' options={STYLES} value={variant} onChange={setVariant} />
           <Choice label='Rings' options={RINGS} value={rings} onChange={setRings} />
           <Choice label='Ground' options={GROUNDS} value={ground} onChange={setGround} />
+          <Choice label='Speed' options={SPEEDS} value={speed} onChange={setSpeed} />
           <Toggle label='Turn' pressed={autoplay} onChange={setAutoplay} />
           <p className='dmo-bar-status' aria-live='polite'>
             {SAYS[now.state]}
@@ -92,6 +118,7 @@ export default function GimbalMetalDemo({ variant: initial = 'metal' }: { varian
       }
     >
       <GimbalMetal
+        key={home}
         variant={variant}
         approach={approach}
         ending={ending}
@@ -99,6 +126,7 @@ export default function GimbalMetalDemo({ variant: initial = 'metal' }: { varian
         rings={rings}
         theme={ground}
         autoplay={autoplay}
+        speed={Number(speed)}
         size={520}
         onStateChange={(state, e) => {
           setNow({ state, ending: e });

@@ -12,16 +12,3 @@
   }
 }
 
-/* Split: two copies of the mark, each clipped to its half, light over the
-   ink half and dark over the paper half, so one mark crosses the seam. */
-.gt-logo-gap-turn-light {
-  color: var(--gt-gap-turn-light, #f2f2f0);
-  clip-path: inset(0 50% 0 0);
-}
-
-.gt-logo-gap-turn-dark {
-  position: absolute;
-  inset: 0;
-  color: var(--gt-gap-turn-dark, #070707);
-  clip-path: inset(0 0 0 50%);
-}

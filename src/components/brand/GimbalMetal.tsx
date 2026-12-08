@@ -27,6 +27,8 @@ export type GimbalMetalProps = {
   theme?: GimbalTheme | 'auto';
   /** the rings turn by themselves at rest; false leaves them still until a hover or a drag */
   autoplay?: boolean;
+  /** how fast the rings turn at rest, 1 being the films' idle turn */
+  speed?: number;
   /** plain: the rings and the T alone, with a softer shine; full: the frame engraved with its degree scale and the axles between the parted rings */
   rings?: GimbalRings;
   /** how it is drawn. metal: lit and finished, as the films; line: a flat drawing of the mark's own strokes in the logo's ink; ascii: the header's round dots, one to a cell, the glyph ending's glyphs in their cells; chars: the same cells as typed characters on the ASCII loader's ramp, in Katagami Mono */
@@ -60,7 +62,7 @@ const STILL_VIEW = '-0.6 -0.6 257.2 257.2';
  * reduced motion it is the flat logo, still. It draws only while on screen
  * and releases its WebGL context when it unmounts.
  */
-export default function GimbalMetal({ ending = 'alternate', approach = 'together', logo, theme = 'auto', autoplay = true, rings = 'plain', variant = 'metal', size = 560, label = 'The General Translation logo as a metal gimbal. Press to turn it into the logo, and again to bring it back.', onStateChange, className }: GimbalMetalProps) {
+export default function GimbalMetal({ ending = 'alternate', approach = 'together', logo, theme = 'auto', autoplay = true, speed = 1, rings = 'plain', variant = 'metal', size = 560, label = 'The General Translation logo as a metal gimbal. Press to turn it into the logo, and again to bring it back.', onStateChange, className }: GimbalMetalProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<GimbalHandle | null>(null);
   const report = useRef(onStateChange);
@@ -68,7 +70,7 @@ export default function GimbalMetal({ ending = 'alternate', approach = 'together
   const reduced = useSyncExternalStore(onReducedMotionChange, prefersReducedMotion, () => false);
   const page = useSyncExternalStore(onThemeChange, readTheme, () => DEFAULT_THEME);
   const ground: GimbalTheme = theme === 'auto' ? (page === 'light' ? 'light' : 'dark') : theme;
-  const options = { ending, approach, rings, style: variant, theme: ground, autoplay };
+  const options = { ending, approach, rings, style: variant, theme: ground, autoplay, speed };
   const latest = useRef(options);
   latest.current = options;
 
@@ -88,9 +90,9 @@ export default function GimbalMetal({ ending = 'alternate', approach = 'together
 
   useLayoutWork(
     () => {
-      engine.current?.set({ ending, approach, rings, style: variant, theme: ground, autoplay });
+      engine.current?.set({ ending, approach, rings, style: variant, theme: ground, autoplay, speed });
     },
-    { dependencies: [ending, approach, rings, variant, ground, autoplay] },
+    { dependencies: [ending, approach, rings, variant, ground, autoplay, speed] },
   );
 
   useLayoutWork(

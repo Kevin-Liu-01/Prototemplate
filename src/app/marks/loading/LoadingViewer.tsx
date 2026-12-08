@@ -11,10 +11,9 @@ import { gapTurnLap } from '@/components/brand/GtLogoGapTurn.frame';
 import { GT_LOGO_GAP_TURN } from '@/components/brand/GtLogoGapTurn.geometry';
 import GtLogoAscii from '@/components/brand/GtLogoAscii';
 import GtLogoMotion from '@/components/brand/GtLogoMotion';
-import { Action, Choice, Toggle } from '@/components/docs/demos/controls';
-import Plate from '@/components/docs/demos/Plate';
 import { BookHead } from '@/components/viewer/BookView';
 import { Sheet } from '@/components/viewer/Sheet';
+import { ToolButton } from '@/components/viewer/ToolButton';
 import { usePtShell } from '@/components/viewer/shell-context';
 import { useReadLine } from '@/components/viewer/useReadLine';
 import { ViewerShell } from '@/components/viewer/ViewerShell';
@@ -62,9 +61,6 @@ import {
   FORM_TITLE,
   formRows,
   GAP_STAGGER_ID,
-  GAP_TURN_GROUNDS,
-  GAP_TURN_ORDERS,
-  GAP_TURN_SPEEDS,
   GAP_STAGGER_LEAD,
   GAP_STAGGER_TITLE,
   GAP_TURN_ID,
@@ -93,7 +89,7 @@ import {
   sectionsIn,
   timingRows,
 } from './content';
-import type { GapTurnGround, GapTurnOrder, GapTurnSpeed, LoaderTiming, MotionLoop } from './content';
+import type { LoaderTiming, MotionLoop } from './content';
 
 import './loading.css';
 
@@ -262,43 +258,21 @@ function Notes({ items }: { items: readonly string[] }) {
 type SectionProps = { id: string; n: number; fact: string; title: string; lead: string; active: boolean; children: ReactNode };
 
 /** One section of the book: the shared divider, its h2 and its lead, and its fact in the gutter note. */
-/** The gap turn's section body: the live mark on a stage with its controls beside its timing, then the sizes; `stagger` sets the order it opens in, and the size row ends on the other order at 56 px and the armillary to compare. */
-function GapTurnBody({ stagger: initial }: { stagger: boolean }) {
-  const [order, setOrder] = useState<GapTurnOrder>(initial ? 'turn' : 'together');
-  const [ground, setGround] = useState<GapTurnGround>('split');
-  const [speed, setSpeed] = useState<GapTurnSpeed>('1');
-  const [turning, setTurning] = useState(true);
-  const [home, setHome] = useState(0);
-  const stagger = order === 'turn';
-  const name = initial ? 'The lines turning in turn' : 'The lines turning in place';
-  const timing = stagger ? GT_LOGO_GAP_TURN.stagger : GT_LOGO_GAP_TURN.lap;
+/** The gap turn's section body, plain or with the lines turning one after the other; the size row ends on the other one at 56 px to compare. */
+function GapTurnBody({ stagger }: { stagger: boolean }) {
+  const name = stagger ? 'The lines turning in turn' : 'The lines turning in place';
   return (
     <div className='ld-body'>
-      <div className='ld-hero ld-gap-hero'>
-        <Plate
-          bare
-          fit
-          moves
-          night={ground === 'ink'}
-          stageClassName={cn('ld-gap-stage', ground === 'paper' && 'is-paper', ground === 'split' && 'is-split')}
-          label={`${name}, live: Home returns it to the still logo and starts the lap again`}
-          tag='<GtLogoGapTurn />'
-          controls={
-            <>
-              <Action onClick={() => setHome((n) => n + 1)} title='The still logo, and the lap from its start'>
-                Home
-              </Action>
-              <Choice label='Order' options={GAP_TURN_ORDERS} value={order} onChange={setOrder} />
-              <Choice label='Speed' options={GAP_TURN_SPEEDS} value={speed} onChange={setSpeed} />
-              <Choice label='Ground' options={GAP_TURN_GROUNDS} value={ground} onChange={setGround} />
-              <Toggle label='Turn' pressed={turning} onChange={setTurning} />
-            </>
-          }
-        >
-          <GtLogoGapTurn key={`${order}-${home}`} size={200} stagger={stagger} split={ground === 'split'} speed={Number(speed)} paused={!turning} label={`${name}, running`} />
-        </Plate>
+      <div className='ld-hero'>
+        <figure className='ld-fig ld-stage'>
+          <GtLogoGapTurn size={200} stagger={stagger} label={`${name}, running`} />
+          <figcaption>
+            <h3>{stagger ? GAP_STAGGER_TITLE : GAP_TURN_TITLE}</h3>
+            <p>At 200 pixels, live. Its rest frame is the logo’s own path, and every arc keeps its length on its centre line through the turn.</p>
+          </figcaption>
+        </figure>
         <table className='ld-timing'>
-          <caption>One lap takes {Math.round(gapTurnLap(GT_LOGO_GAP_TURN, stagger) * 1000)} ms at 1× and repeats while the page loads.</caption>
+          <caption>One lap takes {Math.round(gapTurnLap(GT_LOGO_GAP_TURN, stagger) * 1000)} ms and repeats while the page loads.</caption>
           <thead>
             <tr>
               <th scope='col'>Beat</th>
@@ -307,7 +281,7 @@ function GapTurnBody({ stagger: initial }: { stagger: boolean }) {
             </tr>
           </thead>
           <tbody>
-            {gapTurnRows(timing).map((row) => (
+            {gapTurnRows(stagger ? GT_LOGO_GAP_TURN.stagger : GT_LOGO_GAP_TURN.lap).map((row) => (
               <tr key={row.name}>
                 <th scope='row'>{row.name}</th>
                 <td>{row.ms} ms</td>
@@ -321,7 +295,7 @@ function GapTurnBody({ stagger: initial }: { stagger: boolean }) {
         {GAP_TURN_SIZES.map(({ size, where }) => (
           <figure key={size} className='ld-fig ld-size'>
             <div className='ld-size-box'>
-              <GtLogoGapTurn size={size} stagger={initial} label={`${name} at ${size} pixels`} />
+              <GtLogoGapTurn size={size} stagger={stagger} label={`${name} at ${size} pixels`} />
             </div>
             <figcaption>
               <h3>{size} px</h3>
@@ -331,11 +305,11 @@ function GapTurnBody({ stagger: initial }: { stagger: boolean }) {
         ))}
         <figure className='ld-fig ld-size'>
           <div className='ld-size-box'>
-            <GtLogoGapTurn size={56} stagger={!initial} label={`${initial ? 'The lines turning in place' : 'The lines turning in turn'} at 56 pixels, to compare`} />
+            <GtLogoGapTurn size={56} stagger={!stagger} label={`${stagger ? 'The lines turning in place' : 'The lines turning in turn'} at 56 pixels, to compare`} />
           </div>
           <figcaption>
-            <h3>{initial ? 'Together' : 'In turn'}, 56 px</h3>
-            <p>{initial ? 'Both lines turn at once' : 'The latitude turns, then the meridian'}</p>
+            <h3>{stagger ? 'Together' : 'Staggered'}, 56 px</h3>
+            <p>{stagger ? 'Both lines turn at once' : 'The latitude turns, then the meridian'}</p>
           </figcaption>
         </figure>
         <figure className='ld-fig ld-size'>
@@ -376,9 +350,11 @@ type BookProps = {
   activeOut: RefObject<string>;
   updated: PageUpdated;
   timing: LoaderTiming;
+  /** every live loader on a ground split down the middle, ink on the left and paper on the right */
+  split: boolean;
 };
 
-function LoadingBook({ sheetRef, jumpRef, activeOut, updated, timing }: BookProps) {
+function LoadingBook({ sheetRef, jumpRef, activeOut, updated, timing, split }: BookProps) {
   const { active, ready, select } = usePtShell();
   activeOut.current = active;
 
@@ -622,7 +598,7 @@ function LoadingBook({ sheetRef, jumpRef, activeOut, updated, timing }: BookProp
   };
 
   return (
-    <div className='pt-book-col'>
+    <div className={cn('pt-book-col ld-book', split && 'is-split')}>
       <BookHead
         skill='gt-motion'
         title={PAGE_NAMES.loading.name}
@@ -672,6 +648,7 @@ export default function LoadingViewer({ updated, timing }: LoadingViewerProps) {
   const sheetRef = useRef<HTMLDivElement>(null);
   const jumpRef = useRef<(id: string) => void>(() => {});
   const activeOut = useRef<string>(PARTS[0].id);
+  const [split, setSplit] = useState(false);
 
   return (
     <ViewerShell
@@ -689,9 +666,10 @@ export default function LoadingViewer({ updated, timing }: LoadingViewerProps) {
         /* re-clicking the active row brings its section back to the read line */
         if (id === activeOut.current) jumpRef.current(id);
       }}
+      toolbarSlot={<ToolButton label='Split' title='Every loader on a ground half ink, half paper' pressed={split} onClick={() => setSplit((on) => !on)} />}
     >
       <Sheet variant='flow' scrollRef={sheetRef}>
-        <LoadingBook sheetRef={sheetRef} jumpRef={jumpRef} activeOut={activeOut} updated={updated} timing={timing} />
+        <LoadingBook sheetRef={sheetRef} jumpRef={jumpRef} activeOut={activeOut} updated={updated} timing={timing} split={split} />
       </Sheet>
     </ViewerShell>
   );

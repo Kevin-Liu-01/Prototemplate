@@ -22,8 +22,6 @@ import './GtLogoGapTurn.css';
  * ring, the bar and the stem never move, and the stem's cut opens only
  * where the latitude is drawn across it. Staggered, the latitude makes
  * its turn and the meridian starts its own just before the latitude lands.
- * Split, it draws the mark twice, each clipped to one half, for a ground
- * that is ink on the left and paper on the right.
  *
  * Its rest frame is the logo's own path, so a server render, a page without
  * script, reduced motion and the rest beat all show the still logo, and the
@@ -39,8 +37,6 @@ export type GtLogoGapTurnProps = {
   label?: string;
   /** the lines take their turns one after the other, the latitude's then the meridian's, on the geometry's `stagger` timing */
   stagger?: boolean;
-  /** draws the mark twice, light on the left half and dark on the right, for a ground split down the middle */
-  split?: boolean;
   /** how fast the lap runs, 1 being the geometry's own timing */
   speed?: number;
   /** holds the frame on screen until it is false again */
@@ -58,12 +54,12 @@ const PATCH_BOTTOM = S.bottom + 9;
 const SQUARE = { maskUnits: 'userSpaceOnUse', x: '0', y: '0', width: '256', height: '256' } as const;
 const STEM_WIDTH = S.right - S.left;
 
-type Drawing = { id: (name: string) => string; size: number; frame: ReturnType<typeof gapTurnAt>; className?: string };
+type Drawing = { id: (name: string) => string; size: number; frame: ReturnType<typeof gapTurnAt> };
 
-/** One copy of the mark: the still logo, and the moving layers the script writes each frame through their data-part. */
-function GapTurnDrawing({ id, size, frame, className }: Drawing) {
+/** The mark: the still logo, and the moving layers the script writes each frame through their data-part. */
+function GapTurnDrawing({ id, size, frame }: Drawing) {
   return (
-    <svg className={className} viewBox={G.viewBox} width={size} height={size} fill='currentColor' aria-hidden='true' focusable='false'>
+    <svg viewBox={G.viewBox} width={size} height={size} fill='currentColor' aria-hidden='true' focusable='false'>
       <defs>
         <path id={id('logo')} fillRule={G.rest.fillRule} d={G.rest.d} />
         {/* the fillets where the bar meets the stem, cut from the logo itself */}
@@ -101,7 +97,7 @@ function GapTurnDrawing({ id, size, frame, className }: Drawing) {
   );
 }
 
-export default function GtLogoGapTurn({ size = 56, label = 'Loading', stagger = false, split = false, speed = 1, paused = false, at, className }: GtLogoGapTurnProps) {
+export default function GtLogoGapTurn({ size = 56, label = 'Loading', stagger = false, speed = 1, paused = false, at, className }: GtLogoGapTurnProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const first = at === undefined ? { moving: false, ...gapTurnAt(T, 0) } : gapTurnFrame(T, at, stagger);
   const rootRef = useRef<HTMLSpanElement>(null);
@@ -110,15 +106,15 @@ export default function GtLogoGapTurn({ size = 56, label = 'Loading', stagger = 
     const root = rootRef.current;
     if (at !== undefined || !root) return;
     const lap = gapTurnLap(T, stagger);
-    /* looked up each frame, since a Split ground adds a second copy of the drawing after mount */
-    const parts = (name: string) => root.querySelectorAll<SVGPathElement>(`[data-part="${name}"]`);
+    const part = (name: string) => root.querySelector<SVGPathElement>(`[data-part="${name}"]`);
+    const [meridian, latitude, stemCut] = [part('meridian'), part('latitude'), part('stem-cut')];
     const live = { t: 0, last: -1, moving: false };
     const draw = (t: number) => {
       const frame = gapTurnFrame(T, t, stagger);
       if (frame.moving) {
-        for (const el of parts('meridian')) el.setAttribute('d', frame.meridian);
-        for (const el of parts('latitude')) el.setAttribute('d', frame.latitude);
-        for (const el of parts('stem-cut')) el.setAttribute('d', frame.stemCut);
+        meridian?.setAttribute('d', frame.meridian);
+        latitude?.setAttribute('d', frame.latitude);
+        stemCut?.setAttribute('d', frame.stemCut);
       }
       if (frame.moving !== live.moving) {
         live.moving = frame.moving;
@@ -145,7 +141,7 @@ export default function GtLogoGapTurn({ size = 56, label = 'Loading', stagger = 
     });
   });
 
-  const root = cn('gt-logo-motion gt-logo-gap-turn', split && 'is-split', className);
+  const root = cn('gt-logo-motion gt-logo-gap-turn', className);
   return (
     <span
       ref={rootRef}
@@ -156,8 +152,7 @@ export default function GtLogoGapTurn({ size = 56, label = 'Loading', stagger = 
       data-speed={speed}
       data-paused={paused ? '' : undefined}
     >
-      <GapTurnDrawing id={(name) => `${uid}-${name}`} size={size} frame={first} className={split ? 'gt-logo-gap-turn-light' : undefined} />
-      {split ? <GapTurnDrawing id={(name) => `${uid}-dark-${name}`} size={size} frame={first} className='gt-logo-gap-turn-dark' /> : null}
+      <GapTurnDrawing id={(name) => `${uid}-${name}`} size={size} frame={first} />
       <span className='gt-logo-motion-label'>{label}</span>
     </span>
   );

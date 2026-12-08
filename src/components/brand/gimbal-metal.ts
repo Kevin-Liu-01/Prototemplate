@@ -59,6 +59,8 @@ export type GimbalOptions = {
   style: GimbalStyle;
   theme: GimbalTheme;
   autoplay: boolean;
+  /** the idle turn's speed, 1 being the films' idle share */
+  speed: number;
   onState?: (state: GimbalState, ending: Ending) => void;
 };
 
@@ -709,7 +711,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     const D = DEPART;
     const [c0, cv, n0, nv, o0] = [[...cam], [...vel.cam], nest, vel.nest, over];
     const turns = (k: 'g' | 'meridian') => {
-      const [a, v0, v1] = [ring[k], vel[k], opts.autoplay || hover ? FILM_SPEED[k] * IDLE * speedScale : 0];
+      const [a, v0, v1] = [ring[k], vel[k], opts.autoplay || hover ? FILM_SPEED[k] * IDLE * opts.speed * speedScale : 0];
       return (t: number) => a + respeed(v0, v1, D, t);
     };
     plan = {
@@ -737,7 +739,7 @@ export function createGimbalMetal(canvas: HTMLCanvasElement, initial: GimbalOpti
     switch (state) {
       case 'idle':
         [nest, over, cam] = [1, 0, idleCam()];
-        if (opts.autoplay || hover || drag.on) for (const k of ['g', 'meridian'] as const) ring[k] += FILM_SPEED[k] * IDLE * speedScale * dt;
+        if (opts.autoplay || hover || drag.on) for (const k of ['g', 'meridian'] as const) ring[k] += FILM_SPEED[k] * IDLE * opts.speed * speedScale * dt;
         paint3d(cam, over, 0);
         break;
       case 'approach':
