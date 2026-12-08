@@ -85,11 +85,11 @@ These hold for every film (Kevin's notes, 2026-10-01 to 2026-10-10). A film's ow
 
 ```sh
 cd motion/films
-npx -y hyperframes@0.8.106 init <slug> --example blank --non-interactive
+HYPERFRAMES_SKIP_SKILLS=1 npx -y hyperframes@0.8.106 init <slug> --example blank --non-interactive
 cd <slug> && ln -sfn ../../kit kit
 ```
 
-- Pin the CLI at 0.8.106 in every command. Load the `hyperframes` skill before writing a composition. Load scripts, fonts and pictures through `kit/...` or the film's folder, never from a CDN: renders must not touch the network.
+- Pin the CLI at 0.8.106 in every command. Keep `HYPERFRAMES_SKIP_SKILLS=1` on `init`: without it, init replaces every installed HyperFrames skill that differs from GitHub, and 0.8.106 ignores `--skip-skills`. Load the `hyperframes` skill before writing a composition. Load scripts, fonts and pictures through `kit/...` or the film's folder, never from a CDN: renders must not touch the network.
 - Type is `var(--font)` from `kit/tokens.css`. A literal `font-family: 'Inter'` makes the compiler fetch Inter from Google Fonts; the render log must never mention Google Fonts. A film's own faces live in its `fonts/` folder under private family names.
 - One paused GSAP timeline per composition, registered on `window.__timelines['<id>']`. Every frame is a function of time: no `Date.now`, `performance.now`, unseeded `Math.random` (use `GTDither.rng(seed)`), `requestAnimationFrame`, timers or `repeat: -1`. Animate transforms, opacity and colors only.
 - Read the kit examples first (`films/_smoke`, `_gem`, `_endcard-fire`, `_endcard-blue`).

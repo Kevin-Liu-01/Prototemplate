@@ -105,7 +105,7 @@ motion/
   out/                 renders: <slug>.mp4, <slug>.png (poster), _sheets/<slug>.png (contact sheet)
 ```
 
-Make your project with `cd motion/films && npx -y hyperframes@0.8.106 init <slug> --example blank --non-interactive`, then inside it `ln -sfn ../../kit kit` and load everything through `kit/...` (relative). Load scripts from the kit, never from a CDN: renders must not touch the network. Pin the CLI at 0.8.106 in every command. `films/_smoke/index.html` is a working example of the kit (a dither field mixing two pictures, Inter type, the bar monogram) that rendered clean; read it first.
+Make your project with `cd motion/films && HYPERFRAMES_SKIP_SKILLS=1 npx -y hyperframes@0.8.106 init <slug> --example blank --non-interactive`, then inside it `ln -sfn ../../kit kit` and load everything through `kit/...` (relative). Load scripts from the kit, never from a CDN: renders must not touch the network. Pin the CLI at 0.8.106 in every command. Keep `HYPERFRAMES_SKIP_SKILLS=1` on `init`: without it, init replaces every installed HyperFrames skill that differs from GitHub, and 0.8.106 ignores `--skip-skills`. `films/_smoke/index.html` is a working example of the kit (a dither field mixing two pictures, Inter type, the bar monogram) that rendered clean; read it first.
 
 ## HyperFrames, briefly
 
