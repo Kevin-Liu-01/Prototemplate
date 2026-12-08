@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import type { MouseEvent, ReactNode, RefObject } from 'react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
 import GtLogoArmillary from '@/components/brand/GtLogoArmillary';
 import { GT_LOGO_ARMILLARY } from '@/components/brand/GtLogoArmillary.geometry';
@@ -11,6 +11,8 @@ import { gapTurnLap } from '@/components/brand/GtLogoGapTurn.frame';
 import { GT_LOGO_GAP_TURN } from '@/components/brand/GtLogoGapTurn.geometry';
 import GtLogoAscii from '@/components/brand/GtLogoAscii';
 import GtLogoMotion from '@/components/brand/GtLogoMotion';
+import { Action, Choice, Toggle } from '@/components/docs/demos/controls';
+import Plate from '@/components/docs/demos/Plate';
 import { BookHead } from '@/components/viewer/BookView';
 import { Sheet } from '@/components/viewer/Sheet';
 import { usePtShell } from '@/components/viewer/shell-context';
@@ -60,6 +62,9 @@ import {
   FORM_TITLE,
   formRows,
   GAP_STAGGER_ID,
+  GAP_TURN_GROUNDS,
+  GAP_TURN_ORDERS,
+  GAP_TURN_SPEEDS,
   GAP_STAGGER_LEAD,
   GAP_STAGGER_TITLE,
   GAP_TURN_ID,
@@ -88,7 +93,7 @@ import {
   sectionsIn,
   timingRows,
 } from './content';
-import type { LoaderTiming, MotionLoop } from './content';
+import type { GapTurnGround, GapTurnOrder, GapTurnSpeed, LoaderTiming, MotionLoop } from './content';
 
 import './loading.css';
 
@@ -104,13 +109,13 @@ const PARTS: readonly Part[] = [
   { id: LOADER_ID, title: LOADER_TITLE, lead: LOADER_LEAD, count: LOADER_SIZES.length + 1 },
   { id: HOVER_ID, title: HOVER_TITLE, lead: HOVER_LEAD, count: MOTION_LOOPS.length + 1 },
   { id: FORM_ID, title: FORM_TITLE, lead: FORM_LEAD, count: 2 },
+  { id: GAP_TURN_ID, title: GAP_TURN_TITLE, lead: GAP_TURN_LEAD, count: GAP_TURN_SIZES.length + 3 },
+  { id: GAP_STAGGER_ID, title: GAP_STAGGER_TITLE, lead: GAP_STAGGER_LEAD, count: GAP_TURN_SIZES.length + 3 },
   { id: BUILD_ID, title: BUILD_TITLE, lead: BUILD_LEAD, count: BUILD_PARTS.length },
   { id: CHECKS_ID, title: CHECKS_TITLE, lead: CHECKS_LEAD, count: CHECKS.length },
   { id: REDUCED_ID, title: REDUCED_TITLE, lead: REDUCED_LEAD, count: REDUCED_NOTES.length },
   { id: COMPARE_ID, title: COMPARE_TITLE, lead: COMPARE_LEAD, count: COMPARE_NOTES.length },
   { id: ARMILLARY_ID, title: ARMILLARY_TITLE, lead: ARMILLARY_LEAD, count: ARMILLARY_SIZES.length + 1 },
-  { id: GAP_TURN_ID, title: GAP_TURN_TITLE, lead: GAP_TURN_LEAD, count: GAP_TURN_SIZES.length + 3 },
-  { id: GAP_STAGGER_ID, title: GAP_STAGGER_TITLE, lead: GAP_STAGGER_LEAD, count: GAP_TURN_SIZES.length + 3 },
   { id: ASCII_ID, title: ASCII_TITLE, lead: ASCII_LEAD, count: 2 },
   { id: FIX_ID, title: FIX_TITLE, lead: FIX_LEAD, count: 5 },
 ];
@@ -257,21 +262,43 @@ function Notes({ items }: { items: readonly string[] }) {
 type SectionProps = { id: string; n: number; fact: string; title: string; lead: string; active: boolean; children: ReactNode };
 
 /** One section of the book: the shared divider, its h2 and its lead, and its fact in the gutter note. */
-/** The gap turn's section body, plain or with the lines turning one after the other; the size row ends on the other one at 56 px to compare. */
-function GapTurnBody({ stagger }: { stagger: boolean }) {
-  const name = stagger ? 'The lines turning in turn' : 'The lines turning in place';
+/** The gap turn's section body: the live mark on a stage with its controls beside its timing, then the sizes; `stagger` sets the order it opens in, and the size row ends on the other order at 56 px and the armillary to compare. */
+function GapTurnBody({ stagger: initial }: { stagger: boolean }) {
+  const [order, setOrder] = useState<GapTurnOrder>(initial ? 'turn' : 'together');
+  const [ground, setGround] = useState<GapTurnGround>('split');
+  const [speed, setSpeed] = useState<GapTurnSpeed>('1');
+  const [turning, setTurning] = useState(true);
+  const [home, setHome] = useState(0);
+  const stagger = order === 'turn';
+  const name = initial ? 'The lines turning in turn' : 'The lines turning in place';
+  const timing = stagger ? GT_LOGO_GAP_TURN.stagger : GT_LOGO_GAP_TURN.lap;
   return (
     <div className='ld-body'>
-      <div className='ld-hero'>
-        <figure className='ld-fig ld-stage'>
-          <GtLogoGapTurn size={200} stagger={stagger} label={`${name}, running`} />
-          <figcaption>
-            <h3>{stagger ? GAP_STAGGER_TITLE : GAP_TURN_TITLE}</h3>
-            <p>At 200 pixels, live. Its rest frame is the logo’s own path, and every arc keeps its length on its centre line through the turn.</p>
-          </figcaption>
-        </figure>
+      <div className='ld-hero ld-gap-hero'>
+        <Plate
+          bare
+          fit
+          moves
+          night={ground === 'ink'}
+          stageClassName={cn('ld-gap-stage', ground === 'paper' && 'is-paper', ground === 'split' && 'is-split')}
+          label={`${name}, live: Home returns it to the still logo and starts the lap again`}
+          tag='<GtLogoGapTurn />'
+          controls={
+            <>
+              <Action onClick={() => setHome((n) => n + 1)} title='The still logo, and the lap from its start'>
+                Home
+              </Action>
+              <Choice label='Order' options={GAP_TURN_ORDERS} value={order} onChange={setOrder} />
+              <Choice label='Speed' options={GAP_TURN_SPEEDS} value={speed} onChange={setSpeed} />
+              <Choice label='Ground' options={GAP_TURN_GROUNDS} value={ground} onChange={setGround} />
+              <Toggle label='Turn' pressed={turning} onChange={setTurning} />
+            </>
+          }
+        >
+          <GtLogoGapTurn key={`${order}-${home}`} size={200} stagger={stagger} split={ground === 'split'} speed={Number(speed)} paused={!turning} label={`${name}, running`} />
+        </Plate>
         <table className='ld-timing'>
-          <caption>One lap takes {Math.round(gapTurnLap(GT_LOGO_GAP_TURN, stagger) * 1000)} ms and repeats while the page loads.</caption>
+          <caption>One lap takes {Math.round(gapTurnLap(GT_LOGO_GAP_TURN, stagger) * 1000)} ms at 1× and repeats while the page loads.</caption>
           <thead>
             <tr>
               <th scope='col'>Beat</th>
@@ -280,7 +307,7 @@ function GapTurnBody({ stagger }: { stagger: boolean }) {
             </tr>
           </thead>
           <tbody>
-            {gapTurnRows(stagger ? GT_LOGO_GAP_TURN.stagger : GT_LOGO_GAP_TURN.lap).map((row) => (
+            {gapTurnRows(timing).map((row) => (
               <tr key={row.name}>
                 <th scope='row'>{row.name}</th>
                 <td>{row.ms} ms</td>
@@ -294,7 +321,7 @@ function GapTurnBody({ stagger }: { stagger: boolean }) {
         {GAP_TURN_SIZES.map(({ size, where }) => (
           <figure key={size} className='ld-fig ld-size'>
             <div className='ld-size-box'>
-              <GtLogoGapTurn size={size} stagger={stagger} label={`${name} at ${size} pixels`} />
+              <GtLogoGapTurn size={size} stagger={initial} label={`${name} at ${size} pixels`} />
             </div>
             <figcaption>
               <h3>{size} px</h3>
@@ -304,11 +331,11 @@ function GapTurnBody({ stagger }: { stagger: boolean }) {
         ))}
         <figure className='ld-fig ld-size'>
           <div className='ld-size-box'>
-            <GtLogoGapTurn size={56} stagger={!stagger} label={`${stagger ? 'The lines turning in place' : 'The lines turning in turn'} at 56 pixels, to compare`} />
+            <GtLogoGapTurn size={56} stagger={!initial} label={`${initial ? 'The lines turning in place' : 'The lines turning in turn'} at 56 pixels, to compare`} />
           </div>
           <figcaption>
-            <h3>{stagger ? 'Together' : 'Staggered'}, 56 px</h3>
-            <p>{stagger ? 'Both lines turn at once' : 'The latitude turns, then the meridian'}</p>
+            <h3>{initial ? 'Together' : 'In turn'}, 56 px</h3>
+            <p>{initial ? 'Both lines turn at once' : 'The latitude turns, then the meridian'}</p>
           </figcaption>
         </figure>
         <figure className='ld-fig ld-size'>

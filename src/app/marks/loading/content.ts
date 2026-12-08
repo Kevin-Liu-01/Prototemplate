@@ -105,6 +105,28 @@ export const gapTurnRows = (lap: { rest: number; turn: number; overlap?: number 
   ];
 };
 
+export type GapTurnOrder = 'together' | 'turn';
+export type GapTurnSpeed = '0.5' | '1' | '1.5' | '2';
+export type GapTurnGround = 'page' | 'ink' | 'paper' | 'split';
+
+/** The gap turn stage's controls: the order the lines turn in, the lap's speed, and the ground, Split being ink on the left and paper on the right. */
+export const GAP_TURN_ORDERS: readonly { value: GapTurnOrder; label: string }[] = [
+  { value: 'together', label: 'Together' },
+  { value: 'turn', label: 'In turn' },
+];
+export const GAP_TURN_SPEEDS: readonly { value: GapTurnSpeed; label: string }[] = [
+  { value: '0.5', label: '0.5×' },
+  { value: '1', label: '1×' },
+  { value: '1.5', label: '1.5×' },
+  { value: '2', label: '2×' },
+];
+export const GAP_TURN_GROUNDS: readonly { value: GapTurnGround; label: string }[] = [
+  { value: 'page', label: 'Page' },
+  { value: 'ink', label: 'Ink' },
+  { value: 'paper', label: 'Paper' },
+  { value: 'split', label: 'Split' },
+];
+
 export const GAP_STAGGER_ID = 'gap-turn-stagger';
 export const GAP_STAGGER_TITLE = 'The lines turn in turn';
 export const GAP_STAGGER_LEAD =

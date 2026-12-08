@@ -340,3 +340,32 @@ html[data-theme='light'] :is(.ld-vid, .ld-themed).is-dark {
     gap: 16px;
   }
 }
+
+/* the gap turn's stage: a docs plate with its controls, the mark centred so a Split ground's seam runs through its middle; the plate takes the wider column so its controls keep to two rows */
+.ld-hero .dmo-plate {
+  margin: 0;
+}
+
+@container ld-sec (min-width: 860px) {
+  .ld-hero.ld-gap-hero {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+.dmo-stage.is-fit.ld-gap-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 44px 20px;
+}
+
+.dmo-stage.ld-gap-stage.is-paper {
+  --dmo-ground: #ffffff;
+  --dmo-ink: #070707;
+
+  color: #070707;
+}
+
+.dmo-stage.ld-gap-stage.is-split {
+  background: linear-gradient(90deg, var(--dmo-night) 50%, #ffffff 50%);
+}
