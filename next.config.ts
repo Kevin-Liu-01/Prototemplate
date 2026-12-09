@@ -132,7 +132,14 @@ const nextConfig: NextConfig = {
       // The armillary's GIFs and its dot text moved again to /marks/armillary
       // on 2026-12-08, when the armillary and the gimbal took a page each
       // (Kevin: "group together and properly separate gimbal and ARMILLARY").
-      { source: '/marks/ascii/:file(gt-armillary-.+\\.mp4)', destination: '/marks/gimbal/:file', permanent: true },
+      // The same day the files lost the names that mixed the two (Kevin:
+      // "change file names too tho"): the films gt-armillary-gimbal-* became
+      // gt-gimbal-*, the nested GIFs gt-armillary-nested-* and the globe GIFs
+      // gt-armillary-globe-*. Each old address lands on its new file in one
+      // step, so the renames come before the moves.
+      { source: '/marks/:dir(ascii|gimbal)/gt-armillary-gimbal-:rest(.+\\.mp4)', destination: '/marks/gimbal/gt-gimbal-:rest', permanent: true },
+      { source: '/marks/:dir(ascii|gimbal|armillary)/gt-armillary-gimbal-globe:rest(.*\\.gif)', destination: '/marks/armillary/gt-armillary-globe:rest', permanent: true },
+      { source: '/marks/:dir(ascii|gimbal|armillary)/gt-armillary-gimbal-:rest(.+\\.gif)', destination: '/marks/armillary/gt-armillary-nested-:rest', permanent: true },
       { source: '/marks/ascii/:file(gt-armillary-.+\\.gif|gt-ascii-armillary.+)', destination: '/marks/armillary/:file', permanent: true },
       { source: '/marks/gimbal/:file(gt-armillary-.+\\.gif|gt-ascii-armillary.+)', destination: '/marks/armillary/:file', permanent: true },
       // The raw skill files moved from /skills/<slug>.md (the generated

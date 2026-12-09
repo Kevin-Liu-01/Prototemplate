@@ -6,13 +6,13 @@
  * solid, lit out of the dark and filmed by a moving camera, settling into
  * the logo as its rings close.
  *
- *   gt-armillary-gimbal-metal-{dark,light}.mp4
- *   gt-armillary-gimbal-metal-plain-{dark,light}.mp4
- *   gt-armillary-gimbal-metal-glyph-{dark,light}.mp4
- *   gt-armillary-gimbal-line-glyph-{dark,light}.mp4
- *   gt-armillary-gimbal-line-{dark,light}.mp4
- *   gt-armillary-gimbal-ascii-glyph-{dark,light}.mp4
- *   gt-armillary-gimbal-chars-glyph-{dark,light}.mp4
+ *   gt-gimbal-metal-{dark,light}.mp4
+ *   gt-gimbal-metal-plain-{dark,light}.mp4
+ *   gt-gimbal-metal-glyph-{dark,light}.mp4
+ *   gt-gimbal-line-glyph-{dark,light}.mp4
+ *   gt-gimbal-line-{dark,light}.mp4
+ *   gt-gimbal-ascii-glyph-{dark,light}.mp4
+ *   gt-gimbal-chars-glyph-{dark,light}.mp4
  *
  * The gimbal is built at the place scripts/lib/armillary-pieces.mjs gives
  * each piece in every frame: the meridian and the G as round rods, the
@@ -41,10 +41,10 @@
  * metal in armillary.json.
  *
  * Usage:
- *   node scripts/build/armillary-metal.mjs        every film in both themes (pnpm build:armillary-metal)
- *   node scripts/build/armillary-metal.mjs --film plain
+ *   node scripts/build/gimbal-films.mjs        every film in both themes (pnpm build:gimbal-films)
+ *   node scripts/build/gimbal-films.mjs --film plain
  *                                                  one film, metal or a name under metal.variants
- *   node scripts/build/armillary-metal.mjs --sheet <out.png> --times 0,1.5,3 [--film plain] [--theme dark] [--size 320]
+ *   node scripts/build/gimbal-films.mjs --sheet <out.png> --times 0,1.5,3 [--film plain] [--theme dark] [--size 320]
  *                                                  a contact sheet of the given seconds, for tuning
  */
 import { execFileSync } from 'node:child_process';
@@ -107,7 +107,7 @@ const FILMS = [
   }),
 ];
 const ONLY = arg('film') ?? (SHEET ? 'metal' : undefined);
-if (ONLY && !FILMS.some((f) => f.name === ONLY)) throw new Error(`armillary-metal: no film ${ONLY}; the films are ${FILMS.map((f) => f.name).join(', ')}`);
+if (ONLY && !FILMS.some((f) => f.name === ONLY)) throw new Error(`gimbal-films: no film ${ONLY}; the films are ${FILMS.map((f) => f.name).join(', ')}`);
 /** the film's side in px, each frame drawn at `SS` times that and averaged down */
 const SIZE = Number(arg('size') ?? M.size);
 const SS = 2;
@@ -487,13 +487,13 @@ try {
     return route.fulfill({ body: readFileSync(join(ROOT, 'node_modules', pathname)), contentType: 'text/javascript' });
   });
   page.on('pageerror', (e) => {
-    console.error(`armillary-metal: the page failed: ${e.message}`);
+    console.error(`gimbal-films: the page failed: ${e.message}`);
     process.exitCode = 1;
   });
-  page.on('console', (m) => m.type() === 'error' && console.error(`armillary-metal: ${m.text()}`));
+  page.on('console', (m) => m.type() === 'error' && console.error(`gimbal-films: ${m.text()}`));
   await page.goto('http://armillary.local/index.html');
   await page.waitForFunction('window.ready === true');
-  const dir = mkdtempSync(join(tmpdir(), 'armillary-metal-'));
+  const dir = mkdtempSync(join(tmpdir(), 'gimbal-films-'));
   if (SHEET) {
     const times = arg('times').split(',').map(Number);
     const theme = arg('theme') ?? 'dark';
@@ -502,7 +502,7 @@ try {
     const cols = Math.min(times.length, 4);
     const tile = `tile=${cols}x${Math.ceil(times.length / cols)}:padding=4:color=0x444444`;
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'image2', '-c:v', 'rawvideo', '-pixel_format', 'gray', '-video_size', `${SIZE}x${SIZE}`, '-i', join(dir, 'f%03d.gray'), '-vf', tile, '-frames:v', '1', SHEET]);
-    console.log(`armillary-metal: wrote ${SHEET}`);
+    console.log(`gimbal-films: wrote ${SHEET}`);
   } else {
     mkdirSync(join(ROOT, OUT), { recursive: true });
     for (const film of FILMS.filter((f) => !ONLY || f.name === ONLY))
@@ -512,7 +512,7 @@ try {
         const file = join(ROOT, OUT, `${film.file}-${theme}.mp4`);
         /* H.264 in 4:2:0 so every browser plays it, gray throughout, the index at the front so it starts at once */
         execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'image2', '-c:v', 'rawvideo', '-pixel_format', 'gray', '-video_size', `${SIZE}x${SIZE}`, '-framerate', String(M.fps), '-i', join(dir, 'f%03d.gray'), '-c:v', 'libx264', '-preset', 'veryslow', '-crf', String(M.crf), '-tune', 'film', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', file]);
-        console.log(`armillary-metal: wrote ${OUT}/${film.file}-${theme}.mp4, ${n} frames at ${M.fps} fps, ${SIZE} px, ${Math.round(statSync(file).size / 1024)} KB`);
+        console.log(`gimbal-films: wrote ${OUT}/${film.file}-${theme}.mp4, ${n} frames at ${M.fps} fps, ${SIZE} px, ${Math.round(statSync(file).size / 1024)} KB`);
       }
   }
   rmSync(dir, { recursive: true, force: true });

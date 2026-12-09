@@ -43,7 +43,7 @@
     "build:gimbal-ascii": "node scripts/build/gimbal-ascii.mjs",
     "build:ascii-header": "node scripts/build/ascii-header.mjs",
     "build:armillary-gif": "node scripts/build/armillary-gif.mjs",
-    "build:armillary-metal": "node scripts/build/armillary-metal.mjs",
+    "build:gimbal-films": "node scripts/build/gimbal-films.mjs",
     "build:ascii-armillary": "node scripts/build/ascii-armillary.mjs",
     "build:logo-motion": "node scripts/build/logo-motion.mjs",
     "build:previous-mark": "node scripts/build/previous-mark.mjs",

@@ -6,9 +6,9 @@
  * While the gimbal moves, nothing dark is cut into its strokes: the rings, the frame and the T are drawn as one union with no gap at any
  * crossing, so strokes that overlap merge where they truly overlap and strokes near each other keep the real space between them. A gap cut
  * round a moving crossing blinks at the scale of a pixel however smoothly it moves, so the drawing has none. The logo's gaps come in once,
- * at the settle, where the films open the flat gimbal's own gaps from nothing (pnpm build:armillary-metal).
+ * at the settle, where the films open the flat gimbal's own gaps from nothing (pnpm build:gimbal-films).
  *
- * One source for the films (pnpm build:armillary-metal serves this file to headless Chrome with its types stripped) and the live
+ * One source for the films (pnpm build:gimbal-films serves this file to headless Chrome with its types stripped) and the live
  * component. It imports nothing at run time.
  */
 import type { GimbalFrame, Vec3 } from './scene';

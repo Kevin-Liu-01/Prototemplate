@@ -10,19 +10,19 @@
  *                                          and the T about its stem
  *   gt-armillary-rings-{dark,light}.gif    rings: the meridian's gap and the
  *                                          G's mouth travel round their rings
- *   gt-armillary-gimbal-{dark,light}.gif   gimbal: the rings part, and the G
+ *   gt-armillary-nested-{dark,light}.gif   gimbal: the rings part, and the G
  *                                          and the meridian turn inside the
  *                                          still ring round the still T
- *   gt-armillary-gimbal-sphere-{dark,light}.gif
+ *   gt-armillary-nested-sphere-{dark,light}.gif
  *                                          sphere: the gimbal with its rings
  *                                          kept on the logo's one sphere
- *   gt-armillary-gimbal-still-{dark,light}.gif
+ *   gt-armillary-nested-still-{dark,light}.gif
  *                                          still: the one-sphere gimbal round
  *                                          the logo's T, held whole and still
- *   gt-armillary-gimbal-globe-{dark,light}.gif
+ *   gt-armillary-globe-{dark,light}.gif
  *                                          globe: three rings turn round the
  *                                          still T, each crossing by depth
- *   gt-armillary-gimbal-globe-parted-{dark,light}.gif
+ *   gt-armillary-globe-parted-{dark,light}.gif
  *                                          parted: the globe with the gimbal's
  *                                          sizes, its rings parted as they turn
  *

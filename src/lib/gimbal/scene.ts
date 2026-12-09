@@ -9,7 +9,7 @@
  * the logo draws its crossing. The line gimbal is drawn flat from the same
  * frame by lines.ts.
  *
- * One source for the films and the live component: pnpm build:armillary-metal
+ * One source for the films and the live component: pnpm build:gimbal-films
  * serves this file to headless Chrome with its types stripped and reads the
  * pixels of each frame, and GimbalMetal draws it in the page. It imports
  * nothing, not even three, which the caller passes in, so it runs as written

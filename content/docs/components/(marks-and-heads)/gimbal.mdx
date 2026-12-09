@@ -8,7 +8,7 @@ sources:
   - src/components/brand/gimbal-metal.ts
   - src/components/brand/GimbalAscii.tsx
   - src/lib/gimbal
-  - scripts/build/armillary-metal.mjs
+  - scripts/build/gimbal-films.mjs
   - scripts/build/gimbal-ascii.mjs
   - public/ascii
 ---
@@ -47,7 +47,7 @@ import GimbalMetal from '@/components/brand/GimbalMetal';
 | `label` | string | the logo as a metal gimbal | The text for assistive technology on the canvas, which is a button. |
 | `onStateChange` | function | none | Called with the state (`idle`, `approach`, `form`, `ending`, `flat`, `unending`, `unform`, `depart`) and the ending it runs. |
 
-The component and the films draw from one source. `src/lib/gimbal/scene.ts` builds and lights the solids, and `pnpm build:armillary-metal` serves the same file to headless Chrome with its types stripped. `src/lib/gimbal/motion.ts` holds the camera's and the light's curves, the brake, the settle, the carry that bends a move round at the speed on screen, the pose and the endings, with the glyph ending's sheet: square boxes in three sizes packed over the whole frame with none overlapping, kept where the logo covers them. `src/lib/gimbal/sheet.ts` fits each glyph inside its box and clips it there, and the logo's outline cuts the sheet, so a glyph at the logo's edge is cut off and never moved or shrunk. The pieces come from `scripts/lib/armillary-pieces.mjs`, the numbers from the `metal` block of `scripts/build/armillary.json`, and the glyphs from the glyph field's inventory in `src/lib/glyph-inventory.ts`. The component draws each 3D frame offscreen and composites it on a 2D canvas with the metal cut to the logo and the ending over it, so the endings need no WebGL once the gimbal rests.
+The component and the films draw from one source. `src/lib/gimbal/scene.ts` builds and lights the solids, and `pnpm build:gimbal-films` serves the same file to headless Chrome with its types stripped. `src/lib/gimbal/motion.ts` holds the camera's and the light's curves, the brake, the settle, the carry that bends a move round at the speed on screen, the pose and the endings, with the glyph ending's sheet: square boxes in three sizes packed over the whole frame with none overlapping, kept where the logo covers them. `src/lib/gimbal/sheet.ts` fits each glyph inside its box and clips it there, and the logo's outline cuts the sheet, so a glyph at the logo's edge is cut off and never moved or shrunk. The pieces come from `scripts/lib/armillary-pieces.mjs`, the numbers from the `metal` block of `scripts/build/armillary.json`, and the glyphs from the glyph field's inventory in `src/lib/glyph-inventory.ts`. The component draws each 3D frame offscreen and composites it on a 2D canvas with the metal cut to the logo and the ending over it, so the endings need no WebGL once the gimbal rests.
 
 ### When to use it
 
@@ -113,7 +113,7 @@ The same component with `variant='line'`. It draws no 3D scene: each frame of th
 
 <GimbalMetalDemo variant='line' />
 
-`src/lib/gimbal/lines.ts` draws it on a 2D canvas, the films and the live component alike. `pnpm build:armillary-metal --film line` renders the glyph film in this style to [/marks/gimbal](/marks/gimbal#gimbal-line-glyph), and `--film line-logo` the film with no ending of its own, which settles straight into the logo and holds, to [/marks/gimbal](/marks/gimbal#gimbal-line). With `ending='none'` the live gimbal does the same.
+`src/lib/gimbal/lines.ts` draws it on a 2D canvas, the films and the live component alike. `pnpm build:gimbal-films --film line` renders the glyph film in this style to [/marks/gimbal](/marks/gimbal#gimbal-line-glyph), and `--film line-logo` the film with no ending of its own, which settles straight into the logo and holds, to [/marks/gimbal](/marks/gimbal#gimbal-line). With `ending='none'` the live gimbal does the same.
 
 ## The gimbal in dots
 
@@ -121,7 +121,7 @@ The same component with `variant='ascii'`, in the family of the ASCII header. Th
 
 <GimbalMetalDemo variant='ascii' />
 
-`asciiCells` in `src/lib/gimbal/motion.ts` lays out the dots and the glyphs for the component and the film alike; the dot and the threshold come from `scripts/build/ascii-header.json`. `pnpm build:armillary-metal --film ascii` renders the glyph film in dots to [/marks/gimbal](/marks/gimbal#gimbal-ascii-glyph).
+`asciiCells` in `src/lib/gimbal/motion.ts` lays out the dots and the glyphs for the component and the film alike; the dot and the threshold come from `scripts/build/ascii-header.json`. `pnpm build:gimbal-films --film ascii` renders the glyph film in dots to [/marks/gimbal](/marks/gimbal#gimbal-ascii-glyph).
 
 ## The gimbal in typed characters
 
@@ -129,4 +129,4 @@ The same component with `variant='chars'`, in typed characters. It takes the dot
 
 <GimbalMetalDemo variant='chars' />
 
-`asciiCells` takes the loader's ramp and returns typed characters instead of dots, and `markReach` finds the cells near the mark, for the component and the film alike. `pnpm build:armillary-metal --film chars` renders the glyph film in characters to [/marks/gimbal](/marks/gimbal#gimbal-chars-glyph).
+`asciiCells` takes the loader's ramp and returns typed characters instead of dots, and `markReach` finds the cells near the mark, for the component and the film alike. `pnpm build:gimbal-films --film chars` renders the glyph film in characters to [/marks/gimbal](/marks/gimbal#gimbal-chars-glyph).

@@ -1,6 +1,6 @@
 /**
  * The words and the files of /marks/gimbal: the gimbal live first, the gimbal in 20 lines of text, then the plain gimbal's films in metal,
- * glyphs, dots and typed characters, its other films, and how they are built. The films are written by scripts/build/armillary-metal.mjs
+ * glyphs, dots and typed characters, its other films, and how they are built. The films are written by scripts/build/gimbal-films.mjs
  * into public/marks/gimbal, and the text by scripts/build/gimbal-ascii.mjs into public/ascii. The armillary's laps are on /marks/armillary.
  */
 import type { MarkFile } from '../MarkBook';
@@ -36,8 +36,8 @@ export const METAL_LEAD =
 
 /** The metal gimbal's films, on ink and on paper. */
 export const METAL_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
-  { file: 'gt-armillary-gimbal-metal-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
-  { file: 'gt-armillary-gimbal-metal-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
+  { file: 'gt-gimbal-metal-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
+  { file: 'gt-gimbal-metal-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
 ];
 
 
@@ -48,8 +48,8 @@ export const PLAIN_LEAD =
 
 /** The plain metal gimbal's films, on ink and on paper. */
 export const PLAIN_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
-  { file: 'gt-armillary-gimbal-metal-plain-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
-  { file: 'gt-armillary-gimbal-metal-plain-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
+  { file: 'gt-gimbal-metal-plain-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
+  { file: 'gt-gimbal-metal-plain-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
 ];
 
 
@@ -60,8 +60,8 @@ export const GLYPH_LEAD =
 
 /** The glyph ending's films, on ink and on paper. */
 export const GLYPH_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
-  { file: 'gt-armillary-gimbal-metal-glyph-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
-  { file: 'gt-armillary-gimbal-metal-glyph-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
+  { file: 'gt-gimbal-metal-glyph-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
+  { file: 'gt-gimbal-metal-glyph-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
 ];
 
 
@@ -72,8 +72,8 @@ export const LINE_LEAD =
 
 /** The line drawing's films, on ink and on paper. */
 export const LINE_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
-  { file: 'gt-armillary-gimbal-line-glyph-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
-  { file: 'gt-armillary-gimbal-line-glyph-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
+  { file: 'gt-gimbal-line-glyph-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
+  { file: 'gt-gimbal-line-glyph-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
 ];
 
 export const LINE_LOGO_ID = 'gimbal-line';
@@ -83,8 +83,8 @@ export const LINE_LOGO_LEAD =
 
 /** The line drawing's films with no ending of their own, on ink and on paper. */
 export const LINE_LOGO_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
-  { file: 'gt-armillary-gimbal-line-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
-  { file: 'gt-armillary-gimbal-line-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
+  { file: 'gt-gimbal-line-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
+  { file: 'gt-gimbal-line-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
 ];
 
 export const DOTS_ID = 'gimbal-ascii-glyph';
@@ -94,8 +94,8 @@ export const DOTS_LEAD =
 
 /** The dot gimbal's films, on ink and on paper. */
 export const DOTS_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
-  { file: 'gt-armillary-gimbal-ascii-glyph-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
-  { file: 'gt-armillary-gimbal-ascii-glyph-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
+  { file: 'gt-gimbal-ascii-glyph-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
+  { file: 'gt-gimbal-ascii-glyph-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
 ];
 
 export const CHARS_ID = 'gimbal-chars-glyph';
@@ -105,8 +105,8 @@ export const CHARS_LEAD =
 
 /** The ASCII gimbal's films, on ink and on paper. */
 export const CHARS_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
-  { file: 'gt-armillary-gimbal-chars-glyph-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
-  { file: 'gt-armillary-gimbal-chars-glyph-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
+  { file: 'gt-gimbal-chars-glyph-dark.mp4', label: 'MP4 on ink', ground: 'On ink' },
+  { file: 'gt-gimbal-chars-glyph-light.mp4', label: 'MP4 on paper', ground: 'On paper' },
 ];
 
 export const BUILD_ID = 'build';
@@ -115,7 +115,7 @@ export const BUILD_LEAD = 'Two scripts write every file on this page and two com
 
 export const BUILD_PARTS: readonly { term: string; body: string }[] = [
   {
-    term: 'pnpm build:armillary-metal',
+    term: 'pnpm build:gimbal-films',
     body: 'Builds the gimbal’s pieces as detailed solids at the places the gimbal’s lap gives them, has three.js draw each frame in Chrome along a camera path and a lighting cue kept in armillary.json, settles the closing frames into the flat gimbal’s own, ends the plain films on the flat logo, one behind a sweep of light and one through a field of glyphs from the glyph field’s eight scripts, and encodes each film on both grounds with ffmpeg as H.264. It needs no server.',
   },
   {

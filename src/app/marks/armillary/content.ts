@@ -70,8 +70,8 @@ export const NESTED_LEAD =
 
 /** The nested rings' GIFs, on ink and on paper. */
 export const NESTED_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
-  { file: 'gt-armillary-gimbal-dark.gif', label: 'GIF on ink', ground: 'On ink' },
-  { file: 'gt-armillary-gimbal-light.gif', label: 'GIF on paper', ground: 'On paper' },
+  { file: 'gt-armillary-nested-dark.gif', label: 'GIF on ink', ground: 'On ink' },
+  { file: 'gt-armillary-nested-light.gif', label: 'GIF on paper', ground: 'On paper' },
 ];
 
 
@@ -82,8 +82,8 @@ export const SPHERE_LEAD =
 
 /** The nested rings' GIFs on one sphere, on ink and on paper. */
 export const SPHERE_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
-  { file: 'gt-armillary-gimbal-sphere-dark.gif', label: 'GIF on ink', ground: 'On ink' },
-  { file: 'gt-armillary-gimbal-sphere-light.gif', label: 'GIF on paper', ground: 'On paper' },
+  { file: 'gt-armillary-nested-sphere-dark.gif', label: 'GIF on ink', ground: 'On ink' },
+  { file: 'gt-armillary-nested-sphere-light.gif', label: 'GIF on paper', ground: 'On paper' },
 ];
 
 
@@ -94,8 +94,8 @@ export const STILL_LEAD =
 
 /** The GIFs of the nested rings round a still T, on ink and on paper. */
 export const STILL_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
-  { file: 'gt-armillary-gimbal-still-dark.gif', label: 'GIF on ink', ground: 'On ink' },
-  { file: 'gt-armillary-gimbal-still-light.gif', label: 'GIF on paper', ground: 'On paper' },
+  { file: 'gt-armillary-nested-still-dark.gif', label: 'GIF on ink', ground: 'On ink' },
+  { file: 'gt-armillary-nested-still-light.gif', label: 'GIF on paper', ground: 'On paper' },
 ];
 
 
@@ -106,8 +106,8 @@ export const GLOBE_LEAD =
 
 /** The globe's GIFs, on ink and on paper. */
 export const GLOBE_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
-  { file: 'gt-armillary-gimbal-globe-dark.gif', label: 'GIF on ink', ground: 'On ink' },
-  { file: 'gt-armillary-gimbal-globe-light.gif', label: 'GIF on paper', ground: 'On paper' },
+  { file: 'gt-armillary-globe-dark.gif', label: 'GIF on ink', ground: 'On ink' },
+  { file: 'gt-armillary-globe-light.gif', label: 'GIF on paper', ground: 'On paper' },
 ];
 
 
@@ -118,8 +118,8 @@ export const PARTED_LEAD =
 
 /** The parted globe's GIFs, on ink and on paper. */
 export const PARTED_FILES: readonly (Omit<MarkFile, 'bytes'> & { ground: string })[] = [
-  { file: 'gt-armillary-gimbal-globe-parted-dark.gif', label: 'GIF on ink', ground: 'On ink' },
-  { file: 'gt-armillary-gimbal-globe-parted-light.gif', label: 'GIF on paper', ground: 'On paper' },
+  { file: 'gt-armillary-globe-parted-dark.gif', label: 'GIF on ink', ground: 'On ink' },
+  { file: 'gt-armillary-globe-parted-light.gif', label: 'GIF on paper', ground: 'On paper' },
 ];
 
 

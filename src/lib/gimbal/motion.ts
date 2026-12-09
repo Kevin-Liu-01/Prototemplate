@@ -4,7 +4,7 @@
  * same turn run backwards out of it, the pose that sets the gimbal's pieces
  * in three.js's axes, the two endings of the films that turn the resting
  * metal into the flat logo, the live gimbal's own transitions (LIVE), and
- * the carry that bends any move round from the speed on screen. One source for pnpm build:armillary-metal, which draws the
+ * the carry that bends any move round from the speed on screen. One source for pnpm build:gimbal-films, which draws the
  * endings pixel by pixel, and the live GimbalMetal, which draws them on a
  * canvas. It imports nothing at run time, so Node loads it as written; the
  * glyphs come in from the glyph field's inventory (src/lib/glyph-inventory.ts).

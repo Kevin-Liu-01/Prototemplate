@@ -317,7 +317,7 @@ function pages() {
     },
     {
       id: '/marks/gimbal',
-      paths: ['src/app/marks/gimbal', 'src/app/marks/MarkBook.tsx', 'src/app/marks/mark-book.css', 'public/marks/gimbal', 'public/ascii', 'src/components/brand/GimbalMetal.tsx', 'src/components/brand/GimbalMetal.css', 'src/components/brand/gimbal-metal.ts', 'src/components/brand/GimbalAscii.tsx', 'src/components/brand/GimbalAscii.css', 'src/components/brand/GimbalAscii.frames.ts', 'src/components/docs/demos/GimbalMetalDemo.tsx', 'src/components/docs/demos/GimbalAsciiDemo.tsx', 'src/lib/gimbal', 'scripts/build/armillary-metal.mjs', 'scripts/build/gimbal-ascii.mjs', 'scripts/build/gimbal-ascii.json', 'scripts/build/armillary.json', 'scripts/lib/armillary-pieces.mjs'],
+      paths: ['src/app/marks/gimbal', 'src/app/marks/MarkBook.tsx', 'src/app/marks/mark-book.css', 'public/marks/gimbal', 'public/ascii', 'src/components/brand/GimbalMetal.tsx', 'src/components/brand/GimbalMetal.css', 'src/components/brand/gimbal-metal.ts', 'src/components/brand/GimbalAscii.tsx', 'src/components/brand/GimbalAscii.css', 'src/components/brand/GimbalAscii.frames.ts', 'src/components/docs/demos/GimbalMetalDemo.tsx', 'src/components/docs/demos/GimbalAsciiDemo.tsx', 'src/lib/gimbal', 'scripts/build/gimbal-films.mjs', 'scripts/build/gimbal-ascii.mjs', 'scripts/build/gimbal-ascii.json', 'scripts/build/armillary.json', 'scripts/lib/armillary-pieces.mjs'],
     },
     {
       id: '/marks/armillary',

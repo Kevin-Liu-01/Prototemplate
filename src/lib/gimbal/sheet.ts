@@ -3,7 +3,7 @@
  * box and scaled down until it fits, and clipped to the box, so no glyph reaches into another's box and none stacks on another. The caller
  * cuts the drawn sheet with the logo's outline.
  *
- * One source for the films (pnpm build:armillary-metal serves this file to headless Chrome with its types stripped) and the live
+ * One source for the films (pnpm build:gimbal-films serves this file to headless Chrome with its types stripped) and the live
  * component. It imports nothing at run time.
  */
 

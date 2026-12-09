@@ -34,7 +34,7 @@ Every mark is one path in `currentColor` on a 256 unit square, so it takes the i
 | `pnpm build:ascii-header` | `public/brand/gt-globe-logo.svg`, `scripts/build/ascii-header.json` | The dot-matrix header in `public/marks/ascii/` as SVG, PNG and plain text |
 | `pnpm build:armillary-gif` | `scripts/build/armillary.json` | The armillary and gimbal laps as GIFs in `public/marks/gimbal/`, in 16 grays with no dithering |
 | `pnpm build:ascii-armillary` | The axis lap and the header's grid | The ASCII armillary in `public/marks/gimbal/` |
-| `pnpm build:armillary-metal` | `armillary.json` with its camera path and lighting cue | The metal, plain, glyph, line and ASCII gimbal films as MP4s on ink and on paper |
+| `pnpm build:gimbal-films` | `armillary.json` with its camera path and lighting cue | The metal, plain, glyph, line and ASCII gimbal films as MP4s on ink and on paper |
 | `pnpm build:locadex-logo` | `public/marks/locadex/locadex-logo.svg` | The Locadex logo's brand files in `public/brand/`, its path copied byte for byte |
 | `pnpm build:marks` | The geometry in `scripts/build/speed-marks.mjs` | The speed marks under `public/marks`, each one color with a tight viewBox |
 | `pnpm import:marks` | A manifest kept outside the repository | Finished marks into `public/marks/dynamic` and `public/marks/locadex`, after the mark checker reads each file |
@@ -45,7 +45,7 @@ A mark file changes only through its script. The numbers each script reads live 
 
 The gimbal is the logo taken apart: its rings part, the G and the meridian turn inside them, and the rings close back into the logo. `/marks/gimbal` opens on `GimbalMetal` (`src/components/brand/GimbalMetal.tsx`), which draws the gimbal live in the page from the films' own scene, curves and endings in `src/lib/gimbal/`. A reader can drag it to turn it, and a press or the Logo button brings it back into the logo from whatever pose it holds.
 
-The films below it come from `pnpm build:armillary-metal`, which builds the gimbal's pieces as detailed solids, has three.js draw each frame in Chrome along the camera path kept in `scripts/build/armillary.json`, and settles the closing frames into the flat logo. The server page reads each file's size and each version's lap from the same JSON, so the page and the films never disagree.
+The films below it come from `pnpm build:gimbal-films`, which builds the gimbal's pieces as detailed solids, has three.js draw each frame in Chrome along the camera path kept in `scripts/build/armillary.json`, and settles the closing frames into the flat logo. The server page reads each file's size and each version's lap from the same JSON, so the page and the films never disagree.
 
 ## The loader
 

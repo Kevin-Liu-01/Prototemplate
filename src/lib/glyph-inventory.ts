@@ -1,6 +1,6 @@
 /**
  * The glyph field's inventory, in a module of its own that imports nothing,
- * so pnpm build:armillary-metal loads it in Node and the gimbal's glyph
+ * so pnpm build:gimbal-films loads it in Node and the gimbal's glyph
  * ending sets the same letters as the field (src/lib/glyph-field.ts, which
  * re-exports it).
  */
