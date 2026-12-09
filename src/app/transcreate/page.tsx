@@ -10,7 +10,7 @@ const route = seoRoute({
   title: PAGE_NAMES.transcreate.name,
   kind: 'page',
   description:
-    'The Transcreate film, four launch films beside their Japanese versions, then eight product videos translated from English to Japanese.',
+    'The Transcreate film, five featured films beside their Japanese or Spanish versions, then eight product videos translated from English to Japanese.',
   updated: requireUpdated('/transcreate'),
 });
 
@@ -18,7 +18,7 @@ export const metadata = route.metadata;
 
 /**
  * /transcreate: the overview of the English to Japanese videos, with the
- * film, the four featured films (PairViewer) and the grid of all eight. The Transcreate pages are private
+ * film, the five featured films (PairViewer) and the grid of all eight. The Transcreate pages are private
  * (src/lib/seo/policy.ts, PRIVATE_PATHS): each answers noindex, nofollow,
  * and the sitemap and /llms.txt leave them out. The videos are web copies
  * in public/media/transcreate (videos.ts).

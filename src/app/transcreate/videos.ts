@@ -1,7 +1,8 @@
 /**
  * The videos the /transcreate pages show, in page order, and the web copies
- * under public/media/transcreate: the four featured films, Introducing Profound, Introducing Canva Offline,
- * Introducing the Visual Worksuite and Genie Migrate for Lakehouse, each as one file that packs its original and its Japanese version; the grid of all eight, side by side and as
+ * under public/media/transcreate: the five featured films, Introducing Profound, Introducing Canva Offline,
+ * Introducing the Visual Worksuite and Genie Migrate for Lakehouse, each as one file that packs its original and its Japanese version,
+ * and Stripe Sessions, one file that packs its original and its Spanish version; the grid of all eight, side by side and as
  * columns, and each video side by side and stacked; then the four Databricks
  * videos, with their grid and each video in Japanese and stacked; then Ramp
  * Procurement in English, Spanish and Japanese, with its grid and each
@@ -115,8 +116,32 @@ export const GENIE: PairFilm & { owner: string; seconds: number } = {
   back: '/transcreate#genie-migrate',
 };
 
+/**
+ * The fifth featured film: the Stripe Sessions clip of the eight and its Spanish version. The Spanish picture is the
+ * free agent's run of 2026-11-21 and the dub its ElevenLabs pass. The eight keep the clip's Japanese version of
+ * October, so the film's original is the eight's Stripe Sessions (`clip`). The poster is frame 240 of the packed
+ * picture.
+ */
+export const STRIPE: PairFilm & { owner: string; seconds: number; clip: string } = {
+  slug: 'stripe-sessions-es',
+  name: 'Stripe Sessions',
+  owner: 'Stripe',
+  file: 'stripe-sessions-es-pair',
+  language: 'Spanish',
+  panel: { width: 1280, height: 720 },
+  frames: 720,
+  fps: 24000 / 1001,
+  seconds: 30,
+  sound: 'dub',
+  back: '/transcreate#stripe-sessions-es',
+  clip: 'stripe-sessions',
+};
+
 /** The featured films in page order. */
-export const FEATURED: readonly (PairFilm & { owner: string; seconds: number })[] = [PROFOUND, CANVA, VISUAL, GENIE];
+export const FEATURED: readonly (PairFilm & { owner: string; seconds: number; clip?: string })[] = [PROFOUND, CANVA, VISUAL, GENIE, STRIPE];
+
+/** The featured films whose original is not one of the eight's, each an original of its own. */
+const FEATURED_ORIGINALS = FEATURED.filter((film) => !film.clip);
 
 /**
  * The Transcreate film, a draft: its launch clips each play in English and
@@ -246,13 +271,16 @@ export const RAMP_VERSIONS: readonly RampVersion[] = [
 
 /** The companies the originals belong to, each once, in page order. */
 export const OWNERS: readonly string[] = [
-  ...new Set([...FEATURED.map((film) => film.owner), ...VIDEOS.map((video) => video.owner), DATABRICKS_OWNER, RAMP.owner]),
+  ...new Set([...FEATURED_ORIGINALS.map((film) => film.owner), ...VIDEOS.map((video) => video.owner), DATABRICKS_OWNER, RAMP.owner]),
 ];
 
-/** Every video on the pages: the four featured films, the eight, the four Databricks videos and Ramp Procurement. */
-export const VIDEO_COUNT = FEATURED.length + VIDEOS.length + DATABRICKS.length + 1;
+/**
+ * Every original on the pages: the four featured films with originals of their own, the eight, the four Databricks
+ * videos and Ramp Procurement. Stripe Sessions' Spanish film shows the eight's original and is not counted again.
+ */
+export const VIDEO_COUNT = FEATURED_ORIGINALS.length + VIDEOS.length + DATABRICKS.length + 1;
 
-/** Every film the compare viewer opens, by its slug: the four featured films, the eight, the four Databricks videos and the two Ramp translations. */
+/** Every film the compare viewer opens, by its slug: the five featured films, the eight, the four Databricks videos and the two Ramp translations. */
 export const PAIR_FILMS: readonly PairFilm[] = [
   ...FEATURED,
   ...VIDEOS.map((video) => ({
