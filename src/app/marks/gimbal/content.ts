@@ -16,15 +16,17 @@ export const LIVE_LEAD =
 export const TEXT_ID = 'gimbal-text';
 export const TEXT_TITLE = 'The gimbal in 20 lines';
 export const TEXT_LEAD =
-  'The gimbal as text for a terminal, a README or a page: the live mark’s rings parted, lit from the upper left and set in 44 characters by 20 lines, from - to @ by how much of each cell the rings cover and how much light reaches them. The lap turns the G and the meridian once each in six seconds. Copy the still as plain text or with grays for a dark terminal, or run the module with Node to print it or turn it in place.';
+  'The gimbal as text for a terminal, a README or a page: the live mark’s rings parted, lit from the upper left and set in 44 characters by 20 lines, from - to @ by how much of each cell the rings cover and how much light reaches them. The lap turns the G and the meridian once each in six seconds. The logo lap opens on the flat logo, parts and turns the rings, and closes them back onto the logo. Copy either lap’s first frame as plain text or with grays for a dark terminal, or run the module with Node to print it or play it in place.';
 
 /** The public folder of the gimbal's text files. */
 export const TEXT_DIR = '/ascii';
 
-/** The gimbal's text files: the still as plain text and with grays, and the module a terminal runs, with its types. */
+/** The gimbal's text files: the still and the logo as plain text and with grays, and the module a terminal runs, with its types. */
 export const TEXT_FILES: readonly Omit<MarkFile, 'bytes'>[] = [
   { file: 'gimbal.txt', label: 'The still as plain text' },
   { file: 'gimbal-ansi.txt', label: 'The still with ANSI grays' },
+  { file: 'gimbal-logo.txt', label: 'The logo as plain text' },
+  { file: 'gimbal-logo-ansi.txt', label: 'The logo with ANSI grays' },
   { file: 'gimbal.mjs', label: 'The module for a terminal' },
   { file: 'gimbal.d.mts', label: 'Its types' },
 ];
@@ -120,7 +122,7 @@ export const BUILD_PARTS: readonly { term: string; body: string }[] = [
   },
   {
     term: 'pnpm build:gimbal-ascii',
-    body: 'Sets the live mark’s pieces with the rings parted, through its idle camera, in a 44 by 20 grid of characters: each ring a rod of the logo’s weight lit from the upper left, with the gap the metal cuts round a ring in front. It writes the frames for GimbalAscii and the text files and the module under public/ascii from scripts/build/gimbal-ascii.json, and --check fails when any is out of date. It needs no browser.',
+    body: 'Sets the live mark’s pieces with the rings parted, through its idle camera, in a 44 by 20 grid of characters: each ring a rod of the logo’s weight lit from the upper left, with the gap the metal cuts round a ring in front. The logo lap is the nested armillary GIF’s lap, the flat logo with its gaps through a turn back to the logo, cut into the same grid. It writes the frames for GimbalAscii and the text files and the module under public/ascii from scripts/build/gimbal-ascii.json, and --check fails when any is out of date. It needs no browser.',
   },
   {
     term: 'GimbalMetal',

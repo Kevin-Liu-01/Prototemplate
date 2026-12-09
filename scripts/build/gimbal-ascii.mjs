@@ -13,17 +13,23 @@
  *
  * Frame 0 is the still, the idle mark's starting pose. The lap turns the G and the meridian a whole turn each, so it loops.
  *
+ * The logo lap is the second: the flat logo, as the logo draws it with its gaps, held, then the nested GIF's own lap (the rings part, the
+ * G and the meridian turn once each, the rings close) back onto the same logo. Its frames are the lap's flat ink coverage from
+ * gimbalCoverage, the function the nested GIF is drawn with, cut into the same cells; the script stops unless its last frame is its first.
+ *
  * It writes:
- *   src/components/brand/GimbalAscii.frames.ts   the frames for GimbalAscii, every distinct row once
+ *   src/components/brand/GimbalAscii.frames.ts   the frames of both laps for GimbalAscii, every distinct row once
  *   public/ascii/gimbal.txt                      the still as plain text
  *   public/ascii/gimbal-ansi.txt                 the still with 256-colour greys, for a dark terminal
+ *   public/ascii/gimbal-logo.txt                 the logo as plain text, the logo lap's first frame
+ *   public/ascii/gimbal-logo-ansi.txt            the logo with 256-colour greys
  *   public/ascii/gimbal.mjs                      a module with no dependencies that prints or turns the gimbal in a terminal
  *   public/ascii/gimbal.d.mts                    its types, for a CLI written in TypeScript
  *
  * Usage:
  *   node scripts/build/gimbal-ascii.mjs           (pnpm build:gimbal-ascii)
  *   node scripts/build/gimbal-ascii.mjs --check   exit 1 when a written file differs from what this writes
- *   node scripts/build/gimbal-ascii.mjs --print   print the still
+ *   node scripts/build/gimbal-ascii.mjs --print   print the still and the logo
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -36,7 +42,7 @@ helpIfAsked(import.meta.url);
 const CHECK = process.argv.includes('--check');
 const C = JSON.parse(readFileSync(join(ROOT, 'scripts/build/gimbal-ascii.json'), 'utf8'));
 const A = JSON.parse(readFileSync(join(ROOT, 'scripts/build/armillary.json'), 'utf8'));
-const { angles, pieces, SPHERE } = await import('../lib/armillary-pieces.mjs');
+const { angles, gimbalCoverage, pieces, SPHERE } = await import('../lib/armillary-pieces.mjs');
 const { pose, track } = await import(new URL('../../src/lib/gimbal/motion.ts', import.meta.url).href);
 const { cameraOf } = await import(new URL('../../src/lib/gimbal/lines.ts', import.meta.url).href);
 
@@ -191,18 +197,48 @@ function rowsOf(pts) {
 
 const all = lap.map(rowsOf);
 
-/* rows are stored once each and frames as indices into them */
+/* the logo lap: the flat logo held, then the gimbal version's lap from the logo back to it, its coverage cut into the same cells */
+const LOGO = C.logo;
+const logoTimes = [
+  ...Array.from({ length: Math.round(LOGO.hold * LOGO.fps) }, () => 0),
+  ...Array.from({ length: Math.round(V.lap.seconds * LOGO.fps) }, (_, i) => i / LOGO.fps),
+];
+const LS = NR * SY;
+const logoCols = LS / SX;
+if (logoCols > NC || (NC - logoCols) % 2) throw new Error(`build-gimbal-ascii: the logo's ${logoCols} columns do not centre in ${NC}`);
+const logoView = [128 - LOGO.side / 2, 128 - LOGO.side / 2, LOGO.side, LOGO.side];
+const logoAll = logoTimes.map((s) => {
+  const cov = gimbalCoverage(A, angles(V, s), V.nest, logoView, LS);
+  const rows = [];
+  for (let r = 0; r < NR; r++) {
+    let row = ' '.repeat((NC - logoCols) / 2);
+    for (let c = 0; c < logoCols; c++) {
+      let sum = 0;
+      for (let j = 0; j < SY; j++) for (let i = 0; i < SX; i++) sum += cov[(r * SY + j) * LS + c * SX + i];
+      const share = sum / (SX * SY);
+      row += share < C.floor ? ' ' : C.ramp[C.cuts.filter((cut) => Math.min(1, share * C.gain) >= cut).length];
+    }
+    rows.push(row.padEnd(NC));
+  }
+  return rows;
+});
+if (logoAll.at(-1).join('\n') !== logoAll[0].join('\n')) throw new Error('build-gimbal-ascii: the logo lap does not end on its first frame');
+
+/* rows are stored once each, for both laps, and frames as indices into them */
 const table = [];
 const index = new Map();
-const ids = all.map((rows) =>
-  rows.map((row) => {
-    if (!index.has(row)) {
-      index.set(row, table.length);
-      table.push(row);
-    }
-    return index.get(row);
-  })
-);
+const idsOf = (frames) =>
+  frames.map((rows) =>
+    rows.map((row) => {
+      if (!index.has(row)) {
+        index.set(row, table.length);
+        table.push(row);
+      }
+      return index.get(row);
+    })
+  );
+const ids = idsOf(all);
+const logoIds = idsOf(logoAll);
 
 const q = (s) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const still = all[0];
@@ -231,8 +267,9 @@ files['src/components/brand/GimbalAscii.frames.ts'] = [
   '/**',
   ` * The gimbal in a ${NC} by ${NR} character grid, its rings parted and lit from the upper left. \`table\` holds every distinct row once and`,
   ' * each of `frames` one frame as indices into it: frame 0 is the still, and the lap turns the G and the meridian a whole turn each at',
-  ' * `fps`, its last frame running into its first. `ramp` runs from the least ink to the most, and `ansi` gives each of its glyphs a',
-  ' * 256-colour grey for a dark terminal.',
+  ' * `fps`, its last frame running into its first. `logo` is the second lap at its own `fps`: the flat logo held, then the rings part,',
+  ' * turn and close back onto the logo, its last frame its first. `ramp` runs from the least ink to the most, and `ansi` gives each of',
+  ' * its glyphs a 256-colour grey for a dark terminal.',
   ' */',
   'export const GIMBAL_ASCII = {',
   `  cols: ${NC},`,
@@ -242,12 +279,18 @@ files['src/components/brand/GimbalAscii.frames.ts'] = [
   `  ansi: [${C.ansi.join(', ')}] as readonly number[],`,
   `  table: [\n${table.map((row) => `    ${q(row)},`).join('\n')}\n  ] as readonly string[],`,
   `  frames: [\n${ids.map((f) => `    [${f.join(', ')}],`).join('\n')}\n  ] as readonly (readonly number[])[],`,
+  '  logo: {',
+  `    fps: ${LOGO.fps},`,
+  `    frames: [\n${logoIds.map((f) => `      [${f.join(', ')}],`).join('\n')}\n    ] as readonly (readonly number[])[],`,
+  '  },',
   '} as const;',
   '',
 ].join('\n');
 
 files['public/ascii/gimbal.txt'] = `${trim(still).join('\n')}\n`;
 files['public/ascii/gimbal-ansi.txt'] = `${sgr(still)}\n`;
+files['public/ascii/gimbal-logo.txt'] = `${trim(logoAll[0]).join('\n')}\n`;
+files['public/ascii/gimbal-logo-ansi.txt'] = `${sgr(logoAll[0])}\n`;
 
 files['public/ascii/gimbal.mjs'] = `#!/usr/bin/env node
 // The General Translation gimbal in ${NR} lines of text. ${HEAD}
@@ -255,8 +298,10 @@ files['public/ascii/gimbal.mjs'] = `#!/usr/bin/env node
 //   node gimbal.mjs            print the still
 //   node gimbal.mjs --color    print it in greys, for a dark terminal
 //   node gimbal.mjs --spin     turn the rings in place until Ctrl-C (add --color for greys)
+//   node gimbal.mjs --logo     the logo, then the rings part, turn and close back onto the logo, until Ctrl-C
 //
 // Or import it: frame(i) gives frame i's rows, text(i) and ansi(i) the frame as one string.
+// Each takes the lap as a second argument: 'turn' (the default) or 'logo'.
 // It has no dependencies.
 
 export const GIMBAL = {
@@ -268,25 +313,32 @@ export const GIMBAL = {
   table: [
 ${table.map((row) => `    ${JSON.stringify(row)},`).join('\n')}
   ],
+  logo: {
+    fps: ${LOGO.fps},
+    frames: [
+${logoIds.map((f) => `      [${f.join(', ')}],`).join('\n')}
+    ],
+  },
   frames: [
 ${ids.map((f) => `    [${f.join(', ')}],`).join('\n')}
   ],
 };
 
-/** Frame i's rows, each GIMBAL.cols characters; frame 0 is the still. */
-export function frame(i = 0) {
-  const n = GIMBAL.frames.length;
-  return GIMBAL.frames[((i % n) + n) % n].map((id) => GIMBAL.table[id]);
+/** Frame i's rows of the lap, each GIMBAL.cols characters: in 'turn' frame 0 is the still, in 'logo' it is the logo. */
+export function frame(i = 0, lap = 'turn') {
+  const frames = lap === 'logo' ? GIMBAL.logo.frames : GIMBAL.frames;
+  const n = frames.length;
+  return frames[((i % n) + n) % n].map((id) => GIMBAL.table[id]);
 }
 
-/** Frame i as plain text, trailing spaces trimmed. */
-export function text(i = 0) {
-  return frame(i).map((row) => row.trimEnd()).join('\\n');
+/** Frame i of the lap as plain text, trailing spaces trimmed. */
+export function text(i = 0, lap = 'turn') {
+  return frame(i, lap).map((row) => row.trimEnd()).join('\\n');
 }
 
-/** Frame i with 256-colour greys, for a dark terminal. */
-export function ansi(i = 0) {
-  return frame(i)
+/** Frame i of the lap with 256-colour greys, for a dark terminal. */
+export function ansi(i = 0, lap = 'turn') {
+  return frame(i, lap)
     .map((row) => {
       let out = '';
       let last = -1;
@@ -304,8 +356,10 @@ export function ansi(i = 0) {
 const run = typeof process !== 'undefined' && process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop());
 if (run) {
   const color = process.argv.includes('--color');
-  const draw = color ? ansi : text;
-  if (!process.argv.includes('--spin') || !process.stdout.isTTY) {
+  const lap = process.argv.includes('--logo') ? 'logo' : 'turn';
+  const fps = lap === 'logo' ? GIMBAL.logo.fps : GIMBAL.fps;
+  const draw = (i) => (color ? ansi : text)(i, lap);
+  if (!(lap === 'logo' || process.argv.includes('--spin')) || !process.stdout.isTTY) {
     process.stdout.write(draw(0) + '\\n');
   } else {
     let i = 0;
@@ -319,7 +373,7 @@ if (run) {
     const timer = setInterval(() => {
       i += 1;
       out.write(\`\\r\\x1b[\${GIMBAL.rows - 1}A\` + draw(i).split('\\n').map((row) => row + '\\x1b[K').join('\\n'));
-    }, 1000 / GIMBAL.fps);
+    }, 1000 / fps);
     process.on('SIGINT', stop);
     process.on('SIGTERM', stop);
   }
@@ -335,13 +389,16 @@ export declare const GIMBAL: {
   ansi: number[];
   table: string[];
   frames: number[][];
+  logo: { fps: number; frames: number[][] };
 };
-/** Frame i's rows, each GIMBAL.cols characters; frame 0 is the still. */
-export declare function frame(i?: number): string[];
-/** Frame i as plain text, trailing spaces trimmed. */
-export declare function text(i?: number): string;
-/** Frame i with 256-colour greys, for a dark terminal. */
-export declare function ansi(i?: number): string;
+/** 'turn' turns the parted rings from the still; 'logo' holds the logo, turns the rings and lands on the logo. */
+export type Lap = 'turn' | 'logo';
+/** Frame i's rows of the lap, each GIMBAL.cols characters: in 'turn' frame 0 is the still, in 'logo' it is the logo. */
+export declare function frame(i?: number, lap?: Lap): string[];
+/** Frame i of the lap as plain text, trailing spaces trimmed. */
+export declare function text(i?: number, lap?: Lap): string;
+/** Frame i of the lap with 256-colour greys, for a dark terminal. */
+export declare function ansi(i?: number, lap?: Lap): string;
 `;
 
 let stale = false;
@@ -363,6 +420,8 @@ for (const [rel, text] of Object.entries(files)) {
   writeFileSync(path, text);
   console.log(`build-gimbal-ascii: wrote ${rel}`);
 }
-console.log(`build-gimbal-ascii: ${NC} by ${NR}, the gimbal ${width.toFixed(1)} cells wide; ${frames} frames, ${table.length} distinct rows`);
-if (process.argv.includes('--print')) console.log(still.map((row) => `|${row}|`).join('\n'));
+console.log(
+  `build-gimbal-ascii: ${NC} by ${NR}, the gimbal ${width.toFixed(1)} cells wide; ${frames} frames, the logo lap ${logoAll.length}, ${table.length} distinct rows`
+);
+if (process.argv.includes('--print')) console.log([still, logoAll[0]].map((rows) => rows.map((row) => `|${row}|`).join('\n')).join('\n\n'));
 if (stale) process.exit(1);

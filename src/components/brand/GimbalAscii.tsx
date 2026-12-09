@@ -17,27 +17,41 @@ import './GimbalAscii.css';
  * The grid is one text node in a `pre`, its letters spaced to one cell of the grid, so any monospace face keeps it, and a reader can select
  * and copy it. The still is what a server render, a page without script and reduced motion show. While `turning`, the G and the meridian
  * each turn once in a six-second lap at 12 frames a second on the shared clock (logo-clock.ts), and it stops out of view.
+ *
+ * `lap='logo'` draws the second lap instead: the flat logo, as the logo draws it with its gaps, held a second, then the rings part, turn
+ * and close back onto the logo. Its first frame is the logo, so the still, a server render and reduced motion show the logo.
  */
 export type GimbalAsciiProps = {
   /** the grid's width in CSS pixels; the height is 40 / 44 of it */
   width?: number;
-  /** false holds the still */
+  /** 'turn' turns the parted rings from the still; 'logo' holds the logo, turns the rings and lands on the logo */
+  lap?: GimbalAsciiLap;
+  /** false holds the lap's first frame */
   turning?: boolean;
-  /** draws this frame of the lap and does not animate; 0 is the still */
+  /** draws this frame of the lap and does not animate; 0 is the still, or the logo in the logo lap */
   at?: number;
   /** the text for assistive technology */
   label?: string;
   className?: string;
 };
 
-const N = A.frames.length;
+export type GimbalAsciiLap = 'turn' | 'logo';
 
-/** Frame i's text, its rows joined by newlines. */
-export function gimbalAsciiText(i = 0): string {
-  return A.frames[((i % N) + N) % N].map((id) => A.table[id]).join('\n');
+const LAPS = {
+  turn: { fps: A.fps, frames: A.frames },
+  logo: A.logo,
+} as const;
+
+/** Frame i of the lap as text, its rows joined by newlines. */
+export function gimbalAsciiText(i = 0, lap: GimbalAsciiLap = 'turn'): string {
+  const { frames } = LAPS[lap];
+  const n = frames.length;
+  return frames[((i % n) + n) % n].map((id) => A.table[id]).join('\n');
 }
 
-export default function GimbalAscii({ width = 440, turning = true, at, label = 'The General Translation gimbal in text', className }: GimbalAsciiProps) {
+export default function GimbalAscii({ width = 440, lap = 'turn', turning = true, at, label = 'The General Translation gimbal in text', className }: GimbalAsciiProps) {
+  const { fps, frames } = LAPS[lap];
+  const N = frames.length;
   const rootRef = useRef<HTMLSpanElement>(null);
   const preRef = useRef<HTMLPreElement>(null);
 
@@ -49,16 +63,16 @@ export default function GimbalAscii({ width = 440, turning = true, at, label = '
     return whileVisible(root, () => {
       start = -1;
       const stop = subscribeLogoClock((now) => {
-        if (start < 0) start = now - shown / A.fps;
-        const i = Math.floor((now - start) * A.fps) % N;
+        if (start < 0) start = now - shown / fps;
+        const i = Math.floor((now - start) * fps) % N;
         if (i === shown || !preRef.current) return;
         shown = i;
-        preRef.current.textContent = gimbalAsciiText(i);
+        preRef.current.textContent = gimbalAsciiText(i, lap);
       });
       return () => {
         stop();
         shown = 0;
-        if (preRef.current) preRef.current.textContent = gimbalAsciiText(0);
+        if (preRef.current) preRef.current.textContent = gimbalAsciiText(0, lap);
       };
     });
   });
@@ -66,7 +80,7 @@ export default function GimbalAscii({ width = 440, turning = true, at, label = '
   return (
     <span ref={rootRef} className={className ? `gimbal-ascii ${className}` : 'gimbal-ascii'} role='img' aria-label={label} style={{ width }}>
       <pre ref={preRef} className='gimbal-ascii-grid' aria-hidden='true'>
-        {gimbalAsciiText(at ?? 0)}
+        {gimbalAsciiText(at ?? 0, lap)}
       </pre>
     </span>
   );

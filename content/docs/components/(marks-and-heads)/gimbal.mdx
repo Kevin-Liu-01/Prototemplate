@@ -59,35 +59,37 @@ Under reduced motion it is the flat logo on its ground, a still with no WebGL co
 
 ## The gimbal in 20 lines
 
-`GimbalAscii` is the gimbal as text, for a terminal, a README or a page: the live mark's rings parted, lit from the upper left and set in 44 characters by 20 lines, from - to @ by how much of each cell the rings cover and how much light reaches them. The still is the idle mark's starting pose. The lap turns the G and the meridian once each in six seconds at 12 frames a second and runs into its first frame, so it loops. Copy Text takes the still as plain text, and Copy ANSI takes it with 256-color grays for a dark terminal. [/marks/gimbal](/marks/gimbal#gimbal-text) shows it with its files.
+`GimbalAscii` is the gimbal as text, for a terminal, a README or a page: the live mark's rings parted, lit from the upper left and set in 44 characters by 20 lines, from - to @ by how much of each cell the rings cover and how much light reaches them. The still is the idle mark's starting pose. The lap turns the G and the meridian once each in six seconds at 12 frames a second and runs into its first frame, so it loops. The logo lap opens on the flat logo as the logo draws it, with the rings closed and the gaps where its lines cross, holds it a second, then parts the rings, turns the G and the meridian once each and closes them back onto the logo in six seconds, its last frame its first. It is the nested armillary GIF's own lap, cut into the same cells. Lap picks between them. Copy Text takes the lap's first frame as plain text, and Copy ANSI takes it with 256-color grays for a dark terminal. [/marks/gimbal](/marks/gimbal#gimbal-text) shows it with its files.
 
 <GimbalAsciiDemo />
 
 ### In a terminal
 
-`public/ascii/gimbal.mjs` is one file with no dependencies. Node prints the still, in grays with `--color`, or turns it in place until Ctrl-C with `--spin`:
+`public/ascii/gimbal.mjs` is one file with no dependencies. Node prints the still, in grays with `--color`, turns it in place until Ctrl-C with `--spin`, or plays the logo lap with `--logo`:
 
 ```bash
 curl -sO https://www.prototemplate.com/ascii/gimbal.mjs
 node gimbal.mjs
 node gimbal.mjs --color
 node gimbal.mjs --spin --color
+node gimbal.mjs --logo --color
 ```
 
-`gimbal.txt` and `gimbal-ansi.txt` beside it hold the still as plain text and with the grays, for `cat`, a README or a shell banner:
+When the output is not a terminal, `--logo` prints the logo. `gimbal.txt` and `gimbal-ansi.txt` beside it hold the still as plain text and with the grays, and `gimbal-logo.txt` and `gimbal-logo-ansi.txt` hold the logo, for `cat`, a README or a shell banner:
 
 ```bash
 curl -s https://www.prototemplate.com/ascii/gimbal-ansi.txt
+curl -s https://www.prototemplate.com/ascii/gimbal-logo-ansi.txt
 ```
 
 ### In a CLI
 
-Copy `gimbal.mjs` and `gimbal.d.mts` into the CLI's source. `text(i)` and `ansi(i)` give frame `i` as one string, and `frame(i)` gives its 20 rows of 44 characters:
+Copy `gimbal.mjs` and `gimbal.d.mts` into the CLI's source. `text(i)` and `ansi(i)` give frame `i` as one string, and `frame(i)` gives its 20 rows of 44 characters. Each takes the lap as a second argument, `'turn'` (the default) or `'logo'`, and `GIMBAL.fps` and `GIMBAL.logo.fps` give each lap's frame rate:
 
 ```ts
 import { ansi, text } from './gimbal.mjs';
 
-console.log(process.stdout.isTTY && process.stdout.hasColors() ? ansi(0) : text(0));
+console.log(process.stdout.isTTY && process.stdout.hasColors() ? ansi(0, 'logo') : text(0, 'logo'));
 ```
 
 ### Import and props
@@ -96,16 +98,18 @@ console.log(process.stdout.isTTY && process.stdout.hasColors() ? ansi(0) : text(
 import GimbalAscii from '@/components/brand/GimbalAscii';
 
 <GimbalAscii width={440} label='The General Translation gimbal' />;
+<GimbalAscii lap='logo' width={440} />;
 ```
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `width` | number | `440` | The grid's width in CSS pixels; the height is 40 / 44 of it |
-| `turning` | boolean | `true` | False holds the still |
-| `at` | number | none | Draws this frame of the lap and does not animate; 0 is the still |
+| `lap` | `'turn'` or `'logo'` | `'turn'` | `turn` turns the parted rings from the still; `logo` holds the logo, turns the rings and lands on the logo. Read once on mount; give the component a `key` to switch it |
+| `turning` | boolean | `true` | False holds the lap's first frame |
+| `at` | number | none | Draws this frame of the lap and does not animate; 0 is the still, or the logo in the logo lap |
 | `label` | string | `'The General Translation gimbal in text'` | The text for assistive technology |
 
-The grid is one text node in a `pre`, its letters spaced to the grid's cells, so any monospace face keeps it and a reader can select and copy it. `pnpm build:gimbal-ascii` writes the frames, the text files and the module from `scripts/build/gimbal-ascii.json`, through the live mark's own pieces and camera, and `--check` fails when any of them is out of date. Under reduced motion it shows the still, and its glyphs take the text color in both themes.
+The grid is one text node in a `pre`, its letters spaced to the grid's cells, so any monospace face keeps it and a reader can select and copy it. `pnpm build:gimbal-ascii` writes the frames, the text files and the module from `scripts/build/gimbal-ascii.json`, through the live mark's own pieces and camera, and `--check` fails when any of them is out of date. The logo lap's frames come from `gimbalCoverage` in `scripts/lib/armillary-pieces.mjs`, the function the nested GIF is drawn with, and the script stops unless the lap ends on its first frame. Under reduced motion it shows the lap's first frame, and its glyphs take the text color in both themes.
 
 ## The gimbal as a line drawing
 

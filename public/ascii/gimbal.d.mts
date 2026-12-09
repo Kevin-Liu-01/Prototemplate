@@ -7,10 +7,13 @@ export declare const GIMBAL: {
   ansi: number[];
   table: string[];
   frames: number[][];
+  logo: { fps: number; frames: number[][] };
 };
-/** Frame i's rows, each GIMBAL.cols characters; frame 0 is the still. */
-export declare function frame(i?: number): string[];
-/** Frame i as plain text, trailing spaces trimmed. */
-export declare function text(i?: number): string;
-/** Frame i with 256-colour greys, for a dark terminal. */
-export declare function ansi(i?: number): string;
+/** 'turn' turns the parted rings from the still; 'logo' holds the logo, turns the rings and lands on the logo. */
+export type Lap = 'turn' | 'logo';
+/** Frame i's rows of the lap, each GIMBAL.cols characters: in 'turn' frame 0 is the still, in 'logo' it is the logo. */
+export declare function frame(i?: number, lap?: Lap): string[];
+/** Frame i of the lap as plain text, trailing spaces trimmed. */
+export declare function text(i?: number, lap?: Lap): string;
+/** Frame i of the lap with 256-colour greys, for a dark terminal. */
+export declare function ansi(i?: number, lap?: Lap): string;
