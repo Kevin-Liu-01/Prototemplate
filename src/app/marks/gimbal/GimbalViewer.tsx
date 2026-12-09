@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { MouseEvent, ReactNode, RefObject } from 'react';
 import { useRef } from 'react';
 
-import { GimbalAsciiDemo, GimbalMetalDemo } from '@/components/docs/demos/lazy';
+import { GimbalAsciiDemo, GimbalMetalViewer } from '@/components/docs/demos/lazy';
 import { BookHead } from '@/components/viewer/BookView';
 import { Sheet } from '@/components/viewer/Sheet';
 import { usePtShell } from '@/components/viewer/shell-context';
@@ -128,7 +128,7 @@ function GimbalBook({ sheetRef, jumpRef, activeOut, updated, seconds, ...files }
       case LIVE_ID:
         return (
           <div className='mf-body mf-live'>
-            <GimbalMetalDemo />
+            <GimbalMetalViewer />
           </div>
         );
       case TEXT_ID:

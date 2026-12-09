@@ -1,29 +1,47 @@
 ---
 title: The gimbal
-description: "The metal gimbal drawn live, its line, dot and typed renderings, and the gimbal in 20 lines of text for a terminal or a page."
+description: "The metal gimbal live with its viewer, its line, dot and typed renderings, the gimbal in 20 lines of text, and the gap turn loader."
 icon: Bolt
 sources:
   - src/components/docs/demos
   - src/components/brand/GimbalMetal.tsx
   - src/components/brand/gimbal-metal.ts
   - src/components/brand/GimbalAscii.tsx
+  - src/components/brand/GimbalMetalViewer.tsx
+  - src/components/brand/GtLogoGapTurn.tsx
+  - scripts/build/logo-gap-turn.mjs
   - src/lib/gimbal
   - scripts/build/gimbal-films.mjs
   - scripts/build/gimbal-ascii.mjs
   - public/ascii
 ---
 
-import { GimbalAsciiDemo, GimbalMetalDemo } from '@/components/docs/demos/lazy';
+import { GimbalAsciiDemo, GimbalMetalViewer, GtLogoGapTurnDemo } from '@/components/docs/demos/lazy';
 
-The gimbal is the logo built as a solid: the frame ring, the meridian and the G as rods with the rings parted, each hung on the one outside it, and the T as a plate at the centre. It is drawn live in three.js, as a flat line drawing, in dots, in typed characters and as 20 lines of text, and every rendering comes from the same pieces, camera and motion. The [armillary](/docs/components/armillary) is the other reading of the logo, its own flat lines turning on their sphere. [/marks/gimbal](/marks/gimbal) holds the gimbal's films and files.
+The gimbal is the logo built as a solid: the frame ring, the meridian and the G as rods with the rings parted, each hung on the one outside it, and the T as a plate at the centre. It is drawn live in three.js, as a flat line drawing, in dots, in typed characters and as 20 lines of text, and every rendering comes from the same pieces, camera and motion. The [armillary](/docs/components/armillary) is the other reading of the logo, its own flat lines turning on their sphere. [/marks/gimbal](/marks/gimbal) holds the gimbal's films and files. The gap turn loader at the end of this page is the same logo at loader size: its flat lines turn in their own planes while the gimbal turns its rings in depth.
 
 ## The metal gimbal
 
 `GimbalMetal` is the metal gimbal of the films on [/marks/gimbal](/marks/gimbal), drawn live in three.js. At rest its rings turn slowly, parted, seen from three quarters, and a hover speeds them up a little. A drag turns it, and it eases back when you let go; on a phone a sideways drag turns it and a vertical one scrolls the page. A click or a tap, or Enter or Space, brings it into the logo. Each ring settles from wherever it stands onto the logo with no step in its speed, the rings close, and the camera comes face on. With `approach='turn'` the rings settle one at a time, the frame ring first and the G inside it after a rest of a quarter second. Then an ending turns the metal into the flat logo. The light sweep and the glyphs are the films' endings. In the trace a hairline runs round each of the logo's outlines at once, rests on the beat and thickens inward until the ink fills the logo. In the dither the metal turns to ink cell by cell in the order of the 8 by 8 Bayer screen. Another click runs it back: the ending runs backwards, and the rings gather speed and part again. A click in the middle of a move turns it round from the pose on screen. Each part of the pose carries its own speed into the new move, so the gimbal never jumps and no speed steps. The `logo` prop does the same from outside.
 
-<GimbalMetalDemo />
+<GimbalMetalViewer />
 
-On the plate, Home brings back the gimbal it opened with: every control at its first value and the rings turning from their first pose. Speed sets how fast the rings turn at rest.
+### The viewer
+
+The plate is `GimbalMetalViewer`, a component of its own: `GimbalMetal` with a control for every prop, and the same component leads [/marks/gimbal](/marks/gimbal). Logo sends the gimbal into the logo and back. Transition, Style, Rings, Ground and Speed set its props, and Turn stops the idle turn. A line beside the controls says what the gimbal is doing. Home brings back the gimbal it opened with: every control at its first value and the rings turning from their first pose. A drag and a click on the gimbal work as they do on `GimbalMetal`.
+
+```tsx
+import GimbalMetalViewer from '@/components/brand/GimbalMetalViewer';
+
+<GimbalMetalViewer />;
+<GimbalMetalViewer variant='line' />;
+```
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `variant` | `'metal'`, `'line'`, `'ascii'` or `'chars'` | `'metal'` | The style it opens in, and the one Home brings back |
+
+The viewer draws its frame and controls with the plate parts of `src/components/docs/demos` (`Plate`, `Action`, `Choice`, `Toggle`), so it fits Prototemplate's pages. A page outside the hub mounts `GimbalMetal` with its own controls.
 
 ### Import and props
 
@@ -115,7 +133,7 @@ The grid is one text node in a `pre`, its letters spaced to the grid's cells, so
 
 The same component with `variant='line'`. It draws no 3D scene: each frame of the same motion is projected through the same camera into flat curves on a 2D canvas (`src/lib/gimbal/lines.ts`), every ring one weight in the logo's own ink and the T a flat letter. While the gimbal moves, no gap is cut into its strokes: the rings, the frame and the T are drawn as one union, so strokes that overlap merge where they truly overlap and strokes near each other keep the real space between them. A gap cut round a moving crossing blinks at the scale of a pixel however smoothly it moves, so the drawing has none. As the rings settle into the logo, the logo's own gaps open from nothing, once, so the drawing ends on the flat gimbal. The motion and both endings are the metal gimbal's, and the drawing breaks into the glyphs with a clean edge.
 
-<GimbalMetalDemo variant='line' />
+<GimbalMetalViewer variant='line' />
 
 `src/lib/gimbal/lines.ts` draws it on a 2D canvas, the films and the live component alike. `pnpm build:gimbal-films --film line` renders the glyph film in this style to [/marks/gimbal](/marks/gimbal#gimbal-line-glyph), and `--film line-logo` the film with no ending of its own, which settles straight into the logo and holds, to [/marks/gimbal](/marks/gimbal#gimbal-line). With `ending='none'` the live gimbal does the same.
 
@@ -123,7 +141,7 @@ The same component with `variant='line'`. It draws no 3D scene: each frame of th
 
 The same component with `variant='ascii'`, in the family of the ASCII header. The frame is cut into the glyph ending's cells, and each cell is one round dot. A dot's area follows the metal's light in its cell, lifted through a curve of 0.6, and the dot at its fullest is the header's own size. When the glyphs come, each one takes its own cell, and at rest a cell takes a full dot where the mark covers at least half of it, the header's rule.
 
-<GimbalMetalDemo variant='ascii' />
+<GimbalMetalViewer variant='ascii' />
 
 `asciiCells` in `src/lib/gimbal/motion.ts` lays out the dots and the glyphs for the component and the film alike; the dot and the threshold come from `scripts/build/ascii-header.json`. `pnpm build:gimbal-films --film ascii` renders the glyph film in dots to [/marks/gimbal](/marks/gimbal#gimbal-ascii-glyph).
 
@@ -131,6 +149,32 @@ The same component with `variant='ascii'`, in the family of the ASCII header. Th
 
 The same component with `variant='chars'`, in typed characters. It takes the dot gimbal's cells and its light, and sets each cell as the ASCII loader sets its glyphs (`scripts/build/logo-ascii.json`): a cell whose level reaches the loader's floor takes the ramp's character, from - to @, above as many of the loader's cuts as the level reaches. The characters are set in Katagami Mono at a little over the cell's width, and the glyphs of the ending take their own cells. At the end the characters hand over to the shipped flat mark on its own shape: as the print front passes, every cell whose character would touch the mark clears before the vector mark inks in, so no character shows past its edges, and once the mark has printed the frame holds on the clean logo with no character left.
 
-<GimbalMetalDemo variant='chars' />
+<GimbalMetalViewer variant='chars' />
 
 `asciiCells` takes the loader's ramp and returns typed characters instead of dots, and `markReach` finds the cells near the mark, for the component and the film alike. `pnpm build:gimbal-films --film chars` renders the glyph film in characters to [/marks/gimbal](/marks/gimbal#gimbal-chars-glyph).
+
+## The gap turn loader
+
+`GtLogoGapTurn` turns the logo's meridian and latitude in their own planes. Each line keeps its oval and its length while its arcs slide one full turn along it, the logo's gaps at the crossings stay where they are, and only the open gaps travel. Together, both lines turn at once over a 2.8 second lap. With `stagger` the latitude turns first and the meridian starts its own turn just before the latitude lands, a 3.9 second lap. Its rest frame is the logo's own path. [/marks/loading](/marks/loading#gap-turn) shows both with their timing.
+
+<GtLogoGapTurnDemo />
+
+### Import and props
+
+```tsx
+import GtLogoGapTurn from '@/components/brand/GtLogoGapTurn';
+
+<GtLogoGapTurn size={56} label='Loading the prototype' />;
+<GtLogoGapTurn size={56} stagger label='Loading the prototype' />;
+```
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `size` | number | `56` | The drawn box's width and height in CSS pixels, 32 to 256 |
+| `label` | string | `'Loading'` | The loader's text for assistive technology |
+| `stagger` | boolean | `false` | The latitude turns, then the meridian, on the geometry's `stagger` timing |
+| `speed` | number | `1` | How fast the lap runs, 1 being the geometry's own timing |
+| `paused` | boolean | `false` | Holds the frame on screen until it is false again |
+| `at` | number | none | Draws the frame this many seconds into the lap and does not animate |
+
+`pnpm build:logo-gap-turn` writes `GtLogoGapTurn.geometry.ts` from `src/lib/logo-construction.json` and the logo's path, and `--check` fails when it is out of date. Under reduced motion it shows the still logo with its label.

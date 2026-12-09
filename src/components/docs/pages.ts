@@ -209,7 +209,7 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
     slug: 'components/gimbal',
     href: '/docs/components/gimbal',
     title: 'The gimbal',
-    description: 'The metal gimbal drawn live, its line, dot and typed renderings, and the gimbal in 20 lines of text for a terminal or a page.',
+    description: 'The metal gimbal live with its viewer, its line, dot and typed renderings, the gimbal in 20 lines of text, and the gap turn loader.',
   },
   {
     slug: 'components/armillary',

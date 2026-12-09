@@ -37,7 +37,7 @@ export const DoubledLineDemo = dynamic(() => import('./DoubledLineDemo'), { load
 export const EdgeGlobeDemo = dynamic(() => import('./EdgeGlobeDemo'), { loading: slot(430) });
 export const EverySentenceDemo = dynamic(() => import('./EverySentenceDemo'), { loading: slot(330) });
 export const GimbalAsciiDemo = dynamic(() => import('./GimbalAsciiDemo'), { loading: slot(480) });
-export const GimbalMetalDemo = dynamic(() => import('./GimbalMetalDemo'), { loading: slot(640) });
+export const GimbalMetalViewer = dynamic(() => import('@/components/brand/GimbalMetalViewer'), { loading: slot(640) });
 export const GlobeFigure = dynamic(() => import('@/components/blog-globe/GlobeFigure'), { loading: slot(700) });
 export const GlobeGrid = dynamic(() => import('@/components/blog-globe/GlobeGrid'), { loading: slot(1400) });
 export const GlyphFieldDemo = dynamic(() => import('./GlyphFieldDemo'), { loading: slot(440) });

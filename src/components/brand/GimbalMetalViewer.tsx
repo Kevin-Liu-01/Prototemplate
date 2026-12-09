@@ -5,8 +5,8 @@ import { useState } from 'react';
 import GimbalMetal from '@/components/brand/GimbalMetal';
 import type { GimbalApproach, GimbalEnding, GimbalRings, GimbalState, GimbalStyle } from '@/components/brand/gimbal-metal';
 
-import { Action, Choice, Toggle } from './controls';
-import Plate from './Plate';
+import { Action, Choice, Toggle } from '@/components/docs/demos/controls';
+import Plate from '@/components/docs/demos/Plate';
 
 type Transition = 'settle' | 'turn' | 'sweep' | 'glyph' | 'trace' | 'dither';
 
@@ -63,12 +63,17 @@ const ENDING_SAYS: Record<string, string> = { sweep: 'light sweep', glyph: 'glyp
 /** the states in which it heads into the logo */
 const TOWARD = new Set<GimbalState>(['approach', 'form', 'ending', 'flat']);
 
+export type GimbalMetalViewerProps = {
+  /** the style it opens in, and the one Home brings back */
+  variant?: GimbalStyle;
+};
+
 /**
- * The gimbal live. Logo brings it into the logo through the transition chosen and back again, from whatever it is doing, and a click on the
+ * The gimbal viewer: GimbalMetal live on a plate with the controls that set every prop. Logo brings it into the logo through the transition chosen and back again, from whatever it is doing, and a click on the
  * gimbal does the same. Style, Transition, Rings, Ground and Speed set its props, and Turn stops the idle turn. Home brings back the
  * gimbal it opened with: every control at its first value and the rings turning from their first pose. `variant` sets the style it opens in.
  */
-export default function GimbalMetalDemo({ variant: initial = 'metal' }: { variant?: GimbalStyle }) {
+export default function GimbalMetalViewer({ variant: initial = 'metal' }: GimbalMetalViewerProps) {
   const [variant, setVariant] = useState<GimbalStyle>(initial);
   const [transition, setTransition] = useState<Transition>('sweep');
   const [rings, setRings] = useState<GimbalRings>('plain');

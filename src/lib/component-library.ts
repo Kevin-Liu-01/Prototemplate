@@ -111,13 +111,14 @@ const SOURCES: Readonly<Record<string, { code: string; path: string; name?: stri
   'dashboard-motion#the-plate-group': { code: 'PlateGroup', path: 'src/components/motion/PlateGroup.tsx' },
   'marks#the-marks': { code: 'SHORTLIST', path: 'src/lib/marks.ts', name: 'Marks' },
   'marks#the-logo-in-motion': { code: 'GtLogoMotion', path: 'src/components/brand/GtLogoMotion.tsx' },
-  'marks#the-armillary-loader': { code: 'GtLogoArmillary', path: 'src/components/brand/GtLogoArmillary.tsx', name: 'Armillary loader' },
-  'marks#the-ascii-loader': { code: 'GtLogoAscii', path: 'src/components/brand/GtLogoAscii.tsx', name: 'ASCII loader' },
-  'marks#the-gap-turn-loader': { code: 'GtLogoGapTurn', path: 'src/components/brand/GtLogoGapTurn.tsx', name: 'Gap turn loader' },
-  'marks#the-metal-gimbal': { code: 'GimbalMetal', path: 'src/components/brand/GimbalMetal.tsx' },
-  'marks#the-gimbal-as-a-line-drawing': { code: "GimbalMetal variant='line'", path: 'src/components/brand/GimbalMetal.tsx', name: 'Line gimbal' },
-  'marks#the-gimbal-in-dots': { code: "GimbalMetal variant='ascii'", path: 'src/components/brand/GimbalMetal.tsx', name: 'Dot gimbal' },
-  'marks#the-gimbal-in-ascii': { code: "GimbalMetal variant='chars'", path: 'src/components/brand/GimbalMetal.tsx', name: 'ASCII gimbal' },
+  'armillary#the-armillary-loader': { code: 'GtLogoArmillary', path: 'src/components/brand/GtLogoArmillary.tsx', name: 'Armillary loader' },
+  'armillary#the-ascii-loader': { code: 'GtLogoAscii', path: 'src/components/brand/GtLogoAscii.tsx', name: 'ASCII loader' },
+  'gimbal#the-gap-turn-loader': { code: 'GtLogoGapTurn', path: 'src/components/brand/GtLogoGapTurn.tsx', name: 'Gap turn loader' },
+  'gimbal#the-metal-gimbal': { code: 'GimbalMetalViewer', path: 'src/components/brand/GimbalMetalViewer.tsx', name: 'Gimbal viewer' },
+  'gimbal#the-gimbal-in-20-lines': { code: 'GimbalAscii', path: 'src/components/brand/GimbalAscii.tsx', name: 'Gimbal in 20 lines' },
+  'gimbal#the-gimbal-as-a-line-drawing': { code: "GimbalMetal variant='line'", path: 'src/components/brand/GimbalMetal.tsx', name: 'Line gimbal' },
+  'gimbal#the-gimbal-in-dots': { code: "GimbalMetal variant='ascii'", path: 'src/components/brand/GimbalMetal.tsx', name: 'Dot gimbal' },
+  'gimbal#the-gimbal-in-typed-characters': { code: "GimbalMetal variant='chars'", path: 'src/components/brand/GimbalMetal.tsx', name: 'Typed gimbal' },
   'marks#the-dithered-shine': { code: 'DitheredMark', path: 'src/app/d/toolchain/diagrams/DitheredMark.tsx' },
   'heads#the-head-badge': { code: 'BadgeCycle', path: 'src/components/viewer/BadgeCycle.tsx' },
   'heads#the-book-head': { code: 'BookHead', path: 'src/components/viewer/BookView.tsx' },
@@ -659,6 +660,7 @@ export function getComponentLibrary(): readonly LibraryBlock[] {
   const heights = readHeights(HEIGHTS);
   const still = readHeights(STILL_HEIGHTS);
   const leftOut = new Set<string>();
+  const usedSources = new Set<string>();
   let n = 0;
 
   const blocks: LibraryBlock[] = groups.map((folder) => {
@@ -679,6 +681,7 @@ export function getComponentLibrary(): readonly LibraryBlock[] {
           continue;
         }
         const known = SOURCES[key];
+        if (known) usedSources.add(key);
         const id = `${page}-${section.anchor}`;
         n += 1;
         entries.push({
@@ -696,6 +699,8 @@ export function getComponentLibrary(): readonly LibraryBlock[] {
     }
     return { id: folder.replace(/[()]/g, ''), label: meta.title ?? folder, entries };
   });
+  const stale = Object.keys(SOURCES).filter((key) => !usedSources.has(key));
+  if (stale.length > 0) throw new Error(`/components: SOURCES names ${stale.join(', ')}, which is no section that mounts a plate; rename the key with its page and heading`);
   for (const key of LEFT_OUT) {
     if (!leftOut.has(key)) throw new Error(`/components: LEFT_OUT names ${key}, which is no section that mounts a plate; rename the key with its heading`);
   }
