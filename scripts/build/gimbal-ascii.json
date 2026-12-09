@@ -1,0 +1,30 @@
+{
+  "$comment": "Inputs of pnpm build:gimbal-ascii (scripts/build/gimbal-ascii.mjs), which writes the gimbal in a 20-line character grid: src/components/brand/GimbalAscii.frames.ts and the files under public/ascii. The gimbal is the live mark's own: the pieces of armillary.json's gimbal version with the rings parted (nest 1), seen through the live mark's idle camera (metal.camera at camera.at seconds, its width times camera.widen). grid is the character grid: cols by rows cells, a cell aspect times as tall as it is wide (a terminal's cell and the page's), each sampled at sample points across and down. The gimbal is scaled so its rings reach the top and the bottom rows and centred across. Each solid is a rod of the logo's weight: a sample on a rod is ink, unless a nearer solid passes within halo logo units of it, where it is the gap the metal's hull cuts. A sample's light is ambient plus (1 - ambient) times the rod's Lambert shade from light (x right, y up, z towards the viewer) times diffuse, plus its highlight at shine times specular; the T is a flat plate in the rings' plane. A cell takes a glyph when its ink share is at least floor; its level is its light times its ink share times gain, capped at 1, and the glyph is the ramp's entry past as many of cuts as the level reaches. The ramp is the ASCII loader's. still is the rings' turn in degrees at the still, the idle mark's starting pose; the lap turns the G and the meridian a whole turn each (turns) over seconds at fps, so its last frame runs into its first. ansi holds the 256-colour greys the coloured text gives each glyph of the ramp, darkest first, for a dark terminal.",
+  "grid": {
+    "cols": 44,
+    "rows": 20,
+    "aspect": 2,
+    "sample": [4, 8]
+  },
+  "camera": {
+    "at": 4.2,
+    "widen": 1.2
+  },
+  "halo": 7,
+  "light": [-0.5, 0.65, 0.6],
+  "ambient": 0.45,
+  "diffuse": 0.75,
+  "specular": 0.9,
+  "shine": 24,
+  "gain": 1.6,
+  "floor": 0.12,
+  "ramp": "-=+*#%@",
+  "cuts": [0.2, 0.36, 0.5, 0.64, 0.78, 0.92],
+  "still": { "g": -40, "meridian": 70 },
+  "lap": {
+    "seconds": 6,
+    "fps": 12,
+    "turns": { "g": 360, "meridian": -360 }
+  },
+  "ansi": [240, 243, 246, 249, 251, 253, 255]
+}

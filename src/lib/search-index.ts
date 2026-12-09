@@ -122,6 +122,7 @@ const PAGE_ICON: Readonly<Record<string, IconName>> = {
   loading: 'sync',
   ascii: 'grid',
   gimbal: 'cube',
+  armillary: 'explore',
   blog: 'post',
   atlas: 'book',
   graphics: 'gallery',
@@ -164,7 +165,8 @@ const PAGE_KEYWORDS: Readonly<Record<string, string>> = {
   graticule: 'graticule logo progression history picks axis and meridian behind lockup size name beside globe wireframe meridian latitude equator ring jaw thicker no meridian heavy GT G animations animated motion hover loading loader poles fold meridian then G lap rows name language globe turn mark to globe best variations studies oval axis behind depth lockup traced redraws stub gaps crossings thin medium star fillet rounded T curved bar stem short arc plumb slanted chamfered point ends',
   loading: 'loading loader spinner hover draw back meridian then g lap logo motion animation reduced motion compare pane safari webkit property linear easing plus-lighter mask test frames before after fix',
   ascii: 'ascii dot matrix dots characters rings ramp teal terminal header banner cli readme plain text globe name wordmark lockup katagami download svg png',
-  gimbal: 'gimbal armillary sphere rings meridian G T metal chrome three.js webgl live component interactive drag click press film mp4 gif loop globe parted one sphere still T ring turn light sweep glyphs scripts ending logo download',
+  gimbal: 'gimbal rings meridian G T metal chrome three.js webgl live component interactive drag click press film mp4 light sweep glyphs trace dither scripts ending logo download ascii text 20 lines terminal cli ansi copy node module',
+  armillary: 'armillary sphere rings meridian latitude G T loader ascii loader gif loop globe parted nested one sphere still T ring turn dots header download',
   transcreate: 'video translation japanese spanish english on-screen text side by side stacked overlay columns profound canva offline visual worksuite genie migrate lakehouse databricks dub notion linear ramp asana stripe miro credits',
   archive: 'retired versions captures history',
 };

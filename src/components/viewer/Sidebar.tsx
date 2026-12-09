@@ -129,6 +129,7 @@ const PAGE_ICON: Readonly<Record<string, IconName>> = {
   loading: 'sync',
   ascii: 'grid',
   gimbal: 'cube',
+  armillary: 'explore',
   blog: 'post',
   socials: 'post',
   ideas: 'sparkles',

@@ -309,7 +309,7 @@ function pages() {
     },
     {
       id: '/marks/loading',
-      paths: ['src/app/marks/loading', 'src/components/brand/GtLogoMotion.tsx', 'src/components/brand/GtLogoMotion.css', 'src/components/brand/GtLogoArmillary.tsx', 'src/components/brand/GtLogoArmillary.frame.ts', 'src/components/brand/GtLogoGapTurn.tsx', 'src/components/brand/GtLogoGapTurn.frame.ts', 'src/components/brand/GtLogoAscii.tsx', 'src/components/brand/GtLogoAscii.frames.ts', 'scripts/build/logo-motion.json', 'scripts/build/logo-ascii.json', 'public/marks/loading', 'public/marks/graticule/motion'],
+      paths: ['src/app/marks/loading', 'src/components/brand/GtLogoMotion.tsx', 'src/components/brand/GtLogoMotion.css', 'src/components/brand/GtLogoGapTurn.tsx', 'src/components/brand/GtLogoGapTurn.frame.ts', 'scripts/build/logo-motion.json', 'public/marks/loading', 'public/marks/graticule/motion'],
     },
     {
       id: '/marks/ascii',
@@ -317,7 +317,11 @@ function pages() {
     },
     {
       id: '/marks/gimbal',
-      paths: ['src/app/marks/gimbal', 'src/app/marks/MarkBook.tsx', 'src/app/marks/mark-book.css', 'public/marks/gimbal', 'src/components/brand/GimbalMetal.tsx', 'src/components/brand/GimbalMetal.css', 'src/components/brand/gimbal-metal.ts', 'src/components/docs/demos/GimbalMetalDemo.tsx', 'src/lib/gimbal', 'scripts/build/armillary-gif.mjs', 'scripts/build/ascii-armillary.mjs', 'scripts/build/armillary-metal.mjs', 'scripts/build/armillary.json', 'scripts/lib/armillary-pieces.mjs', 'scripts/lib/dot-grid.mjs'],
+      paths: ['src/app/marks/gimbal', 'src/app/marks/MarkBook.tsx', 'src/app/marks/mark-book.css', 'public/marks/gimbal', 'public/ascii', 'src/components/brand/GimbalMetal.tsx', 'src/components/brand/GimbalMetal.css', 'src/components/brand/gimbal-metal.ts', 'src/components/brand/GimbalAscii.tsx', 'src/components/brand/GimbalAscii.css', 'src/components/brand/GimbalAscii.frames.ts', 'src/components/docs/demos/GimbalMetalDemo.tsx', 'src/components/docs/demos/GimbalAsciiDemo.tsx', 'src/lib/gimbal', 'scripts/build/armillary-metal.mjs', 'scripts/build/gimbal-ascii.mjs', 'scripts/build/gimbal-ascii.json', 'scripts/build/armillary.json', 'scripts/lib/armillary-pieces.mjs'],
+    },
+    {
+      id: '/marks/armillary',
+      paths: ['src/app/marks/armillary', 'src/app/marks/MarkBook.tsx', 'src/app/marks/mark-book.css', 'src/app/marks/loading/loading.css', 'public/marks/armillary', 'src/components/brand/GtLogoArmillary.tsx', 'src/components/brand/GtLogoArmillary.frame.ts', 'src/components/brand/GtLogoAscii.tsx', 'src/components/brand/GtLogoAscii.frames.ts', 'scripts/build/logo-ascii.json', 'scripts/build/armillary-gif.mjs', 'scripts/build/ascii-armillary.mjs', 'scripts/build/armillary.json', 'scripts/lib/armillary-pieces.mjs', 'scripts/lib/dot-grid.mjs'],
     },
     {
       id: '/blog',

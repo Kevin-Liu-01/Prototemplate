@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
 import './mark-book.css';
 
 /**
- * The parts the marks' file pages share, /marks/ascii and /marks/gimbal:
+ * The parts the marks' file pages share, /marks/ascii, /marks/gimbal and /marks/armillary:
  * a section of the book with its divider, a set of download links, a list
  * of terms, and a version of a mark as GIFs or films on each ground with
  * its downloads. Each page passes the public folder its files sit in.

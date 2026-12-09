@@ -1,0 +1,71 @@
+---
+title: The armillary
+description: "The logo read as an armillary sphere: the armillary loader, the ASCII loader and the armillary laps as GIFs, flat lines on one sphere."
+icon: Bolt
+sources:
+  - src/components/docs/demos
+  - src/components/brand/GtLogoArmillary.tsx
+  - src/components/brand/GtLogoAscii.tsx
+  - scripts/build/logo-armillary.mjs
+  - scripts/build/logo-ascii.mjs
+  - scripts/build/armillary-gif.mjs
+  - scripts/build/ascii-armillary.mjs
+  - public/marks/armillary
+---
+
+import { GtLogoArmillaryDemo, GtLogoAsciiDemo } from '@/components/docs/demos/lazy';
+
+The armillary is the logo read as an armillary sphere: the ring is the sphere's outline seen face on, the meridian and the latitude are rings turned about their own axes, and the bar and the stem are rings seen edge on. Its lines stay flat drawings of the logo's own weight, turn on the sphere they are drawn on and land on the logo. The [gimbal](/docs/components/gimbal) is the other reading, the logo built as a solid with its rings parted. [/marks/armillary](/marks/armillary) holds the loaders, the GIFs and how they are built.
+
+## The armillary loader
+
+`GtLogoArmillary` is an exploration that no surface uses as a loading state. The logo's rings turn out of their planes once a lap, as the rings of an armillary sphere, and land on the logo. Its rest frame is the logo's own path. It draws with script on the shared clock (`logo-clock.ts`) and stops out of view. [/marks/armillary](/marks/armillary#armillary-loader) shows it with its timing.
+
+<GtLogoArmillaryDemo />
+
+### Import and props
+
+```tsx
+import GtLogoArmillary from '@/components/brand/GtLogoArmillary';
+
+<GtLogoArmillary size={56} label='Loading the prototype' />;
+```
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `size` | number | `56` | The drawn box's width and height in CSS pixels, 32 to 256 |
+| `label` | string | `'Loading'` | The loader's text for assistive technology |
+| `loading` | boolean | `true` | False lets the lap settle on the logo, then calls `onRest` |
+| `onRest` | function | none | Called once the frame is the still logo after `loading` turns false |
+| `at` | number | none | Draws the frame this many seconds into the lap and does not animate |
+
+Under reduced motion it shows the still logo with its label.
+
+## The ASCII loader
+
+`GtLogoAscii` is an exploration that no surface uses as a loading state: the logo turned on its sphere and set in a monospace grid, 45 characters by 21 lines, the meridian and the latitude each turning once a lap. Palette sets the glyphs in the text color or in the reference's blues on their own ground. It is for a stage 225 pixels wide or more. [/marks/armillary](/marks/armillary#ascii-loader) shows it on its own ground and in the text color.
+
+<GtLogoAsciiDemo />
+
+### Import and props
+
+```tsx
+import GtLogoAscii from '@/components/brand/GtLogoAscii';
+
+<GtLogoAscii width={450} palette='ink' label='Loading the prototype' />;
+```
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `width` | number | `450` | The grid's width in CSS pixels, at least 225; the height is 420 / 450 of it |
+| `palette` | `'ink'` or `'image'` | `'ink'` | The glyphs in the text color, or in the reference's blues on its own ground |
+| `label` | string | `'Loading'` | The loader's text for assistive technology |
+| `loading` | boolean | `true` | False lets the lap finish on the still, then calls `onRest` |
+| `onRest` | function | none | Called once the frame is the still after `loading` turns false |
+| `at` | number | none | Draws the frame this many seconds into the lap and does not animate |
+
+Under reduced motion it shows the still.
+
+## The armillary GIFs
+
+`pnpm build:armillary-gif` moves the logo's pieces through each version's lap in `scripts/build/armillary.json` and writes a GIF on ink and one on paper for each: the armillary globe, the ring turn, the nested rings in three forms, the globe of three rings and the globe with its rings parted. `pnpm build:ascii-armillary` sets the armillary globe on the dot grid of the ASCII header. They are written to `public/marks/armillary`, and [/marks/armillary](/marks/armillary#armillary) shows each with its lap.

@@ -129,7 +129,12 @@ const nextConfig: NextConfig = {
       // The armillary and gimbal files moved from /marks/ascii to their own
       // page, /marks/gimbal, on 2026-11-28 (Kevin: "a special marks/gimbal
       // for gimbal stuff"); the films' shared links land on the same file.
-      { source: '/marks/ascii/:file(gt-armillary-.+|gt-ascii-armillary.+)', destination: '/marks/gimbal/:file', permanent: true },
+      // The armillary's GIFs and its dot text moved again to /marks/armillary
+      // on 2026-12-08, when the armillary and the gimbal took a page each
+      // (Kevin: "group together and properly separate gimbal and ARMILLARY").
+      { source: '/marks/ascii/:file(gt-armillary-.+\\.mp4)', destination: '/marks/gimbal/:file', permanent: true },
+      { source: '/marks/ascii/:file(gt-armillary-.+\\.gif|gt-ascii-armillary.+)', destination: '/marks/armillary/:file', permanent: true },
+      { source: '/marks/gimbal/:file(gt-armillary-.+\\.gif|gt-ascii-armillary.+)', destination: '/marks/armillary/:file', permanent: true },
       // The raw skill files moved from /skills/<slug>.md (the generated
       // bodies under public/skills, retired) to the skill's own folder,
       // served by src/app/skills/[slug]/[...path]/route.ts. A retired slug

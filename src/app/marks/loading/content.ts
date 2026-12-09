@@ -1,8 +1,8 @@
 /**
  * The words and the files of /marks/loading: the finished loader first, then
  * the hover, which is the loader, the logo form for videos, how the motion is built, the checks that
- * hold it, reduced motion, the loader on /compare, the armillary and the
- * ASCII loader as explorations, and the before and after of the fix. The
+ * hold it, reduced motion, the loader on /compare and the before and after
+ * of the fix. The armillary and the ASCII loader are on /marks/armillary. The
  * timings come from scripts/build/logo-motion.json through the server page,
  * so the page and the component never disagree.
  */
@@ -65,25 +65,6 @@ box.appendChild(logo.svg);
 // on the film's clock, t in seconds from the form's start
 logo.set(t);   // the logo before 0 and after GTLogoMotion.DURATION`;
 
-export const ARMILLARY_ID = 'armillary';
-export const ARMILLARY_TITLE = 'The armillary loader';
-export const ARMILLARY_LEAD =
-  'An exploration that no surface uses as a loading state. The logo read as an armillary sphere. The ring is the outer ring seen face on, the meridian and the latitude are rings turned about their own axes, and the stem and the bar are those rings seen edge on. Once a lap the meridian and the G draw back, both rings swing out of their hinges, a full turn and a half turn, passing over and under as the logo’s own crossings do, and the logo draws back on.';
-
-/** The beats of the armillary as rows of its timing table, from GtLogoArmillary.geometry.ts. */
-export const armillaryRows = (beats: { rest: number; open: number; swing: number; close: number }): readonly { name: string; ms: number; note: string }[] => [
-  { name: 'Rest', ms: Math.round(beats.rest * 1000), note: 'The still logo, its own path.' },
-  { name: 'Open', ms: Math.round(beats.open * 1000), note: 'The meridian draws back along its oval and the G back from its tip into the right node, on the loader’s own layers, to the stand: the ring, the bar and the stem.' },
-  { name: 'Swing', ms: Math.round(beats.swing * 1000), note: 'Both rings grow out of their hinges, the meridian turns a full turn about the polar axis and the latitude a half turn about the node axis, easing in and out, and they shrink back. The stand holds still.' },
-  { name: 'Close', ms: Math.round(beats.close * 1000), note: 'Open run backward, landing on the logo.' },
-];
-
-/** The armillary loader at the sizes it is made for; below 32 px the loader above runs instead. */
-export const ARMILLARY_SIZES: readonly { size: number; where: string }[] = [
-  { size: 56, where: 'A prototype’s frame' },
-  { size: 32, where: 'The smallest size it is made for' },
-];
-
 export const GAP_TURN_ID = 'gap-turn';
 export const GAP_TURN_TITLE = 'The lines turn in place';
 export const GAP_TURN_LEAD =
@@ -114,17 +95,6 @@ export const GAP_STAGGER_LEAD =
 export const GAP_TURN_SIZES: readonly { size: number; where: string }[] = [
   { size: 56, where: 'A prototype’s frame' },
   { size: 32, where: 'The smallest size it is made for' },
-];
-
-export const ASCII_ID = 'ascii';
-export const ASCII_TITLE = 'The ASCII loader';
-export const ASCII_LEAD =
-  'An exploration that no surface uses as a loading state. The logo turned on its sphere and set in a monospace grid, 45 characters by 21 lines, from - to @ by how much of each cell the lines cover and how much light reaches them. The rings turn once a lap and pass behind the globe.';
-
-export const ASCII_NOTES: readonly string[] = [
-  'The still holds for a second, then the meridian and the latitude each turn once in 2.5 seconds at 24 frames a second, and the lap lands on the still again.',
-  'The frames are written ahead of time by pnpm build:logo-ascii from the same sphere as the armillary, so a frame is 21 rows of text and the still is the same rows in every place it shows.',
-  'Each row is a line of monospace text with its letters spaced to the grid’s cells, so any monospace face keeps the grid. The dots are the brand’s 4 by 4 dither screen in the ring’s hole.',
 ];
 
 export const HOVER_ID = 'hovers';
@@ -206,22 +176,6 @@ export const BUILD_PARTS: readonly { term: string; body: string }[] = [
     term: 'Browsers',
     body: 'The motion needs @property and plus-lighter: Chrome 113, Safari 17.2 and Firefox 128 or later.',
   },
-  {
-    term: 'The armillary reading',
-    body: 'The meridian oval is a ring of radius 96.26 turned 57.81 degrees about the polar axis, and the latitude oval a ring of radius 96.25 turned 57.93 degrees about the node axis. Seen edge on, the two rings lie within 0.3 units of the stem and the bar.',
-  },
-  {
-    term: 'Over and under',
-    body: 'The meridian passes over everything wherever it faces the viewer and under everything wherever it faces away, and the latitude passes over the bar and the stem and under the meridian’s near half. The line underneath is cut by the line on top widened by 5.75 units each side, the mean of the logo’s gaps. The ring is never cut.',
-  },
-  {
-    term: 'Seams',
-    body: 'Every seam of the armillary’s lap is the logo, the stand, or a ring 0 long at its hinge, so no hand-off moves a pixel: Open and Close move the loader’s own layers, and the rings start and end inside the stand.',
-  },
-  {
-    term: 'Script',
-    body: 'The armillary and the ASCII loader draw with script on one shared animation clock. Before it runs they show their still, they write only what changes, and they stop out of view and under reduced motion.',
-  },
 ];
 
 export const BUILD_CODE = `import GtLogoMotion from '@/components/brand/GtLogoMotion';
@@ -255,7 +209,6 @@ export const REDUCED_TITLE = 'Reduced motion';
 export const REDUCED_LEAD = 'Under reduced motion the hover does nothing and the loader is the still logo with its label.';
 
 export const REDUCED_NOTES: readonly string[] = [
-  'The armillary and the ASCII loader show their still, the logo and the turned logo in ASCII, with their labels, and start no clock.',
   'Every rule that moves or swaps a layer sits inside prefers-reduced-motion: no-preference, so a reader who asks for less motion sees the logo and nothing else.',
   'The loader keeps its live region and its label, so assistive technology still hears that the page is loading.',
   'The videos on this page play only while their figure is in view and motion is allowed. Their poster is the still logo.',

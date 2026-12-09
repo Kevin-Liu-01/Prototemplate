@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* oxlint-disable no-console -- a generator reporting what it wrote. */
 /**
- * Writes the ASCII armillary to public/marks/gimbal: the axis armillary GIF's
+ * Writes the ASCII armillary to public/marks/armillary: the axis armillary GIF's
  * own frames (scripts/lib/armillary-pieces.mjs, the logo's pieces each
  * turning on its own axis) on the dot-matrix header's grid. Frames at rest take the
  * header's globe dots from its SVG, so the still is the header's globe. The
@@ -47,7 +47,7 @@ import { chromePath, ROOT } from '../lib/site-pages.mjs';
 
 helpIfAsked(import.meta.url);
 
-const OUT = 'public/marks/gimbal';
+const OUT = 'public/marks/armillary';
 /** the dot-matrix header, whose grid the armillary is sampled onto */
 const HEADER = 'public/marks/ascii';
 const H = JSON.parse(readFileSync(join(ROOT, 'scripts/build/ascii-header.json'), 'utf8'));

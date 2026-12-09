@@ -196,7 +196,19 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
     href: '/docs/components/marks',
     title: 'Marks and the logo',
     description:
-      'The logo and the shortlist, the speed marks and globe concepts on paper and ink, the chrome mark, the logo in motion, the gimbal and a dithered shine.',
+      'The logo and the shortlist, the speed marks and globe concepts on paper and ink, the chrome mark, the logo in motion and a dithered shine.',
+  },
+  {
+    slug: 'components/gimbal',
+    href: '/docs/components/gimbal',
+    title: 'The gimbal',
+    description: 'The metal gimbal drawn live, its line, dot and typed renderings, and the gimbal in 20 lines of text for a terminal or a page.',
+  },
+  {
+    slug: 'components/armillary',
+    href: '/docs/components/armillary',
+    title: 'The armillary',
+    description: 'The logo read as an armillary sphere: the armillary loader, the ASCII loader and the armillary laps as GIFs, flat lines on one sphere.',
   },
   {
     slug: 'components/heads',

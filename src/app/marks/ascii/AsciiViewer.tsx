@@ -96,7 +96,7 @@ function AsciiBook({ sheetRef, jumpRef, activeOut, updated, headerFiles, text, g
         title={PAGE_NAMES.ascii.name}
         lead={
           <>
-            The General Translation header as a terminal draws it, the globe and the name on one grid of round dots, with its files. The armillary and the gimbal are on <Link href='/marks/gimbal'>Gimbal</Link>.
+            The General Translation header as a terminal draws it, the globe and the name on one grid of round dots, with its files. The gimbal in 20 lines of text is on <Link href='/marks/gimbal#gimbal-text'>Gimbal</Link>, and the armillary in dots on <Link href='/marks/armillary#ascii-armillary'>Armillary</Link>.
           </>
         }
         note={byline()}

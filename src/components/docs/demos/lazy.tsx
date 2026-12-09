@@ -41,6 +41,7 @@ export const GlobeFigure = dynamic(() => import('@/components/blog-globe/GlobeFi
 export const GlobeGrid = dynamic(() => import('@/components/blog-globe/GlobeGrid'), { loading: slot(1400) });
 export const GlyphGlobeDemo = dynamic(() => import('./GlyphGlobeDemo'), { loading: slot(1300) });
 export const GlyphFieldDemo = dynamic(() => import('./GlyphFieldDemo'), { loading: slot(440) });
+export const GimbalAsciiDemo = dynamic(() => import('./GimbalAsciiDemo'), { loading: slot(480) });
 export const GtLogoMotionDemo = dynamic(() => import('./GtLogoMotionDemo'), { loading: slot(260) });
 export const GtLogoArmillaryDemo = dynamic(() => import('./GtLogoArmillaryDemo'), { loading: slot(200) });
 export const GtLogoAsciiDemo = dynamic(() => import('./GtLogoAsciiDemo'), { loading: slot(500) });

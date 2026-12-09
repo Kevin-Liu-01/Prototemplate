@@ -23,8 +23,11 @@ export type LineLook = {
 /** One line on the screen: its samples' places and half widths, in px. */
 type Strand = { x: Float64Array; y: Float64Array; h: Float64Array; n: number; closed: boolean };
 
-/** The frame's camera as scene.ts sets it: a world point to the screen of a canvas `size` px across. */
-function cameraOf(c: GimbalFrame['cam'], size: number) {
+/**
+ * The frame's camera as scene.ts sets it: a world point to the screen of a canvas `size` px across, with its depth along the view, and the
+ * screen's axes in the world (x right, y up, and z from the target towards the eye). pnpm build:gimbal-ascii sets its grid through it too.
+ */
+export function cameraOf(c: GimbalFrame['cam'], size: number) {
   const D = Math.PI / 180;
   const dir: Vec3 = [Math.sin(c.yaw * D) * Math.cos(c.pitch * D), Math.sin(c.pitch * D), Math.cos(c.yaw * D) * Math.cos(c.pitch * D)];
   const ortho = c.fov <= 1;
@@ -45,9 +48,9 @@ function cameraOf(c: GimbalFrame['cam'], size: number) {
     const depth = -(d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2]);
     if (depth < near) return null;
     const k = ortho ? size / c.h : half / (depth * tanH);
-    return { x: half + (d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2]) * k, y: half - (d[0] * ay[0] + d[1] * ay[1] + d[2] * ay[2]) * k, k };
+    return { x: half + (d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2]) * k, y: half - (d[0] * ay[0] + d[1] * ay[1] + d[2] * ay[2]) * k, k, depth };
   };
-  return { project };
+  return { project, ax, ay, dir };
 }
 
 /**

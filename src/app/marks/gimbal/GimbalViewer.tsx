@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { MouseEvent, ReactNode, RefObject } from 'react';
 import { useRef } from 'react';
 
-import { GimbalMetalDemo } from '@/components/docs/demos/lazy';
+import { GimbalAsciiDemo, GimbalMetalDemo } from '@/components/docs/demos/lazy';
 import { BookHead } from '@/components/viewer/BookView';
 import { Sheet } from '@/components/viewer/Sheet';
 import { usePtShell } from '@/components/viewer/shell-context';
@@ -16,30 +16,14 @@ import type { PageUpdated } from '@/lib/page-updated';
 import type { ShellMode, ShellSection } from '@/lib/shell-data';
 import { pad2 } from '@/lib/shell-data';
 
-import { InkFilms, InkGifs, Section, sectionsIn, Terms } from '../MarkBook';
-import type { GroundFile } from '../MarkBook';
+import { Downloads, InkFilms, Section, sectionsIn, Terms } from '../MarkBook';
+import type { GroundFile, MarkFile } from '../MarkBook';
 import {
-  ARMILLARY_FILES,
-  ARMILLARY_ID,
-  ARMILLARY_LEAD,
-  ARMILLARY_TITLE,
-  ASCII_ARMILLARY_FILES,
-  ASCII_ARMILLARY_ID,
-  ASCII_ARMILLARY_LEAD,
-  ASCII_ARMILLARY_TITLE,
   BUILD_ID,
   BUILD_LEAD,
   BUILD_PARTS,
   BUILD_TITLE,
   FILES,
-  GIMBAL_FILES,
-  GIMBAL_ID,
-  GIMBAL_LEAD,
-  GIMBAL_TITLE,
-  GLOBE_FILES,
-  GLOBE_ID,
-  GLOBE_LEAD,
-  GLOBE_TITLE,
   GLYPH_FILES,
   GLYPH_ID,
   GLYPH_LEAD,
@@ -63,30 +47,19 @@ import {
   LIVE_ID,
   LIVE_LEAD,
   LIVE_TITLE,
+  TEXT_DIR,
+  TEXT_FILES,
+  TEXT_ID,
+  TEXT_LEAD,
+  TEXT_TITLE,
   METAL_FILES,
   METAL_ID,
   METAL_LEAD,
   METAL_TITLE,
-  PARTED_FILES,
-  PARTED_ID,
-  PARTED_LEAD,
-  PARTED_TITLE,
   PLAIN_FILES,
   PLAIN_ID,
   PLAIN_LEAD,
   PLAIN_TITLE,
-  RINGS_FILES,
-  RINGS_ID,
-  RINGS_LEAD,
-  RINGS_TITLE,
-  SPHERE_FILES,
-  SPHERE_ID,
-  SPHERE_LEAD,
-  SPHERE_TITLE,
-  STILL_FILES,
-  STILL_ID,
-  STILL_LEAD,
-  STILL_TITLE,
 } from './content';
 
 const MODES: readonly ShellMode[] = ['book'];
@@ -94,11 +67,11 @@ const MODES: readonly ShellMode[] = ['book'];
 type Part = { id: string; title: string; lead: string; fact: string; count: number };
 
 const films = (n: number) => `${n} films`;
-const gifs = (n: number) => `${n} GIFs`;
 
-/** The page's sections in order: the gimbal live first, its films, the laps before it, then how they are built. */
+/** The page's sections in order: the gimbal live first, its 20 lines of text, its films, then how they are built. */
 const PARTS: readonly Part[] = [
   { id: LIVE_ID, title: LIVE_TITLE, lead: LIVE_LEAD, fact: 'Live', count: 1 },
+  { id: TEXT_ID, title: TEXT_TITLE, lead: TEXT_LEAD, fact: '20 lines', count: TEXT_FILES.length },
   { id: PLAIN_ID, title: PLAIN_TITLE, lead: PLAIN_LEAD, fact: films(PLAIN_FILES.length), count: PLAIN_FILES.length },
   { id: GLYPH_ID, title: GLYPH_TITLE, lead: GLYPH_LEAD, fact: films(GLYPH_FILES.length), count: GLYPH_FILES.length },
   { id: DOTS_ID, title: DOTS_TITLE, lead: DOTS_LEAD, fact: films(DOTS_FILES.length), count: DOTS_FILES.length },
@@ -106,14 +79,6 @@ const PARTS: readonly Part[] = [
   { id: METAL_ID, title: METAL_TITLE, lead: METAL_LEAD, fact: films(METAL_FILES.length), count: METAL_FILES.length },
   { id: LINE_ID, title: LINE_TITLE, lead: LINE_LEAD, fact: films(LINE_FILES.length), count: LINE_FILES.length },
   { id: LINE_LOGO_ID, title: LINE_LOGO_TITLE, lead: LINE_LOGO_LEAD, fact: films(LINE_LOGO_FILES.length), count: LINE_LOGO_FILES.length },
-  { id: ARMILLARY_ID, title: ARMILLARY_TITLE, lead: ARMILLARY_LEAD, fact: gifs(ARMILLARY_FILES.length), count: ARMILLARY_FILES.length },
-  { id: RINGS_ID, title: RINGS_TITLE, lead: RINGS_LEAD, fact: gifs(RINGS_FILES.length), count: RINGS_FILES.length },
-  { id: GIMBAL_ID, title: GIMBAL_TITLE, lead: GIMBAL_LEAD, fact: gifs(GIMBAL_FILES.length), count: GIMBAL_FILES.length },
-  { id: SPHERE_ID, title: SPHERE_TITLE, lead: SPHERE_LEAD, fact: gifs(SPHERE_FILES.length), count: SPHERE_FILES.length },
-  { id: STILL_ID, title: STILL_TITLE, lead: STILL_LEAD, fact: gifs(STILL_FILES.length), count: STILL_FILES.length },
-  { id: GLOBE_ID, title: GLOBE_TITLE, lead: GLOBE_LEAD, fact: gifs(GLOBE_FILES.length), count: GLOBE_FILES.length },
-  { id: PARTED_ID, title: PARTED_TITLE, lead: PARTED_LEAD, fact: gifs(PARTED_FILES.length), count: PARTED_FILES.length },
-  { id: ASCII_ARMILLARY_ID, title: ASCII_ARMILLARY_TITLE, lead: ASCII_ARMILLARY_LEAD, fact: gifs(2), count: ASCII_ARMILLARY_FILES.length },
   { id: BUILD_ID, title: BUILD_TITLE, lead: BUILD_LEAD, fact: `${BUILD_PARTS.length} parts`, count: BUILD_PARTS.length },
 ];
 
@@ -135,16 +100,10 @@ export type GimbalFiles = {
   lineLogoFiles: readonly GroundFile[];
   dotsFiles: readonly GroundFile[];
   charsFiles: readonly GroundFile[];
-  armillaryFiles: readonly GroundFile[];
-  ringsFiles: readonly GroundFile[];
-  gimbalFiles: readonly GroundFile[];
-  sphereFiles: readonly GroundFile[];
-  stillFiles: readonly GroundFile[];
-  globeFiles: readonly GroundFile[];
-  partedFiles: readonly GroundFile[];
-  asciiArmillaryFiles: readonly GroundFile[];
-  /** the laps of the armillary's versions in seconds, the shortest and the longest, from scripts/build/armillary.json */
-  laps: { min: number; max: number };
+  /** the gimbal's text files under /ascii */
+  textFiles: readonly MarkFile[];
+  /** the films' length in seconds, from scripts/build/armillary.json */
+  seconds: number;
 };
 
 type BookProps = GimbalFiles & {
@@ -154,7 +113,7 @@ type BookProps = GimbalFiles & {
   updated: PageUpdated;
 };
 
-function GimbalBook({ sheetRef, jumpRef, activeOut, updated, laps, ...files }: BookProps) {
+function GimbalBook({ sheetRef, jumpRef, activeOut, updated, seconds, ...files }: BookProps) {
   const { active, ready, select } = usePtShell();
   activeOut.current = active;
 
@@ -172,6 +131,13 @@ function GimbalBook({ sheetRef, jumpRef, activeOut, updated, laps, ...files }: B
             <GimbalMetalDemo />
           </div>
         );
+      case TEXT_ID:
+        return (
+          <div className='mf-body'>
+            <GimbalAsciiDemo />
+            <Downloads dir={TEXT_DIR} files={files.textFiles} />
+          </div>
+        );
       case METAL_ID:
         return <InkFilms dir={FILES} files={files.metalFiles} label='The logo as a gimbal in metal, lit out of the dark, its rings turning in depth and settling back into the logo' />;
       case PLAIN_ID:
@@ -186,22 +152,6 @@ function GimbalBook({ sheetRef, jumpRef, activeOut, updated, laps, ...files }: B
         return <InkFilms dir={FILES} files={files.dotsFiles} label='The logo as a gimbal in round dots, each as large as the metal is bright, its rings settling into the logo, breaking into glyphs and printing back in full dots' />;
       case CHARS_ID:
         return <InkFilms dir={FILES} files={files.charsFiles} label='The logo as a gimbal in typed characters, each as dense as the metal is bright, its rings settling into the logo, breaking into glyphs and handing over to the flat logo' />;
-      case ARMILLARY_ID:
-        return <InkGifs dir={FILES} files={files.armillaryFiles} alt='The logo as an armillary sphere, its pieces turning' />;
-      case RINGS_ID:
-        return <InkGifs dir={FILES} files={files.ringsFiles} alt='The logo as an armillary sphere, the meridian and the G turning round their own rings' />;
-      case GIMBAL_ID:
-        return <InkGifs dir={FILES} files={files.gimbalFiles} alt='The logo as a gimbal, its rings parting and turning round the still T' />;
-      case SPHERE_ID:
-        return <InkGifs dir={FILES} files={files.sphereFiles} alt='The logo as a gimbal, its rings turning on one sphere round the still T' />;
-      case STILL_ID:
-        return <InkGifs dir={FILES} files={files.stillFiles} alt='The logo as a gimbal, its rings turning behind the T held as the logo draws it' />;
-      case GLOBE_ID:
-        return <InkGifs dir={FILES} files={files.globeFiles} alt='The logo as a globe of three rings on the T, the rings turning round the still T' />;
-      case PARTED_ID:
-        return <InkGifs dir={FILES} files={files.partedFiles} alt='The logo as a globe whose rings part and turn one inside another round the T' />;
-      case ASCII_ARMILLARY_ID:
-        return <InkGifs dir={FILES} files={files.asciiArmillaryFiles} alt='The armillary in round dots, its pieces turning' size={456} wide />;
       default:
         return (
           <div className='mf-body'>
@@ -218,13 +168,13 @@ function GimbalBook({ sheetRef, jumpRef, activeOut, updated, laps, ...files }: B
         title={PAGE_NAMES.gimbal.name}
         lead={
           <>
-            The logo as a gimbal: the live one to turn and press, its films in metal, as a line drawing, in dots and in ASCII, and the armillary laps as GIFs. The header in dots is on <Link href='/marks/ascii'>ASCII</Link>.
+            The logo built as a gimbal: the live one to turn and press, the gimbal in 20 lines of text, and its films in metal, as a line drawing, in dots and in typed characters. The logo read as an armillary sphere is on <Link href='/marks/armillary'>Armillary</Link>, and the header in dots on <Link href='/marks/ascii'>ASCII</Link>.
           </>
         }
         note={byline()}
         updated={updated}
         facts={[
-          { icon: 'sync', key: 'Laps', value: laps.min === laps.max ? `${laps.min} s` : `${laps.min} to ${laps.max} s` },
+          { icon: 'sync', key: 'Film length', value: `${seconds} s` },
           { icon: 'film', key: 'Films', value: filmCount },
           { icon: 'attachment', key: 'Files', value: fileCount },
         ]}
@@ -255,7 +205,7 @@ export type GimbalViewerProps = GimbalFiles & {
 };
 
 /**
- * The gimbal on the viewer shell: GimbalMetal live, the metal films with their two endings, the armillary and gimbal GIFs and how they are
+ * The gimbal on the viewer shell: GimbalMetal live, GimbalAscii's 20 lines, the films and how they are
  * built. The list hangs under Marks > Gimbal; flow keys, so Space and the arrows scroll.
  */
 export default function GimbalViewer({ updated, ...files }: GimbalViewerProps) {

@@ -3,6 +3,8 @@
   "defaultOpen": true,
   "pages": [
     "marks",
+    "gimbal",
+    "armillary",
     "heads"
   ]
 }

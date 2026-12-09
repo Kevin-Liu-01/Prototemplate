@@ -1,0 +1,132 @@
+---
+title: The gimbal
+description: "The metal gimbal drawn live, its line, dot and typed renderings, and the gimbal in 20 lines of text for a terminal or a page."
+icon: Bolt
+sources:
+  - src/components/docs/demos
+  - src/components/brand/GimbalMetal.tsx
+  - src/components/brand/gimbal-metal.ts
+  - src/components/brand/GimbalAscii.tsx
+  - src/lib/gimbal
+  - scripts/build/armillary-metal.mjs
+  - scripts/build/gimbal-ascii.mjs
+  - public/ascii
+---
+
+import { GimbalAsciiDemo, GimbalMetalDemo } from '@/components/docs/demos/lazy';
+
+The gimbal is the logo built as a solid: the frame ring, the meridian and the G as rods with the rings parted, each hung on the one outside it, and the T as a plate at the centre. It is drawn live in three.js, as a flat line drawing, in dots, in typed characters and as 20 lines of text, and every rendering comes from the same pieces, camera and motion. The [armillary](/docs/components/armillary) is the other reading of the logo, its own flat lines turning on their sphere. [/marks/gimbal](/marks/gimbal) holds the gimbal's films and files.
+
+## The metal gimbal
+
+`GimbalMetal` is the metal gimbal of the films on [/marks/gimbal](/marks/gimbal), drawn live in three.js. At rest its rings turn slowly, parted, seen from three quarters, and a hover speeds them up a little. A drag turns it, and it eases back when you let go; on a phone a sideways drag turns it and a vertical one scrolls the page. A click or a tap, or Enter or Space, brings it into the logo. Each ring settles from wherever it stands onto the logo with no step in its speed, the rings close, and the camera comes face on. With `approach='turn'` the rings settle one at a time, the frame ring first and the G inside it after a rest of a quarter second. Then an ending turns the metal into the flat logo. The light sweep and the glyphs are the films' endings. In the trace a hairline runs round each of the logo's outlines at once, rests on the beat and thickens inward until the ink fills the logo. In the dither the metal turns to ink cell by cell in the order of the 8 by 8 Bayer screen. Another click runs it back: the ending runs backwards, and the rings gather speed and part again. A click in the middle of a move turns it round from the pose on screen. Each part of the pose carries its own speed into the new move, so the gimbal never jumps and no speed steps. The `logo` prop does the same from outside.
+
+<GimbalMetalDemo />
+
+On the plate, Home brings back the gimbal it opened with: every control at its first value and the rings turning from their first pose. Speed sets how fast the rings turn at rest.
+
+### Import and props
+
+```tsx
+import GimbalMetal from '@/components/brand/GimbalMetal';
+
+<GimbalMetal variant='metal' approach='together' ending='alternate' rings='plain' theme='auto' autoplay size={560} />;
+```
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `variant` | `'metal'`, `'line'`, `'ascii'` or `'chars'` | `'metal'` | How the gimbal is drawn: lit metal as the films, a flat line drawing of the mark's own strokes in the logo's ink, the round dots of the ASCII header, one to a cell, or typed characters on the ASCII loader's ramp in those cells. The motion, the endings and the timing are the same in all four. |
+| `ending` | `'sweep'`, `'glyph'`, `'trace'`, `'dither'`, `'none'` or `'alternate'` | `'alternate'` | The ending a click runs once the gimbal rests: the light sweep, the glyphs, the trace, the dither, none (it holds the logo the rings settle into), or the sweep and the glyphs in turn. The line drawing at rest is already the flat logo, so the trace and the dither leave it as it is. |
+| `approach` | `'together'` or `'turn'` | `'together'` | How the rings settle into the logo: together, as the films do, or one at a time, the frame ring first. |
+| `logo` | boolean | none | Sends it into the logo (`true`) or back to 3D (`false`) from whatever it is doing; a click still turns it either way. |
+| `rings` | `'plain'` or `'full'` | `'plain'` | `plain` is the rings and the T alone with a softer shine; `full` adds the frame's degree scale and the axles between the parted rings. |
+| `theme` | `'dark'`, `'light'` or `'auto'` | `'auto'` | The ground and the metal's finish; `auto` follows the page's `html[data-theme]`. |
+| `autoplay` | boolean | `true` | The rings turn by themselves at rest; `false` leaves them still until a hover or a drag. |
+| `speed` | number | `1` | How fast the rings turn at rest, 1 being the films' idle turn |
+| `size` | number | `560` | The largest width in CSS pixels; it fills its container up to this. |
+| `label` | string | the logo as a metal gimbal | The text for assistive technology on the canvas, which is a button. |
+| `onStateChange` | function | none | Called with the state (`idle`, `approach`, `form`, `ending`, `flat`, `unending`, `unform`, `depart`) and the ending it runs. |
+
+The component and the films draw from one source. `src/lib/gimbal/scene.ts` builds and lights the solids, and `pnpm build:armillary-metal` serves the same file to headless Chrome with its types stripped. `src/lib/gimbal/motion.ts` holds the camera's and the light's curves, the brake, the settle, the carry that bends a move round at the speed on screen, the pose and the endings, with the glyph ending's sheet: square boxes in three sizes packed over the whole frame with none overlapping, kept where the logo covers them. `src/lib/gimbal/sheet.ts` fits each glyph inside its box and clips it there, and the logo's outline cuts the sheet, so a glyph at the logo's edge is cut off and never moved or shrunk. The pieces come from `scripts/lib/armillary-pieces.mjs`, the numbers from the `metal` block of `scripts/build/armillary.json`, and the glyphs from the glyph field's inventory in `src/lib/glyph-inventory.ts`. The component draws each 3D frame offscreen and composites it on a 2D canvas with the metal cut to the logo and the ending over it, so the endings need no WebGL once the gimbal rests.
+
+### When to use it
+
+Use it as a centrepiece where the reader is invited to play, on a stage of 320 pixels or more. It builds every solid again each frame, so it is no loader and no background. Keep one on a page.
+
+### Reduced motion and themes
+
+Under reduced motion it is the flat logo on its ground, a still with no WebGL context. It draws only while it is on screen and the tab is shown, and it releases its WebGL context when it unmounts. `theme='auto'` redraws in the other finish when the page's theme flips.
+
+## The gimbal in 20 lines
+
+`GimbalAscii` is the gimbal as text, for a terminal, a README or a page: the live mark's rings parted, lit from the upper left and set in 44 characters by 20 lines, from - to @ by how much of each cell the rings cover and how much light reaches them. The still is the idle mark's starting pose. The lap turns the G and the meridian once each in six seconds at 12 frames a second and runs into its first frame, so it loops. Copy Text takes the still as plain text, and Copy ANSI takes it with 256-color grays for a dark terminal. [/marks/gimbal](/marks/gimbal#gimbal-text) shows it with its files.
+
+<GimbalAsciiDemo />
+
+### In a terminal
+
+`public/ascii/gimbal.mjs` is one file with no dependencies. Node prints the still, in grays with `--color`, or turns it in place until Ctrl-C with `--spin`:
+
+```bash
+curl -sO https://www.prototemplate.com/ascii/gimbal.mjs
+node gimbal.mjs
+node gimbal.mjs --color
+node gimbal.mjs --spin --color
+```
+
+`gimbal.txt` and `gimbal-ansi.txt` beside it hold the still as plain text and with the grays, for `cat`, a README or a shell banner:
+
+```bash
+curl -s https://www.prototemplate.com/ascii/gimbal-ansi.txt
+```
+
+### In a CLI
+
+Copy `gimbal.mjs` and `gimbal.d.mts` into the CLI's source. `text(i)` and `ansi(i)` give frame `i` as one string, and `frame(i)` gives its 20 rows of 44 characters:
+
+```ts
+import { ansi, text } from './gimbal.mjs';
+
+console.log(process.stdout.isTTY && process.stdout.hasColors() ? ansi(0) : text(0));
+```
+
+### Import and props
+
+```tsx
+import GimbalAscii from '@/components/brand/GimbalAscii';
+
+<GimbalAscii width={440} label='The General Translation gimbal' />;
+```
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `width` | number | `440` | The grid's width in CSS pixels; the height is 40 / 44 of it |
+| `turning` | boolean | `true` | False holds the still |
+| `at` | number | none | Draws this frame of the lap and does not animate; 0 is the still |
+| `label` | string | `'The General Translation gimbal in text'` | The text for assistive technology |
+
+The grid is one text node in a `pre`, its letters spaced to the grid's cells, so any monospace face keeps it and a reader can select and copy it. `pnpm build:gimbal-ascii` writes the frames, the text files and the module from `scripts/build/gimbal-ascii.json`, through the live mark's own pieces and camera, and `--check` fails when any of them is out of date. Under reduced motion it shows the still, and its glyphs take the text color in both themes.
+
+## The gimbal as a line drawing
+
+The same component with `variant='line'`. It draws no 3D scene: each frame of the same motion is projected through the same camera into flat curves on a 2D canvas (`src/lib/gimbal/lines.ts`), every ring one weight in the logo's own ink and the T a flat letter. While the gimbal moves, no gap is cut into its strokes: the rings, the frame and the T are drawn as one union, so strokes that overlap merge where they truly overlap and strokes near each other keep the real space between them. A gap cut round a moving crossing blinks at the scale of a pixel however smoothly it moves, so the drawing has none. As the rings settle into the logo, the logo's own gaps open from nothing, once, so the drawing ends on the flat gimbal. The motion and both endings are the metal gimbal's, and the drawing breaks into the glyphs with a clean edge.
+
+<GimbalMetalDemo variant='line' />
+
+`src/lib/gimbal/lines.ts` draws it on a 2D canvas, the films and the live component alike. `pnpm build:armillary-metal --film line` renders the glyph film in this style to [/marks/gimbal](/marks/gimbal#gimbal-line-glyph), and `--film line-logo` the film with no ending of its own, which settles straight into the logo and holds, to [/marks/gimbal](/marks/gimbal#gimbal-line). With `ending='none'` the live gimbal does the same.
+
+## The gimbal in dots
+
+The same component with `variant='ascii'`, in the family of the ASCII header. The frame is cut into the glyph ending's cells, and each cell is one round dot. A dot's area follows the metal's light in its cell, lifted through a curve of 0.6, and the dot at its fullest is the header's own size. When the glyphs come, each one takes its own cell, and at rest a cell takes a full dot where the mark covers at least half of it, the header's rule.
+
+<GimbalMetalDemo variant='ascii' />
+
+`asciiCells` in `src/lib/gimbal/motion.ts` lays out the dots and the glyphs for the component and the film alike; the dot and the threshold come from `scripts/build/ascii-header.json`. `pnpm build:armillary-metal --film ascii` renders the glyph film in dots to [/marks/gimbal](/marks/gimbal#gimbal-ascii-glyph).
+
+## The gimbal in typed characters
+
+The same component with `variant='chars'`, in typed characters. It takes the dot gimbal's cells and its light, and sets each cell as the ASCII loader sets its glyphs (`scripts/build/logo-ascii.json`): a cell whose level reaches the loader's floor takes the ramp's character, from - to @, above as many of the loader's cuts as the level reaches. The characters are set in Katagami Mono at a little over the cell's width, and the glyphs of the ending take their own cells. At the end the characters hand over to the shipped flat mark on its own shape: as the print front passes, every cell whose character would touch the mark clears before the vector mark inks in, so no character shows past its edges, and once the mark has printed the frame holds on the clean logo with no character left.
+
+<GimbalMetalDemo variant='chars' />
+
+`asciiCells` takes the loader's ramp and returns typed characters instead of dots, and `markReach` finds the cells near the mark, for the component and the film alike. `pnpm build:armillary-metal --film chars` renders the glyph film in characters to [/marks/gimbal](/marks/gimbal#gimbal-chars-glyph).

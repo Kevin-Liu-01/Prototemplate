@@ -2,7 +2,8 @@
  * The words and the files of /marks/ascii: the dot-matrix header, as SVG,
  * PNG and plain text, and how it is built. Every file is written by
  * scripts/build/ascii-header.mjs into public/marks/ascii. The armillary and
- * the gimbal, which this page held until 2026-11-28, are on /marks/gimbal.
+ * the gimbal, which this page held until 2026-11-28, are on /marks/armillary
+ * and /marks/gimbal.
  */
 import type { MarkFile } from '../MarkBook';
 

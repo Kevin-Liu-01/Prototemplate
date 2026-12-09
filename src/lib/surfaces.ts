@@ -226,9 +226,17 @@ const KNOWLEDGE: readonly Surface[] = [
     'gimbal',
     pageLabel('gimbal'),
     '/marks/gimbal',
-    'The logo as a gimbal: the live metal gimbal to turn and press, its films with two endings, and the armillary laps as GIFs in both themes.',
+    'The logo built as a gimbal: the live metal gimbal to turn and press, the gimbal in 20 lines of text, and its films with their endings.',
     'Knowledge',
     thumb('gimbal')
+  ),
+  internal(
+    'armillary',
+    pageLabel('armillary'),
+    '/marks/armillary',
+    'The logo read as an armillary sphere: the armillary and ASCII loaders live, and the armillary laps as GIFs in both themes.',
+    'Knowledge',
+    thumb('armillary')
   ),
   internal(
     'blog',

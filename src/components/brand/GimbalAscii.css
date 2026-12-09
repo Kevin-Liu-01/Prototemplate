@@ -1,0 +1,28 @@
+/* GimbalAscii: the box and its grid. The rows are one text node in a pre, in a monospace face, sized and spaced in container units of the
+   box (a cell is 1/44 of its width and a line two cells), so any monospace face keeps the grid at any width. The glyphs take the text
+   color; their density carries the light. */
+.gimbal-ascii {
+  display: inline-block;
+  flex: none;
+  max-width: 100%;
+  aspect-ratio: 44 / 40;
+  vertical-align: middle;
+  container-type: inline-size;
+}
+
+.gimbal-ascii-grid {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--pt-mono);
+  font-size: calc(100cqw * 1.6 / 44);
+  font-kerning: none;
+  font-variant-ligatures: none;
+  /* lint-type: allow the grid's row pitch, two of its cells, not a type size */
+  line-height: calc(100cqw * 2 / 44);
+  /* lint-type: allow the grid's column pitch, one cell less one character, not tracking */
+  letter-spacing: calc(100cqw / 44 - 1ch);
+  white-space: pre;
+  color: inherit;
+  background: none;
+}
