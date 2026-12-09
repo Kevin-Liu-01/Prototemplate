@@ -3,6 +3,7 @@
   "defaultOpen": true,
   "pages": [
     "language",
-    "motion"
+    "motion",
+    "dashboard-motion"
   ]
 }

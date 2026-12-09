@@ -1097,3 +1097,149 @@
   white-space: pre;
   overflow-x: auto;
 }
+
+/* the blog figures: a figure brings its own ground, so the stage only frames it. In a post the
+   figure runs to the screen's edges under 640px (max-sm:mx-[calc(50%-50vw)]); on a plate it keeps
+   to the stage and its corners at every width. Unlayered, so it outranks the utilities. */
+.dmo-stage.dmo-post-figure {
+  display: block;
+  padding: 52px 16px 16px;
+}
+
+.dmo-post-figure > figure {
+  margin: 0;
+  border-radius: var(--pt-radius-card);
+}
+
+@media (max-width: 640px) {
+  .dmo-stage.dmo-post-figure {
+    padding: 52px 8px 8px;
+  }
+}
+
+/* MotionTokensDemo: one track per duration, then the card arrive() plays */
+.dmo-motion {
+  display: grid;
+  gap: 24px;
+  width: min(560px, 100%);
+}
+
+.dmo-motion-tracks {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dmo-motion-tracks li {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.dmo-motion-name {
+  font-family: var(--pt-text);
+  font-size: var(--pt-t-meta);
+  color: var(--pt-ink);
+}
+
+.dmo-motion-name span {
+  color: var(--pt-titanium);
+}
+
+.dmo-motion-track {
+  position: relative;
+  height: 10px;
+  border-bottom: 1px solid var(--pt-hair-soft);
+}
+
+/* the mark spans the track less the dot, so translateX(100%) carries the dot to the end */
+.dmo-motion-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 10px;
+  height: 10px;
+}
+
+.dmo-motion-mark::before {
+  content: "";
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--pt-radius-round);
+  background: var(--pt-ink);
+}
+
+.dmo-motion-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--pt-hair);
+  border-radius: var(--pt-radius-card);
+  font-size: var(--pt-t-small);
+}
+
+/* PlateGroupDemo: the dashboard sidebar's rows and the page head's tabs */
+.dmo-plates {
+  --plate-hover: var(--pt-sb-pill-hover);
+  --plate-active: var(--pt-sb-pill-current);
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  align-items: start;
+  gap: 40px;
+  width: min(600px, 100%);
+}
+
+.dmo-plates-rows {
+  display: grid;
+  gap: 2px;
+}
+
+.dmo-plates-row,
+.dmo-plates-tab {
+  border: 0;
+  background: none;
+  color: var(--pt-ink-2);
+  font: inherit;
+  font-size: var(--pt-t-small);
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--dur-fast) ease-out;
+}
+
+.dmo-plates-row {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--pt-radius-control);
+}
+
+.dmo-plates-tabs {
+  display: flex;
+  gap: 4px;
+  color: var(--pt-ink);
+  border-bottom: 1px solid var(--pt-hair-soft);
+}
+
+.dmo-plates-tab {
+  height: 40px;
+  padding: 0 10px;
+}
+
+.dmo-plates-row[aria-current='page'],
+.dmo-plates-tab[aria-current='page'],
+.dmo-plates-row:hover,
+.dmo-plates-tab:hover {
+  color: var(--pt-ink);
+}
+
+@media (max-width: 640px) {
+  .dmo-plates {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}

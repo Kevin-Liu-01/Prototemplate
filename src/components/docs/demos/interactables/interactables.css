@@ -646,3 +646,23 @@
 .ixa-viewport[data-sb]:not([data-sb='0']) .pt-bar-brand {
   display: none;
 }
+
+/* LockDemo: a page title and a sidebar row, each with the lock after its name */
+.dmo-lock {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+
+.dmo-lock-title {
+  font-family: var(--pt-display);
+  font-feature-settings: var(--pt-ff-display);
+  font-size: var(--pt-d2);
+  font-weight: 500;
+  line-height: var(--pt-d2-lh);
+  letter-spacing: var(--pt-d2-track);
+}
+
+.dmo-lock-row {
+  font-size: var(--pt-t-small);
+}

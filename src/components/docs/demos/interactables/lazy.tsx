@@ -26,6 +26,7 @@ export const IndexPanelDemo = dynamic(() => import('./IndexPanelDemo'), { loadin
 export const InstallFieldDemo = dynamic(() => import('./InstallFieldDemo'), { loading: slot(310) });
 export const LanguageSelectorDemo = dynamic(() => import('./LanguageSelectorDemo'), { loading: slot(420) });
 export const LanguageWheelDemo = dynamic(() => import('./LanguageWheelDemo'), { loading: slot(520) });
+export const LockDemo = dynamic(() => import('./LockDemo'), { loading: slot(260) });
 export const SearchDemo = dynamic(() => import('./SearchDemo'), { loading: slot(540) });
 export const SegDemo = dynamic(() => import('./SegDemo'), { loading: slot(300) });
 export const ShellToolbarDemo = dynamic(() => import('./ShellToolbarDemo'), { loading: slot(520) });

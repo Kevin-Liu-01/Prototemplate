@@ -95,6 +95,7 @@ const SOURCES: Readonly<Record<string, { code: string; path: string; name?: stri
   'controls#the-segmented-switch': { code: 'Seg', path: 'src/components/viewer/Seg.tsx' },
   'controls#tool-buttons': { code: 'ToolButton', path: 'src/components/viewer/ToolButton.tsx' },
   'controls#the-install-field': { code: 'InstallField', path: 'src/components/viewer/InstallField.tsx' },
+  'controls#the-lock-glyph': { code: 'Lock', path: 'src/components/viewer/Lock.tsx' },
   'navigation#the-search-palette': { code: 'Search', path: 'src/components/viewer/Search.tsx' },
   'navigation#the-list-filter': { code: 'SidebarFilter', path: 'src/components/viewer/SidebarFilter.tsx' },
   'navigation#the-language-selector': { code: 'LanguageSelector', path: 'src/app/d/production/sections/LanguageSelector.tsx' },
@@ -106,6 +107,8 @@ const SOURCES: Readonly<Record<string, { code: string; path: string; name?: stri
   'language#language-diagrams': { code: 'PluralForms', path: 'src/app/d/toolchain/diagrams/lang' },
   'motion#the-reveal-seam': { code: 'RevealSeam', path: 'src/app/d/toolchain/sections/RevealSeam.tsx' },
   'motion#the-sentence-reassembler': { code: 'EverySentence', path: 'src/components/shared/EverySentence.tsx' },
+  'dashboard-motion#the-motion-tokens': { code: 'MS', path: 'src/lib/chrome-motion.ts', name: 'Motion tokens' },
+  'dashboard-motion#the-plate-group': { code: 'PlateGroup', path: 'src/components/motion/PlateGroup.tsx' },
   'marks#the-marks': { code: 'SHORTLIST', path: 'src/lib/marks.ts', name: 'Marks' },
   'marks#the-logo-in-motion': { code: 'GtLogoMotion', path: 'src/components/brand/GtLogoMotion.tsx' },
   'marks#the-armillary-loader': { code: 'GtLogoArmillary', path: 'src/components/brand/GtLogoArmillary.tsx', name: 'Armillary loader' },
@@ -139,6 +142,25 @@ const SOURCES: Readonly<Record<string, { code: string; path: string; name?: stri
   'page-templates#book-page': { code: 'PageTemplateDemo', path: 'src/components/docs/demos/pages/PageTemplateDemo.tsx' },
   'page-templates#docs-page': { code: 'PageTemplateDemo', path: 'src/components/docs/demos/pages/PageTemplateDemo.tsx' },
   'page-templates#error-page': { code: 'PageTemplateDemo', path: 'src/components/docs/demos/pages/PageTemplateDemo.tsx' },
+  'figure-shell#a-figure-from-the-shell': { code: 'Ground', path: 'src/components/blog/figure/figure.tsx', name: 'Figure shell' },
+  'fluidvoice-figures#star-history': { code: 'StarHistoryLive', path: 'src/components/blog/fluidvoice/StarHistoryLive.tsx' },
+  'fluidvoice-figures#the-leaderboard-rank': { code: 'LeaderboardRankLive', path: 'src/components/blog/fluidvoice/LeaderboardRankLive.tsx' },
+  'fluidvoice-figures#accuracy-against-size': { code: 'AccuracyVsSizeLive', path: 'src/components/blog/fluidvoice/AccuracyVsSizeLive.tsx' },
+  'fluidvoice-figures#fleurs-languages': { code: 'FleursLanguagesLive', path: 'src/components/blog/fluidvoice/FleursLanguagesLive.tsx', name: 'FLEURS languages' },
+  'fluidvoice-figures#cleanup-styles': { code: 'CleanupStyles', path: 'src/components/blog/fluidvoice/CleanupStyles.tsx' },
+  'fluidvoice-figures#the-community-note': { code: 'CommunityNote', path: 'src/components/blog/fluidvoice/CommunityNote.tsx' },
+  'paraglide-figures#the-call-site-diff': { code: 'CallSiteDiffLive', path: 'src/components/blog/paraglide/CallSiteDiffLive.tsx' },
+  'paraglide-figures#the-context-window': { code: 'ContextWindowLive', path: 'src/components/blog/paraglide/ContextWindowLive.tsx' },
+  'paraglide-figures#one-message-three-senses': { code: 'OrderSensesLive', path: 'src/components/blog/paraglide/OrderSensesLive.tsx', name: 'Order senses' },
+  'paraglide-figures#the-tracing-passes': { code: 'TracingStepsLive', path: 'src/components/blog/paraglide/TracingStepsLive.tsx', name: 'Tracing passes' },
+  'cuelume-figures#the-cues': { code: 'CuelumeCues', path: 'src/components/blog/cuelume/CuelumeCues.tsx', name: 'Cuelume cues' },
+  'cuelume-figures#hearing-against-sight': { code: 'CuelumeHearing', path: 'src/components/blog/cuelume/CuelumeHearing.tsx' },
+  'cuelume-figures#the-strike': { code: 'CuelumeStrike', path: 'src/components/blog/cuelume/CuelumeStrike.tsx', name: 'Cuelume strike' },
+  'cuelume-figures#three-waves': { code: 'CuelumeSine', path: 'src/components/blog/cuelume/CuelumeSine.tsx' },
+  'cuelume-figures#the-overtones': { code: 'CuelumeOvertones', path: 'src/components/blog/cuelume/CuelumeOvertones.tsx', name: 'Cuelume overtones' },
+  'cuelume-figures#repeats': { code: 'CuelumeRepeats', path: 'src/components/blog/cuelume/CuelumeRepeats.tsx', name: 'Cuelume repeats' },
+  'cuelume-figures#the-themes': { code: 'CuelumeThemes', path: 'src/components/blog/cuelume/CuelumeThemes.tsx', name: 'Cuelume themes' },
+  'post-parts#the-tweet': { code: 'Tweet', path: 'src/components/blog/Tweet.tsx' },
 };
 
 /** The reusable components under src/components that no Components page covers yet, in folder order. */
@@ -241,6 +263,20 @@ const UNDOCUMENTED: readonly { code: string; path: string; desc: string }[] = [
   { code: 'TryHelpTip', path: 'src/components/try/TryHelpTip.tsx', desc: 'The help tip beside a report card score.' },
   { code: 'CategoryMark', path: 'src/components/try/CategoryMarks.tsx', desc: 'The glyph of each report card category.' },
   { code: 'TryPage', path: 'src/components/try/TryPage.tsx', desc: 'The report card page: the address field, the figure while the check runs, then the card.' },
+];
+
+/**
+ * The files under src/components that are not components to reuse, each
+ * with the reason it has no docs entry. scripts/lint/registries.mjs (check
+ * 5) fails a component file that no Components page names, that SOURCES,
+ * UNDOCUMENTED and this list leave out, so a new component lands with its
+ * page or a stated reason.
+ */
+export const INTERNAL: readonly { path: string; reason: string }[] = [
+  { path: 'src/components/book/book.tsx', reason: 'readDoc(), a build-time reader of repository files for the Markdown twins and /llms-full.txt; it renders nothing' },
+  { path: 'src/components/docs/HubFigures.tsx', reason: 'the docs Guide pages\' route captures, a server component that reads src/lib/surfaces.ts and is only the docs site\'s own chrome' },
+  { path: 'src/components/plate/gallery/flow.tsx', reason: 'the Flow type and context the plate gallery hands the ported pages in place of the router; it draws nothing' },
+  { path: 'src/components/plate/shims/gt-next.tsx', reason: 'the stand-in for gt-next that renders the English as written, so ported dashboard and blog code keeps its imports' },
 ];
 
 /** The group folders in the order the section's meta.json lists them. */

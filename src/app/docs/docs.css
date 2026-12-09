@@ -33,6 +33,9 @@
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 @source '.';
 @source '../../components/docs';
+/* The blog figures render as plates on /docs/components. A base utility this sheet emits (px-3) loads after
+   globals.css, so without their own variants here it would outrank their responsive ones (sm:px-10). */
+@source '../../components/blog';
 @import 'fumadocs-ui/css/preset.css';
 
 /* 1. the type tokens of src/components/viewer/tokens.css (DESIGN.md section 4) */

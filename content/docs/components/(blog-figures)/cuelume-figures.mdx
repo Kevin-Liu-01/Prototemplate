@@ -1,0 +1,98 @@
+---
+title: Cuelume figures
+description: "The seven live figures of the Daniel White post that draw Cuelume's interface sounds and play them: cues, hearing, strike, waves, overtones, repeats, themes."
+icon: Sparkles
+sources:
+  - src/components/docs/demos/posts
+  - src/components/blog/cuelume
+  - src/components/blog/figure
+  - public/static/blogs/daniel-white
+---
+
+import { CuelumeCuesPlate, CuelumeHearingPlate, CuelumeOvertonesPlate, CuelumeRepeatsPlate, CuelumeSinePlate, CuelumeStrikePlate, CuelumeThemesPlate } from '@/components/docs/demos/posts/lazy';
+
+The Daniel White post on generaltranslation.com is about Cuelume, the library of interface sounds that Daniel White wrote. Its seven figures draw a sound and play it: a row, a band or a lane plays its sound when the reader points at it or presses it. Whole cues play through the `cuelume` package's `play()`, and a figure that takes a cue apart plays its layers through `sound.ts` with Cuelume's envelope and output gain and no room. The figures are copied from gt-cloud's `apps/landing/src/components/blog/cuelume` at `5635cb476a`; `data.ts` holds the envelopes the drawings read: Cuelume 0.2.8 rendered offline at 48 kHz and thinned, which 0.2.10 plays the same. Every figure takes no props.
+
+## The cues
+
+Cuelume's fourteen cues in its two groups, each beside its loudness over its own length. A row plays its cue.
+
+<CuelumeCuesPlate />
+
+```tsx
+import CuelumeCues from '@/components/blog/cuelume/CuelumeCues';
+
+<CuelumeCues />;
+```
+
+## Hearing against sight
+
+Hearing is 20 to 100 times faster than sight, after Seth Horowitz on NPR in 2015: sight at 1x against hearing at 20x to 100x. Pointing at a sense runs both again with a tap.
+
+<CuelumeHearingPlate />
+
+```tsx
+import CuelumeHearing from '@/components/blog/cuelume/CuelumeHearing';
+
+<CuelumeHearing />;
+```
+
+## The strike
+
+The first 12 milliseconds of the success cue on one scale. Each lane plays its part of the cue alone.
+
+<CuelumeStrikePlate />
+
+```tsx
+import CuelumeStrike from '@/components/blog/cuelume/CuelumeStrike';
+
+<CuelumeStrike />;
+```
+
+## Three waves
+
+A sine, a square and a sawtooth at the tap cue's pitch beside their frequencies to 10 kHz. A row plays its wave with tap's envelope.
+
+<CuelumeSinePlate />
+
+```tsx
+import CuelumeSine from '@/components/blog/cuelume/CuelumeSine';
+
+<CuelumeSine />;
+```
+
+## The overtones
+
+The ready cue's glass note and its two overtones as bands over half a second. A band plays its tone alone, and Ready plays the whole cue.
+
+<CuelumeOvertonesPlate />
+
+```tsx
+import CuelumeOvertones from '@/components/blog/cuelume/CuelumeOvertones';
+
+<CuelumeOvertones />;
+```
+
+## Repeats
+
+Eight plays of tap, each struck a little harder or softer, over eight plays of success at one level. A play plays its cue, and a name plays all eight.
+
+<CuelumeRepeatsPlate />
+
+```tsx
+import CuelumeRepeats from '@/components/blog/cuelume/CuelumeRepeats';
+
+<CuelumeRepeats />;
+```
+
+## The themes
+
+Tap in Cuelume's four themes over the same 0.2 seconds, its clicks above the line and its pitch below. A row plays tap in that theme.
+
+<CuelumeThemesPlate />
+
+```tsx
+import CuelumeThemes from '@/components/blog/cuelume/CuelumeThemes';
+
+<CuelumeThemes />;
+```

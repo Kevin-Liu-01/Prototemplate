@@ -18,6 +18,7 @@ export const LAZY_PLATE_MODULES = [
   '@/components/docs/demos/interactables/lazy',
   '@/components/docs/demos/layouts/lazy',
   '@/components/docs/demos/pages/lazy',
+  '@/components/docs/demos/posts/lazy',
 ] as const;
 
 /** The plates with a server half: MarksDemo reads public/marks at build time. src/app/components/plates.ts maps each one to its client plate, fed from a prerendered route. */

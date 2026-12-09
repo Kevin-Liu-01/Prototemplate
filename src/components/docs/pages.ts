@@ -192,6 +192,13 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
       'The slide-to-reveal seam between a rendered string and its served file, and the headline that dissolves into glyphs and reassembles in the next language.',
   },
   {
+    slug: 'components/dashboard-motion',
+    href: '/docs/components/dashboard-motion',
+    title: 'Dashboard motion',
+    description:
+      "The new dashboard's chrome motion live: five durations, three eases and a sampled spring from the Captions overlay, and the plate group they move.",
+  },
+  {
     slug: 'components/marks',
     href: '/docs/components/marks',
     title: 'Marks and the logo',
@@ -272,6 +279,41 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
     title: 'Page templates',
     description:
       'The page types the hub builds from: the book page, the docs page, the article and the error page, each assembled from its parts.',
+  },
+  {
+    slug: 'components/figure-shell',
+    href: '/docs/components/figure-shell',
+    title: 'The figure shell',
+    description:
+      'The parts every live blog figure on generaltranslation.com is built from: the dithered ground, the code panel, the state picker and the stepper.',
+  },
+  {
+    slug: 'components/fluidvoice-figures',
+    href: '/docs/components/fluidvoice-figures',
+    title: 'FluidVoice figures',
+    description:
+      'The six live figures of the FluidVoice post: star history, the Open ASR Leaderboard rank, accuracy against size, FLEURS, cleanup and a community note.',
+  },
+  {
+    slug: 'components/paraglide-figures',
+    href: '/docs/components/paraglide-figures',
+    title: 'Paraglide JS figures',
+    description:
+      'The four live code figures of the Paraglide JS context post: the call-site diff, the context window, one message read three ways and the tracing passes.',
+  },
+  {
+    slug: 'components/cuelume-figures',
+    href: '/docs/components/cuelume-figures',
+    title: 'Cuelume figures',
+    description:
+      "The seven live figures of the Daniel White post that draw Cuelume's interface sounds and play them: cues, hearing, strike, waves, overtones, repeats, themes.",
+  },
+  {
+    slug: 'components/post-parts',
+    href: '/docs/components/post-parts',
+    title: 'Post parts',
+    description:
+      'The pieces a General Translation blog post places in its text, live: the tweet card rendered from a vendored record with no network call.',
   },
   {
     slug: 'craft',

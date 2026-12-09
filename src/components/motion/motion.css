@@ -1,0 +1,113 @@
+/* General Translation's chrome motion from the Captions overlay; src/lib/chrome-motion.ts holds the same values for WAAPI. Ported from gt-cloud packages/ui/src/css/motion.css (PR 6542). Here the tokens sit on .gt-motion, the root a surface that uses them sets, in place of :root, so loading a plate never changes the rest of the hub. */
+
+.gt-motion {
+  --dur-fast: 120ms;
+  --dur-leave: 140ms;
+  --dur-toast: 160ms;
+  --dur-enter: 200ms;
+  --dur-move: 220ms;
+  --ease-out-gt: cubic-bezier(0.2, 0, 0, 1);
+  --ease-move-gt: cubic-bezier(0.45, 0, 0.55, 1);
+  --ease-slide-gt: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-exit-gt: cubic-bezier(0.4, 0, 1, 1);
+  /* springEasing(220) */
+  --ease-spring-gt: linear(
+    0,
+    0.114,
+    0.321,
+    0.516,
+    0.671,
+    0.783,
+    0.86,
+    0.911,
+    0.944,
+    0.966,
+    0.979,
+    0.987,
+    0.992,
+    0.995,
+    0.997,
+    0.998,
+    1
+  );
+  --press-scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gt-motion {
+    --dur-fast: 0ms;
+    --dur-leave: 0ms;
+    --dur-toast: 0ms;
+    --dur-enter: 0ms;
+    --dur-move: 0ms;
+    --press-scale: 1;
+  }
+}
+
+@keyframes gt-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes gt-unpop {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes gt-picker-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes gt-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Every pressable sinks on press and returns on the arrival curve; scale is its own property so it never fights a transform animation. */
+.gt-press {
+  transition: scale var(--dur-enter) var(--ease-out-gt);
+}
+
+.gt-press:active:not(:disabled) {
+  scale: var(--press-scale);
+}
+
+/* The resting active row, from gt-cloud apps/dashboard-start/src/styles.css: PlateGroup's plates only
+   travel, so the row marked aria-current draws its own fill or underline at first paint, and hides it
+   while the plate slides (data-sliding). Scoped to .gt-motion here, as the tokens are. */
+.gt-motion [data-plate-group] [aria-current='page'],
+.gt-motion [data-plate-group] [aria-selected='true'] {
+  background: var(--plate-active);
+}
+
+.gt-motion [data-plate-group][data-sliding] [aria-current='page'],
+.gt-motion [data-plate-group][data-sliding] [aria-selected='true'] {
+  background: transparent;
+}
+
+.gt-motion [data-plate-group][data-shape='underline'] [aria-current='page'] {
+  position: relative;
+  background: none;
+}
+
+.gt-motion [data-plate-group][data-shape='underline'] [aria-current='page']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: calc(var(--pt-radius-chip) - 3px);
+  background: currentColor;
+}
+
+.gt-motion [data-plate-group][data-shape='underline'][data-sliding] [aria-current='page']::after {
+  background: transparent;
+}

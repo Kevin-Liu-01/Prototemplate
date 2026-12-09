@@ -1,0 +1,48 @@
+---
+title: The figure shell
+description: "The parts every live blog figure on generaltranslation.com is built from: the dithered ground, the code panel, the state picker and the stepper."
+icon: Squares
+sources:
+  - src/components/docs/demos/posts
+  - src/components/blog/figure
+  - public/static/blogs/fluidvoice/grounds
+---
+
+import { FigureShellDemo } from '@/components/docs/demos/posts/lazy';
+
+The live figures in the General Translation blog posts share one small shell in `src/components/blog/figure`. A figure sits on a dithered picture dimmed to 64 percent, keeps the article graphics' dark palette in both site themes, and steps through its states on its own while it is on screen. The shell is a copy of gt-cloud's `apps/landing/src/components/blog/figure` at `5635cb476a`, recorded in `scripts/lint/copies.json`. The [FluidVoice](/docs/components/fluidvoice-figures), [Paraglide JS](/docs/components/paraglide-figures) and [Cuelume](/docs/components/cuelume-figures) figures are built from it.
+
+## A figure from the shell
+
+The plate is a two-state figure written only from the shell's parts. Picker names the states, useStepper turns them every 2.6 seconds while the figure is in view and holds on hover, focus, reduced motion and for two intervals after a pick, and `stacked()` keeps both states in one grid cell so the figure never changes height.
+
+<FigureShellDemo />
+
+### Import and props
+
+```tsx
+import { CODE, Ground, Panel, Source, stacked, Tokens } from '@/components/blog/figure/figure';
+import Picker from '@/components/blog/figure/Picker';
+import useStepper from '@/components/blog/figure/useStepper';
+
+const { index, go, rootProps } = useStepper(2, 2600);
+
+<Ground {...rootProps} ground='/static/blogs/fluidvoice/grounds/u41.webp' label='What the figure shows' testId='my-figure'>
+  <Picker items={['Before', 'After']} index={index} onPick={go} label='State' testId='my-figure-pick' />
+  <Panel title='src/Hello.tsx' copy={source}>…</Panel>
+</Ground>;
+```
+
+| Part | Props | What it does |
+| --- | --- | --- |
+| `Ground` | `ground`, `label`, `testId`, `source`, `palette` | The figure element: the picture at `ground` (a public path) under a 64 percent wash, the `--fig-*` palette, and an optional `source` strip under it. `palette` overrides any `--fig-*` value, as a post's own accent. |
+| `Panel` | `title`, `copy`, `className` | A bordered panel with a 40px head; `copy` adds the copy button with that text. |
+| `Picker` | `items`, `index`, `onPick`, `label`, `testId` | Text tabs that pick a state; the active tab is underlined in the accent. |
+| `useStepper(count, intervalMs, initial)` | returns `index`, `go`, `rootProps` | Steps through the states while the figure is 60 percent in view. Spread `rootProps` on the `Ground`. |
+| `Source` | `label`, `links` | The data source strip, each link opening in a new tab. |
+| `stacked(active, rise)` | returns a style | One state of several in one grid cell: a hidden state takes no clicks, selection or screen reader focus. |
+| `Tokens`, `WrappedLine`, `CODE` | `line` | Code lines as Shiki tokens, and the code type: 13px on phones, 15px from 640px. |
+
+### What differs from the landing copy
+
+gt-cloud's copy reads its words through `gt-next` and its copy button from `@generaltranslation/ui`. Here the words come through the plate port's `gt-next` stand-in (`src/components/plate/shims/gt-next.tsx`), which renders the English as written, and `CopyButton.tsx` gives the same behavior. The landing copy sets its code in Katagami Mono; here the code reads the hub's `--pt-mono`, the face every code sample on Prototemplate uses.

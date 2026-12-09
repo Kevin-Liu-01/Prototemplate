@@ -96,6 +96,7 @@ export const ALLOW = [
   { path: 'src/components/shared/diagrams/', reason: 'mounted only by the directions and the craft demos' },
   { path: 'src/components/try/', reason: 'mounted only by the directions and the craft demos' },
   { path: 'src/components/plate/', reason: "another session's code: the dashboard plate on Tailwind's --radius (rounded-md 6px, rounded-sm 4px)" },
+  { path: 'src/components/blog/', reason: "the blog figures ported from gt-cloud's apps/landing (scripts/lint/copies.json), kept on Tailwind's scale (rounded-md 6px) so they stay diffable against their source" },
   { path: 'src/app/craft/', reason: "another session's code: the craft article and its demos on /docs and /brand" },
   { path: 'src/app/present/', reason: 'the presenter: a full-screen HUD over a live deck with its own grammar' },
 ];

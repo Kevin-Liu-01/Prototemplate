@@ -1,0 +1,85 @@
+---
+title: Paraglide JS figures
+description: "The four live code figures of the Paraglide JS context post: the call-site diff, the context window, one message read three ways and the tracing passes."
+icon: Code
+sources:
+  - src/components/docs/demos/posts
+  - src/components/blog/paraglide
+  - src/components/blog/figure
+  - scripts/build/blog-figures.mjs
+  - public/static/blogs/paraglide-js-context/grounds
+---
+
+import { CallSiteDiffPlate, ContextWindowPlate, OrderSensesPlate, TracingStepsPlate } from '@/components/docs/demos/posts/lazy';
+
+The Paraglide JS context post on generaltranslation.com explains how the Paraglide JS compiler records the code around each message call, in four code figures on the [figure shell](/docs/components/figure-shell). Each steps through its states on its own while it is in view, and the reader can pick a state. The figures are copied from gt-cloud's `apps/landing/src/components/blog/paraglide` at `5635cb476a`.
+
+On generaltranslation.com each wrapper is an async server component that highlights its code with Shiki while the post renders. Here the same code is highlighted once, in the same `vesper` theme, by `pnpm build:blog-figures`, which writes `src/components/blog/paraglide/tokens.json`, and each wrapper reads its props from `tokens.ts`. A change to a figure's code in gt-cloud is copied into `scripts/build/blog-figures.mjs` and the command rerun.
+
+## The call-site diff
+
+`Header.tsx` before and after it calls `m.greeting`. The changed line morphs glyph by glyph: the glyphs the two lines share stay, and the rest fade.
+
+<CallSiteDiffPlate />
+
+### Import and props
+
+```tsx
+import CallSiteDiff from '@/components/blog/paraglide/CallSiteDiff';
+
+<CallSiteDiff />;
+```
+
+| Prop of `CallSiteDiffLive` | Type | What it does |
+| --- | --- | --- |
+| `before` | `CodeToken[][]` | The file before, one token list per line |
+| `after` | `CodeToken[][]` | The file after |
+| `changed` | number | The line that differs, from 0 |
+
+## The context window
+
+A checkout component with three message calls. Picking a call highlights the ten lines above and below it that the compiler records, and shows the metadata entry it writes.
+
+<ContextWindowPlate />
+
+### Import and props
+
+```tsx
+import ContextWindow from '@/components/blog/paraglide/ContextWindow';
+
+<ContextWindow />;
+```
+
+`ContextWindowLive` takes `file`, `radius` (the lines kept each side), `code` and `calls`, each call with its line, its message id and its entry as tokens.
+
+## One message, three senses
+
+The message `order` used in a button, a heading and a select's label, and the word each use needs in German, Spanish and Chinese: a verb, a noun and a sequence.
+
+<OrderSensesPlate />
+
+### Import and props
+
+```tsx
+import OrderSenses from '@/components/blog/paraglide/OrderSenses';
+
+<OrderSenses />;
+```
+
+`OrderSensesLive` takes `json`, the message file as tokens, and `uses`, one token line per use.
+
+## The tracing passes
+
+The four passes that trace a message through a project: the module graph, the usage collector, the value evaluator, and the call-site and importer indexes. Each pass shows the file it reads and what it finds on each line.
+
+<TracingStepsPlate />
+
+### Import and props
+
+```tsx
+import TracingSteps from '@/components/blog/paraglide/TracingSteps';
+
+<TracingSteps />;
+```
+
+`TracingStepsLive` takes `steps`, each with its `file`, its `lines` as tokens and `found`, the finding on each line by its index.

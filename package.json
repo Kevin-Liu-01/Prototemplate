@@ -99,7 +99,8 @@
     "graphics:export": "python3 graphics/build/export-blog.py",
     "graphics:audit": "node graphics/build/audit.js",
     "graphics:capture": "python3 graphics/capture/capture.py",
-    "test:capture": "python3 -m unittest discover -s graphics/capture -p 'test_*.py'"
+    "test:capture": "python3 -m unittest discover -s graphics/capture -p 'test_*.py'",
+    "build:blog-figures": "node scripts/build/blog-figures.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -112,6 +113,7 @@
     "@vercel/blob": "2.8.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "cuelume": "^0.2.10",
     "flag-icons": "^7.5.0",
     "franc": "^6.2.0",
     "fumadocs-core": "16.16.1",

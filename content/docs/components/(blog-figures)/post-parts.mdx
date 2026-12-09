@@ -1,0 +1,34 @@
+---
+title: Post parts
+description: "The pieces a General Translation blog post places in its text, live: the tweet card rendered from a vendored record with no network call."
+icon: Newspaper
+sources:
+  - src/components/docs/demos/posts
+  - src/components/blog/Tweet.tsx
+  - src/app/d/production/sections/post-tweets.ts
+  - src/app/blog/blog.css
+---
+
+import { TweetDemo } from '@/components/docs/demos/posts/lazy';
+
+A post's MDX places small parts in its text: a tweet, a callout, a numbered list of anti-patterns, a repository chip. The production mirror and /blog render the posts with the same parts as the landing site. The [carousel](/docs/components/kinetic#the-carousel) has its own section; the other parts are listed under Not in the docs on [/components](/components).
+
+## The tweet
+
+`Tweet` renders react-tweet's card, centred, as the landing site frames it. The landing site fetches the tweet by id while the post renders. This copy renders the record `post-tweets.ts` vendors, so the build makes no network call; an id with no record renders react-tweet's not-found card.
+
+<TweetDemo />
+
+### Import and props
+
+```tsx
+import Tweet from '@/components/blog/Tweet';
+
+<Tweet id='2090135549780848662' />;
+```
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `id` | string | The tweet's id, a key of `POST_TWEETS` in `src/app/d/production/sections/post-tweets.ts` |
+
+To add a tweet, add its record from X's syndication API to `POST_TWEETS`, shaped to react-tweet's `Tweet` type.

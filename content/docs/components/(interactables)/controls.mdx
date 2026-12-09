@@ -14,10 +14,12 @@ sources:
   - src/components/viewer/InstallField.tsx
   - src/components/viewer/InstallField.css
   - src/components/viewer/Progress.tsx
+  - src/components/viewer/Lock.tsx
+  - src/components/viewer/Lock.css
   - src/components/viewer/tokens.css
 ---
 
-import { InstallFieldDemo, SegDemo, ShellToolbarDemo, ToolButtonDemo } from '@/components/docs/demos/interactables/lazy';
+import { InstallFieldDemo, LockDemo, SegDemo, ShellToolbarDemo, ToolButtonDemo } from '@/components/docs/demos/interactables/lazy';
 
 The shell's controls come from one small set in `src/components/viewer`: the tool button, the segmented switch built from tool buttons, the count that steps through items, the theme button and the install field. `tokens.css` owns their states, so a hover, a focus ring or a pressed frame looks the same in the toolbar, the index panel and a page head. The plates mount the real components. The toolbar, the install field and the panels read the shell's state through `usePtShell`, which throws outside `ViewerShell`, so those plates mount them inside a small provider in `src/components/docs/demos/interactables/demo-shell.tsx` that publishes the same state.
 
@@ -200,3 +202,27 @@ The field calls the shell's `say()`, so it mounts under `ViewerShell` or a provi
 | Hover | The frame in `--pt-ink-2` |
 | Focus | The frame in ink while the copy button has focus |
 | Copied | The check glyph in ink for 1.6 seconds |
+
+## The lock glyph
+
+`Lock` draws the Heroicons lock after a locked page's name, in titanium at the name's cap height, and beside a page title at half the title's size. `LockMark` draws it after a page's name wherever the page is listed (a sidebar row, a gallery card, a search row) when `LOCKED` in `src/lib/seo/policy.ts` names the address, and draws nothing otherwise. `LOCKED` is empty today, so no row on the hub shows the lock, and the plate mounts `Lock` itself. Signed in shows the open lock.
+
+<LockDemo />
+
+### Import and props
+
+```tsx
+import { Lock, LockMark } from '@/components/viewer/Lock';
+
+<Lock />;
+<Lock open title />;
+<LockMark href={row.href} />;
+```
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `open` | boolean | `false` | The open lock, once signed in |
+| `title` | boolean | `false` | Beside a page title: half the title's size and hidden from screen readers, since the title names the page |
+| `href` (`LockMark`) | string | none | The page's address; the lock draws only when the address is locked |
+
+Without `title` the glyph is an image named Locked or Unlocked.

@@ -684,6 +684,48 @@
       "mode": "source",
       "copies": ["gt-cloud:apps/atlas/public/atlas/og/translating-euclid.png"],
       "reason": "node scripts/build/atlas-og.mjs draws the logo into the captured card here; gt-cloud's copy follows this one"
+    },
+    {
+      "path": "src/components/blog/figure",
+      "mode": "fork",
+      "from": "gt-cloud:apps/landing/src/components/blog/figure",
+      "ported": "gt-cloud 5635cb476a (2026-12-09)",
+      "reason": "the blog figure shell; gt-next imports read the plate port's stand-in (src/components/plate/shims/gt-next.tsx), which renders the English as written, CopyButton.tsx stands in for @generaltranslation/ui's CodeBlockCopyButton, the code reads the hub's --pt-mono in place of Katagami Mono (one typeface besides code), and commonPairs and the CodeToken type come over from CodeDeckMorph"
+    },
+    {
+      "path": "src/components/blog/fluidvoice",
+      "mode": "fork",
+      "from": "gt-cloud:apps/landing/src/components/blog/fluidvoice",
+      "ported": "gt-cloud 5635cb476a (2026-12-09)",
+      "reason": "the FluidVoice post's figures; gt-next imports read the plate port's stand-in (src/components/plate/shims/gt-next.tsx), which renders the English as written, CleanupStyles and CommunityNote render synchronously so they mount as client plates, FleursLanguagesLive names languages with Intl.DisplayNames in place of generaltranslation's getLocaleProperties, the maker marks are copies of packages/ui's icons in icons/, social.tsx holds SocialIcon's GitHub and X marks, and markdown.ts (the post's Markdown twin) is left out"
+    },
+    {
+      "path": "src/components/blog/paraglide",
+      "mode": "fork",
+      "from": "gt-cloud:apps/landing/src/components/blog/paraglide",
+      "ported": "gt-cloud 5635cb476a (2026-12-09)",
+      "reason": "the Paraglide JS context post's figures; gt-next imports read the plate port's stand-in (src/components/plate/shims/gt-next.tsx), which renders the English as written, and the four wrappers read Shiki tokens that scripts/build/blog-figures.mjs writes in place of highlighting at render time"
+    },
+    {
+      "path": "src/components/blog/cuelume",
+      "mode": "fork",
+      "from": "gt-cloud:apps/landing/src/components/blog/cuelume",
+      "ported": "gt-cloud 5635cb476a (2026-12-09)",
+      "reason": "the Daniel White post's Cuelume figures; gt-next imports read the plate port's stand-in (src/components/plate/shims/gt-next.tsx), which renders the English as written, and the cuelume package is a dependency at the same range"
+    },
+    {
+      "path": "src/lib/chrome-motion.ts",
+      "mode": "fork",
+      "from": "gt-cloud:packages/ui/src/lib/motion.ts (PR 6542, k/dashboard-start)",
+      "ported": "gt-cloud acc01213c5 (2026-12-09)",
+      "reason": "the new dashboard motion tokens before the pull request merges; only the header comment differs"
+    },
+    {
+      "path": "src/components/motion",
+      "mode": "fork",
+      "from": "gt-cloud:packages/ui/src/{components/motion/PlateGroup.tsx,css/motion.css} (PR 6542, k/dashboard-start)",
+      "ported": "gt-cloud acc01213c5 (2026-12-09)",
+      "reason": "PlateGroup and the CSS tokens before the pull request merges; the tokens sit on .gt-motion in place of :root, so a docs plate that loads them changes nothing else on the hub"
     }
   ]
 }

@@ -9,6 +9,7 @@ import * as interactables from '@/components/docs/demos/interactables/lazy';
 import * as layouts from '@/components/docs/demos/layouts/lazy';
 import * as demos from '@/components/docs/demos/lazy';
 import * as pages from '@/components/docs/demos/pages/lazy';
+import * as posts from '@/components/docs/demos/posts/lazy';
 import type { LazyPlateModule, ServerPlateModule } from '@/lib/component-library-model';
 
 import MarksLive from './MarksLive';
@@ -30,6 +31,7 @@ const LAZY_PLATES: Readonly<Record<LazyPlateModule, Readonly<Record<string, unkn
   '@/components/docs/demos/interactables/lazy': interactables,
   '@/components/docs/demos/layouts/lazy': layouts,
   '@/components/docs/demos/pages/lazy': pages,
+  '@/components/docs/demos/posts/lazy': posts,
 };
 
 /**

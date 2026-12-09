@@ -1,0 +1,71 @@
+---
+title: Dashboard motion
+description: "The new dashboard's chrome motion live: five durations, three eases and a sampled spring from the Captions overlay, and the plate group they move."
+icon: Loop
+sources:
+  - src/components/docs/demos
+  - src/lib/chrome-motion.ts
+  - src/components/motion
+---
+
+import { MotionTokensDemo, PlateGroupDemo } from '@/components/docs/demos/lazy';
+
+The new General Translation dashboard takes its chrome motion from the Captions overlay, so every product surface shares one set of durations and eases. gt-cloud keeps them in `packages/ui` (`lib/motion.ts`, `css/motion.css` and `components/motion/PlateGroup.tsx`), added in pull request 6542 on the `k/dashboard-start` branch at `acc01213c5`, not yet merged. The copies here are `src/lib/chrome-motion.ts`, `src/components/motion/motion.css` and `src/components/motion/PlateGroup.tsx`. One change: the CSS tokens sit on `.gt-motion`, the root a surface sets, in place of `:root`, so a plate that loads them changes nothing else on the hub.
+
+## The motion tokens
+
+Play moves a mark across each track over that duration on the chosen ease. Arrive plays `arrive()` on the card, and the card's button sinks on press through `.gt-press`. Under reduced motion `play()` returns null and every mark lands where it ends.
+
+<MotionTokensDemo />
+
+### Import and values
+
+```tsx
+import { arrive, EASE_MOVE, EASE_OUT, MS, play, springEasing } from '@/lib/chrome-motion';
+import '@/components/motion/motion.css';
+
+arrive(card, { rise: 6, ms: MS.enter });
+play(mark, [{ opacity: 0 }, { opacity: 1 }], { duration: MS.fast, easing: EASE_OUT });
+```
+
+| Token | CSS | Value | Use |
+| --- | --- | --- | --- |
+| `MS.fast` | `--dur-fast` | 120ms | Color and hover changes |
+| `MS.leave` | `--dur-leave` | 140ms | Something leaving |
+| `MS.toast` | `--dur-toast` | 160ms | A toast arriving |
+| `MS.enter` | `--dur-enter` | 200ms | An arrival the user caused, and the press return |
+| `MS.move` | `--dur-move` | 220ms | A move from one place to another, and the spring's settle |
+| `EASE_OUT` | `--ease-out-gt` | `cubic-bezier(0.2, 0, 0, 1)` | An arrival: fast in, long settle |
+| `EASE_MOVE` | `--ease-move-gt` | `cubic-bezier(0.45, 0, 0.55, 1)` | A move between two places |
+| `springEasing(ms)` | `--ease-spring-gt` | `linear(...)` | A critically damped spring that rests in `ms`, with no overshoot |
+| | `--ease-slide-gt`, `--ease-exit-gt` | `cubic-bezier(0.2, 0.8, 0.2, 1)`, `cubic-bezier(0.4, 0, 1, 1)` | A slide in, and an exit |
+| | `--press-scale` | 0.97 | The press sink of `.gt-press` |
+
+`finishUnder(el)` finishes every running animation under an element, so a press never lands on a moving target, and `plateTravelMs(distance)` gives the plate's travel time, 180ms plus a quarter millisecond per pixel up to `MS.move`.
+
+## The plate group
+
+The new dashboard's sidebar rows share one hover plate and one active plate, and its page head's tabs share one underline. The hover plate settles on a spring when it first shows, then travels between rows; the active plate slides when `activeKey` changes. Touch input draws no hover plate.
+
+<PlateGroupDemo />
+
+### Import and props
+
+```tsx
+import PlateGroup from '@/components/motion/PlateGroup';
+
+<PlateGroup activeKey={current} shape='fill'>
+  {rows.map((row) => (
+    <a key={row.key} data-plate-key={row.key} aria-current={row.key === current ? 'page' : undefined}>
+      {row.label}
+    </a>
+  ))}
+</PlateGroup>;
+```
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `activeKey` | string or null | required | The `data-plate-key` of the row the active plate sits on; that row marks itself with `aria-current="page"` |
+| `shape` | `'fill'` or `'underline'` | `'fill'` | `fill` covers the row, `underline` draws a 2px bar under it |
+
+Every other prop goes to the group's `div`. The plates read `--plate-hover` and `--plate-active` for their colors, and the underline takes the text color. The plates only travel: the row marked `aria-current` draws its own fill or underline at rest and hides it while the plate slides, by the rules at the end of `motion.css`, which gt-cloud keeps in the dashboard's `styles.css`.

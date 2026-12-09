@@ -1,0 +1,121 @@
+---
+title: FluidVoice figures
+description: "The six live figures of the FluidVoice post: star history, the Open ASR Leaderboard rank, accuracy against size, FLEURS, cleanup and a community note."
+icon: Photo
+sources:
+  - src/components/docs/demos/posts
+  - src/components/blog/fluidvoice
+  - src/components/blog/figure
+  - public/static/blogs/fluidvoice/grounds
+---
+
+import { AccuracyVsSizePlate, CleanupStylesPlate, CommunityNotePlate, FleursLanguagesPlate, LeaderboardRankPlate, StarHistoryPlate } from '@/components/docs/demos/posts/lazy';
+
+The FluidVoice post on generaltranslation.com draws its charts as live figures on the [figure shell](/docs/components/figure-shell): the reader points at a point, a row or a language to read its value. The figures and their data are copied from gt-cloud's `apps/landing/src/components/blog/fluidvoice` at `5635cb476a`. The data files hold the sources: `data.ts` the star samples and the releases, `benchmarks.ts` the model card's word error rates, each checked against the card when it was written. A post mounts the wrapper with no props; the wrapper passes the data to the `Live` component, which takes it as props for another post.
+
+## Star history
+
+FluidVoice's GitHub stars from its first release to the day the post was written, with each release marked on the curve. Pointing at the curve reads the stars on that day.
+
+<StarHistoryPlate />
+
+### Import and props
+
+```tsx
+import StarHistory from '@/components/blog/fluidvoice/StarHistory';
+import StarHistoryLive from '@/components/blog/fluidvoice/StarHistoryLive';
+
+<StarHistory />;
+<StarHistoryLive repo='altic-dev/FluidVoice' samples={STAR_SAMPLES} events={RELEASES} />;
+```
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `repo` | string | The repository the source strip links to, `owner/name` |
+| `samples` | `[date, stars][]` | The curve's points, ISO dates with the star count |
+| `events` | `[label, date][]` | The releases marked on the curve |
+
+## The leaderboard rank
+
+The open models on the Open ASR Leaderboard ranked by word error rate, on the average and on each public test set. The picker changes the set, and the bars reorder.
+
+<LeaderboardRankPlate />
+
+### Import and props
+
+```tsx
+import LeaderboardRank from '@/components/blog/fluidvoice/LeaderboardRank';
+
+<LeaderboardRank />;
+```
+
+| Prop of `LeaderboardRankLive` | Type | What it does |
+| --- | --- | --- |
+| `models` | `AsrModel[]` | The models with their parameter counts and word error rates |
+| `sets` | string[] | The test sets the picker offers after the average |
+| `highlight` | string | The model drawn in the accent |
+| `cleanMode` | `{ model, set }` | The one result the figure notes was run in clean mode |
+
+## Accuracy against size
+
+The average word error rate of each open model against its parameter count, on a log scale. Pointing near a point picks it and reads its values.
+
+<AccuracyVsSizePlate />
+
+### Import and props
+
+```tsx
+import AccuracyVsSize from '@/components/blog/fluidvoice/AccuracyVsSize';
+
+<AccuracyVsSize />;
+```
+
+`AccuracyVsSizeLive` takes `models` and `highlight`, as the leaderboard does.
+
+## FLEURS languages
+
+Word error rate on FLEURS in 24 languages, Parakeet TDT 0.6B v3 against Fluid Speech Pro, with the average of all 24 last. Language names come from `Intl.DisplayNames` in the reader's locale.
+
+<FleursLanguagesPlate />
+
+### Import and props
+
+```tsx
+import FleursLanguages from '@/components/blog/fluidvoice/FleursLanguages';
+
+<FleursLanguages />;
+```
+
+`FleursLanguagesLive` takes `table`, the scores by language code, and `average`.
+
+## Cleanup styles
+
+One dictated phrase cleaned up in a different style for each app: the filler struck through in red, then the phrase as Slack, Mail and Notes receive it. The waveform is drawn, not recorded.
+
+<CleanupStylesPlate />
+
+### Import and props
+
+```tsx
+import CleanupStyles from '@/components/blog/fluidvoice/CleanupStyles';
+
+<CleanupStyles />;
+```
+
+It reads `CLEANUP` from `data.ts` and takes no props.
+
+## The community note
+
+A thank-you note from a FluidVoice user in the project's GitHub Discussions, set as a pull quote with its date and its upvotes. The note names the writer as a community contributor.
+
+<CommunityNotePlate />
+
+### Import and props
+
+```tsx
+import CommunityNote from '@/components/blog/fluidvoice/CommunityNote';
+
+<CommunityNote />;
+```
+
+It reads `DISCUSSION` from `data.ts` and takes no props.

@@ -43,6 +43,16 @@
  *   4. Skills (when skills/ exists; --no-skills skips them). Each
  *      skills/<slug> against the frontmatter and body contract of the
  *      curated set.
+ *   5. Component docs. Every .tsx file under src/components has a docs
+ *      entry: a page of the docs Components section (content/docs/components)
+ *      names it, or a folder holding it, in its text or its sources list;
+ *      SOURCES in src/lib/component-library.ts points a section at it; or
+ *      it is on UNDOCUMENTED (the backlog /components lists as Not in the
+ *      docs) or INTERNAL (with the reason it is no component to reuse). A
+ *      new component lands with its docs page or a stated reason, and
+ *      UNDOCUMENTED may shrink but never grow past UNDOCUMENTED_MAX, so the
+ *      backlog is no way around the page. Every path SOURCES, UNDOCUMENTED
+ *      and INTERNAL name exists.
  *
  * Usage:
  *   node scripts/lint/registries.mjs [--root <dir>] [--no-skills]   (pnpm lint:registries)
@@ -492,6 +502,52 @@ if (!argv.includes('--no-skills') && existsSync(skillsDir)) {
     if (problems.length === 0) console.log(`  ok   ${slug}`);
     else for (const problem of problems) fail(`${slug}: ${problem}`);
   }
+}
+
+/* ---- 5. component docs ---- */
+
+/** The size of UNDOCUMENTED on 2026-12-09; lower it as entries get pages, and never raise it. */
+const UNDOCUMENTED_MAX = 98;
+
+/** A path as a literal inside a regular expression. */
+const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+console.log('\nComponent docs: src/components against the docs Components section, SOURCES, UNDOCUMENTED and INTERNAL');
+{
+  const library = read('src/lib/component-library.ts');
+  const paths = (start, end) => Array.from(block(library, start, end).matchAll(/path: '([^']+)'/g), (m) => m[1]);
+  const sources = paths('const SOURCES', '\n};\n');
+  const undocumented = paths('const UNDOCUMENTED', '\n];\n');
+  const internal = paths('export const INTERNAL', '\n];\n');
+  if (undocumented.length === 0 || sources.length === 0) fail('component-library.ts: SOURCES or UNDOCUMENTED not found; update the readers in check 5');
+  for (const path of [...sources, ...undocumented, ...internal]) {
+    if (!existsSync(join(ROOT, path))) fail(`component-library.ts names ${path}, which does not exist`);
+  }
+  if (undocumented.length > UNDOCUMENTED_MAX) {
+    fail(`UNDOCUMENTED holds ${undocumented.length} entries, more than ${UNDOCUMENTED_MAX}: a new component gets a docs page (or an INTERNAL reason), not a backlog row`);
+  } else if (undocumented.length < UNDOCUMENTED_MAX) {
+    note(`UNDOCUMENTED holds ${undocumented.length}; lower UNDOCUMENTED_MAX in scripts/lint/registries.mjs to ${undocumented.length}`);
+  }
+  const docsDir = join(ROOT, 'content/docs/components');
+  const mdx = walk(docsDir)
+    .filter((rel) => rel.endsWith('.mdx'))
+    .map((rel) => readFileSync(join(docsDir, rel), 'utf8'))
+    .join('\n');
+  const named = new Set([...sources, ...undocumented, ...internal]);
+  const covered = (path) => {
+    if (named.has(path) || mdx.includes(path.replace(/\.tsx$/, ''))) return true;
+    for (let dir = path.slice(0, path.lastIndexOf('/')); dir.startsWith('src/components/'); dir = dir.slice(0, dir.lastIndexOf('/'))) {
+      if (named.has(dir) || new RegExp(`^  - ${literal(dir)}/?$`, 'm').test(mdx)) return true;
+    }
+    return false;
+  };
+  const files = walk(join(ROOT, 'src/components'))
+    .filter((rel) => rel.endsWith('.tsx'))
+    .map((rel) => `src/components/${rel}`)
+    .sort();
+  const missing = files.filter((path) => !covered(path));
+  for (const path of missing) fail(`${path}: no docs entry; give it a section on a Components page, or an INTERNAL row with the reason it is no component to reuse`);
+  if (missing.length === 0) console.log(`  ok   ${files.length} component files: ${undocumented.length} on UNDOCUMENTED, ${internal.length} INTERNAL, the rest on a Components page`);
 }
 
 console.log(`\nlint:registries: ${failures === 0 ? 'pass' : `${failures} failure${failures === 1 ? '' : 's'}`}${headingDrift ? ` (${headingDrift} documents drift from DOC_HEADINGS)` : ''}`);
