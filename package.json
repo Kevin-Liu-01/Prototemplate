@@ -70,7 +70,6 @@
     "build:locadex-logo": "node scripts/build/locadex-logo.mjs",
     "build:motion": "node scripts/build/motion.mjs",
     "build:updated": "node scripts/build/updated.mjs",
-    "build:transcreate-sites": "node scripts/build/transcreate-sites.mjs",
     "lint:updated": "node scripts/build/updated.mjs --check",
     "test:updated": "node --test scripts/build/updated.test.mjs",
     "gen:all": "node scripts/build/gen-all.mjs",

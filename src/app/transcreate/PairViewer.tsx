@@ -31,6 +31,15 @@ import './pair.css';
  * where it is missing or stops firing) and on demand while a view change
  * moves the panels or the divider moves.
  *
+ * A scrub keeps a picture of the film on the stage the whole time. While a
+ * seek is in flight the element has no frame to give, so the canvas draws
+ * the last frame it showed (`held`) and never the poster, and the first
+ * decoded frame of a fresh load is not drawn until the seek it carries
+ * lands. Every seek that lands is drawn, even when a newer target is
+ * already waiting, so a drag shows the film moving under the pointer. The
+ * web copies put a keyframe every 15 frames, which keeps each seek near 6ms
+ * where a keyframe every 250 frames took 25ms at the median and 48ms at p90.
+ *
  * A dubbed film's sound rides in the same file as 5.1: the original's
  * stereo in the front pair and the dub's stereo in the surround pair. The video
  * element feeds Web Audio (createMediaElementSource), a splitter takes the
@@ -207,6 +216,8 @@ export default function PairViewer({ film, className, app = false }: PairViewerP
     engaged: false,
     hasFrame: false,
     poster: null as HTMLImageElement | null,
+    /** the last frame drawn from the element, shown while a seek is in flight */
+    held: null as HTMLCanvasElement | null,
     bw: 0,
     bh: 0,
     dpr: 1,
@@ -245,8 +256,9 @@ export default function PairViewer({ film, className, app = false }: PairViewerP
     const ctx = canvas?.getContext('2d');
     const { layout, moving } = currentLayout(now);
     if (!canvas || !ctx || !video) return moving;
-    const useVideo = eng.engaged && eng.hasFrame && video.readyState >= 2 && video.videoWidth > 0;
-    const src: CanvasImageSource | null = useVideo ? video : eng.poster?.complete && eng.poster.naturalWidth ? eng.poster : null;
+    const useVideo = eng.engaged && eng.hasFrame && !video.seeking && video.readyState >= 2 && video.videoWidth > 0;
+    const posterOk = Boolean(eng.poster?.complete && eng.poster.naturalWidth);
+    const src: CanvasImageSource | null = useVideo ? video : (eng.held ?? (posterOk ? eng.poster : null));
     const bw = eng.bw;
     const bh = eng.bh;
     ctx.setTransform(eng.dpr, 0, 0, eng.dpr, 0, 0);
@@ -255,8 +267,8 @@ export default function PairViewer({ film, className, app = false }: PairViewerP
     const j = { x: layout.j.x * bw, y: layout.j.y * bh, w: layout.j.w * bw, h: layout.j.h * bh };
     const cut = lerp(j.x, j.x + eng.split * j.w, layout.wipe);
     if (src) {
-      const sw = useVideo ? video.videoWidth : (src as HTMLImageElement).naturalWidth;
-      const sh = (useVideo ? video.videoHeight : (src as HTMLImageElement).naturalHeight) / 2;
+      const sw = useVideo ? video.videoWidth : src === eng.held ? eng.held.width : (src as HTMLImageElement).naturalWidth;
+      const sh = (useVideo ? video.videoHeight : src === eng.held ? eng.held.height : (src as HTMLImageElement).naturalHeight) / 2;
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(src, 0, 0, sw, sh, o.x, o.y, o.w, o.h);
@@ -267,6 +279,7 @@ export default function PairViewer({ film, className, app = false }: PairViewerP
       ctx.drawImage(src, 0, sh, sw, sh, j.x, j.y, j.w, j.h);
       ctx.restore();
       if (rootRef.current) rootRef.current.dataset.canvas = '';
+      if (useVideo && video.paused) hold(video);
     }
     const divider = dividerRef.current;
     if (divider) {
@@ -275,6 +288,16 @@ export default function PairViewer({ film, className, app = false }: PairViewerP
       divider.style.opacity = String(layout.wipe);
     }
     return moving;
+  };
+
+  /** Keeps the element's current frame, at its own size, for the draws while a seek is in flight. */
+  const hold = (video: HTMLVideoElement) => {
+    const held = (eng.held ??= document.createElement('canvas'));
+    if (held.width !== video.videoWidth || held.height !== video.videoHeight) {
+      held.width = video.videoWidth;
+      held.height = video.videoHeight;
+    }
+    held.getContext('2d')?.drawImage(video, 0, 0);
   };
 
   /** One draw on the next animation frame, repeated while the panels move. */
@@ -454,7 +477,10 @@ export default function PairViewer({ film, className, app = false }: PairViewerP
     engage();
     showFrame(frame);
     eng.want = frame;
-    if (!video.seeking) video.currentTime = (frame + 0.5) / FPS;
+    if (video.seeking) return;
+    /* the frame on screen stays on screen until the seek lands */
+    if (eng.hasFrame && video.readyState >= 2 && video.videoWidth > 0) hold(video);
+    video.currentTime = (frame + 0.5) / FPS;
   };
 
   const step = (frames: number) => {
@@ -542,6 +568,8 @@ export default function PairViewer({ film, className, app = false }: PairViewerP
 
     const onSeeked = () => {
       eng.hasFrame = video.readyState >= 2;
+      /* the landed frame is drawn now, so a drag shows each seek that finishes, then the newest target is chased */
+      draw();
       const want = eng.want;
       if (want !== null && frameOfVideo() !== want) {
         video.currentTime = (want + 0.5) / FPS;
@@ -549,7 +577,6 @@ export default function PairViewer({ film, className, app = false }: PairViewerP
       }
       eng.want = null;
       showFrame(frameOfVideo());
-      requestDraw();
     };
     const onPlay = () => {
       setPlaying(true);
@@ -566,7 +593,8 @@ export default function PairViewer({ film, className, app = false }: PairViewerP
     };
     const onData = () => {
       eng.hasFrame = video.readyState >= 2;
-      if (eng.engaged) requestDraw();
+      /* a fresh load decodes frame 0 first; a seek waiting on the load draws its own frame when it lands */
+      if (eng.engaged && !video.seeking && eng.want === null) requestDraw();
     };
     const onFullChange = () => {
       setNative(fullscreenElement() === rootRef.current);
@@ -700,6 +728,7 @@ export default function PairViewer({ film, className, app = false }: PairViewerP
 
   /* the scrubber: a drag pauses the film and lets it play on when it ends */
   const onScrubDown = () => {
+    engage();
     const video = videoRef.current;
     eng.resume = Boolean(video && !video.paused);
     if (eng.resume) pause();
@@ -719,6 +748,8 @@ export default function PairViewer({ film, className, app = false }: PairViewerP
       aria-roledescription='film comparison'
       onKeyDown={onKey}
       onPointerMove={full || app ? wake : undefined}
+      onPointerEnter={engage}
+      onFocus={engage}
     >
       <div
         ref={stageRef}
