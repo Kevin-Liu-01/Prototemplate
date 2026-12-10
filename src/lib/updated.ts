@@ -90,7 +90,7 @@ export const UPDATED: Readonly<Record<string, PageUpdated>> = {
   '/docs/components/shells': { day: '2026-12-09', at: '2026-12-09T23:15:32-08:00', commit: 'c4e9877', src: 'ce99a1bc' },
   '/docs/components/home-article': { day: '2026-12-09', at: '2026-12-09T23:15:40-08:00', commit: '03aa541', src: '0a26a94e' },
   '/docs/components/home-index': { day: '2026-12-09', at: '2026-12-09T23:15:40-08:00', commit: '03aa541', src: '94138e6a' },
-  '/docs/components/page-gallery': { day: '2026-12-09', at: '2026-12-09T23:15:40-08:00', commit: '03aa541', src: '0cea942a' },
+  '/docs/components/page-gallery': { day: '2026-12-09', at: '2026-12-09T23:15:46-08:00', commit: '6b249c4', src: '0cea942a' },
   '/docs/components/page-templates': { day: '2026-12-09', at: '2026-12-09T23:15:32-08:00', commit: 'c4e9877', src: '4dfc6e50' },
   '/docs/components': { day: '2026-12-09', at: '2026-12-09T23:15:32-08:00', commit: 'c4e9877', src: 'c76c9873' },
   '/docs/craft/dither': { day: '2026-12-09', at: '2026-12-09T23:15:32-08:00', commit: 'c4e9877', src: '18d638cc' },
