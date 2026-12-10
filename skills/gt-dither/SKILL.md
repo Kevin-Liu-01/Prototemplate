@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Dither and artifact pictures
   areas: graphics, aesthetic
-  updated: 2026-12-02
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -137,7 +137,8 @@ per-surface constants and the full lint list are in
   behind an IntersectionObserver, pause offscreen and on a hidden tab,
   draw exactly one still under `prefers-reduced-motion`, release
   everything the instance owns in `destroy()`, and re-resolve ink on a
-  `data-theme` flip. The studio field draws one ink set in both themes and
+  theme flip (`data-theme` in Prototemplate, the `.dark` class in
+  gt-cloud). The studio field draws one ink set in both themes and
   leaves the light theme to the page's CSS filter (section 3).
 - The studio field holds exactly one WebGL context per session for every
   subscriber, blitting into each subscriber's 2D canvas. Per-component
@@ -237,7 +238,7 @@ Choosing a picture:
   Cleveland Museum of Art, the Rijksmuseum, the Library of Congress), then
   CC BY, then CC BY-SA only when nothing else shows the subject. Never a
   non-commercial (NC) or no-derivatives (ND) licence, and never the British
-  Museum's own collection images. Pin every source by sha256.
+  Museum's own collection images. Pin every source by sha256 in `SOURCES`.
 - Subjects exclude flags, emblems and coats of arms, maps with borders,
   captions that state sovereignty, private people and replicas (a cast or a
   reprint of the object); the original object or document is shown.
@@ -326,30 +327,12 @@ cannot see, are in [references/pictures.md](references/pictures.md).
 
 ## Review checklist
 
-- Every density ramp is dither. No alpha veil carries tone, and a
-  picture's dissolve is in the field.
-- Cells are square and crisp at 1x and 2x zoom in both themes: pixelated
-  upscale, crispEdges in SVG, transforms inside the mask.
-- A product surface uses the hero's bayer-8x8 field with the hero's
-  measured composite, and nothing heavier. Glyph rain stays solid type.
-- The engine pauses offscreen and on a hidden tab, draws one still under
-  reduced motion, cleans up in `destroy()`, and the page reads without
-  WebGL. A CPU loop re-reads its ink on a theme flip (`data-theme` in
-  Prototemplate, the `.dark` class in gt-cloud); the studio field takes the
-  light theme from the page's CSS filter.
-- A transition keeps one cell grid, one anchored tile and one smoothstep
-  for tone and ink, and draws the end state under reduced motion.
-- A new artifact picture has no plain English prose, applies to its page,
-  has an original source with a license and a sha256 in `SOURCES`, and a
-  credit shown with it.
-- Its grid and manifest were cut by the wrapper, `--check` passes with the
-  sources, and the page matches `preview-{name}.png`.
-- On the dashboard and the plate port, its caption note is one fact in 90
-  characters or fewer, with no line about the company.
+- Cells are square and crisp at 1x and 2x zoom in both themes.
+- A new picture's grid and manifest were cut by the wrapper, `--check`
+  passes with the sources, and the page matches `preview-{name}.png`.
 - `node scripts/lint/pictures.mjs` passes, and for any plate change
   gt-cloud's `node scripts/check-artifact-pictures.mjs` passes on PR
   #5133's branch (or main once it merges).
-- A standard change touched both repositories and both pins in one round.
 
 ## Related skills
 

@@ -115,3 +115,33 @@ Rules: directions differ in silhouette, material and action; "completely new" me
 - Kevin asked to bring back an earlier element of the docs film beside the current cut (2026-10-03), which the archived finals made possible (`gt-films`, "Renders").
 - Voice takes went on a listening page so he could compare them by number (2026-10-05).
 - Rules: archive each published cut before overwriting it; audio options go on a page with a player per take.
+
+## Details behind SKILL.md
+
+On 2026-12-10 the dated stories in `SKILL.md` were cut to a rule, a reason and a date. The detail that does not appear in the entries above is kept here, by the section it explains. Kevin's words for each rule are in `references/sources.md`.
+
+### Before the round (section 1)
+
+- Kevin's sources: on 2026-07-28 Kevin asked for the X posts to be read, their artifacts ingested with fieldtheory and their pictures seen, and on 2026-09-18 for a post's media to be watched to learn the feature it adds.
+- References mapped to sections: `docs/research/STORYBOARD.md` opens with the July references, each named for the section it governs (the hero mechanic, the hero background, the story window), and `docs/research/inspo.md` ranks the reference sites from the bookmarks with what to take from each.
+- The credit of 2026-07-31: a shader taken from an X post was credited at the foot of the page.
+- The teardown of 2026-07-29: `docs/research/teardown-measured.md` read every value of viteplus.dev and oxc.rs with `getComputedStyle` and found that the two sites are one system in two modes.
+- The reference over time: the July site rounds named generaltranslation.com and resend.com as the bar, with viteplus.dev as the frame for the home page and oxc.rs for product pages. `docs/reference-shots/<site>/` holds the July captures of generaltranslation.com, oxc, resend and viteplus. The July documents' aesthetic mandates (black, white and metallic, Switzer headings) were replaced later.
+- Text first: `docs/archive/MODULES_PLAN.md` came from the 2026-07-29 ask. It is a build contract written so that five builders could work in parallel without inventing anything, ordered module by module the way Kevin reviews.
+- The charter: the deco rounds of 2026-09-14 and 2026-09-15 ran from one after Kevin rejected the first deco round as incomplete.
+- The exemplar of 2026-08-04: the one element Kevin kept from the full build was the Locadex isometric.
+
+### One registry (section 3)
+
+- On 2026-10-05 six files disagreed with the registry's 27 entries.
+
+### Picking and forking (section 5)
+
+- In July the single source of truth was Toolchain: forks import `src/app/d/toolchain` and rescope its CSS under their own root class.
+- The Bayer family's axes are matrix order, cell scale, the tone field under the matrix, motion and palette balance.
+
+### After the pick (section 7)
+
+- `HeroFieldSwitcher` still swapped the Dossier hero's field on 2026-10-05.
+- b6a7eba names the three revival directions cut on 2026-09-14, and its parent holds their code.
+- The film element brought back on 2026-10-03 was an isometric view from the docs film, added beside the current cut without replacing anything.

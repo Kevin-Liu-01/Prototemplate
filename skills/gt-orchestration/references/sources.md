@@ -55,3 +55,49 @@ From the weekly harvest of Kevin's rules, which he approved on 2026-12-08.
 
 - Section 1, "The lead plans first", and `references/campaigns.md`, "An agent built to run alone": Kevin, 2026-11-20 ("i think this is much better in having the agent comprehensively plan and then decide how to use subagents, tools, etc"), 2026-11-18 (the run slot and the agent's own run as the proof) and 2026-11-12 (the two products); the translation pipeline's memory notes `agent-plans-first`, `agent-does-it-not-builders` and `two-products`.
 - Section 3, "Kevin's standing answers": Kevin, 2026-10-31, when answers he had given were listed again as open; Claude memory (gt-cloud project) `decisions-already-made`.
+
+## Narrative moved out of SKILL.md on 2026-12-10
+
+The 2026-12-09 prompt audit cut each dated story in SKILL.md to its rule, one clause of reason and the date. The narrative and the quotes behind those lines are kept here, by section.
+
+### Section 1, Fan out or stay linear
+
+- Separable work: one agent per file group in the token sweep `gt-color-template-sweep` (2026-08-06), five lenses over the diff of #4887 (`review-pr-4887-inter-only`, 2026-09-19) and two build lanes against one spec (`signin-field-build`, 2026-09-29).
+- A small linear task: Kevin, 2026-09-21: "why are you using a bunch of subagents? this should be fast and linear".
+- One exemplar first: on 2026-08-04 seven landing sections fanned out on an unconfirmed reading of the Figma mocks, and Kevin kept one of them (memory redesign-v0-verdict).
+- No new spawns: Kevin, 2026-08-06: "let them finish, but onc etheyre done, theyre done, commit and push, and no new spawns".
+- The spec: Kevin, 2026-07-21, wants the strongest available model "for the planning and writing out full specs".
+
+### Section 2, Lanes and ownership
+
+- The relay trap: on 2026-09-30 a lane built nothing and verified an unrelated title instead (memory workflow-lane-relay-trap), and on 2026-10-02 the `managed-org-atomic` workflow for a task chip built nothing for the same reason.
+- Ports: one round gave its lanes 4461 to 4465, the integrator 4468 and the verifier 4469.
+- Lane reports: the 2026-08-06 color sweep (`gt-color-template-sweep`) told its lanes to leave any value they could not classify and report it.
+
+### Section 3, The brief
+
+- Task chips: on 2026-10-02 a chip came from one Temporal integration test failing intermittently on four branches in one day (the worked chip in `references/briefs.md`).
+
+### Section 5, Long autonomous runs
+
+- The orchestration prompt: Kevin asked for it for the first General Translation site redesign round (2026-07-28); his words are in the 2026-10-10 list above.
+- The cheapest, most wanted phase first: on 2026-07-29 a run of about 45 agents put its blind judge first, because the previous run had died on usage credits before its judge ran.
+
+### Section 6, Keep going and resume
+
+- Every wave: Kevin, 2026-07-24: "keep going until all waves are done". Kevin, 2026-09-09: "can we just do all of our updates? why are you holding back".
+- Dead agents: on 2026-07-29 three lanes died on one session limit, and one had already written a complete diagnosis.
+- State on disk: the scratchpad and dev servers dying at the date change is recorded in memory blog-graphics-pipeline-traps, and the 2026-09-28 sign-in spec was kept in memory signin-field-transition.
+- The guard line: on 2026-10-09 a "status report" message reached running agents, and the workflow ended early with reports in place of work.
+
+### Section 7, Paid model campaigns and heartbeats
+
+- The proposal: Kevin, 2026-10-05: "Run the 96-run comparison, capped at $25" (the full proposal is in `references/campaigns.md`).
+
+### Section 8, Handoffs
+
+- The receiver's first reply: the 2026-08-11 handoff told the receiver "Start with independent review findings and a recommendation." (`references/handoffs.md`).
+
+### Section 9, Closing a round
+
+- Codify what worked: Kevin, 2026-10-05: "create docs and skills for audio creation and generation, what prompts worked and how u structured it".

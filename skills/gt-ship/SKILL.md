@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Branches, PRs and landing
   areas: workflow, lints
-  updated: 2026-12-08
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -58,9 +58,11 @@ carries the same files in its own `scripts/` folder.
   `gt-orchestration`
   `references/session-lanes.md` dates the changes since.
 - **One worktree per branch.** Start gt-cloud work with
-  `git -C $GT_CLOUD fetch origin`, then
-  `git -C $GT_CLOUD worktree add -b k/<topic> <path> origin/main` and
-  `pnpm install --frozen-lockfile --prefer-offline` in the new worktree.
+  `git -C $GT_CLOUD fetch origin`, then, from `$GT_CLOUD`,
+  `wt add <topic> origin/main --branch k/<topic>` on Kevin's Mac (a hook
+  blocks `git worktree add` there) or
+  `git -C $GT_CLOUD worktree add -b k/<topic> <path> origin/main` elsewhere,
+  and `pnpm install --frozen-lockfile --prefer-offline` in the new worktree.
   Kevin's branches are named `k/<topic>`. On Kevin's machine the primary
   gt-cloud checkout sits on `codex/website-redesign` with old uncommitted
   work; leave it as it is and never switch its branch. Read gt-cloud facts
@@ -349,7 +351,8 @@ Commands, incidents and the deploy checks are in
 
 - **The repository** (github.com/Kevin-Liu-01/Prototemplate) is public, and
   one working tree at `$PROTOTEMPLATE` is shared by several sessions. Reuse
-  the dev server at http://localhost:3005 and never stop it.
+  the dev server at http://localhost:3005 and never stop it, except to
+  restart it when it has wedged (`gt-local-dev` section 2, item 9).
 - **Explorations stay local until Kevin says to land them** (Kevin,
   2026-09-14). Then push the committed HEAD he reviewed; never commit the
   shared tree blind, and never rewrite shared main history without him.
@@ -372,41 +375,13 @@ Commands, incidents and the deploy checks are in
 
 ## Review checklist
 
-- [ ] The work belongs to this session's lane; no other session's paths
-      were touched (`motion/` in Prototemplate).
-- [ ] `git branch --show-current` equals the PR's `headRefName`, and after
-      the push `headRefOid` equals HEAD.
-- [ ] gt-cloud commits carry the identity its local config sets, and no
-      commit, body or reply there carries Claude attribution.
-- [ ] `gt-code-review` ran on the diff before the push.
-- [ ] Explicit paths staged, pathspec commit, `git status` read before and
-      after.
-- [ ] Every file written as new was proven absent on `origin/main`.
-- [ ] `pr-size.mjs` read and every large group justified; no fixtures,
-      harnesses, galleries or planning Markdown in the diff.
-- [ ] Comments are one or two lines; each behaviour is tested once.
-- [ ] Conventional title of 72 characters or fewer with one idea; a `feat`
-      PR is linked to a Linear issue.
-- [ ] Body: Summary, Changes, Testing with counts and Notes in about 40
-      lines, crops on `pr-assets` for a visible change, bot blocks byte for
-      byte, read back after Bugbot's summary edit.
-- [ ] `@greptile` was asked after every push; `pr-bots.mjs` exits 0
-      (Greptile 5/5 on the head, no open bot thread, no conflict, required
-      checks green) and lists no unanswered bot thread; the cancelled CI
-      runs on the branch were read.
-- [ ] Reviewers requested on GitHub, only those Kevin chose.
-- [ ] In a stack: the base is the branch below, the first body line names
-      it, and the range-diff shows each commit preserved.
-- [ ] Onboarding or auth: the parity ledgers match and every addition is
-      listed.
-- [ ] Grouped as Kevin asked; no dev code in the release, unready
-      dashboard features flagged, a close only for a change on main, and
+- [ ] `pr-size.mjs` was read, and `check-plan-files.mjs` passes.
+- [ ] `pr-bots.mjs <n>` exits 0 and lists no unanswered bot thread.
+- [ ] In a stack, the range-diff shows each commit preserved.
+- [ ] No dev code in the release, a close only for a change on main, and
       the overlap check run (`references/beyond-the-pr.md`).
-- [ ] Prototemplate: Kevin said to land; origin/main fetched and merged;
-      marker sweep clean; tsc, `lint:all` and `check:pages` pass; the
-      build gate passed with `&&` in a scratch worktree; deployment
-      statuses green; www's `dpl` stamp equals the team deployment.
-- [ ] Scratch worktrees removed and pruned.
+- [ ] Prototemplate: the `prototemplate` section 9 gates pass, and after
+      the push the deployment statuses are green.
 
 ## Related skills
 

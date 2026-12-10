@@ -55,7 +55,7 @@ It lists controls with no accessible name, the name every icon-only control anno
 
 From section 2.
 
-- **A prompt for coding agents is proven on a fresh agent.** The Setup for Agents prompt is handed unchanged to a fresh agent on a fresh app until a real translation renders, and a separate verifier grades the result and the wording. Kevin, 2026-10-01: "havce you actualy tried the prompt? do it and validate results." `gt init` and `gt configure` wait forever on an unanswered interactive question, so every step runs with `--no-interactive` and a flag for each answer. Record whether the run used an existing CLI login, which skips steps a new user meets. `gt-website` section 6 and its `references/pages.md` hold the verified command.
+- **A prompt for coding agents is proven on a fresh agent.** The Setup for Agents prompt is handed unchanged to a fresh agent on a fresh app until a real translation renders. The lead checks the render and reads the fresh agent's transcript for where the wording misled it. Kevin, 2026-10-01: "havce you actualy tried the prompt? do it and validate results." `gt init` and `gt configure` wait forever on an unanswered interactive question, so every step runs with `--no-interactive` and a flag for each answer. Record whether the run used an existing CLI login, which skips steps a new user meets. `gt-website` section 6 and its `references/pages.md` hold the verified command.
 
 ## A report to this standard
 

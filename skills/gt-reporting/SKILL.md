@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Reporting to Kevin
   areas: workflow, voice
-  updated: 2026-12-08
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -30,11 +30,11 @@ Every visual or audible result reaches Kevin as something he can see or hear, in
 | Scripts, voiceover lines, deck text | The text, shown for review before the final render |
 
 - Images go inline in the reply as attached files, so Kevin can forward them. A path alone makes him open the file himself.
-- "Where is this visible" gets the URL in the first line, with the server already running. Kevin, 2026-08-11: "where is this visiible. start building".
+- "Where is this visible" gets the URL in the first line, with the server already running (Kevin, 2026-08-11).
 - "Show me everything" gets one page that holds the whole session's output, published as an Artifact or opened locally (2026-10-02, 2026-10-05).
 - A claim about size or spacing carries the value measured in the browser, such as "both buttons read 9.5px from label to glyph".
 - Every picture says in its first words who made it, a builder by hand or an agent in a run, and whether its code has the fixes Kevin has already seen. A picture from before a fix is called a baseline (2026-11-18).
-- Say which kind of check passed. A page that loads at the right size has passed a proxy check. The visual check is a person or a critic comparing the crop with the reference (`docs/handbook/quality-bar.md`).
+- Say which kind of check passed. A page that loads at the right size has passed a proxy check. The visual check compares the crop with the reference: the builder's measured comparison counts for a single change, and sets and rounds need a person or a fresh critic (`docs/handbook/quality-bar.md`).
 - Shoot crops and try copy buttons outside the in-app browser pane, which blanks canvases and blocks clipboard writes (`gt-aesthetic` "Local review", `gt-local-dev`). Send Kevin to Chrome for anything that copies.
 
 ### Where a review page lives
@@ -55,11 +55,11 @@ End each turn with the state of every item in one of these phrasings.
 | Live | "deployed and verified live at `<url>`, serving `<sha>`" | the URL and how the build was matched to the commit |
 | Left | "left:" and what remains, with the reason | |
 
-- Name the branch every merge goes into. Kevin, 2026-10-03: "when u say "merge" u mean into ur pr right".
-- A change is live once a production build of its commit has succeeded and serves the page. A merged PR can stay invisible: while production builds fail, generaltranslation.com keeps serving the last good deployment (2026-10-02: "5049 was merged but i cant see it live. whyy?"). Read the newest production build before writing "live". The landing's commands are in `gt-website` section 8, and Prototemplate's `dpl` stamp check is in `gt-ship` section 8.
+- Name the branch every merge goes into, because an unnamed target left Kevin asking which branch a merge went into (2026-10-03).
+- A change is live once a production build of its commit has succeeded and serves the page. A merged PR can stay invisible: while production builds fail, generaltranslation.com keeps serving the last good deployment (2026-10-02). Read the newest production build before writing "live". The landing's commands are in `gt-website` section 8, and Prototemplate's `dpl` stamp check is in `gt-ship` section 8.
 - Answer "is everything on main?" from git, item by item: `git fetch origin`, `git branch -r --contains <sha>`, `gh pr view <n> --json state,mergedAt,mergeCommit`. When he adds "send pics" (2026-09-24), attach crops from the deployed page.
 - Say so when work reached main or a public preview before Kevin reviewed it. Exploration rounds stay local until he lands them (`gt-ship` section 8).
-- A long run reports a percentage and what remains. Count it from the ledger (done items over all items, or gates passed over all gates), say what each number counts, and name the slow items with an estimate. On 2026-10-05 "give me a progress/percentage report" got a table with one row per workstream (what it counted, its percentage) and one overall estimate.
+- A long run reports a percentage and what remains. Count it from the ledger (done items over all items, or gates passed over all gates), say what each number counts, and name the slow items with an estimate (2026-10-05).
 
 ## 3. The ask ledger
 
@@ -71,26 +71,26 @@ Kevin sends long messages with several asks and adds more while work runs. Each 
 - Close each report on multi-ask work with the full ledger, done items included.
 - A hard item is attempted and reported with what was tried. A blocked item names what unblocks it and who can do that.
 - When a run will outlast a compaction, keep the ledger in a file (the round's plan file, or the session's scratchpad for a run that ends the same day, since the scratchpad can vanish at the date change) and name the file in each report, so a bare "continue" resumes from it.
-- When Kevin re-sends a compiled list ("all the addon requests i addded, recompiled", 2026-10-03), match it against the ledger line by line and report every item, including the ones already done.
+- When Kevin re-sends a compiled list of his requests (2026-10-03), match it against the ledger line by line and report every item, including the ones already done.
 - Kevin's "did we do this" gets a yes or a no first, then the item's ledger line.
 
 ## 4. The turn close
 
-A turn that changed something ends in this order.
+A turn that changed something always opens with item 1 and always holds item 4. The other items come in this order when they apply.
 
-1. **The answer to what Kevin asked**, in the first line, about the exact PR, page or file he named. When several of his messages queued during a run, answer each in its own words before any progress report. On 2026-10-02 "make 5091 a lot easier to understannd. wha twas the problem?" got a first line on #5091 itself, then the problem and the fix in two sentences each, before the list of changes.
+1. **The answer to what Kevin asked**, in the first line, about the exact PR, page or file he named. When several of his messages queued during a run, answer each in its own words before any progress report (2026-10-02).
 2. **What shipped**, one line each, in product terms (what a user sees or what changed for the team), each with its state from section 2.
 3. **Something to see** (section 1).
 4. **What I need from you**, numbered, holding only what Kevin alone can do: an approval or a merge that needs his rights, an issue id from Linear (General Translation's issue tracker), a login, a payment, a credential, a choice. Each item carries the exact link, file or command. For a credential, name the gitignored env or config file and the variable he fills in himself, and never ask him to paste a secret into chat.
 5. **How it was tested and what testing did not cover**, for systems work, with numbers: scenarios run, tests passed, browsers covered, and the case nobody could check.
-6. **Risks and side effects**, numbered, each with its consequence and the action offered, so Kevin answers by number (2026-09-28: "yeah lets do 1., fix 2, anything else?").
+6. **Risks and side effects**, numbered, each with its consequence and the action offered, so Kevin answers by number (2026-09-28).
 7. **The ledger** (section 3), when the turn carried more than one ask.
 
 - Keep items resolved since the last report apart from new findings.
-- Leave out workflow internals: lane and agent names, harness and monitor states, bot rounds, lint runs, rebases, and follow-up PRs opened along the way. Kevin cut "got 4213 merged mid-push, spun up follow-up pr 4240" from a recap as unimportant (2026-08-08).
-- Kevin's "give me a shorter summary oof your accomplishments and what you need from me" (2026-09-28) means items 2 and 4 only, in under fifteen lines.
+- Leave out workflow internals: lane and agent names, harness and monitor states, bot rounds, lint runs, rebases, and follow-up PRs opened along the way, because Kevin cuts them from a recap as unimportant (2026-08-08).
+- A request for a shorter summary of the accomplishments and what Kevin must do means items 2 and 4 only, in under fifteen lines (Kevin, 2026-09-28).
 - Write to `gt-voice`: plain sentences, no em dashes, no hype, and no narration of steps such as "Starting the build now".
-- A report on a build that runs for days, such as the video translation work, opens with Kevin's goals for it and where it stands against his timeline, before any detail. He asked for them three times between 2026-11-19 and 2026-11-23.
+- A report on a build that runs for days, such as the video translation work, opens with Kevin's goals for it and where it stands against his timeline, before any detail, because he asked for them three times (2026-11-19 to 2026-11-23).
 - When the work builds an agent, the report names two products apart: the building system (the sessions that run, diagnose and fix) and the package that ships (the loop, tools, skills and prompts). It says what the first found and fixed, what the package can now do with counts against the bar, and what the next check will and will not hold, in numbers (Kevin, 2026-11-12). It leads with what an agent did by itself in a run and on which inputs; results a builder reached by hand come after it and apart (2026-11-18).
 
 ## 5. The PR slate
@@ -114,13 +114,13 @@ The slate has ten groups in this order, and an empty group is left out.
 5. **Changes requested**: the reviewer's open ask, and whether the fix is pushed.
 6. **Conflicts**: needs a rebase onto its base.
 7. **New today**: moved here from the group the script gave it.
-8. **Close candidates**: each names the merged PR that carries its change. Close only a PR whose change is already on main, with a comment naming the merged PR, and keep the branch. Kevin, 2026-10-02: "only delete prs that are already in the codebase".
+8. **Close candidates**: each names the merged PR that carries its change. Close only a PR whose change is already on main, with a comment naming the merged PR, and keep the branch (Kevin, 2026-10-02).
 9. **Drafts, stale and left open on purpose**: listed once and left alone.
 10. **Only you**: approvals that need his rights, Linear ids, env values, reviewer choices.
 
 - Each line holds the full link, a one-line purpose, the line counts from GitHub (`+1039/-142`) and what it needs.
-- Ordering constraints go inline: "after #4703", or a chain such as "4673, then 4522, then 506" (2026-09-04). That chain put the UI PR first, the docs PR before the post, and the content PR last, since merging it publishes the post (`gt-website` section 5).
-- Each repeat is simpler than the last. On 2026-10-01 the first answer ran to nine items under two headings. Kevin asked again ("what the heck? why so many prs? give me my list againnn") and got six lines with one action each, then asked for the Slack version.
+- Ordering constraints go inline: "after #4703", or a chain such as "4673, then 4522, then 506". A blog post's content PR goes last, because merging it publishes the post (2026-09-04; `gt-website` section 5).
+- Each repeat is simpler than the last, down to one action per line, because Kevin asked again when the first slate ran to nine items under two headings (2026-10-01).
 - The Slack version is lowercase plain text in a code fence: one action per line, every PR as a full URL, the close list and the later list at the bottom. The wiki's `slack-voice` holds the register.
 - GitHub reports the merge state as `UNKNOWN` until something asks for it. `gh pr view <n> --json mergeStateStatus` starts the computation; ask again after a few seconds.
 - To find close candidates, list recent merges (`gh pr list -R generaltranslation/gt-cloud --state merged --author @me --limit 40 --json number,title,mergedAt`) and compare each open PR's files with the merged PR that absorbed them. Squash merges rewrite commits, so compare the diffs.
@@ -130,14 +130,14 @@ The slate has ten groups in this order, and an empty group is left out.
 At a checkpoint ("put everything on main and give me decisions", 2026-09-25), batch every open decision into one numbered list.
 
 - Each item has a short id (an area prefix and a number, such as `ONB-03`), the question in plain language, what each answer leads to, and the recommended answer in brackets.
-- Open with one line on how to answer: the id and a word. Kevin replies inline ("FSP 03 - yes. fsp-04 - no, theyre good", 2026-09-25) or pastes the items back with his answer in capitals after each.
+- Open with one line on how to answer: the id and a word. Kevin replies inline with each id and his answer, or pastes the items back with his answer in capitals after each (2026-09-25).
 - Use words a reader outside the work understands. A check name, lane name or metric appears only with its visible effect, such as "the onboarding PR would grow by 18,000 lines of recorded JSON".
 - Group items by area when there are more than about eight.
 - Kevin decides spend, naming, licensing, scope, production policy, growth surfaces, tracking, pricing, and any instruction that reads two ways. The agent decides the rest and reports it.
 - When a new state resembles an existing one, reuse the existing behavior and say so.
 - A single question is for one real choice or a real ambiguity: one multiple-choice question with the recommended option first.
-- Kevin's "look through all prev conversations and tell me the open questions you had" (2026-09-14) means reading the memory notes, the plan and spec files, and the session transcripts (`~/.claude/projects/<project>/<session>.jsonl` and `~/.codex/sessions/`, searched by topic), then listing each undecided item with the default the work has run under.
-- Before listing anything as open, search Kevin's messages in every related session and the spec files, and list only what nothing answers. Where his newer words contradict an older rule, the newer words win and the rule is fixed (2026-10-31: "what are the questions? i told you what we liked already").
+- A request for the open questions from earlier conversations means reading the memory notes, the plan and spec files, and the session transcripts (`~/.claude/projects/<project>/<session>.jsonl` and `~/.codex/sessions/`, searched by topic), then listing each undecided item with the default the work has run under (Kevin, 2026-09-14).
+- Before listing anything as open, search Kevin's messages in every related session and the spec files, and list only what nothing answers. Where his newer words contradict an older rule, the newer words win and the rule is fixed, because Kevin objected when questions he had answered were listed again (2026-10-31).
 - After Kevin answers, carry out every answer and report each by its id in the ledger.
 
 ## 7. Reading Kevin's feedback
@@ -149,12 +149,12 @@ Kevin sends feedback in four forms, and every item in it becomes a line in the l
 - **Numbered notes keyed to screenshots**, such as "1. image 1: lets make sure bentos have vertical lines between them" (2026-07-30). "image 1" is the first attached image. Map each note to its region of the image, then to the component and file that render it.
 - **An element picked in the browser pane**: a `<launch-selected-element>` block with the tag, the classes, a `<path>`, the React component chain and the HTML, followed by a one-line instruction. Edit the component the block names, at the element its path names.
 - **Exact CSS or markup from DevTools** or from a reference site. Apply the values exactly to the selector he named, then check that the computed values match.
-- **A pasted Slack thread from the CEO** with timestamps. Number each ask into the ledger. An approval in the thread is an approval to merge, and an unfinished part stays hidden until its fix lands. On 2026-08-16 the unfinished sections of the enterprise page were commented out for the merge. A dashboard feature that is not ready ships behind a feature flag (`docs/handbook/decisions.md`, 2026-09-03).
+- **A pasted Slack thread from the CEO** with timestamps. Number each ask into the ledger. An approval in the thread is an approval to merge, and an unfinished part stays hidden until its fix lands (2026-08-16). A dashboard feature that is not ready ships behind a feature flag (`docs/handbook/decisions.md`, 2026-09-03).
 
 ### Turning feedback into work
 
 - Read typos for intent.
-- Restate an ambiguous swap, move or removal in one sentence before building it. "Swap the boxes" meant switching the words and the diagram box, and the first reading cost a round (2026-08-04).
+- Restate an ambiguous swap, move or removal in one sentence before building it, because a misread swap once cost a round (2026-08-04).
 - When he says "check my image", the image is the spec. Re-read it before changing anything else.
 - Fold asks queued mid-run into the work in flight and add them to the ledger.
 - Report per item: what landed, the commit, how it was verified, and the after crop.
@@ -162,19 +162,19 @@ Kevin sends feedback in four forms, and every item in it becomes a line in the l
 
 ## 8. Explanations, recaps and handover
 
-- **Explanations.** Explain a mechanism in one or two plain sentences before any detail. Kevin, 2026-08-17: "so how does our matcher work in one sentence". "What was the problem" with a PR gets the cause and the fix in one or two sentences each.
-- **End-of-day recap.** The recap is Kevin's own account of his day, so it is written in his voice and in lowercase: two sentences on the day, then one line per meaningful, user-visible change, weighted to what the CEO asked for. Kevin, 2026-08-16: "explain it in 2 sentences then give full list of things i did today one sentence each in my style". Merges, bot rounds, lint runs, rebases and follow-up PRs stay out.
-- **Stop and give me everything.** Halt every lane at once and write the hard stop record (`gt-orchestration`, `references/handoffs.md`). The reply itself holds every path and link: what exists, what is complete, what is incomplete and where it stopped, and the review page if one exists (2026-08-12). His "can we just stop and give me the list of tasks and start again" (2026-08-07) means stop, send the ledger, and wait for his next message.
+- **Explanations.** Explain a mechanism in one or two plain sentences before any detail (Kevin, 2026-08-17). "What was the problem" with a PR gets the cause and the fix in one or two sentences each.
+- **End-of-day recap.** The recap is Kevin's own account of his day, so it is written in his voice and in lowercase: two sentences on the day, then one line per meaningful, user-visible change, weighted to what the CEO asked for (Kevin, 2026-08-16). Merges, bot rounds, lint runs, rebases and follow-up PRs stay out.
+- **Stop and give me everything.** Halt every lane at once and write the hard stop record (`gt-orchestration`, `references/handoffs.md`). The reply itself holds every path and link: what exists, what is complete, what is incomplete and where it stopped, and the review page if one exists (2026-08-12). A request to stop, list the tasks and start again means stop, send the ledger, and wait for his next message (Kevin, 2026-08-07).
 - **Handover to another agent or session.** `gt-orchestration` section 8 sets what the handoff holds, and the wiki's `handoff` skill writes a clipboard prompt for another machine. The report to Kevin names the receiving session and the file or prompt it starts from.
 
 ## 9. Files in Downloads
 
 - Images and audio Kevin asks for go to his Downloads folder (`~/Downloads`) at full resolution: PNG for images, MP3 for audio, MP4 for video.
-- Name each file `<subject>-<variant>-<theme>.<ext>` and deliver light and dark where both exist (2026-09-21: `designing-docs-wireframe-dark.png` and `designing-docs-wireframe-light.png` at 3840 by 2160).
+- Name each file `<subject>-<variant>-<theme>.<ext>` and deliver light and dark where both exist (2026-09-21).
 - Show the files inline in the same reply and name the variant each one is.
 - A set goes in its own folder (`~/Downloads/<round>/`) with the gallery page from section 1.
 - Downloads holds copies. Commit the masters to the repository that owns them (for example, lossless WebP in Prototemplate) and say where they are.
-- Audio for approval goes as MP3s plus a listening page, and Kevin confirms by number (2026-10-03: "send me the mp3s and ill confirm").
+- Audio for approval goes as MP3s plus a listening page, and Kevin confirms by number (Kevin, 2026-10-03).
 
 ## 10. Rules, forms and shared documents
 
@@ -187,24 +187,19 @@ gh api orgs/<org>/teams/<team>/memberships/<login>                  # 404 when n
 git show origin/main:.github/CODEOWNERS
 ```
 
-Then report in this order: the exact rule and where it lives; why Kevin cannot lift it himself (his role on the team and his permission on the repository); the fast path that works today, such as who can approve now; and a drafted Slack message to the admin who can change the rule, lowercase, with numbered asks and the PR link. On 2026-09-21 a content PR stayed at "review required" because CODEOWNERS named a team handle that did not exist, so a teammate's approval never counted; references/examples.md holds that report.
+Then report in this order: the exact rule and where it lives; why Kevin cannot lift it himself (his role on the team and his permission on the repository); the fast path that works today, such as who can approve now; and a drafted Slack message to the admin who can change the rule, lowercase, with numbered asks and the PR link. `references/examples.md` holds such a report, on a CODEOWNERS team handle that did not exist (2026-09-21).
 
-**A pasted form or questionnaire** is filled in directly, in Kevin's voice, from the repositories and General Translation's published pages. Mark only the fields that need facts only he has. Kevin, 2026-08-10: "no i just want you to fill this out".
+**A pasted form or questionnaire** is filled in directly, in Kevin's voice, from the repositories and General Translation's published pages. Mark only the fields that need facts only he has (Kevin, 2026-08-10).
 
 **A shared Google Doc** is written only in the tab Kevin names. Read the tab id from the URL (`?tab=t.<id>`), confirm the tab's title before writing, place the text below anything he already wrote in that tab, and leave every other tab untouched (Kevin stated this in capitals on 2026-09-10). Writes go through the wiki's `gws` skill or the page he has open, with his confirmation before each write.
 
 ## Review checklist
 
-- [ ] The first line answers what Kevin asked, about the exact item he named.
-- [ ] Something to see is attached or linked: crops in both themes, a contact sheet, a running URL or a gallery page.
-- [ ] Every item has its exact state with a SHA, a PR link or a URL; each merge names its target branch; "live" was read from the production deployment.
-- [ ] The ledger lists every ask, mid-run additions included, with status, location, proof and how it was verified.
-- [ ] "What I need from you" and the risks are numbered and hold only what Kevin alone can do or decide.
-- [ ] Each decision has an id, a plain question, its consequences and a recommendation.
-- [ ] The PR slate is grouped, in merge order, with full links, purposes, line counts and ordering constraints, and each close candidate names the merged PR that carries its change.
-- [ ] Files Kevin asked for are in Downloads, in both themes where both exist, and shown inline.
-- [ ] The report carries no process noise: lane names, bot rounds, lint runs or monitor states.
-- [ ] The text passes `gt-voice`, and Slack versions are lowercase in a code fence.
+- [ ] The first line answers what Kevin asked, about the exact item he named (section 4).
+- [ ] Every visual or audible result is attached or linked (section 1).
+- [ ] Every item carries its section 2 state and proof.
+- [ ] The ledger lists every ask, mid-run additions included (section 3).
+- [ ] "What I need from you" holds only what Kevin alone can do (section 4).
 
 ## Related skills
 
@@ -212,4 +207,4 @@ Prototemplate: `gt-aesthetic` (crop sizes, local review, Kevin's design vocabula
 
 ## Sources
 
-`references/sources.md` lists the Prototemplate files, the gt-cloud and content sources, the memory notes, the wiki skills and Kevin's dated directives behind each section, and the lines added on 2026-10-10.
+`references/sources.md` lists the Prototemplate files, the gt-cloud and content sources, the memory notes, the wiki skills and Kevin's dated directives behind each section, with the lines added on 2026-10-10 and the quotes and examples behind each dated rule.

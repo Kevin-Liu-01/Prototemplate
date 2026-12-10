@@ -46,12 +46,12 @@ The orchestrating session stays light. Every picture it opens stays in its conve
 
 ## Workflow shapes
 
-Run one shape per workflow, and read its result before choosing the next. A build fan-out starts from a spec of about 1,800 words or fewer that holds the decisions with their numbers, gives each lane its files and states the exact interface between lanes.
+Run one shape per workflow, and read its result before choosing the next. A build fan-out starts from a spec short enough to read in one pass that holds the decisions with their numbers, gives each lane its files and states the exact interface between lanes.
 
 | Shape | Phases | Used for |
 | --- | --- | --- |
 | Understand | Map | Readers map a code area with file and line numbers before a round |
-| Design | Map, Design, Judge, Spec | Three designers take different angles, a taste judge and an engineering judge score them, and one agent writes the spec from the winner |
+| Design | Map, Design, Judge, Spec | One agent writes the spec from the maps; when the design is open, designers take different angles and a taste judge and an engineering judge score them first |
 | Build | Build, Verify, Fix, Review | Lanes build from the spec and are verified against its acceptance criteria, with a cap on fix rounds |
 | Review | Find, Verify, Synthesize | A pull request or a feature before merge, one lens per finder |
 | Prove | Review, Mutate or Refute, Critic | A risky change: refuters, plus mutants that show the tests catch a revert |
@@ -63,11 +63,11 @@ Run one shape per workflow, and read its result before choosing the next. A buil
 | Package | Package, Check | Finished work cut into stacked branches from main, each gated in a clean checkout |
 | Gauntlet | Build consumers, Matrix, Hostile inputs, Verify | A library change run on real consumer apps, the same request matrix on the change and on main, diffed |
 
-A build lane reports in about 700 words or fewer: each file with one line, deviations from the spec with reasons, and the commands it ran with their results. A sweep or review lane returns a `checked` list (what it inspected and found clean) and an `uncertain` list, and leaves any value it cannot classify, because a missed change costs one more pass while a wrong one breaks the work. [workflow-shapes.md](../../skills/gt-orchestration/references/workflow-shapes.md) holds each shape with its schemas.
+A build lane reports each file with one line, deviations from the spec and blockers in full with reasons, and the commands it ran with their results. A sweep or review lane returns a `checked` list (what it inspected and found clean) and an `uncertain` list, and leaves any value it cannot classify, because a missed change costs one more pass while a wrong one breaks the work. [workflow-shapes.md](../../skills/gt-orchestration/references/workflow-shapes.md) holds each shape with its schemas.
 
 ## Refuting findings
 
-Every critical and major finding goes to three refuters before anyone acts on it. Each refuter has its own lens and defaults to refuted when it cannot substantiate the claim, and a finding stands when at least two of the three fail to refute it.
+Every critical and major finding goes to refuters before anyone acts on it. A finding that blocks a ship or goes on a PR gets three, each with its own lens, and stands when at least two of the three fail to refute it; any other finding gets one or two. Each refuter defaults to refuted when it cannot substantiate the claim.
 
 | Lens | The question it answers |
 | --- | --- |
@@ -93,10 +93,10 @@ Report gates, structural checks, measured checks and visual checks on separate l
 | Measured | Computed values or pixels on the render match the numbers |
 | Visual | A person or a fresh critic compared a crop with its reference |
 
-Quality work converges through a separate critic scoring against a named reference, at bars of 8.5 of 10 per dimension and 90 of 100 overall and in every view. These rules close the ways to game the score:
+Sets, rounds and long runs converge through a separate critic scoring against a named reference, at bars of 8.5 of 10 per dimension and 90 of 100 overall and in every view. These rules close the ways to game the score:
 
-- The critic is fresh, did not build the work, is told to be harsh, writes its mismatch notes before it scores and keeps the lower score when unsure.
-- One strong view never averages away a weak one, and the builder never scores its own work.
+- The critic is fresh, did not build the work, writes its mismatch notes with its score and keeps the lower score when unsure. For one small fix the critic is optional.
+- One strong view never averages away a weak one, and the builder's own score never ends the loop; a fresh critic's does.
 - Work runs from the worst item upward over the whole set, because a sample proves nothing about the items it skipped.
 - When a move fails twice, the idea changes: measure the reference and rebuild from the measurements.
 - The cheapest phase the user most wants runs first. On 2026-07-29 a run of about 45 agents put its blind judge first, because the run before it had died on usage credits before its judge ran.

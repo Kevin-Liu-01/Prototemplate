@@ -28,3 +28,61 @@ From the weekly harvest of Kevin's rules, which he approved on 2026-12-08.
 - Section 4, the goals and the timeline first: Kevin asked for them three times between 2026-11-19 and 2026-11-23 in the translation pipeline's sessions; recorded by the 2026-11-23 harvest with no memory note.
 - Section 4, the two products and the agent's own run first: Kevin, 2026-11-12 ("theres two things: our agent and buildigin/research agent, and then the final package we deploy"), and 2026-11-18 (the work "has to be for building an agent that will just properly do this irl"); the memory notes `two-products` and `agent-does-it-not-builders`.
 - Section 6, search before listing a question, and the newer words win: Kevin, 2026-10-31; Claude memory (gt-cloud project) `decisions-already-made`.
+
+## Narrative moved out of SKILL.md on 2026-12-10
+
+The 2026-12-09 prompt audit cut each dated story in SKILL.md to its rule, one clause of reason and the date. The quotes and worked examples behind those lines are kept here, by section. `references/examples.md` holds the longer worked reports.
+
+### Section 1, Show the result
+
+- Where is this visible: Kevin, 2026-08-11: "where is this visiible. start building".
+
+### Section 2, Ship state
+
+- Naming the merge target: Kevin, 2026-10-03: "when u say "merge" u mean into ur pr right".
+- A merge that is not live: Kevin, 2026-10-02: "5049 was merged but i cant see it live. whyy?".
+- The progress report: on 2026-10-05 "give me a progress/percentage report" got a table with one row per workstream (what it counted, its percentage) and one overall estimate.
+
+### Section 3, The ask ledger
+
+- A re-sent list: Kevin, 2026-10-03: "all the addon requests i addded, recompiled".
+
+### Section 4, The turn close
+
+- Item 1: on 2026-10-02 "make 5091 a lot easier to understannd. wha twas the problem?" got a first line on #5091 itself, then the problem and the fix in two sentences each, before the list of changes.
+- Item 6: Kevin answered numbered risks by number on 2026-09-28: "yeah lets do 1., fix 2, anything else?".
+- Workflow internals: Kevin cut "got 4213 merged mid-push, spun up follow-up pr 4240" from a recap as unimportant (2026-08-08).
+- The shorter summary: Kevin, 2026-09-28: "give me a shorter summary oof your accomplishments and what you need from me".
+
+### Section 5, The PR slate
+
+- Close candidates: Kevin, 2026-10-02: "only delete prs that are already in the codebase".
+- Ordering: the chain "4673, then 4522, then 506" (2026-09-04) put the UI PR first, the docs PR before the post, and the content PR last.
+- Each repeat simpler: on 2026-10-01 the first answer ran to nine items under two headings. Kevin asked again ("what the heck? why so many prs? give me my list againnn") and got six lines with one action each, then asked for the Slack version (both in `references/examples.md`).
+
+### Section 6, Decision lists
+
+- Inline answers: Kevin, 2026-09-25: "FSP 03 - yes. fsp-04 - no, theyre good".
+- Open questions from earlier conversations: Kevin, 2026-09-14: "look through all prev conversations and tell me the open questions you had".
+- Questions already answered: Kevin, 2026-10-31: "what are the questions? i told you what we liked already".
+
+### Section 7, Reading Kevin's feedback
+
+- An unfinished part stays hidden: on 2026-08-16 the unfinished sections of the enterprise page were commented out for the merge.
+- A misread swap: "swap the boxes" meant switching the words and the diagram box, and the first reading cost a round (2026-08-04).
+
+### Section 8, Explanations, recaps and handover
+
+- Explanations: Kevin, 2026-08-17: "so how does our matcher work in one sentence".
+- The recap: Kevin, 2026-08-16: "explain it in 2 sentences then give full list of things i did today one sentence each in my style".
+- Stop and start again: Kevin, 2026-08-07: "can we just stop and give me the list of tasks and start again".
+
+### Section 9, Files in Downloads
+
+- Names: the 2026-09-21 delivery was `designing-docs-wireframe-dark.png` and `designing-docs-wireframe-light.png` at 3840 by 2160.
+- Audio: Kevin, 2026-10-03: "send me the mp3s and ill confirm".
+
+### Section 10, Rules, forms and shared documents
+
+- The repository rule: on 2026-09-21 a content PR stayed at "review required" because CODEOWNERS named a team handle that did not exist, so a teammate's approval never counted.
+- The form: Kevin, 2026-08-10: "no i just want you to fill this out".

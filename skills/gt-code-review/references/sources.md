@@ -166,13 +166,13 @@ Read on 2026-11-26 for `references/quality.md`:
 
 From the weekly harvest of Kevin's rules, approved by Kevin on 2026-12-08.
 
-- Section 1, the review before every push, with step 2's answers in the
-  report: Kevin, 2026-11-27 ("are you running our code review skills on all
+- Section 1, the review before every push, with the answers of "Question
+  the approach" in the report: Kevin, 2026-11-27 ("are you running our code review skills on all
   our prs and stacks ... you better be. remember a good thing to always do
   is to question yourself and literally prompt yourself 'tell me whats
   wrong with this approach' and fix those"); the translation pipeline's
   memory notes `question-the-approach` and `production-grade-before-push`.
-- Step 2, a caveat a user can hit is fixed before the report: the captions
+- "Question the approach", a caveat a user can hit is fixed before the report: the captions
   stack's fourth round, 2026-11-27, where Bugbot opened most later threads
   on caveats the agents had written one push before (wiki inbox note of
   that day on this skill).

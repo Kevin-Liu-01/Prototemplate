@@ -258,10 +258,8 @@ Bounce, elastic and back overshoot are not used, and every number here has a red
 | 420 to 900 CSS px wide, 620px tall at most, 24px of padding | A before and after crop is readable in a pull request body, where full-page captures render as strips. | `skills/gt-ship/references/pr-body.md` | Review | [Pull requests and CI: size and shape](pull-requests.md#size-and-shape) |
 | 5/5 on the head commit | A gt-cloud pull request waits for this Greptile score, with every bot thread answered and resolved. | `skills/gt-ship/references/review-loop.md` | Review | [Pull requests and CI: review bots](pull-requests.md#review-bots) |
 | 4096MB | The dashboard's type check outgrew Node's default 2GB heap in CI. | `--max-old-space-size` in gt-cloud's build | CI | [Pull requests and CI: CI signals that mislead](pull-requests.md#ci-signals-that-mislead) |
-| About 1,800 words in, about 700 words out | A build fan-out starts from a spec of this size, and a build lane reports in this many words. | `skills/gt-orchestration/references/briefs.md` | Review | [Agent workflows: workflow shapes](workflows.md#workflow-shapes) |
-| Three refuters, two of three to stand | A critical or major finding stands only when at least two refuters fail to refute it. | `skills/gt-orchestration/SKILL.md` | Review | [Agent workflows: refuting findings](workflows.md#refuting-findings) |
+| Three refuters, two of three to stand | A finding that blocks a ship or goes on a PR stands only when at least two of its three refuters fail to refute it; any other finding gets one or two. | `skills/gt-orchestration/SKILL.md` | Review | [Agent workflows: refuting findings](workflows.md#refuting-findings) |
 | 8.5 of 10 per dimension, 90 of 100 overall | A fresh critic scores quality work against a named reference, in every view. | `skills/gt-orchestration/references/convergence.md` | The critic | [Agent workflows: kinds of check](workflows.md#kinds-of-check) |
-| 35 of 50 | A draft whose humanizer score on five axes totals less goes back for another revision. | `skills/gt-voice/SKILL.md` | Review | [Writing: the humanizer pass](https://www.prototemplate.com/docs/craft/writing#the-humanizer-pass) |
 
 ## Sources
 

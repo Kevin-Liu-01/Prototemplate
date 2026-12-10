@@ -27,3 +27,22 @@ Provenance for `gt-explorations`. The first list is the skill's sources as writt
 | The last round's decision and feedback quoted at the start of the next round, each option naming the note it answers | SKILL.md section 1 ("The charter") and the review checklist, `references/charter.md` part G.1 | Kevin's request of 2026-10-28 to write these rules into the skills; the notes behind them are private and stay out of the repository |
 | The feedback on a round as one numbered document, each note marked essential or preference with its reason | `references/charter.md` part G.2 | the same request; the ask ledger in `gt-reporting` section 3 |
 | Each direction names a tension (a pair of values from `gt-brand` section 2) and a one-word focus | SKILL.md section 1 ("The charter"), `references/charter.md` part G.3 | the same request; the values and registers in `gt-brand` section 2 |
+
+## Changed on 2026-12-10
+
+The 2026-12-09 prompt audit cut each dated story in SKILL.md to its rule, one clause of reason and the date, moved the narrative to `references/rounds.md` ("Details behind SKILL.md") and Kevin's words to the list below, and cut the review checklist to the two items a command checks. The checklist's line on the last round's feedback (every note answered or listed as open) moved into SKILL.md section 1 ("The charter"), beside the 2026-10-28 rule above.
+
+## Kevin's words behind each rule
+
+Quoted as he wrote them, by the SKILL.md section whose rule they set.
+
+- Section 1, Kevin's sources: "read the x posts and ingest artifacts using fieldtheory and see the pictures to see what i want" (2026-07-28); "look through tweet and watch its media to learn abotu the feature it adds" (2026-09-18).
+- Section 1, the reference sites: "first we need to delve deep into what makes the vite plus and oxlint websites tick" (2026-07-29).
+- Section 1, text first: "create pages of text and then text describing diagrams u would build" (2026-07-29).
+- Section 2, rules for a set: "for those new 10 i see they followed our old onees vvery closely. they need to be COMPLETELY NEW" (2026-09-14); "you are still responsible for self starting other non-terminal-hero version !" (2026-08-04); "they all looks the same bro 9 / 10 are the same" (2026-09-04).
+- Section 4, one place to switch: "give me one place to switch between all of these" (2026-07-28).
+- Section 5, picking and forking: version 1 had "the best layout direction" (2026-07-29); "make these into next apps and begin iterating off of these" (2026-07-29); "i like 01 bayer dither the most, give a bunch ofoptions based off of this ins tead" (2026-08-05).
+- Section 6, after a rejection: "these diagrams are so bad. i literally want you to restart these lol" (2026-08-11); "my screenshotted ones are the most important to keep" (2026-08-12).
+- Section 7, remove the losers: "get rid of the variation system, the first ones of each are teh ones we'll go with more likely" (2026-08-12, on the gt-cloud variants).
+- Section 7, archive before overwriting: "bring back the isometric view that transitions into more in the designing docs film, no need to replace anything" (2026-10-03).
+- Section 7, landing: "wait what theyre on main? they shouldnt be pushed i should be revieiwing them loclaly" (2026-09-14); "commit and push oriignn main, we can put this on live prototemplate now" (2026-09-15).

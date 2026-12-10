@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Components to reuse
   areas: components, landing, website
-  updated: 2026-12-08
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -44,7 +44,7 @@ A new primitive goes in one of two places, and both `components.json` files keep
 
 `$GT_CLOUD/packages/ui/src` holds the frame (`NewHeader.tsx` `Header` for the marketing pages, the blog and the 404, so a nav change is a packages/ui change; `NewFooter.tsx`; `ThemeToggle.tsx`, the ◐ / ◑ switch; `LanguageSelector.tsx`, whose `full` form the plate pages use), the shadcn primitives with `Button`, `LocaleFlag` (the only flag renderer) and `ScrollArea` (the scrollbar for every scroller React renders), the house marks in `components/icons`, `useMountEffect` and `useMounted`, the shared engines in `lib/`, and the tokens in `css/shared.css`. The table with each export's props and traps is in `references/shared-ui.md`, with two rules worth stating here:
 
-- **Scrollbars.** A scroller React renders uses `ScrollArea`; a container React does not render takes `.gt-scrollbar`; containers set to `scrollbar-width: none` stay hidden.
+- **Scrollbars.** A scroller React renders uses `ScrollArea`; a container React does not render takes `.gt-scrollbar`; containers set to `scrollbar-width: none` stay hidden. Prototemplate's chrome uses `.pt-scroll`.
 - **Tokens in CSS.** The packages/ui tokens are HSL triples: `hsl(var(--border))`, never a bare `var(--border)`.
 
 ## gt-ui rules
@@ -52,11 +52,11 @@ A new primitive goes in one of two places, and both `components.json` files keep
 From `$GT_CLOUD/.agents/skills/gt-ui`, for packages/ui, the dashboard and the landing, each held by a rule in `tooling/oxlint-plugins/gt-ui.ts` where one exists. The full table, the type per app and the product-surface rules are in `references/shared-ui.md`. In short:
 
 - **Radius** `rounded-md` on every surface, `rounded-full` only for round shapes, `rounded-none` only for flush rows and shared borders (`consistent-radius`).
-- **Color** black and white plus five approved colors, each used only for its meaning, through semantic tokens; flags only through `LocaleFlag` (`no-raw-tailwind-colors`, `no-hardcoded-black-white`, `no-raw-locale-flags`, `no-hex-colors`).
+- **Color** black and white plus five approved colors, each used only for its meaning (blue for emphasis, the status colors for status), through semantic tokens, with no `text-white` or `bg-black`; flags only through `LocaleFlag`, never an emoji, a flag image or a hand-written `fi` class (`no-raw-tailwind-colors`, `no-hardcoded-black-white`, `no-raw-locale-flags`, `no-hex-colors`).
 - **Buttons** `Button` in the dashboard and packages/ui, one `rainbow` per page paired with `outline`, `loading` only on async actions and never with `asChild`; the landing uses `Cta`.
 - **Spacing** the parent owns the space between its children (`prefer-parent-owned-spacing`); **surfaces** no Card in a Card (`no-nested-surfaces`); **weight** nothing under 400 (`no-thin-font`).
 - **Dark mode** tokens switch under `.dark`; no `useTheme()` or `resolvedTheme` to choose markup.
-- **Type in copy** no em dash, no heading period, no mono heading or paragraph (`no-em-dash`, `no-heading-period`, `mono-is-not-voice`, `typed-text-var`). On main the landing and the dashboard load rsms Inter v4.1 as `--font-sans` and Geist Mono (`inter-only`), whatever gt-ui's `typography.md` says, until Katagami Text replaces Inter (the landing in gt-cloud #5765, the dashboard at its own switch; `gt-brand` section 4).
+- **Type in copy** no em dash, no heading period, no mono heading or paragraph (`no-em-dash`, `no-heading-period`, `mono-is-not-voice`, `typed-text-var`). On main the landing and the dashboard load rsms Inter v4.1 as `--font-sans` and Geist Mono (`inter-only`), whatever gt-ui's `typography.md` says, until Katagami Text replaces Inter (the landing in gt-cloud #5765, the dashboard at its own switch; `gt-brand` section 4). Heading weight follows the app: 500 on the landing's engine pages, the dashboard's plate pages and in Prototemplate.
 - **Product surfaces** are judged against the brand deck: ruled rows, one rule per seam, one dithered material on the plate pages (`gt-aesthetic`).
 
 ## The landing's primitives
@@ -69,7 +69,7 @@ From `$GT_CLOUD/.agents/skills/gt-ui`, for packages/ui, the dashboard and the la
 - It renders a `Link`, a plain anchor (external, `mailto:`, `tel:`), a `TrackedLink` or `TrackedAnchor` (tracked), or a `<button>` when `href` is absent. `disabled` exists only on the button form; hide or swap a link instead.
 - `tracked` takes an existing PostHog `cta_clicked` location slug. The slugs are frozen, and a new one needs Kevin's approval. Labels are Title Case (`gt-ui/cta-title-case`).
 
-**BentoRow and BentoCell** (`shell/Bento.tsx`) lay out a grid of cells under the line law.
+**BentoRow and BentoCell** (`shell/Bento.tsx`) lay out a grid of cells under the line law: the wrapper owns the rails, the row owns the seams and the cells draw no borders.
 
 - `BentoRow` owns every seam: `gap-px` over the `--tc-hair` ground. Props `cols` (any `grid-template-columns`, such as `'7fr 5fr'`), `eqHeads` (default true, aligns cell heads), `headH`, `className`. Below `lg` it collapses to one column on the same gaps.
 - `BentoCell` has no border props. Props `cell` (variant classes such as `is-tall`), `framed` (default true: mounts `.tc-card` and always carries `.is-framed`), `headClass`, `title` (an h3), `sub` (a p), `head`, `style`. The class grammar `.tc-cell`, `.tc-card` is a contract each band's stylesheet styles.
@@ -104,7 +104,7 @@ Detail and examples in `references/react.md`.
 - No `import()` (`gt-ui/no-dynamic-import`), no barrel files, no `any`, no explicit `unknown`, `type` aliases for props, one default-exported component per file, `data-testid` on components a test drives.
 - One `<T>` around the largest static JSX block; never nested; dynamic values through `Var`, `Num`, `DateTime`, `Plural` and `Branch`; user-facing props through `gt()`. `const gt = useGT();` in a client component, `const gt = await getGT();` from `gt-next/server` in an async one.
 - An internal error string never reaches the UI. Show one translated sentence the user can act on.
-- Locale code uses General Translation's own helpers: lists, the default and direction from `gt-next`, names and flags from `@generaltranslation/locales`, and formats from `generaltranslation`. A hand-written locale helper is refused, and apps/landing is the model (`references/react.md`, Locales).
+- Locale code uses General Translation's own helpers: lists, the default and direction from `gt-next`, names and flags from `@generaltranslation/locales`, and formats from `generaltranslation`. A hand-written locale helper is refused, app code never imports `gt.config.json`, and apps/landing is the model (`references/react.md`, Locales).
 - Prototemplate's `useMountEffect` (`src/lib/use-mount-effect.ts`) defers cleanup one task to survive StrictMode's double run; gt-cloud's is a plain `useEffect(effect, [])`. Keep each repository's own.
 
 ## The instruments library
@@ -166,22 +166,8 @@ The components above say what to build with. Kevin's behavior rules, set across 
 
 ## Review checklist
 
-- [ ] The component was searched for in the app, packages/ui and the instruments before it was written; a component two apps use lives in packages/ui.
-- [ ] Imports use file paths, with no barrel and no `import()`.
-- [ ] Every surface is `rounded-md` (or one of the listed exceptions); no Card sits in a Card; parents own sibling spacing.
-- [ ] Colors are semantic tokens; no raw Tailwind color, hex, `text-white` or `bg-black`; blue means emphasis and the status colors mean status.
-- [ ] Buttons are `Button` (dashboard, packages/ui) or `Cta` (landing); one rainbow at most per page; async buttons use `loading`; Cta labels are Title Case and `tracked` slugs are existing ones.
-- [ ] The face is Katagami Text (Inter on the dashboard until its switch) with Geist Mono for code; no thin weights; heading weight follows the app (500 on the landing's engine pages, the dashboard's plate pages and in Prototemplate).
-- [ ] Meaning marks are Heroicons solid, controls are Lucide on the allowlist, brand marks are their own; the theme control is ◐ ◑.
-- [ ] Flags render through `LocaleFlag` (gt-cloud) or `LocaleTag`; no emoji flag, flag image or hand-written `fi` class.
-- [ ] Scrollers use `ScrollArea` or `.gt-scrollbar` (`.pt-scroll` in Prototemplate chrome); scrolling is native.
-- [ ] No direct `useEffect`; no theme read in markup; dark mode works by tokens and was checked in both themes.
-- [ ] Static copy sits in one `<T>`; props go through `gt()`; no internal error string reaches the UI.
-- [ ] Locale lists, names, flags, direction and formats come from General Translation's helpers, and no app code imports `gt.config.json`.
-- [ ] Behavior follows `references/behavior.md`: nothing is offered before the backend delivers it, hover and click are one interaction, copy shows its state on the icon, inputs are 16px or larger under `md`, nothing shifts, and icon-only controls have accessible names.
-- [ ] An instrument is mounted from its component, honors the lifecycle contract, and an engine change updated its `/craft` entry.
-- [ ] Rails and seams are drawn once: the row owns the seam, the wrapper owns the rails, cells draw no borders.
-- [ ] The lints pass: `pnpm lint` at the gt-cloud root (an email identity check, `oxlint --quiet .` with the gt-ui plugin, then `oxfmt --check .`), or `pnpm exec oxlint --quiet <path>` from the root for one folder; `pnpm lint:all` in Prototemplate (it includes `lint:lines:shell`, which needs the dev server on port 3005).
+- [ ] The change was checked in both themes.
+- [ ] The lints pass, which run the gt-ui rules named above: `pnpm lint` at the gt-cloud root (an email identity check, `oxlint --quiet .` with the gt-ui plugin, then `oxfmt --check .`), or `pnpm exec oxlint --quiet <path>` from the root for one folder; `pnpm lint:all` in Prototemplate (it includes `lint:lines:shell`, which needs the dev server on port 3005).
 
 ## Related skills
 

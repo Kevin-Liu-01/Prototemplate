@@ -16,8 +16,8 @@ Detail for sections 2, 5 and 6 of `gt-orchestration`. Kevin's Mac is shared by s
 
 ## Long commands
 
-- A background Bash task is stopped at its timeout, which is at most two hours. A chain that may wait or run for more than about 90 minutes is launched detached from the start (`nohup` with its own session, output appended to a log file, input from `/dev/null`), and its PPID reads 1.
-- Watch a detached job with a background poll that ends on a milestone or on the job's exit (`until grep -q '<milestone>' <log> || ! kill -0 <pid>; do sleep 20; done`), and arm it again every two hours.
+- A background Bash task is stopped at its timeout, which is at most two hours. A chain that may wait or run for more than about 90 minutes is launched detached from the start. On Kevin's Mac that is `job run --name <name> --deadline <d> -- <command>`, which logs to a file that survives a reboot and stops the whole process group at the deadline; elsewhere it is `nohup` with its own session, output appended to a log file and input from `/dev/null`, and its PPID reads 1.
+- Watch a detached job with a poll that ends on a milestone or on the job's exit. On Kevin's Mac that is `job wait --deadline <d> -- <probe>`; elsewhere a background `until grep -q '<milestone>' <log> || ! kill -0 <pid>; do sleep 20; done`, armed again every two hours.
 - Make a long runner resumable: it skips the passes it already finished and reruns only its failures.
 
 ## Bash calls inside lanes
@@ -26,7 +26,7 @@ On 2026-10-08 lane agents hung for two to five hours on Bash calls that never st
 
 - No `rm` of any kind in a lane's Bash command, a plain `rm` of one symlink included. Deletions go through a helper that refuses paths outside the scratchpad, or to the lead. A symlink is replaced with `ln -sfn`.
 - File edits and deletions go in separate calls.
-- A git network call (`push`, `fetch`, `ls-remote`) runs alone, under an alarm: `perl -e 'alarm 90; exec @ARGV' git push ...` (macOS has no `timeout`).
+- A git network call (`push`, `fetch`, `ls-remote`) runs alone, under a deadline: `job run --name push --deadline 90s -- git push ...` on Kevin's Mac, and `perl -e 'alarm 90; exec @ARGV' git push ...` on another Mac (macOS has no `timeout`).
 - Every long wait runs in the background and is polled. Every background worker is redirected (`> <log> 2>&1 &`).
 - Before each Bash call, scan it for `rm -r`, git network verbs and an unredirected `&`, and split or reroute the call.
 

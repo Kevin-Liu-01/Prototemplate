@@ -24,7 +24,7 @@ Kevin, 2026-08-06: "why did so much change, i just wanted to alter the connector
 
 ## 4. Keep approved work
 
-Before changing a surface, list what Kevin praised on it and carry every item forward, because a rewrite that drops an approved element is a regression. When he rejects a direction, restore the files to exactly their state before the rejected change and rebuild from there, since the rejected version is never the base of the next attempt. Commit early in each round on a local branch so git holds the restore point, and archive each published version before overwriting it. The dated verdicts are in `gt-aesthetic` section 2, and the restore and archive steps are in `gt-explorations` section 6 (After a rejection) and section 7 (Archive before overwriting).
+Before changing a surface, list what Kevin praised on it and carry every item forward, because a rewrite that drops an approved element is a regression. When he rejects a whole surface or direction, restore the files to exactly their state before the rejected change and rebuild from there, since the rejected version is never the base of the next attempt. After notes on named parts, keep the look and change only those parts (Kevin, 2026-10-28). Commit early in each round on a local branch so git holds the restore point, and archive each published version before overwriting it. The dated verdicts are in `gt-aesthetic` section 2, and the restore and archive steps are in `gt-explorations` section 6 (After a rejection) and section 7 (Archive before overwriting).
 
 Kevin, 2026-08-07: "lets redo this to before i started asking for this change and rebuild". Also 2026-07-30 and 2026-10-03.
 

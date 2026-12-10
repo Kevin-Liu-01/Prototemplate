@@ -61,7 +61,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Voice and the humanizer',
     description: 'Kevin\'s plain technical English. Use when writing any text he will ship, publish or read.',
     areas: ['voice'],
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     files: ['references/ai-patterns.md', 'references/before-after.md', 'references/launch-posts.md', 'references/messages.md', 'references/sources.md'],
   },
   {
@@ -70,7 +70,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'General Translation website',
     description: 'generaltranslation.com in gt-cloud\'s apps/landing. Use when changing a page, doc, post or route.',
     areas: ['website'],
-    updated: '2026-12-02',
+    updated: '2026-12-10',
     files: ['references/blog.md', 'references/deploys.md', 'references/docs.md', 'references/footer-and-theme.md', 'references/gt-next-integration.md', 'references/pages.md', 'references/routing-cases.txt', 'references/sources.md', 'scripts/routing-matrix.sh'],
   },
   {
@@ -79,7 +79,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Working in Prototemplate',
     description: 'How Prototemplate works. Use when changing anything in the Prototemplate repository.',
     areas: ['website', 'components'],
-    updated: '2026-12-02',
+    updated: '2026-12-10',
     files: ['references/adding.md', 'references/build-scripts.md', 'references/chrome.md', 'references/hub.md', 'references/porting.md', 'references/registries.md', 'references/shell.md', 'references/skills.md', 'references/sources.md'],
   },
   {
@@ -88,7 +88,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Performance without visual loss',
     description: 'Fast surfaces with no visual change. Use when a page lags or before shipping a shader or canvas.',
     areas: ['website', 'landing', 'motion'],
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     files: ['references/recipes.md', 'references/sources.md', 'references/webgl-lifecycles.md', 'scripts/frame-probe.mjs', 'scripts/pixel-diff.mjs'],
   },
   {
@@ -97,7 +97,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Landing page grammar',
     description: 'Landing page grammar: rail, bands, heads, Cta. Use when building or reviewing a marketing page.',
     areas: ['landing', 'aesthetic'],
-    updated: '2026-12-02',
+    updated: '2026-12-10',
     files: ['references/engine.md', 'references/material.md', 'references/rail-and-bands.md', 'references/scroll-stories.md', 'references/sources.md', 'references/type-on-the-page.md'],
   },
   {
@@ -106,7 +106,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Taste and the review standard',
     description: 'Kevin\'s design taste and review loop. Use when polishing a surface or before showing design work.',
     areas: ['aesthetic', 'website', 'landing', 'components'],
-    updated: '2026-12-02',
+    updated: '2026-12-10',
     files: ['references/measures.md', 'references/process.md', 'references/sources.md', 'references/verdicts.md', 'scripts/measure-type.mjs'],
   },
   {
@@ -115,7 +115,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Brand and Katagami Text',
     description: 'The brand\'s name, colors, Katagami Text, marks and avoid list. Use before making anything branded.',
     areas: ['aesthetic'],
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     files: ['references/color.md', 'references/language.md', 'references/marks.md', 'references/sources.md', 'references/third-party.md', 'references/type.md'],
   },
   {
@@ -124,7 +124,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Brand deck',
     description: 'The brand deck in deck/. Use when editing slides or writing any General Translation presentation.',
     areas: ['aesthetic', 'graphics'],
-    updated: '2026-12-02',
+    updated: '2026-12-10',
     files: ['references/borrowing.md', 'references/full-picture-slides.md', 'references/sources.md', 'references/type.md', 'references/viewer-and-build.md', 'references/writing.md', 'scripts/check-deck.mjs', 'scripts/heroicon-symbol.mjs'],
   },
   {
@@ -133,7 +133,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Exploration rounds and convergence',
     description: 'Design rounds from research to Kevin\'s pick. Use when he asks for options or directions.',
     areas: ['aesthetic', 'website', 'landing', 'graphics'],
-    updated: '2026-12-02',
+    updated: '2026-12-10',
     files: ['references/charter.md', 'references/comparing.md', 'references/registry.md', 'references/rounds.md', 'references/sources.md', 'scripts/distinct-set.mjs'],
   },
   {
@@ -142,7 +142,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Lints and gates',
     description: 'Every lint and gate, and how to fix one. Use before committing or when a gate fails.',
     areas: ['lints'],
-    updated: '2026-12-02',
+    updated: '2026-12-10',
     files: ['references/gt-ui-rules.md', 'references/line-auditor.md', 'references/page-check.md', 'references/prototemplate-gates.md', 'references/sources.md'],
   },
   {
@@ -151,7 +151,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Code review',
     description: 'Code review for gt-cloud and its pipelines. Use when reviewing a diff or PR, or before a push.',
     areas: ['lints', 'workflow'],
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     files: ['references/cutover.md', 'references/mechanism.md', 'references/naming-writing.md', 'references/python.md', 'references/quality.md', 'references/security.md', 'references/sources.md', 'references/stack.md', 'references/tests.md', 'references/typescript.md', 'scripts/scan-diff.mjs', 'scripts/scan-diff.test.mjs', 'scripts/stack-shape.mjs', 'scripts/stack-shape.test.mjs'],
   },
   {
@@ -160,7 +160,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Motion rules',
     description: 'Motion rules for the web and films. Use when animating anything or reviewing someone\'s motion.',
     areas: ['motion', 'landing', 'videos', 'diagrams'],
-    updated: '2026-12-02',
+    updated: '2026-12-10',
     files: ['references/recipes.md', 'references/sources.md', 'references/tools.md', 'references/traps.md', 'references/web.md'],
   },
   {
@@ -169,7 +169,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Blog and brand graphics',
     description: 'Blog and brand graphics from graphics/. Use when illustrating a post, launch or store listing.',
     areas: ['graphics'],
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     files: ['references/capture.md', 'references/docs-tokens.md', 'references/glyphfield-export.md', 'references/social-media.md', 'references/sources.md', 'references/still-artwork.md', 'references/stop-motion.md', 'references/traps.md'],
   },
   {
@@ -178,7 +178,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'UI captures on Glyphfield grounds',
     description: 'Product stills on Glyphfield grounds. Use when making a changelog, X or blog still from a surface.',
     areas: ['graphics'],
-    updated: '2026-12-02',
+    updated: '2026-12-10',
     files: ['references/sources.md'],
   },
   {
@@ -187,7 +187,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Dither and artifact pictures',
     description: 'The 1-bit dither material and mood pictures. Use when adding a dithered field, cover or picture.',
     areas: ['graphics', 'aesthetic'],
-    updated: '2026-12-02',
+    updated: '2026-12-10',
     files: ['references/cutter.md', 'references/engines.md', 'references/glyphfield.md', 'references/pictures.md', 'references/sources.md'],
   },
   {
@@ -196,7 +196,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Making a film',
     description: 'Films made with HyperFrames in motion/. Use when scripting, critiquing or rendering a film.',
     areas: ['videos', 'motion'],
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     files: ['references/critic.md', 'references/kit.md', 'references/look.md', 'references/pipeline.md', 'references/short-media.md', 'references/sound.md', 'references/sources.md', 'references/traps.md', 'references/workflows.md', 'scripts/measure-render.mjs', 'scripts/scan.mjs'],
   },
   {
@@ -205,7 +205,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Drawing diagrams',
     description: 'Diagrams and isometric figures. Use when drawing a flow, stack or timeline figure.',
     areas: ['diagrams', 'isometry'],
-    updated: '2026-12-02',
+    updated: '2026-12-10',
     files: ['references/checking.md', 'references/color.md', 'references/components.md', 'references/dashes.md', 'references/doubled-line.md', 'references/isometric-recipes.md', 'references/isometric.md', 'references/sources.md', 'scripts/deck-page.mjs', 'scripts/figure-check.mjs'],
   },
   {
@@ -214,7 +214,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Components to reuse',
     description: 'Components to reuse in gt-cloud and Prototemplate. Use when building UI or adding a component.',
     areas: ['components', 'landing', 'website'],
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     files: ['references/behavior.md', 'references/icons.md', 'references/instruments.md', 'references/react.md', 'references/shared-ui.md', 'references/sources.md', 'references/viewer-shell.md'],
   },
   {
@@ -232,7 +232,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Review servers and local environments',
     description: 'Local review servers and their ports. Use when starting or debugging a local server.',
     areas: ['workflow', 'website'],
-    updated: '2026-12-02',
+    updated: '2026-12-10',
     files: ['references/sources.md'],
   },
   {
@@ -241,7 +241,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Proving work is done',
     description: 'Proving work is done before saying so. Use before reporting a fix or a feature as done.',
     areas: ['workflow', 'lints', 'website', 'aesthetic', 'motion'],
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     files: ['references/cases.md', 'references/parity-review.md', 'references/recipes.md', 'references/sources.md', 'scripts/compare-signatures.py', 'scripts/page-signature.py', 'scripts/page-signature.test.py', 'scripts/probe.mjs', 'scripts/row-diff.py', 'scripts/row-diff.test.py', 'scripts/stress.mjs'],
   },
   {
@@ -250,7 +250,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Branches, PRs and landing',
     description: 'Worktrees, commits, PRs, review bots and deploys. Use when committing, opening or landing a PR.',
     areas: ['workflow', 'lints'],
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     files: ['references/beyond-the-pr.md', 'references/pr-body.md', 'references/prototemplate.md', 'references/review-loop.md', 'references/sources.md', 'references/stacks.md', 'scripts/contact-sheet.py', 'scripts/contact-sheet.test.py', 'scripts/patch-body.py', 'scripts/patch-body.test.py', 'scripts/pr-assets.sh', 'scripts/pr-assets.test.sh', 'scripts/pr-bots.mjs', 'scripts/pr-size.mjs'],
   },
   {
@@ -259,7 +259,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Reporting to Kevin',
     description: 'Reporting results and decisions to Kevin. Use when ending a turn that changed something.',
     areas: ['workflow', 'voice'],
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     files: ['references/examples.md', 'references/sources.md', 'scripts/pr-slate.mjs'],
   },
   {
@@ -268,7 +268,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Running agent fleets and long autonomous runs',
     description: 'Agent fleets and long runs. Use when fanning out agents, writing a brief or resuming a run.',
     areas: ['workflow'],
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     files: ['references/briefs.md', 'references/campaigns.md', 'references/convergence.md', 'references/examples/critic-loop.js', 'references/examples/probe.js', 'references/examples/research.js', 'references/examples/write.js', 'references/handoffs.md', 'references/harness-traps.md', 'references/session-lanes.md', 'references/sources.md', 'references/workflow-shapes.md', 'scripts/replay-edits.py', 'scripts/replay-edits.test.py'],
   },
 ];
