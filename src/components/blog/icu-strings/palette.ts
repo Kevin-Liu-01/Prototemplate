@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react';
 
-/** The ICU strings post's accent: purple-600 for marks and purple-400 for text and lines, the purple of gt-ui's rainbow button. */
+/** The ICU strings post's lavender accent: #9b83e2 for marks and #c1b1f1 for text and lines on the dark ground. */
 export const ICU_PALETTE = {
-  '--fig-accent': '#9333ea',
-  '--fig-accent-line': '#c084fc',
-  '--fig-accent-band': 'rgba(147, 51, 234, 0.16)',
-  '--fig-accent-band-strong': 'rgba(147, 51, 234, 0.34)',
+  '--fig-accent': '#9b83e2',
+  '--fig-accent-line': '#c1b1f1',
+  '--fig-accent-band': 'rgba(155, 131, 226, 0.16)',
+  '--fig-accent-band-strong': 'rgba(155, 131, 226, 0.34)',
 } as CSSProperties;
