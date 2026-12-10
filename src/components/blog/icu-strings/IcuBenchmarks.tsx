@@ -1,7 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { useGT, useLocale } from '@/components/plate/shims/gt-next';
+
+import { useMountEffect } from '@/lib/use-mount-effect';
 
 import { DITHER_MUTED } from '@/components/blog/figure/dither';
 import { Ground, Source, stacked } from '@/components/blog/figure/figure';
@@ -23,6 +25,8 @@ type State = {
   sub: string;
   unit: string;
   caption: string;
+  /** What the chart measures, as one sentence under it in the side-by-side layout. */
+  foot: string;
   chart:
     | {
         kind: 'bars';
@@ -41,10 +45,32 @@ type State = {
       };
 };
 
-export default function IcuBenchmarks() {
+type Layout = 'tabs' | 'columns';
+
+/** The three benchmark claims: one at a time under tabs, or side by side with `layout='columns'`. */
+export default function IcuBenchmarks({
+  layout = 'tabs',
+}: {
+  layout?: Layout;
+}) {
   const gt = useGT();
   const locale = useLocale();
   const { index, go, rootProps } = useStepper(3, 5000);
+  const seenRef = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
+  useMountEffect(() => {
+    if (layout !== 'columns' || !seenRef.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setSeen(true);
+        observer.disconnect();
+      },
+      { threshold: 0.4 }
+    );
+    observer.observe(seenRef.current);
+    return () => observer.disconnect();
+  });
 
   const fixed = (digits: number) =>
     new Intl.NumberFormat(locale, {
@@ -73,6 +99,9 @@ export default function IcuBenchmarks() {
       caption: gt(
         'Every library that ships more formatting code than the message tree. The code is the same size for any catalog.'
       ),
+      foot: gt(
+        'Formatting code after gzip, kB. The same size for any catalog.'
+      ),
       chart: {
         kind: 'bars',
         rows: code.rows,
@@ -92,6 +121,9 @@ export default function IcuBenchmarks() {
       }),
       unit: gt('Messages a warm Node server renders per ms, higher is better'),
       caption: linesCaption,
+      foot: gt(
+        'Messages a warm Node server renders per ms, by catalog size. Higher is better.'
+      ),
       chart: {
         kind: 'lines',
         lines: server.lines,
@@ -112,6 +144,9 @@ export default function IcuBenchmarks() {
         'Load and format 100 messages, CPU slowed 4 times, ms, lower is better'
       ),
       caption: linesCaption,
+      foot: gt(
+        'Load and format 100 messages with the CPU slowed 4 times, ms, by catalog size. Lower is better.'
+      ),
       chart: {
         kind: 'lines',
         lines: firstLoad.lines,
@@ -123,9 +158,31 @@ export default function IcuBenchmarks() {
     },
   ];
 
+  const chartProps = (
+    c: Extract<State['chart'], { kind: 'lines' }>,
+    active: boolean,
+    i: number
+  ) => ({
+    lines: c.lines,
+    sizes: SIZES,
+    at: AT,
+    xLabel: gt('Messages in the catalog'),
+    scale: c.scale,
+    ticks: c.ticks,
+    showTick: c.showTick,
+    showSize: (n: number) => compact.format(n),
+    named: c.named,
+    active,
+    testId: `icu-benchmarks-chart-${i}`,
+  });
+  const others = (c: Extract<State['chart'], { kind: 'lines' }>) =>
+    gt('{n} others it beats', {
+      n: c.lines.length - c.named.length - 1,
+    });
+
   return (
     <Ground
-      {...rootProps}
+      {...(layout === 'tabs' ? rootProps : {})}
       ground='/static/blogs/rethinking-icu-strings-in-typescript/grounds/u25.webp'
       label={gt(
         'Formatting code size, server render and first page load of the message tree against ICU strings, FormatJS and Intlayer'
@@ -137,122 +194,225 @@ export default function IcuBenchmarks() {
         />
       }
       palette={ICU_PALETTE}
-      testId='icu-benchmarks'
+      testId={layout === 'tabs' ? 'icu-benchmarks' : 'icu-benchmarks-columns'}
     >
-      <Picker
-        items={states.map((s) => s.tab)}
-        index={index}
-        onPick={go}
-        label={gt('Pick a benchmark')}
-        testId='icu-benchmarks-claim'
-      />
-
-      <div className='mt-8 grid'>
-        {states.map((s, i) => {
-          const active = i === index;
-          const c = s.chart;
-          const max =
-            c.kind === 'bars' ? Math.max(...c.rows.map((r) => r.value)) : 0;
-          return (
-            <section
-              key={s.tab}
-              aria-hidden={!active}
-              data-testid={`icu-benchmarks-state-${i}`}
-              className='col-start-1 row-start-1 transition-[opacity,translate] duration-300 motion-reduce:transition-none'
-              style={stacked(active, true)}
-            >
-              <p className='flex flex-wrap items-baseline gap-x-4 gap-y-1'>
-                <span className='text-[56px] leading-none font-medium tracking-[-0.03em] text-(--fig-accent-line) tabular-nums sm:text-[76px]'>
-                  {s.big}
-                </span>
-                <span className='text-[22px] leading-tight font-medium tracking-[-0.01em] text-(--fig-ink) sm:text-[28px]'>
-                  {s.headline}
-                </span>
-              </p>
-              <p className='mt-3 text-[16px] text-(--fig-muted) sm:text-[17px]'>
-                {s.sub}
-              </p>
-
-              <div className='mt-8 text-[13px] text-(--fig-muted) sm:text-[14px]'>
-                {s.unit}
-              </div>
-              {c.kind === 'bars' ? (
-                <ol className='mt-2 border-t border-(--fig-hair)'>
-                  {c.rows.map((r, j) => {
-                    const ours = r.id === OURS;
-                    const width = (r.value / max) * 100;
-                    const kept =
-                      c.saved.id === r.id
-                        ? (c.saved.from / r.value) * 100
-                        : 100;
-                    return (
-                      <li
-                        key={r.id}
-                        className='grid h-12 grid-cols-[8.5rem_minmax(0,1fr)_4.5rem] items-center gap-x-3 border-b border-(--fig-hair)/60 sm:h-14 sm:grid-cols-[11rem_minmax(0,1fr)_5rem]'
-                      >
-                        <span
-                          className={`truncate text-[14px] sm:text-[15px] ${ours ? 'text-(--fig-ink)' : 'text-(--fig-muted)'}`}
-                        >
-                          {NAMES[r.id]}
-                        </span>
-                        <span className='h-3'>
-                          <span
-                            className='flex h-full transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
-                            style={{
-                              width: active ? `${width}%` : '0%',
-                              transitionDelay: `${j * 90}ms`,
-                              transitionDuration: active ? undefined : '0ms',
-                            }}
-                          >
-                            <span
-                              className={`block h-full [image-rendering:pixelated] ${ours ? 'bg-(--fig-accent)' : ''}`}
-                              style={{
-                                width: `${kept}%`,
-                                backgroundImage: ours
-                                  ? undefined
-                                  : DITHER_MUTED,
-                                backgroundSize: '4px 4px',
-                              }}
-                            />
-                            {kept < 100 ? (
-                              <span className='block h-full flex-1 border border-dashed border-(--fig-accent-line) bg-(--fig-accent-band)' />
-                            ) : null}
-                          </span>
-                        </span>
-                        <span
-                          className={`text-right font-mono text-[13px] tabular-nums sm:text-[14px] ${ours ? 'text-(--fig-accent-line)' : 'text-(--fig-muted)'}`}
-                        >
-                          {c.show(r.value)}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ol>
-              ) : (
-                <div className='mt-4'>
-                  <LineChart
-                    lines={c.lines}
-                    sizes={SIZES}
-                    at={AT}
-                    atLabel={gt('{n} messages', { n: whole.format(AT) })}
-                    xLabel={gt('Messages in the catalog')}
-                    scale={c.scale}
-                    ticks={c.ticks}
-                    showTick={c.showTick}
-                    showSize={(n) => compact.format(n)}
-                    named={c.named}
-                    active={active}
-                    testId={`icu-benchmarks-chart-${i}`}
-                  />
-                </div>
-              )}
-              <p className='mt-6 text-[13px] text-(--fig-muted) sm:text-[14px]'>
-                {s.caption}
-              </p>
-            </section>
-          );
-        })}
-      </div>
+      {layout === 'columns' ? (
+        <>
+          <div ref={seenRef} className='grid gap-x-6 gap-y-12 sm:grid-cols-3'>
+            {states.map((s, i) => {
+              const c = s.chart;
+              return (
+                <section
+                  key={s.tab}
+                  data-testid={`icu-benchmarks-column-${i}`}
+                  className='row-span-3 grid grid-rows-subgrid gap-y-5'
+                >
+                  <Head state={s} size='column' />
+                  {c.kind === 'bars' ? (
+                    <ColumnBars chart={c} active={seen} />
+                  ) : (
+                    <LineChart
+                      {...chartProps(c, seen, i)}
+                      atLabel={whole.format(AT)}
+                      compact={{ others: others(c) }}
+                    />
+                  )}
+                  <p className='text-[13px] text-(--fig-muted)'>{s.foot}</p>
+                </section>
+              );
+            })}
+          </div>
+          <p className='mt-8 text-[13px] text-(--fig-muted) sm:text-[14px]'>
+            {gt(
+              'Each chart shows every library the message tree beats. Lines run from 10 to 10,000 messages; the numbers above are at 1,000. App-like mix, 91% plain text, one locale, medians.'
+            )}
+          </p>
+        </>
+      ) : (
+        <>
+          <Picker
+            items={states.map((s) => s.tab)}
+            index={index}
+            onPick={go}
+            label={gt('Pick a benchmark')}
+            testId='icu-benchmarks-claim'
+          />
+          <div className='mt-8 grid'>
+            {states.map((s, i) => {
+              const active = i === index;
+              const c = s.chart;
+              return (
+                <section
+                  key={s.tab}
+                  aria-hidden={!active}
+                  data-testid={`icu-benchmarks-state-${i}`}
+                  className='col-start-1 row-start-1 transition-[opacity,translate] duration-300 motion-reduce:transition-none'
+                  style={stacked(active, true)}
+                >
+                  <Head state={s} size='tab' />
+                  <div className='mt-8 text-[13px] text-(--fig-muted) sm:text-[14px]'>
+                    {s.unit}
+                  </div>
+                  {c.kind === 'bars' ? (
+                    <RowBars chart={c} active={active} />
+                  ) : (
+                    <div className='mt-4'>
+                      <LineChart
+                        {...chartProps(c, active, i)}
+                        atLabel={gt('{n} messages', { n: whole.format(AT) })}
+                      />
+                    </div>
+                  )}
+                  <p className='mt-6 text-[13px] text-(--fig-muted) sm:text-[14px]'>
+                    {s.caption}
+                  </p>
+                </section>
+              );
+            })}
+          </div>
+        </>
+      )}
     </Ground>
+  );
+}
+
+function Head({ state, size }: { state: State; size: 'tab' | 'column' }) {
+  const tab = size === 'tab';
+  return (
+    <div>
+      <p
+        className={
+          tab ? 'flex flex-wrap items-baseline gap-x-4 gap-y-1' : 'grid gap-y-2'
+        }
+      >
+        <span
+          className={`leading-none font-medium tracking-[-0.03em] text-(--fig-accent-line) tabular-nums ${tab ? 'text-[48px] sm:text-[64px]' : 'text-[44px] sm:text-[40px]'}`}
+        >
+          {state.big}
+        </span>
+        <span
+          className={`leading-tight font-medium tracking-[-0.01em] text-(--fig-ink) ${tab ? 'text-[22px] sm:text-[28px]' : 'text-[18px] sm:text-[17px]'}`}
+        >
+          {state.headline}
+        </span>
+      </p>
+      <p
+        className={`text-(--fig-muted) ${tab ? 'mt-3 text-[16px] sm:text-[17px]' : 'mt-2 text-[14px]'}`}
+      >
+        {state.sub}
+      </p>
+    </div>
+  );
+}
+
+type Bars = Extract<State['chart'], { kind: 'bars' }>;
+
+const GROW =
+  'transition-[width,height] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
+
+/** The share of a bar the message tree still ships, as a percentage. */
+const keptOf = (c: Bars, r: Bars['rows'][number]) =>
+  c.saved.id === r.id ? (c.saved.from / r.value) * 100 : 100;
+
+function RowBars({ chart: c, active }: { chart: Bars; active: boolean }) {
+  const max = Math.max(...c.rows.map((r) => r.value));
+  return (
+    <ol className='mt-2 border-t border-(--fig-hair)'>
+      {c.rows.map((r, j) => {
+        const ours = r.id === OURS;
+        const width = (r.value / max) * 100;
+        const kept = keptOf(c, r);
+        return (
+          <li
+            key={r.id}
+            className='grid h-12 grid-cols-[8.5rem_minmax(0,1fr)_4.5rem] items-center gap-x-3 border-b border-(--fig-hair)/60 sm:h-14 sm:grid-cols-[11rem_minmax(0,1fr)_5rem]'
+          >
+            <span
+              className={`truncate text-[14px] sm:text-[15px] ${ours ? 'text-(--fig-ink)' : 'text-(--fig-muted)'}`}
+            >
+              {NAMES[r.id]}
+            </span>
+            <span className='h-3'>
+              <span
+                className={`flex h-full ${GROW}`}
+                style={{
+                  width: active ? `${width}%` : '0%',
+                  transitionDelay: `${j * 90}ms`,
+                  transitionDuration: active ? undefined : '0ms',
+                }}
+              >
+                <span
+                  className={`block h-full [image-rendering:pixelated] ${ours ? 'bg-(--fig-accent)' : ''}`}
+                  style={{
+                    width: `${kept}%`,
+                    backgroundImage: ours ? undefined : DITHER_MUTED,
+                    backgroundSize: '4px 4px',
+                  }}
+                />
+                {kept < 100 ? (
+                  <span className='block h-full flex-1 border border-dashed border-(--fig-accent-line) bg-(--fig-accent-band)' />
+                ) : null}
+              </span>
+            </span>
+            <span
+              className={`text-right font-mono text-[13px] tabular-nums sm:text-[14px] ${ours ? 'text-(--fig-accent-line)' : 'text-(--fig-muted)'}`}
+            >
+              {c.show(r.value)}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** The bars for a narrow column: name and value on one line, the bar under them. */
+function ColumnBars({ chart: c, active }: { chart: Bars; active: boolean }) {
+  const max = Math.max(...c.rows.map((r) => r.value));
+  return (
+    <ol className='grid content-start gap-y-4 self-start'>
+      {c.rows.map((r, j) => {
+        const ours = r.id === OURS;
+        const kept = keptOf(c, r);
+        return (
+          <li key={r.id} className='grid gap-y-1.5'>
+            <span className='flex items-baseline justify-between gap-x-3'>
+              <span
+                className={`truncate text-[14px] ${ours ? 'text-(--fig-ink)' : 'text-(--fig-muted)'}`}
+              >
+                {NAMES[r.id]}
+              </span>
+              <span
+                className={`font-mono text-[13px] tabular-nums ${ours ? 'text-(--fig-accent-line)' : 'text-(--fig-muted)'}`}
+              >
+                {c.show(r.value)}
+              </span>
+            </span>
+            <span className='h-3'>
+              <span
+                className={`flex h-full ${GROW}`}
+                style={{
+                  width: active ? `${(r.value / max) * 100}%` : '0%',
+                  transitionDelay: `${j * 90}ms`,
+                  transitionDuration: active ? undefined : '0ms',
+                }}
+              >
+                <span
+                  className={`block h-full [image-rendering:pixelated] ${ours ? 'bg-(--fig-accent)' : ''}`}
+                  style={{
+                    width: `${kept}%`,
+                    backgroundImage: ours ? undefined : DITHER_MUTED,
+                    backgroundSize: '4px 4px',
+                  }}
+                />
+                {kept < 100 ? (
+                  <span className='block h-full flex-1 border border-dashed border-(--fig-accent-line) bg-(--fig-accent-band)' />
+                ) : null}
+              </span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
