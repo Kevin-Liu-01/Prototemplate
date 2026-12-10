@@ -87,3 +87,9 @@ Provenance for `prototemplate`. The first list is the skill's sources as written
 | Line | Where | Source |
 | --- | --- | --- |
 | A description is at most 100 characters, so Antigravity loads every skill's description beside the wiki library instead of cutting the longest to a name | SKILL.md section 10, `references/skills.md`, `MAX_DESCRIPTION` in `scripts/build/skills.mjs` and `scripts/lint/registries.mjs` | Kevin's answer "Shorten them" of 2026-12-02, after a T3 Code thread in Prototemplate showed 20 of the 22 skills cut to a name by Antigravity's 20k-token skill budget |
+
+## Added or changed on 2026-12-09
+
+| Line | Where | Source |
+| --- | --- | --- |
+| The production mirror and the plate port are re-synced to gt-cloud `origin/main` when production changes, and their `copies.json` records move with them | `references/porting.md`, The transform, step 5 | Kevin's request of 2026-12-09, "also update all our prototemplate pages based on how theyve changed on prod", relayed by the session that started the plate re-sync |
