@@ -361,6 +361,11 @@
   margin-top: 40px;
   font-size: 16.5px;
   line-height: 1.65;
+  /* the code deck (src/app/d/production/sections/PostCodeDeckMorph.tsx) reads the production plate's ink names */
+  --tc-ink: var(--pt-ink);
+  --tc-ink-2: var(--pt-ink-2);
+  --tc-ink-3: var(--pt-titanium);
+  --tc-hair: var(--pt-hair);
 }
 
 .blog-body > * + * {
@@ -659,6 +664,14 @@
   .blog-body .spotlight-portrait:hover .spotlight-image {
     transform: none;
   }
+}
+
+/* ---- the graphics credit under the post, as live sets it ---- */
+
+.blog-body .blog-post-credit {
+  margin-top: 2em;
+  font-size: var(--pt-t-small);
+  color: var(--pt-titanium);
 }
 
 /* ---- code: a fenced block on the panel, as the handbook sets it (.ptd-code) ---- */

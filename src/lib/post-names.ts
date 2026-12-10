@@ -7,7 +7,7 @@
  */
 export const POST_SHORT: Readonly<Record<string, string>> = {
   'paraglide-js': 'Paraglide JS is joining',
-  'paraglide-js-context': 'Context from compiled i18n',
+  'fluidvoice': 'Dictation for the community',
   'daniel-white': 'The physics of sound',
   'rewriting-our-docs': 'Rewriting docs for humans',
   'fuma-nama': 'An open-sourcerer',

@@ -331,28 +331,50 @@ function postEntries(post: PostGraphics): Entry[] {
   return entries;
 }
 
-/** A post's graphics read from its file in content/blog: the frontmatter covers and the figures of the body. */
-function keptPost(post: Post): PostGraphics {
-  return { slug: post.slug, image: post.image, imageLight: post.imageLight, ogImage: post.ogImage, figures: postFigures(post.body) };
-}
-
+const DANIEL_WHITE_DIR = '/static/blogs/daniel-white';
 const PARAGLIDE_CONTEXT_DIR = '/static/blogs/paraglide-js-context';
 
-/** Kept here as images: the post shows its four figures as live components in gt-cloud, and its file is not in content/blog. */
-const PARAGLIDE_CONTEXT: PostGraphics & { title: string } = {
-  slug: 'paraglide-js-context',
-  title: 'How we extract translation context from compiled i18n',
-  image: `${PARAGLIDE_CONTEXT_DIR}/cover.webp`,
-  imageLight: `${PARAGLIDE_CONTEXT_DIR}/cover-light.webp`,
-  ogImage: `${PARAGLIDE_CONTEXT_DIR}/og.png`,
-  ogImageLight: `${PARAGLIDE_CONTEXT_DIR}/og-light.png`,
-  figures: [
-    { src: `${PARAGLIDE_CONTEXT_DIR}/order-in-context.webp`, title: 'Order in context', alt: 'One en.json entry, "order": "Order", called as m.order() in a <button>, an <h1> and a <select aria-label>, translated as a verb, a noun and a sequence in German, Spanish and Chinese.' },
-    { src: `${PARAGLIDE_CONTEXT_DIR}/call-site.webp`, title: 'Call site', alt: 'A split diff of src/Header.tsx: the two versions match except line 3, where <h1>Hello {name}!</h1> becomes <h1>{m.greeting({ name })}</h1>.' },
-    { src: `${PARAGLIDE_CONTEXT_DIR}/tracing.webp`, title: 'Tracing', alt: 'The four tracing steps (module graph, usage collector, value evaluator, call-site and importer indexes), each with the code it reads and the message or pattern it finds: Paraglide output, an alias, greeting and err_*.' },
-    { src: `${PARAGLIDE_CONTEXT_DIR}/context-window.webp`, title: 'Context window', alt: 'CheckoutSummary.tsx with the 10 lines around m.order highlighted, and the en.metadata.json entry that records them as before, target and after.' },
-  ],
+/**
+ * The stills of posts whose bodies mount live figures (gt-cloud #6456 for
+ * Cuelume, #6174 for the Paraglide JS context post): the images those
+ * figures replaced, kept here so /graphics still shows them, with the
+ * light social card the Paraglide post's frontmatter does not name.
+ */
+const KEPT_STILLS: Readonly<Record<string, Pick<PostGraphics, 'figures' | 'ogImageLight'>>> = {
+  'daniel-white': {
+    figures: [
+      { src: `${DANIEL_WHITE_DIR}/cues.webp`, title: 'The fourteen cues', alt: 'Cuelume’s fourteen cues in two groups, interactions (tap, type, select, toggle, open, close, navigate) and states (success, error, warning, loading, ready, attention, count), each beside the outline of its loudness over its own length, with tap in green' },
+      { src: `${DANIEL_WHITE_DIR}/hearing.webp`, title: 'Hearing and sight', alt: 'Two bars: sight at 1×, and hearing solid to 20× and dithered on to 100×, credited to Seth Horowitz, NPR, 2015' },
+      { src: `${DANIEL_WHITE_DIR}/strike.webp`, title: 'The strike', alt: 'The first 12 ms of the success cue on one scale: the green noise burst is over within about 3 ms while the white pitch trace is still swelling in' },
+      { src: `${DANIEL_WHITE_DIR}/sine.webp`, title: 'Sine waves', alt: 'A sine, a square and a sawtooth wave at tap’s 1,175 Hz, each beside its frequencies from 0 to 10 kHz: the sine is one line, while the square and the sawtooth add overtones that run past the 5 kHz line' },
+      { src: `${DANIEL_WHITE_DIR}/overtones.webp`, title: 'Overtones', alt: 'The ready cue’s glass note and its two overtones as bands over half a second: 392 Hz rings for 0.50 s, and its quieter overtones at 1,082 Hz and 2,117 Hz end at 0.23 s and 0.14 s' },
+      { src: `${DANIEL_WHITE_DIR}/repeats.webp`, title: 'Repeated plays', alt: 'Eight plays of tap whose peaks rise and fall within dashed lines at 12 percent above and below, over eight plays of success whose peaks sit on one line' },
+      { src: `${DANIEL_WHITE_DIR}/themes.webp`, title: 'Four themes', alt: 'The tap cue in the default, mech, bubble and press themes over the same 0.2 seconds, its clicks above each line and its pitch below: a glass ring of about 80 ms in default, a dry click gone within 20 ms in mech, tones and no click in bubble, and in press a click over a deep note that swells in, with a lighter click 90 ms later as it lets go' },
+    ],
+  },
+  'paraglide-js-context': {
+    ogImageLight: `${PARAGLIDE_CONTEXT_DIR}/og-light.png`,
+    figures: [
+      { src: `${PARAGLIDE_CONTEXT_DIR}/order-in-context.webp`, title: 'Order in context', alt: 'One en.json entry, "order": "Order", called as m.order() in a <button>, an <h1> and a <select aria-label>, translated as a verb, a noun and a sequence in German, Spanish and Chinese.' },
+      { src: `${PARAGLIDE_CONTEXT_DIR}/call-site.webp`, title: 'Call site', alt: 'A split diff of src/Header.tsx: the two versions match except line 3, where <h1>Hello {name}!</h1> becomes <h1>{m.greeting({ name })}</h1>.' },
+      { src: `${PARAGLIDE_CONTEXT_DIR}/tracing.webp`, title: 'Tracing', alt: 'The four tracing steps (module graph, usage collector, value evaluator, call-site and importer indexes), each with the code it reads and the message or pattern it finds: Paraglide output, an alias, greeting and err_*.' },
+      { src: `${PARAGLIDE_CONTEXT_DIR}/context-window.webp`, title: 'Context window', alt: 'CheckoutSummary.tsx with the 10 lines around m.order highlighted, and the en.metadata.json entry that records them as before, target and after.' },
+    ],
+  },
 };
+
+/** A post's graphics read from its file in content/blog: the frontmatter covers, then the body's figures or the stills its live figures replaced. */
+function keptPost(post: Post): PostGraphics {
+  const stills = KEPT_STILLS[post.slug];
+  return {
+    slug: post.slug,
+    image: post.image,
+    imageLight: post.imageLight,
+    ogImage: post.ogImage,
+    ...(stills?.ogImageLight ? { ogImageLight: stills.ogImageLight } : {}),
+    figures: [...postFigures(post.body), ...(stills?.figures ?? [])],
+  };
+}
 
 /**
  * What each post's section holds, by slug; a post without a line here leads
@@ -361,8 +383,8 @@ const PARAGLIDE_CONTEXT: PostGraphics & { title: string } = {
  */
 const POST_LEADS: Readonly<Record<string, string>> = {
   'paraglide-js': 'The announcement that Paraglide JS joins General Translation, published with one cover and its social card.',
-  'paraglide-js-context': 'The Paraglide JS context post, not yet published: the cover and social card in both themes, and the four figures the post shows as live components.',
-  'daniel-white': 'The open-source grant to Cuelume, Daniel White’s library of interaction sounds: the cover in Cuelume’s green, then seven figures on how its cues are made and heard.',
+  'paraglide-js-context': 'How Paraglide JS finds the context of every message: the cover and social card in both themes, and stills of the four figures the post shows as live components.',
+  'daniel-white': 'The open-source grant to Cuelume, Daniel White’s library of interaction sounds: the cover in Cuelume’s green, then stills of the seven live figures on how its cues are made and heard.',
   'supporting-slash-companies': 'The translation credits for companies that bank with Slash, published with one cover.',
   [DOCS_SERIES]: 'Part two of the series, in the order of the post: the covers, then the figures of each of its six sections under the section’s name.',
   'rewriting-our-docs': 'Part one of the series: the content rewrite, illustrated with captures of the shipped docs.',
@@ -388,13 +410,11 @@ function docsSeriesParts(visuals: readonly Visual[]): Block['parts'] {
 }
 
 /**
- * One section per post, newest first as /blog lists them, with the
- * unpublished context post ahead of them: the docs series from the
- * manifest, the others from their files in content/blog.
+ * One section per post, newest first as /blog lists them: the docs series
+ * from the manifest, the others from their files in content/blog.
  */
 function postBlocks(visuals: readonly Visual[]): Omit<Block, 'ordinal'>[] {
   const posts: readonly { slug: string; title: string; summary: string; set: PostGraphics }[] = [
-    { slug: PARAGLIDE_CONTEXT.slug, title: PARAGLIDE_CONTEXT.title, summary: '', set: PARAGLIDE_CONTEXT },
     ...getPosts().map((post) => ({ slug: post.slug, title: post.title, summary: post.summary, set: keptPost(post) })),
   ];
   return posts.flatMap(({ slug, title, set, summary }) => {

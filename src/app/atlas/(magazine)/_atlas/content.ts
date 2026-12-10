@@ -1,5 +1,5 @@
 /* Loads the press's stories from the blog's MDX at build time. Prototemplate
-   keeps the shipped posts in content/production/blog/en-US and their pictures
+   keeps the shipped posts in content/blog and their pictures
    in public/static/blogs; another app sets PRESS_CONTENT and PRESS_PUBLIC. */
 
 import fs from 'node:fs';
@@ -35,7 +35,7 @@ import {
 
 const CONTENT =
   process.env.PRESS_CONTENT ??
-  path.join(process.cwd(), 'content/production/blog/en-US');
+  path.join(process.cwd(), 'content/blog');
 const PUBLIC = process.env.PRESS_PUBLIC ?? path.join(process.cwd(), 'public');
 /** Stories still in draft, which the blog does not carry yet. */
 const DRAFTS = path.join(

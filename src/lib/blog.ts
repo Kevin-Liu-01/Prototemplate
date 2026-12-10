@@ -32,6 +32,8 @@ export type Post = {
   /** the cover for the light theme, when the post has one; `image` is the dark one */
   imageLight?: string;
   ogImage?: string;
+  /** the author slugs credited for the post's graphics */
+  graphicsBy: readonly string[];
   /** the MDX after the frontmatter */
   body: string;
 };
@@ -93,6 +95,7 @@ function readPost(slug: string): Post {
     image: list(data, 'images')[0],
     imageLight: list(data, 'imagesLight')[0],
     ogImage: list(data, 'ogImages')[0],
+    graphicsBy: list(data, 'graphicsBy'),
     body,
   };
 }

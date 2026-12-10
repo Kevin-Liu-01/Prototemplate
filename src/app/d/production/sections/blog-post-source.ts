@@ -8,10 +8,11 @@ import type { PostType } from './blog-article-data';
 /**
  * The MDX body of a /d/production blog post, read at build time.
  *
- * The text is vendored in content/production/{blog,devlog}/en-US from
- * gt-cloud origin/main 27e2f03e16 (2026-12-09), apps/landing/publications/
- * {blog,devlog}/en-US, where gt-cloud #6469 moved the posts out of the
- * public generaltranslation/content submodule (CC BY 4.0) on 2026-12-03.
+ * The posts are content/blog, the copy /blog renders too, and the
+ * releases content/production/devlog/en-US, both copied byte for byte from
+ * gt-cloud's apps/landing/publications/{blog,devlog}/en-US, where gt-cloud
+ * #6469 moved them out of the public generaltranslation/content submodule
+ * (CC BY 4.0) on 2026-12-03 (content/production/README.md).
  * This reader follows live's
  * apps/landing/src/components/blog/utils.ts: getPostBySlug reads the file
  * and drops the frontmatter, splitHeaderIntro lifts a leading <Callout>
@@ -21,7 +22,7 @@ import type { PostType } from './blog-article-data';
  * gives them.
  */
 
-const CONTENT = join(process.cwd(), 'content', 'production');
+const CONTENT = join(process.cwd(), 'content');
 
 /** Live's SAFE_SLUG: a bare basename, so a slug never climbs out of the folder. */
 const SAFE_SLUG = /^[A-Za-z0-9_-]+$/;
@@ -45,7 +46,7 @@ export function readPostSource(slug: string, postType: PostType): PostSource | n
   if (!SAFE_SLUG.test(slug)) return null;
   let text: string;
   try {
-    text = readFileSync(join(CONTENT, postType, 'en-US', `${slug}.mdx`), 'utf8');
+    text = readFileSync(postType === 'blog' ? join(CONTENT, 'blog', `${slug}.mdx`) : join(CONTENT, 'production', postType, 'en-US', `${slug}.mdx`), 'utf8');
   } catch {
     return null;
   }

@@ -1,3 +1,4 @@
+import rehypeShiki from '@shikijs/rehype';
 import type { Metadata } from 'next';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import { notFound } from 'next/navigation';
@@ -51,13 +52,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 /**
  * /blog/[slug] renders one post from content/blog on the viewer shell
  * (PostViewer). The MDX is compiled here on the server the way the landing
- * site compiles it (next-mdx-remote with JavaScript expressions blocked),
+ * site compiles it (next-mdx-remote with JavaScript expressions blocked,
+ * and Shiki's github-dark on the fences, which CodeDeck reads back),
  * so a post reads the same here as there, and the client receives elements.
  */
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) notFound();
+  const graphicsBy = getAuthors(post.graphicsBy).map((author) => author.name);
   return (
     <>
       <JsonLd nodes={postRoute(post).jsonLd} />
@@ -67,11 +70,17 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         minutes={readingMinutes(post.body)}
         updated={requireUpdated(`/blog/${slug}`)}
         coverNote={pictureNote(post.image)}
+        graphicsBy={graphicsBy.length ? new Intl.ListFormat('en', { type: 'conjunction' }).format(graphicsBy) : null}
         body={
           <MDXRemote
             source={post.body}
             components={mdxComponents}
-            options={{ mdxOptions: { remarkPlugins: [remarkGfm], rehypePlugins: [rehypeSlug] } }}
+            options={{
+              mdxOptions: {
+                remarkPlugins: [remarkGfm],
+                rehypePlugins: [rehypeSlug, [rehypeShiki, { theme: 'github-dark', inline: 'tailing-curly-colon', tokenizeTimeLimit: 0 }]],
+              },
+            }}
           />
         }
       />

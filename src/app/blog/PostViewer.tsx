@@ -42,6 +42,8 @@ export type PostViewerProps = {
   updated: PageUpdated;
   /** the note under the cover when it shows the previous mark (src/lib/previous-mark.ts), from the server page */
   coverNote: string | null;
+  /** the names the frontmatter's graphicsBy credits, joined, as live prints them under the post */
+  graphicsBy: string | null;
 };
 
 /**
@@ -53,7 +55,7 @@ export type PostViewerProps = {
  * 2 names its authors. Selecting another post navigates to its page; the
  * changelog row opens its section on the index.
  */
-export default function PostViewer({ slug, body, minutes, updated, coverNote }: PostViewerProps) {
+export default function PostViewer({ slug, body, minutes, updated, coverNote, graphicsBy }: PostViewerProps) {
   const router = useRouter();
   const row = findPost(slug) ?? POSTS[0];
   if (!row) return null;
@@ -99,7 +101,14 @@ export default function PostViewer({ slug, body, minutes, updated, coverNote }: 
               <div aria-hidden='true' />
               <div className='bl-doc-body'>
                 <PostCover post={post} priority note={coverNote} />
-                <div className='blog-body'>{body}</div>
+                <div className='blog-body'>
+                  {body}
+                  {graphicsBy ? (
+                    <p className='blog-post-credit' data-testid='post-graphics-credit'>
+                      Graphics designed by {graphicsBy}
+                    </p>
+                  ) : null}
+                </div>
               </div>
             </div>
           </section>

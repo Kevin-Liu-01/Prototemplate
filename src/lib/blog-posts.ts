@@ -41,6 +41,48 @@ export type BlogRelease = {
 /** Every post, newest first. */
 export const BLOG_POSTS: readonly BlogPostMeta[] = [
   {
+    slug: 'fluidvoice',
+    title: 'FluidVoice: Voice dictation built for the community',
+    summary: 'How FluidVoice grew to half-a-million downloads and a 20,000-person waitlist, and trained their own model along the way',
+    date: '2026-12-02',
+    authors: [
+      {
+        slug: 'taylor',
+        name: 'Taylor Fang',
+        occupation: 'Writer',
+        company: 'General Translation',
+        avatar: '/static/avatars/taylor.png',
+      },
+    ],
+    tags: ['open-source', 'grants', 'fluidvoice', 'altic', 'developers', 'community'],
+    image: '/static/blogs/fluidvoice/cover.webp?v=20261202-2000',
+  },
+  {
+    slug: 'paraglide-js-context',
+    title: 'Compiler-driven context extraction',
+    summary: 'A deep analysis of your JavaScript for better translation context in Paraglide JS',
+    date: '2026-11-23',
+    authors: [
+      {
+        slug: 'jackson',
+        name: 'Jackson Otto',
+        occupation: 'Guest Contributor',
+        company: 'General Translation',
+        avatar: '/static/avatars/jackson.jpg',
+      },
+      {
+        slug: 'taylor',
+        name: 'Taylor Fang',
+        occupation: 'Writer',
+        company: 'General Translation',
+        avatar: '/static/avatars/taylor.png',
+      },
+    ],
+    tags: ['engineering', 'paraglide', 'i18n', 'context', 'developers'],
+    image: '/static/blogs/paraglide-js-context/cover.webp?v=20261118-1200',
+    imageLight: '/static/blogs/paraglide-js-context/cover-light.webp?v=20261118-1200',
+  },
+  {
     slug: 'paraglide-js',
     title: 'Paraglide JS is joining General Translation',
     summary: 'Paraglide JS, the compiler-based i18n library, is now maintained by the GT team',
@@ -62,7 +104,7 @@ export const BLOG_POSTS: readonly BlogPostMeta[] = [
       },
     ],
     tags: ['company', 'announcement', 'paraglide', 'i18n', 'developers'],
-    image: '/static/blogs/paraglide-js/cover.webp?v=20261116-1900',
+    image: '/static/blogs/paraglide-js/cover.webp?v=20261118-1700',
   },
   {
     slug: 'daniel-white',
@@ -103,7 +145,7 @@ export const BLOG_POSTS: readonly BlogPostMeta[] = [
       },
     ],
     tags: ['slash', 'partners', 'credits', 'startups', 'community'],
-    image: '/static/blogs/supporting-slash-companies.jpg?v=20261118-1000',
+    image: '/static/blogs/supporting-slash-companies.jpg?v=20261119-1200',
   },
   {
     slug: 'designing-docs-for-humans',

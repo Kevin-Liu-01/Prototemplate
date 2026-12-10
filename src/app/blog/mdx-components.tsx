@@ -6,15 +6,34 @@ import type { AnchorHTMLAttributes, ImgHTMLAttributes } from 'react';
 
 import Callout from '@/components/blog/Callout';
 import Carousel, { CarouselItem } from '@/components/blog/Carousel';
+import CuelumeCues from '@/components/blog/cuelume/CuelumeCues';
+import CuelumeHearing from '@/components/blog/cuelume/CuelumeHearing';
+import CuelumeOvertones from '@/components/blog/cuelume/CuelumeOvertones';
+import CuelumeRepeats from '@/components/blog/cuelume/CuelumeRepeats';
+import CuelumeSine from '@/components/blog/cuelume/CuelumeSine';
+import CuelumeStrike from '@/components/blog/cuelume/CuelumeStrike';
+import CuelumeThemes from '@/components/blog/cuelume/CuelumeThemes';
+import AccuracyVsSize from '@/components/blog/fluidvoice/AccuracyVsSize';
+import CleanupStyles from '@/components/blog/fluidvoice/CleanupStyles';
+import CommunityNote from '@/components/blog/fluidvoice/CommunityNote';
+import FleursLanguages from '@/components/blog/fluidvoice/FleursLanguages';
+import LeaderboardRank from '@/components/blog/fluidvoice/LeaderboardRank';
+import StarHistory from '@/components/blog/fluidvoice/StarHistory';
 import FumadocsArchitecture from '@/components/blog/FumadocsArchitecture';
 import GitHubLink from '@/components/blog/GitHubLink';
 import HitList, { HitItem } from '@/components/blog/HitList';
 import OpenSourceGrants from '@/components/blog/OpenSourceGrants';
+import CallSiteDiff from '@/components/blog/paraglide/CallSiteDiff';
+import ContextWindow from '@/components/blog/paraglide/ContextWindow';
+import OrderSenses from '@/components/blog/paraglide/OrderSenses';
+import TracingSteps from '@/components/blog/paraglide/TracingSteps';
 import Spotlight from '@/components/blog/Spotlight';
 import Tweet from '@/components/blog/Tweet';
 import Video from '@/components/blog/Video';
 import { BLOG_COLUMN_SIZES, isGif } from '@/lib/blog-image-sizes';
 import { PREVIOUS_MARK_PICTURE_NOTE, showsPreviousMark } from '@/lib/previous-mark';
+
+import CodeDeck, { CodeCard } from '../d/production/sections/PostCodeDeck';
 
 const SITE = 'https://generaltranslation.com';
 
@@ -75,16 +94,35 @@ type Components = NonNullable<MDXRemoteProps['components']>;
 export const mdxComponents: Components = {
   a: PostLink,
   img: PostImage,
+  AccuracyVsSize,
   Callout,
+  CallSiteDiff,
   Carousel,
   CarouselItem,
   Check,
+  CleanupStyles,
+  CodeCard,
+  CodeDeck,
+  CommunityNote,
+  ContextWindow,
+  CuelumeCues,
+  CuelumeHearing,
+  CuelumeOvertones,
+  CuelumeRepeats,
+  CuelumeSine,
+  CuelumeStrike,
+  CuelumeThemes,
+  FleursLanguages,
   FumadocsArchitecture,
   GitHub: GitHubLink,
   HitItem,
   HitList,
+  LeaderboardRank,
   OpenSourceGrants,
+  OrderSenses,
   Spotlight,
+  StarHistory,
+  TracingSteps,
   Tweet,
   Video,
   X,
