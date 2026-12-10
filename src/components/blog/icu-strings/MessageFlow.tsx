@@ -4,10 +4,13 @@ import React from 'react';
 import { useGT } from '@/components/plate/shims/gt-next';
 
 import { Ground } from '@/components/blog/figure/figure';
+import useStepper from '@/components/blog/figure/useStepper';
 import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
 import { TRANSLATOR_SEES } from '@/components/blog/icu-strings/examples';
 
 type Place = { title: string; code: string; note: string; lang?: string };
+
+const FADE = 'transition-colors duration-300 motion-reduce:transition-none';
 
 /** Lines from one side's `count` rows to the middle, in the connector's 100 by 100 box. */
 const branches = (count: number, side: 'in' | 'out') =>
@@ -18,7 +21,15 @@ const branches = (count: number, side: 'in' | 'out') =>
       : `M0,50 C45,50 55,${at} 100,${at}`;
   });
 
-function Connector({ count, side }: { count: number; side: 'in' | 'out' }) {
+function Connector({
+  count,
+  side,
+  lit,
+}: {
+  count: number;
+  side: 'in' | 'out';
+  lit: number | 'all';
+}) {
   return (
     <svg
       aria-hidden='true'
@@ -26,21 +37,25 @@ function Connector({ count, side }: { count: number; side: 'in' | 'out' }) {
       preserveAspectRatio='none'
       className='hidden size-full overflow-visible sm:block'
     >
-      {branches(count, side).map((d) => (
-        <path
-          key={d}
-          d={d}
-          fill='none'
-          stroke='var(--fig-accent-line)'
-          strokeWidth='1.5'
-          vectorEffect='non-scaling-stroke'
-        />
-      ))}
+      {branches(count, side).map((d, i) => {
+        const on = lit === 'all' || lit === i;
+        return (
+          <path
+            key={d}
+            d={d}
+            fill='none'
+            stroke={on ? 'var(--fig-accent-line)' : 'var(--fig-hair)'}
+            strokeWidth={on ? 2 : 1.5}
+            vectorEffect='non-scaling-stroke'
+            className='transition-[stroke] duration-300 motion-reduce:transition-none'
+          />
+        );
+      })}
     </svg>
   );
 }
 
-function PlaceList({ places }: { places: Place[] }) {
+function Sources({ places }: { places: Place[] }) {
   return (
     <ul
       className='grid sm:grid-rows-[repeat(var(--rows),minmax(0,1fr))]'
@@ -49,23 +64,100 @@ function PlaceList({ places }: { places: Place[] }) {
       {places.map((p, i) => (
         <li
           key={p.title}
-          className={`flex flex-col justify-center gap-1 py-3 ${i > 0 ? 'border-t border-(--fig-hair)' : ''}`}
+          className={`flex flex-col justify-center gap-1.5 py-3 ${i > 0 ? 'border-t border-(--fig-hair)' : ''}`}
         >
-          <span className='text-[14px] text-(--fig-ink)'>{p.title}</span>
-          <code
-            lang={p.lang}
-            className='font-mono text-[12px] leading-5 break-words text-(--fig-muted)'
-          >
+          <span className='text-[15px] text-(--fig-ink)'>{p.title}</span>
+          <code className='font-mono text-[14px] leading-6 break-words text-(--fig-muted)'>
             {p.code}
           </code>
-          <span className='text-[12px] text-(--fig-gutter)'>{p.note}</span>
+          <span className='text-[14px] text-(--fig-gutter)'>{p.note}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-/** Two ways to make a message, and the three places it goes, with the message in the middle. */
+function Outputs({
+  places,
+  index,
+  onPick,
+}: {
+  places: Place[];
+  index: number;
+  onPick: (i: number) => void;
+}) {
+  return (
+    <ul
+      className='grid sm:grid-rows-[repeat(var(--rows),minmax(0,1fr))]'
+      style={{ '--rows': places.length } as React.CSSProperties}
+    >
+      {places.map((p, i) => {
+        const on = i === index;
+        return (
+          <li
+            key={p.title}
+            className={`flex ${i > 0 ? 'border-t border-(--fig-hair)' : ''}`}
+          >
+            <button
+              type='button'
+              aria-pressed={on}
+              onClick={() => onPick(i)}
+              className={`flex w-full cursor-pointer flex-col justify-center gap-1.5 border-l-2 py-3 pl-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fig-ink) ${FADE} ${on ? 'border-(--fig-accent-line)' : 'border-transparent'}`}
+              data-testid={`message-flow-out-${i}`}
+            >
+              <span
+                className={`text-[15px] ${FADE} ${on ? 'text-(--fig-accent-line)' : 'text-(--fig-ink)'}`}
+              >
+                {p.title}
+              </span>
+              <code
+                lang={p.lang}
+                className={`font-mono text-[14px] leading-6 break-words ${FADE} ${on ? 'text-(--fig-ink)' : 'text-(--fig-muted)'}`}
+              >
+                {p.code}
+              </code>
+              <span className='text-[14px] text-(--fig-gutter)'>{p.note}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Part({
+  name,
+  code,
+  note,
+  on,
+  breakAll,
+}: {
+  name: string;
+  code: string;
+  note: string;
+  on: boolean;
+  breakAll?: boolean;
+}) {
+  return (
+    <div
+      className={`grid gap-1 border-l-2 pl-3 ${FADE} ${on ? 'border-(--fig-accent-line)' : 'border-transparent'}`}
+    >
+      <span
+        className={`font-mono text-[14px] ${FADE} ${on ? 'text-(--fig-accent-line)' : 'text-(--fig-muted)'}`}
+      >
+        {name}
+      </span>
+      <code
+        className={`font-mono text-[14px] leading-6 ${breakAll ? 'break-all' : 'break-words'} ${FADE} ${on ? 'text-(--fig-ink)' : 'text-(--fig-gutter)'}`}
+      >
+        {code}
+      </code>
+      <span className='text-[14px] text-(--fig-gutter)'>{note}</span>
+    </div>
+  );
+}
+
+/** Two ways to make a message, and the three places it goes, stepping through the places and the part each one reads. */
 export default function MessageFlow() {
   const gt = useGT();
   const sources: Place[] = [
@@ -98,9 +190,12 @@ export default function MessageFlow() {
       lang: 'en-US',
     },
   ];
+  const { index, go, rootProps } = useStepper(outputs.length, 3000);
+  const runtime = index === 2;
 
   return (
     <Ground
+      {...rootProps}
       ground='/static/blogs/rethinking-icu-strings-in-typescript/grounds/u32.webp'
       label={gt(
         'A message, its tree and its formats, between the source file and the catalog, the translator and the runtime'
@@ -109,35 +204,28 @@ export default function MessageFlow() {
       testId='message-flow'
     >
       <div className='grid gap-y-3 sm:grid-cols-[minmax(0,1fr)_40px_minmax(0,1.3fr)_40px_minmax(0,1fr)] sm:gap-y-0'>
-        <PlaceList places={sources} />
-        <Connector count={2} side='in' />
-        <div className='flex flex-col gap-4 self-center border-y border-(--fig-accent-line) py-4 sm:mx-3'>
-          <div className='text-[15px] font-medium text-(--fig-accent-line)'>
+        <Sources places={sources} />
+        <Connector count={2} side='in' lit='all' />
+        <div className='flex flex-col gap-5 self-center border-y border-(--fig-hair) py-5 sm:mx-3'>
+          <div className='text-[16px] font-medium text-(--fig-ink)'>
             {gt('Message')}
           </div>
-          <div className='grid gap-1'>
-            <span className='font-mono text-[12px] text-(--fig-ink)'>tree</span>
-            <code className='font-mono text-[12px] leading-5 break-all text-(--fig-muted)'>
-              {JSON.stringify(TRANSLATOR_SEES.tree)}
-            </code>
-            <span className='text-[12px] text-(--fig-gutter)'>
-              {gt('what the message says')}
-            </span>
-          </div>
-          <div className='grid gap-1'>
-            <span className='font-mono text-[12px] text-(--fig-ink)'>
-              formats
-            </span>
-            <code className='font-mono text-[12px] leading-5 break-words text-(--fig-muted)'>
-              {'{ price: { currency } }'}
-            </code>
-            <span className='text-[12px] text-(--fig-gutter)'>
-              {gt('what only the app knows')}
-            </span>
-          </div>
+          <Part
+            name='tree'
+            code={JSON.stringify(TRANSLATOR_SEES.tree)}
+            note={gt('what the message says')}
+            on
+            breakAll
+          />
+          <Part
+            name='formats'
+            code='{ price: { currency } }'
+            note={gt('what only the app knows')}
+            on={runtime}
+          />
         </div>
-        <Connector count={3} side='out' />
-        <PlaceList places={outputs} />
+        <Connector count={3} side='out' lit={index} />
+        <Outputs places={outputs} index={index} onPick={go} />
       </div>
     </Ground>
   );

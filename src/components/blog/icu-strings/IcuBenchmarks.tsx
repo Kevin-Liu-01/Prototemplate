@@ -1,120 +1,90 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useGT, useLocale } from '@/components/plate/shims/gt-next';
 
 import { DITHER_MUTED } from '@/components/blog/figure/dither';
-import { Ground, Source } from '@/components/blog/figure/figure';
-import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
+import { Ground, Source, stacked } from '@/components/blog/figure/figure';
 import Picker from '@/components/blog/figure/Picker';
-import { BENCH } from '@/components/blog/icu-strings/bench';
+import useStepper from '@/components/blog/figure/useStepper';
+import { CLAIMS, NAMES } from '@/components/blog/icu-strings/claims';
 import { BENCH_LINK } from '@/components/blog/icu-strings/links';
+import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
 
-type Row = (typeof BENCH)['app'][number];
-type FormatId = Row['id'];
-type Metric = 'runtimeGzip' | 'firstLoadMs' | 'serverPerMs';
+import type { FormatId } from '@/components/blog/icu-strings/claims';
 
 const OURS: FormatId = 'tree';
-const ROW = 30;
-const MOVE =
-  'transition-[translate,width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
 
-/** Each format by the library that ships it; gt is General Translation's open-source library. */
-const NAMES: Record<FormatId, string> = {
-  tree: 'gt, message tree',
-  icu: 'gt, ICU string',
-  'icu-fjs': 'FormatJS',
-  'fjs-ast': 'FormatJS, precompiled',
-  lingui: 'Lingui',
-  minify: 'next-intl',
-  paraglide: 'Paraglide JS',
-  intlayer: 'Intlayer',
+type State = {
+  tab: string;
+  big: string;
+  headline: string;
+  sub: string;
+  unit: string;
+  rows: readonly { id: FormatId; value: number }[];
+  show: (v: number) => string;
+  /** The share of a row's bar that the message tree no longer ships. */
+  saved?: { id: FormatId; from: number };
 };
 
 export default function IcuBenchmarks() {
   const gt = useGT();
   const locale = useLocale();
-  const mixes = [gt('App-like messages'), gt('Rich messages')];
-  const [mix, setMix] = useState(0);
-  const rows = BENCH[mix === 0 ? 'app' : 'rich'];
-  const value = (id: FormatId, metric: Metric) =>
-    rows.find((r) => r.id === id)![metric];
+  const { index, go, rootProps } = useStepper(3, 5000);
 
-  const kb = new Intl.NumberFormat(locale, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
-  const ms = new Intl.NumberFormat(locale, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  const fixed = (digits: number) =>
+    new Intl.NumberFormat(locale, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
-  const ratio = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const percent = new Intl.NumberFormat(locale, { style: 'percent' });
+  const times = (x: number) => gt('{x}×', { x: fixed(1).format(x) });
 
-  const panels: {
-    metric: Metric;
-    title: string;
-    note: string;
-    claim: string;
-    show: (v: number) => string;
-  }[] = [
+  const { code, server, firstLoad } = CLAIMS;
+  const states: State[] = [
     {
-      metric: 'runtimeGzip',
-      title: gt('Formatting code, kB after gzip'),
-      note: gt('The library code that turns a message into text.'),
-      claim: gt("{pct} less than gt's ICU string, {kb} kB saved", {
-        pct: percent.format(
-          1 - value(OURS, 'runtimeGzip') / value('icu', 'runtimeGzip')
-        ),
-        kb: kb.format(
-          (value('icu', 'runtimeGzip') - value(OURS, 'runtimeGzip')) / 1000
-        ),
+      tab: gt('Formatting code'),
+      big: percent.format(code.less),
+      headline: gt('less formatting code'),
+      sub: gt('We drop the ICU parser: {kb} kB saved after gzip.', {
+        kb: fixed(1).format(code.savedKb),
       }),
-      show: (v) => kb.format(v / 1000),
+      unit: gt('Formatting code after gzip, kB'),
+      rows: code.rows,
+      show: (v) => fixed(1).format(v / 1000),
+      saved: { id: 'icu', from: code.rows[2]!.value },
     },
     {
-      metric: 'firstLoadMs',
-      title: gt('First page load, ms'),
-      note: gt(
-        'Chromium with the CPU slowed 4 times: load the messages and format the 100 a page shows.'
-      ),
-      claim: gt(
-        "{pct} faster than gt's ICU string, {x}× faster than FormatJS",
-        {
-          pct: percent.format(
-            1 - value(OURS, 'firstLoadMs') / value('icu', 'firstLoadMs')
-          ),
-          x: ratio.format(
-            value('icu-fjs', 'firstLoadMs') / value(OURS, 'firstLoadMs')
-          ),
-        }
-      ),
-      show: (v) => ms.format(v),
-    },
-    {
-      metric: 'serverPerMs',
-      title: gt('Server render, messages per ms'),
-      note: gt(
-        'How many messages a warm Node server formats each millisecond.'
-      ),
-      claim: gt("{x}× gt's ICU string, {y}× Intlayer", {
-        x: ratio.format(
-          value(OURS, 'serverPerMs') / value('icu', 'serverPerMs')
-        ),
-        y: ratio.format(
-          value(OURS, 'serverPerMs') / value('intlayer', 'serverPerMs')
-        ),
+      tab: gt('Server render'),
+      big: times(server.times),
+      headline: gt('faster on the server'),
+      sub: gt('{x} faster than Intlayer.', {
+        x: times(server.timesIntlayer),
       }),
+      unit: gt('Messages a warm Node server renders per ms'),
+      rows: server.rows,
       show: (v) => whole.format(v),
+    },
+    {
+      tab: gt('First page load'),
+      big: percent.format(firstLoad.less),
+      headline: gt('less time to first page load'),
+      sub: gt('{x} faster than FormatJS.', {
+        x: times(firstLoad.timesFormatJs),
+      }),
+      unit: gt('Load and format 100 messages, CPU slowed 4 times, ms'),
+      rows: firstLoad.rows,
+      show: (v) => fixed(2).format(v),
     },
   ];
 
   return (
     <Ground
+      {...rootProps}
       ground='/static/blogs/rethinking-icu-strings-in-typescript/grounds/u25.webp'
       label={gt(
-        'Formatting code size, first page load and server render for eight message formats, ranked'
+        'Formatting code size, server render and first page load of the message tree against ICU strings, FormatJS and Intlayer'
       )}
       source={
         <Source
@@ -126,80 +96,82 @@ export default function IcuBenchmarks() {
       testId='icu-benchmarks'
     >
       <Picker
-        items={mixes}
-        index={mix}
-        onPick={setMix}
-        label={gt('Pick a message mix')}
-        testId='icu-benchmarks-mix'
+        items={states.map((s) => s.tab)}
+        index={index}
+        onPick={go}
+        label={gt('Pick a benchmark')}
+        testId='icu-benchmarks-claim'
       />
-      <div className='mt-2 h-10 text-[13px] leading-5 text-(--fig-muted)'>
-        {mix === 0
-          ? gt(
-              'Like a real app: 91% of messages are plain text. 1,000 messages, one locale.'
-            )
-          : gt(
-              'Every message has a variable, a plural, a select, a number or a date. 1,000 messages, one locale.'
-            )}
-      </div>
 
-      <div className='mt-6 grid gap-10'>
-        {panels.map(({ metric, title, note, claim, show }) => {
-          const order = [...rows].sort((a, b) => b[metric] - a[metric]);
-          const rank = new Map(order.map((r, i) => [r.id, i]));
-          const max = order[0]![metric];
+      <div className='mt-8 grid'>
+        {states.map((s, i) => {
+          const active = i === index;
+          const max = Math.max(...s.rows.map((r) => r.value));
           return (
-            <section key={metric} data-testid={`icu-benchmarks-${metric}`}>
-              <h3 className='text-[18px] leading-tight font-medium tracking-[-0.01em] text-(--fig-ink) sm:text-[20px]'>
-                {title}
-              </h3>
-              <div className='mt-1 truncate text-[13px] text-(--fig-muted)'>
-                {note}
+            <section
+              key={s.tab}
+              aria-hidden={!active}
+              data-testid={`icu-benchmarks-state-${i}`}
+              className='col-start-1 row-start-1 transition-[opacity,translate] duration-300 motion-reduce:transition-none'
+              style={stacked(active, true)}
+            >
+              <p className='flex flex-wrap items-baseline gap-x-4 gap-y-1'>
+                <span className='text-[56px] leading-none font-medium tracking-[-0.03em] text-(--fig-accent-line) tabular-nums sm:text-[76px]'>
+                  {s.big}
+                </span>
+                <span className='text-[22px] leading-tight font-medium tracking-[-0.01em] text-(--fig-ink) sm:text-[28px]'>
+                  {s.headline}
+                </span>
+              </p>
+              <p className='mt-3 text-[16px] text-(--fig-muted) sm:text-[17px]'>
+                {s.sub}
+              </p>
+
+              <div className='mt-8 text-[13px] text-(--fig-muted) sm:text-[14px]'>
+                {s.unit}
               </div>
-              <div className='mt-1 h-5 truncate text-[14px] leading-5 text-(--fig-accent-line)'>
-                {claim}
-              </div>
-              <ol className='sr-only'>
-                {order.map((r) => (
-                  <li key={r.id}>
-                    {NAMES[r.id]}: {show(r[metric])}
-                  </li>
-                ))}
-              </ol>
-              <ol
-                aria-hidden='true'
-                className='relative mt-3'
-                style={{ height: rows.length * ROW }}
-              >
-                {rows.map((r) => {
+              <ol className='mt-2 border-t border-(--fig-hair)'>
+                {s.rows.map((r, j) => {
                   const ours = r.id === OURS;
+                  const width = (r.value / max) * 100;
+                  const kept =
+                    s.saved?.id === r.id ? (s.saved.from / r.value) * 100 : 100;
                   return (
                     <li
                       key={r.id}
-                      className={`absolute inset-x-0 top-0 grid grid-cols-[8.5rem_minmax(0,1fr)_4rem] items-center gap-x-3 sm:grid-cols-[11rem_minmax(0,1fr)_4.5rem] ${MOVE}`}
-                      style={{
-                        height: ROW,
-                        translate: `0 ${rank.get(r.id)! * ROW}px`,
-                      }}
+                      className='grid h-12 grid-cols-[8.5rem_minmax(0,1fr)_4.5rem] items-center gap-x-3 border-b border-(--fig-hair)/60 sm:h-14 sm:grid-cols-[11rem_minmax(0,1fr)_5rem]'
                     >
                       <span
-                        className={`truncate text-[13px] sm:text-[14px] ${ours ? 'text-(--fig-ink)' : 'text-(--fig-muted)'}`}
+                        className={`truncate text-[14px] sm:text-[15px] ${ours ? 'text-(--fig-ink)' : 'text-(--fig-muted)'}`}
                       >
                         {NAMES[r.id]}
                       </span>
-                      <span className='h-2'>
+                      <span className='h-3'>
                         <span
-                          className={`block h-full [image-rendering:pixelated] ${MOVE} ${ours ? 'bg-(--fig-accent)' : ''}`}
+                          className='flex h-full transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
                           style={{
-                            width: `${(r[metric] / max) * 100}%`,
-                            backgroundImage: ours ? undefined : DITHER_MUTED,
-                            backgroundSize: '4px 4px',
+                            width: active ? `${width}%` : '0%',
+                            transitionDelay: `${j * 90}ms`,
+                            transitionDuration: active ? undefined : '0ms',
                           }}
-                        />
+                        >
+                          <span
+                            className={`block h-full [image-rendering:pixelated] ${ours ? 'bg-(--fig-accent)' : ''}`}
+                            style={{
+                              width: `${kept}%`,
+                              backgroundImage: ours ? undefined : DITHER_MUTED,
+                              backgroundSize: '4px 4px',
+                            }}
+                          />
+                          {kept < 100 ? (
+                            <span className='block h-full flex-1 border border-dashed border-(--fig-accent-line) bg-(--fig-accent-band)' />
+                          ) : null}
+                        </span>
                       </span>
                       <span
-                        className={`text-right font-mono text-[12px] tabular-nums sm:text-[13px] ${ours ? 'text-(--fig-accent-line)' : 'text-(--fig-muted)'}`}
+                        className={`text-right font-mono text-[13px] tabular-nums sm:text-[14px] ${ours ? 'text-(--fig-accent-line)' : 'text-(--fig-muted)'}`}
                       >
-                        {show(r[metric])}
+                        {s.show(r.value)}
                       </span>
                     </li>
                   );
@@ -209,6 +181,12 @@ export default function IcuBenchmarks() {
           );
         })}
       </div>
+
+      <p className='mt-6 text-[13px] text-(--fig-muted) sm:text-[14px]'>
+        {gt(
+          'App-like mix: 1,000 messages, 91% plain text, one locale. Medians.'
+        )}
+      </p>
     </Ground>
   );
 }

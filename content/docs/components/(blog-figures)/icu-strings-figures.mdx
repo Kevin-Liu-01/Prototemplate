@@ -11,65 +11,65 @@ sources:
 
 import { ContextVennPlate, IcuBenchmarksPlate, IntlFormattersPlate, IntlMapVennPlate, MessageFlowPlate, NombreCheckPlate, PluralTracePlate, RoundTripPlate, SyntaxCatchesPlate, TranslatorSeesPlate } from '@/components/docs/demos/posts/lazy';
 
-The post "Rethinking ICU strings in TypeScript" draws its figures on the [figure shell](/docs/components/figure-shell). They are copied from gt-cloud's `apps/landing/src/components/blog/icu-strings` at `700315f60f`, with `gt-next` swapped for the plate's shim. Nothing in them is typed by hand: `bench.ts` is written from the benchmark results of generaltranslation/gt#2896, `examples.ts` holds the exact outputs of `@generaltranslation/icu` 1.0.0-samsara.8 on the post's examples, and the Intl figures call `Intl` when they render. Every figure mounts with no props.
+The post "Rethinking ICU strings in TypeScript" draws its figures on the [figure shell](/docs/components/figure-shell). They are copied from gt-cloud's `apps/landing/src/components/blog/icu-strings` at `399dd839d2`, with `gt-next` swapped for the plate's shim. Nothing in them is typed by hand: `bench.ts` is written from the benchmark results of generaltranslation/gt#2896, `examples.ts` holds the exact outputs of `@generaltranslation/icu` 1.0.0-samsara.8 on the post's examples, and the Intl figures call `Intl` when they render. Every figure mounts with no props, steps through its states on its own while it is on screen, and holds on hover, focus, reduced motion and a reader's pick. A state change only changes text and colour, so nothing moves.
 
 ## Intl formatters
 
-The five `Intl` formatters a message library calls, each with the question it answers and its output in three locales.
+The five `Intl` formatters a message library calls, each with the question it answers. The locale picker cycles through six locales, and every output is computed by `Intl`.
 
 <IntlFormattersPlate />
 
 ## Formatting context and translation context
 
-What a translator needs to know about a price, against what only the app knows, around one `num()` call split in two.
+What a translator needs to know about a price, against what only the app knows, around one `num()` call split in two. Each region lights in turn, with the part of the call it covers.
 
 <ContextVennPlate />
 
 ## The translation check
 
-Eight translations that break their source, the check's sentence for each, and a translation that passes, with what each prints. The renamed `{nombre}` comes first.
+Eight translations that break their source, one at a time: the refused translation, the check's sentence, what it prints, then the translation that passes. The renamed `{nombre}` comes first.
 
 <NombreCheckPlate />
 
 ## What maps to Intl
 
-What ICU can say against what JavaScript's `Intl` can format. The overlap is a message: its tree above the line, its formats below.
+What ICU can say against what JavaScript's `Intl` can format. The overlap is a message: its tree above the line, its formats below. Each region lights in turn with a one-line caption.
 
 <IntlMapVennPlate />
 
 ## Benchmarks
 
-Formatting code, first page load and server render for eight message formats, each chart ranked from the highest number. The picker switches the message mix, and the bars reorder.
+The post's three benchmark claims, one at a time: 74% less formatting code, 3.5× faster server render (9.9× Intlayer) and 45% less time to first page load (2.7× FormatJS), each against the formats it names. The numbers come from the app-like mix.
 
 <IcuBenchmarksPlate />
 
 ## Five mistakes
 
-Five mistakes as an ICU string, which TypeScript passes, and as a tagged template, which it reports. The ICU side shows what the library does with each at runtime.
+Five mistakes as an ICU string, which TypeScript passes, and as a tagged template, which it reports, one mistake at a time. The ICU side shows what the library does with each at runtime.
 
 <SyntaxCatchesPlate />
 
 ## What the translator sees
 
-The same price as an ICU string and as a tagged template: what the developer writes, what the translator gets, and one translation in three currencies.
+The same price as an ICU string and as a tagged template: what the developer writes and what the translator gets. The `user.currency` picker shows the template following the reader's currency while the ICU string stays in USD.
 
 <TranslatorSeesPlate />
 
 ## Plain text and the round trip
 
-Two messages from tagged template to tree and back to a standard ICU string, braces included.
+Two messages from tagged template to tree and back to a standard ICU string, braces included, one stage at a time.
 
 <RoundTripPlate />
 
 ## The plural trace
 
-One plural message rendered by hand: pick the locale, the count, the total and the currency, and read the three `Intl` calls that build the sentence.
+One plural message rendered by hand: it plays every Russian plural category, then English, and the reader can pick the locale, the count, the total and the currency. The chosen branch lights inside the message.
 
 <PluralTracePlate />
 
 ## The message flow
 
-A message, its tree and its formats, between the source file and the catalog, the translator and the runtime.
+A message, its tree and its formats, between the source file and the catalog, the translator and the runtime. Each output lights in turn with the path and the part of the message it reads.
 
 <MessageFlowPlate />
 
