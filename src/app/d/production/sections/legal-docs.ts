@@ -7,10 +7,9 @@ import { parseFrontmatter } from '@/lib/blog';
  * The legal documents of /d/production/legal, read at build time.
  *
  * The text is vendored in content/legal/en-US from the public repository
- * github.com/generaltranslation/legal at fbf96ead (2026-10-08), the commit
- * gt-cloud pins as the apps/landing/legal submodule that the live
- * generaltranslation.com/legal pages render; scripts/lint/copies.json
- * holds each file's hash. This reader follows live's
+ * github.com/generaltranslation/legal at the commit gt-cloud pins as the
+ * apps/landing/legal submodule that the live generaltranslation.com/legal
+ * pages render, a mirror pnpm sync:copies keeps (scripts/lint/copies.json). This reader follows live's
  * apps/landing/src/lib/legal.ts: the frontmatter's description and
  * last_updated, the first `# ` line as the title and the rest as the body,
  * the date written as "October 7, 2026", and the documents sorted by

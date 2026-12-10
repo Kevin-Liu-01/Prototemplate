@@ -3,9 +3,9 @@ import { join } from 'node:path';
 
 /**
  * The blog posts and authors of generaltranslation.com that /blog renders:
- * `content/blog/<slug>.mdx` and `content/authors/<slug>.mdx`, copied from
- * the generaltranslation/content repository (scripts/lint/copies.json pins
- * each post). Read from disk on the server at build time, like the
+ * `content/blog/<slug>.mdx` and `content/authors/<slug>.mdx`, mirrors of
+ * gt-cloud's apps/landing/publications that pnpm sync:copies keeps
+ * (scripts/lint/copies.json). Read from disk on the server at build time, like the
  * documents; the frontmatter parser covers the fields these files use
  * (scalars and one-line arrays), nothing more.
  */

@@ -11,6 +11,7 @@ This file is written by `pnpm build:tools` from `package.json` and the opening c
 | `pnpm build` | Runs the key-shape scan and the static lints that guard a deploy, checks src/lib/updated.ts, builds the site with next build, then checks every prerendered head with lint:seo --built. | `node scripts/lint/public.mjs --keys && node scripts/lint/...` |
 | `pnpm dev` | Starts the dev server on port 3005. | `next dev --turbopack --port 3005` |
 | `pnpm start` | Serves the production build. | `next start` |
+| `pnpm sync:copies` | Syncs the copies scripts/lint/copies.json records from the repositories they come from: gt-cloud (the live site, its posts, images and code), the content repository and the legal repository. | `scripts/sync/copies.mjs` |
 | `pnpm sync:locked` | Uploads an area's files to the private Blob store under locked/\<area>/, where the raise pages read them (src/lib/raise.ts) and their files route serves them (src/lib/blob-area.ts), open to anyone with the link. | `scripts/locked/sync.mjs` |
 
 ## Setup
@@ -56,7 +57,7 @@ This file is written by `pnpm build:tools` from `package.json` and the opening c
 | `pnpm test:access` | Tests for src/lib/access.ts and LOCKED in src/lib/seo/policy.ts, loaded through Node's type stripping: the environment failing closed, the key check, the session cookie (signed, tampered, expired, revoked), isLocked, the next-path guard, the gate's answers and the proxy's ... | `scripts/lint/access.test.mjs scripts/locked/sync.test.mjs` |
 | `pnpm test:brand-kit` | Tests for scripts/build/brand-kit.mjs: node --test scripts/build/brand-kit.test.mjs (pnpm test:brand-kit). | `scripts/build/brand-kit.test.mjs` |
 | `pnpm test:capture` | Runs the offline tests of graphics:capture: its layout, capture density, presets and the design.capture request, with no browser or network. | `-m unittest discover -s graphics/capture -p 'test_*.py'` |
-| `pnpm test:copies` | Tests for scripts/lint/copies.mjs: node --test scripts/lint/copies.test.mjs (pnpm test:copies). | `scripts/lint/copies.test.mjs` |
+| `pnpm test:copies` | Tests for scripts/lint/copies.mjs: node --test scripts/lint/copies.test.mjs (pnpm test:copies). | `scripts/lint/copies.test.mjs scripts/sync/copies.test.mjs` |
 | `pnpm test:every-lines` | Tests for src/lib/every-lines.ts, loaded through Node's type stripping: EverySentence's dust sampler groups a hidden copy's glyph boxes into the browser's own line boxes, so the ink it samples breaks where the print does. | `scripts/lint/every-lines.test.mjs` |
 | `pnpm test:glyph-globe` | Tests for the glyph globe configurator (src/components/docs/demos/GlyphGlobeDemo.tsx): every control and every group has its own accessible name, as Chrome for Testing computes them through playwright-core from the rendered markup, and under every preset each slider ... | `scripts/lint/glyph-globe.test.mjs` |
 | `pnpm test:glyph-morph` | Tests for the glyph morph's pairing (src/lib/glyph-morph.ts): the longest common subsequence, lanes that never trade characters, and the shaped scripts that fade whole. | `scripts/lint/glyph-morph.test.mjs` |
@@ -99,7 +100,7 @@ This file is written by `pnpm build:tools` from `package.json` and the opening c
 | `pnpm build:gimbal-ascii` | Writes the gimbal in a 20-line character grid from scripts/build/gimbal-ascii.json: the live mark's gimbal (its pieces from scripts/lib/armillary-pieces.mjs with the rings parted, seen through the live mark's idle camera from src/lib/gimbal/lines.ts) set as text for a terminal ... | `scripts/build/gimbal-ascii.mjs` |
 | `pnpm build:gimbal-films` | Writes the metal gimbal's films to public/marks/gimbal, on ink and on paper: the gimbal of scripts/build/armillary.json built as a detailed solid, lit out of the dark and filmed by a moving camera, settling into the logo as its rings close. | `scripts/build/gimbal-films.mjs` |
 | `pnpm build:inter` | Split the rsms InterVariable roman and italic into unicode-range subsets, and cut the two static Latin TTF instances the social card route draws with (pnpm build:inter; needs fonttools and brotli). | `scripts/build/subset-inter.py` |
-| `pnpm build:kb-films` | Mirrors gt-cloud's knowledge base films into the hub: writes src/lib/kb-films.ts, the typed list /motion's knowledge base section reads, and copies each film's poster and captions to public/static/videos/, the paths generaltranslation.com serves them at. | `scripts/build/kb-films.mjs` |
+| `pnpm build:kb-films` | Mirrors gt-cloud's knowledge base films into the hub: writes src/lib/kb-films.ts, the typed list /motion's knowledge base section reads. | `scripts/build/kb-films.mjs` |
 | `pnpm build:locadex-logo` | Writes the Locadex logo's brand files from its catalog file, public/marks/locadex/locadex-logo.svg (the doubled-line lambda that leads the Locadex section of /marks): public/brand/locadex-logo.svg in currentColor on its drawn box, for masks and inline use, and ... | `scripts/build/locadex-logo.mjs` |
 | `pnpm build:lockup` | Draw the General Translation lockup, the logo beside "General" over "Translation", from Katagami Text 400 as outlines. | `scripts/build/lockup.py` |
 | `pnpm build:logo` | Writes the logo's files from its one drawing, LOGO in src/lib/logo.ts: public/brand/gt-globe-logo.svg currentColor on the drawn box, for masks (the docs lead demo) and inline use public/brand/gt-globe-logo-light.svg #070707 ink on the 256 square ... | `scripts/build/logo.mjs` |
@@ -178,7 +179,9 @@ Each tool reads its setting from a flag first, then the variable, then the defau
 | --- | --- | --- |
 | `PT_BASE` | The base URL for the live lints, the page check and the captures; CAPTURE_BASE and REDESIGN_BASE are older names for it. | `http://localhost:3005` |
 | `CHROME_PATH` | The Chrome for Testing binary the browser tools launch. | playwright-core's `chromium.executablePath()` |
-| `GT_CLOUD` | A gt-cloud checkout, for the tools that compare with it (lint:copies and lint:logo --external notes) and for build:kb-films, which reads it with git. | none (build:kb-films: ~/gt/gt-cloud) |
+| `GT_CLOUD` | A gt-cloud checkout, for sync:copies and build:kb-films, which read it with git, and for lint:logo --external notes. | `~/gt/gt-cloud` (lint:logo: none) |
+| `GT_CONTENT` | A clone of the generaltranslation/content repository, for sync:copies. | `~/gt/content` |
+| `GT_LEGAL` | A clone of the generaltranslation/legal repository, for sync:copies. | a blob-less clone sync:copies makes under `~/.cache/prototemplate-sync` |
 | `GT_CLOUD_REF` | The gt-cloud commit build:kb-films reads the knowledge base films at. | `origin/main` |
 | `GLYPHFIELD` | A Glyphfield checkout, for lint:logo --external notes on its copies of the logo. | none |
 | `TURBOSLIDE` | A Turboslide checkout, for lint:logo --external notes on its copies of the logo. | none |

@@ -1,43 +1,294 @@
 {
-  "$comment": "Every file or folder that exists in two places, read by scripts/lint/copies.mjs (pnpm lint:copies). pin: gt-cloud is the source and this copy is frozen at sha256; a re-sync updates the hash. source: this repository is the source and `copies` names where it was copied. fork: the copies differ on purpose; `from` and `reason` say why, and nothing is compared.",
+  "$comment": "Every file or folder that exists in two places. mirror: a copy of `source` (a path in one of `repos`, on `ref`, default main), written only by pnpm sync:copies, which records the source commit and the hash lint:copies checks; `exclude` leaves source files out, `keep` keeps local files the source lacks, `transform` changes the bytes. port: a hand port of `source`; sync:copies lists the upstream commits since `commit`, and --ported records a new one. source: this repository is the source and `copies` names where it was copied. fork: the copies differ on purpose; `from` and `reason` say why, and nothing is compared.",
+  "repos": {
+    "gt-cloud": {
+      "url": "https://github.com/generaltranslation/gt-cloud.git",
+      "env": "GT_CLOUD",
+      "path": "~/gt/gt-cloud"
+    },
+    "content": {
+      "url": "https://github.com/generaltranslation/content.git",
+      "env": "GT_CONTENT",
+      "path": "~/gt/content"
+    },
+    "legal": {
+      "url": "https://github.com/generaltranslation/legal.git",
+      "env": "GT_LEGAL"
+    }
+  },
   "copies": [
     {
-      "path": "scripts/lint/oxlint-plugins/gt-ui.ts",
-      "mode": "pin",
-      "from": "gt-cloud:tooling/oxlint-plugins/gt-ui.ts",
-      "sha256": "bc117f211ef2f6d8c9cee30ec70fe0e7ae81a1632a16048a340d3b0e6c751dba",
-      "reason": "the gt-ui lint plugin behind pnpm lint:code, frozen at the 2026-11-19 copy (katagami-text-only replaced inter-only in gt-cloud #5765); a re-sync fixes or exempts its new findings before lint:code passes"
+      "path": "content/blog",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/landing/publications/blog/en-US",
+        "exclude": ["a.mdx"],
+        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e"
+      },
+      "reason": "the posts /blog renders, as generaltranslation.com serves them; the Series A post (a.mdx) stays out while it is embargoed",
+      "sha256": "8bb64bd27c231c4e18c57e93b5ced20a6aedbfefea9d4ce4b0820546d21066e5"
     },
     {
-      "path": "scripts/media/mood-tone",
-      "mode": "source",
-      "copies": ["gt-cloud:apps/dashboard/scripts/mood-tone"],
-      "reason": "the artifact picture cutter; gt-cloud's copy follows this one"
+      "path": "content/blog/rethinking-icu-strings-in-typescript.mdx",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "ref": "claude/icu-blog-graphics",
+        "path": "apps/landing/publications/blog/en-US/rethinking-icu-strings-in-typescript.mdx",
+        "commit": "eb654841fa423003a26f6af3c3d21dce2e6497c9"
+      },
+      "reason": "in review in gt-cloud #6574; when it merges, delete this entry and content/blog takes it over",
+      "sha256": "8b17131abc9c08a56155312e1c9828151b509b7189edabfd782dac5c5584f352"
+    },
+    {
+      "path": "content/blog/shopify-hydrogen.mdx",
+      "mode": "mirror",
+      "source": {
+        "repo": "content",
+        "ref": "k/shopify-hydrogen-post",
+        "path": "blog/en-US/shopify-hydrogen.mdx",
+        "commit": "bc9b33d2c5ede1b44a5bbd573f83d362a876f008"
+      },
+      "reason": "in review in content #785 (images in gt-cloud #6078); when it merges into gt-cloud publications, delete this entry",
+      "sha256": "644ddf970c9a9bc3848b1ce727479ae93adc5e926375a6196b02f9ad835eb1ef"
+    },
+    {
+      "path": "content/authors",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/landing/publications/authors",
+        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e"
+      },
+      "transform": {
+        "frontmatter": ["name", "occupation", "company", "avatar"]
+      },
+      "reason": "the author records the posts name, cut to the four fields /blog shows",
+      "sha256": "9e2498165fb355de3fdf12be40ac60b315ddfe65b2253e82f3d17a68d2ae39c0"
+    },
+    {
+      "path": "content/production/devlog/en-US",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/landing/publications/devlog/en-US",
+        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e"
+      },
+      "reason": "the release notes /d/production/devlog renders",
+      "sha256": "8169f9c41467dc4a00f3f60bd200ace182d7ecdc6c551cc2ca5dda6857038470"
+    },
+    {
+      "path": "content/legal/en-US",
+      "mode": "mirror",
+      "source": {
+        "repo": "legal",
+        "path": "en-US",
+        "pinnedBy": {
+          "repo": "gt-cloud",
+          "path": "apps/landing/legal"
+        },
+        "exclude": ["README.md", "_template.md"],
+        "commit": "3375cf0d9e84a76a9fefd61bbc26173a3dc65171"
+      },
+      "reason": "the legal pages at the commit gt-cloud pins as its apps/landing/legal submodule, which the live site renders",
+      "sha256": "4a61cf4d281356de21f15768e17b367bc5cd05c36b3843836581b51e94a09bbc"
+    },
+    {
+      "path": "content/legal/en-US/subprocessors.md",
+      "mode": "fork",
+      "from": "github.com/generaltranslation/legal@3375cf0d9e84a76a9fefd61bbc26173a3dc65171:en-US/subprocessors.md (gt-cloud apps/landing/legal, the submodule live renders)",
+      "reason": "the text of generaltranslation.com/legal/subprocessors, vendored 2026-10-14 for /d/production/legal/subprocessors, less one table row (the third subprocessor): its name is a term on the private denylist lint:public enforces, so the row stays out of this public repository until Kevin rules on it; the other rows are the source's bytes"
+    },
+    {
+      "path": "public/static/avatars",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/landing/public/static/avatars",
+        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e"
+      },
+      "transform": {
+        "resize": 96
+      },
+      "reason": "the author photos, scaled to fit 96 px: /blog shows them at 32 px",
+      "sha256": "69f37c09c1b29e80d5a4091f19df29fa6004255aa330ea35afeed9d4ab3f3bb6"
+    },
+    {
+      "path": "public/static/blogs",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/landing/public/static/blogs",
+        "exclude": ["series-a-*"],
+        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e"
+      },
+      "keep": ["designing-docs-H0-*", "designing-docs-H1-*", "paraglide-js-context/call-site.webp", "paraglide-js-context/context-window.webp", "paraglide-js-context/order-in-context.webp", "paraglide-js-context/tracing.webp", "paraglide-js-context/og-light.png"],
+      "reason": "the posts' covers and figures; the Series A images stay out while it is embargoed, and keep lists the stills /graphics shows that the live site no longer serves",
+      "sha256": "65606426c47903d21a5247a79045736b73b41ba9541bb8dadae8934a050f756d"
+    },
+    {
+      "path": "public/static/blogs/rethinking-icu-strings-in-typescript",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "ref": "claude/icu-blog-graphics",
+        "path": "apps/landing/public/static/blogs/rethinking-icu-strings-in-typescript",
+        "commit": "eb654841fa423003a26f6af3c3d21dce2e6497c9"
+      },
+      "reason": "in review in gt-cloud #6574; when it merges, delete this entry",
+      "sha256": "faf99d7504d7f0db3e4626bc3afdc52a1390eb1dfd84f18e139b80ae48b1fe3d"
+    },
+    {
+      "path": "public/static/blogs/shopify-hydrogen",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "ref": "k/shopify-hydrogen-post",
+        "path": "apps/landing/public/static/blogs/shopify-hydrogen",
+        "commit": "738a650aac2c19cac8d27e065ddc09dd6845770c"
+      },
+      "reason": "in review in gt-cloud #6078; when it merges, delete this entry",
+      "sha256": "c0820326be2a7404f677ac6e69ab2e19cc439161daedaf2980a0f3c67b564086"
+    },
+    {
+      "path": "public/static/videos",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/landing/public/static/videos",
+        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e"
+      },
+      "reason": "the clips the posts and /d/production play",
+      "sha256": "0089114548c01f9c62c27561090dd304757ef009ade9b0d6d38350886ef0dfdb"
+    },
+    {
+      "path": "scripts/lint/oxlint-plugins/gt-ui.ts",
+      "mode": "port",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "tooling/oxlint-plugins/gt-ui.ts",
+        "commit": "8bc9120415c12aad2250f0d3d154203515149d67"
+      },
+      "reason": "the gt-ui lint plugin behind pnpm lint:code, held at gt-cloud #5765's copy: it is not re-synced until gt-cloud's product and infrastructure owners agree (docs/handbook/decisions.md, 2026-10-10 and 2026-12-09), so sync:copies only lists the upstream commits"
+    },
+    {
+      "path": "src/app/d/production/sections/glyph-field.ts",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "packages/ui/src/lib/glyph-field.ts",
+        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e"
+      },
+      "reason": "the glyph field the production mirror draws, byte for byte",
+      "sha256": "2720e5089e0dc5da64510408e60b2d12b68e35c74a88a501dbbcf8e267464d43"
     },
     {
       "path": "src/components/plate",
-      "mode": "fork",
-      "from": "gt-cloud:apps/dashboard (components/signin, components/frame, app/[locale]/(site)/{signin,cli,(authed)/(minimal)/onboarding}) and packages/ui/src/components/plate",
-      "ported": "b56e64c1 (2026-10-01); re-synced 2026-12-09 to gt-cloud 27e2f03e16",
-      "reason": "the sign-in plate port: gt-next, the server actions and navigation are stubs; re-synced with gt-cloud on Kevin's request of 2026-12-09, which replaces the rule that froze it; it keeps the hub's logo loader in Button in place of the dashboard's spinner, Heroicons' key on the SSO button in place of Lucide's KeyRound (the icon-tiers lint), a fixed eight-locale LanguageSelector without flags and a static Turnstile plate; its GtMark and the CLI callback snapshots draw the logo from LOGO in src/lib/logo.ts"
+      "mode": "port",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/dashboard/src/components/signin",
+        "commit": "27e2f03e16"
+      },
+      "reason": "the sign-in plate port: gt-next, the server actions and navigation are stubs; re-synced with gt-cloud on Kevin's request of 2026-12-09, which replaces the rule that froze it; it keeps the hub's logo loader in Button in place of the dashboard's spinner, Heroicons' key on the SSO button in place of Lucide's KeyRound (the icon-tiers lint), a fixed eight-locale LanguageSelector without flags and a static Turnstile plate; its GtMark and the CLI callback snapshots draw the logo from LOGO in src/lib/logo.ts; it also follows apps/dashboard components/frame, the signin, cli and onboarding routes and packages/ui/src/components/plate"
     },
     {
-      "path": "src/lib/dither.ts",
-      "mode": "fork",
-      "from": "src/components/plate/lib/dither.ts; gt-cloud:packages/ui/src/lib/dither.ts",
-      "reason": "the hub's engine carries the docs transitions and the exploration presets; 228 lines differ from the plate's copy (2026-10-10)"
+      "path": "src/components/blog/figure",
+      "mode": "port",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/landing/src/components/blog/figure",
+        "commit": "5635cb476a"
+      },
+      "reason": "a port: gt-next goes through the plate shim, effects through useMountEffect, async server parts render synchronously"
+    },
+    {
+      "path": "src/components/blog/fluidvoice",
+      "mode": "port",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/landing/src/components/blog/fluidvoice",
+        "commit": "5635cb476a"
+      },
+      "reason": "a port: gt-next goes through the plate shim, effects through useMountEffect, async server parts render synchronously"
+    },
+    {
+      "path": "src/components/blog/paraglide",
+      "mode": "port",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/landing/src/components/blog/paraglide",
+        "commit": "5635cb476a"
+      },
+      "reason": "a port: gt-next goes through the plate shim, effects through useMountEffect, async server parts render synchronously"
+    },
+    {
+      "path": "src/components/blog/cuelume",
+      "mode": "port",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/landing/src/components/blog/cuelume",
+        "commit": "5635cb476a"
+      },
+      "reason": "a port: gt-next goes through the plate shim, effects through useMountEffect, async server parts render synchronously"
+    },
+    {
+      "path": "src/components/blog/icu-strings",
+      "mode": "port",
+      "source": {
+        "repo": "gt-cloud",
+        "ref": "claude/icu-blog-graphics",
+        "path": "apps/landing/src/components/blog/icu-strings",
+        "commit": "70876a4493"
+      },
+      "reason": "a port of gt-cloud #6574's figures, in the same way as the other blog figure folders"
+    },
+    {
+      "path": "src/app/d/production/sections/PostCodeDeck.tsx",
+      "mode": "port",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/landing/src/components/blog/CodeDeck.tsx",
+        "commit": "27e2f03e16"
+      },
+      "reason": "the blog code deck, ported into the production mirror"
+    },
+    {
+      "path": "src/app/d/production/sections/PostCodeDeckMorph.tsx",
+      "mode": "port",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/landing/src/components/blog/CodeDeckMorph.tsx",
+        "commit": "27e2f03e16"
+      },
+      "reason": "the code deck morph, ported into the production mirror"
+    },
+    {
+      "path": "src/components/docs/SidebarMotion.tsx",
+      "mode": "port",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/landing/src/components/docs/SidebarMotion.tsx",
+        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e"
+      },
+      "reason": "the docs sidebar's motion, copied with only its import line changed (useMountEffect from src/lib/use-mount-effect.ts); its styles are in src/app/docs/docs.css rather than gt-cloud's globals.css, and the copy is not re-synced"
+    },
+    {
+      "path": "src/components/docs/SidebarActiveScroll.tsx",
+      "mode": "port",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/landing/src/components/docs/SidebarActiveScroll.tsx",
+        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e"
+      },
+      "reason": "the docs sidebar's motion, copied with only its import line changed (useMountEffect from src/lib/use-mount-effect.ts); its styles are in src/app/docs/docs.css rather than gt-cloud's globals.css, and the copy is not re-synced"
     },
     {
       "path": "src/lib/studio-field.ts",
       "mode": "fork",
       "from": "gt-cloud:apps/landing/src/lib/studio-field.ts",
       "reason": "the hub's field carries the Bayer roster the explorations switch through, and it is not re-synced with gt-cloud's copy"
-    },
-    {
-      "path": "src/lib/glyph-field.ts",
-      "mode": "fork",
-      "from": "gt-cloud:packages/ui/src/lib/glyph-field.ts",
-      "reason": "the explorations' glyph field; gt-cloud's copy is what the landing ships, and the two are not re-synced; the production mirror reads its own pinned copy, src/app/d/production/sections/glyph-field.ts"
     },
     {
       "path": "src/lib/horizon-field.ts",
@@ -50,6 +301,24 @@
       "mode": "fork",
       "from": "gt-cloud:apps/landing/src/lib/prismatic-field.ts",
       "reason": "the explorations' prismatic field; gt-cloud's copy is what the landing ships, and the two are not re-synced"
+    },
+    {
+      "path": "src/lib/glyph-field.ts",
+      "mode": "fork",
+      "from": "gt-cloud:packages/ui/src/lib/glyph-field.ts",
+      "reason": "the explorations' glyph field; gt-cloud's copy is what the landing ships, and the two are not re-synced; the production mirror reads its own pinned copy, src/app/d/production/sections/glyph-field.ts"
+    },
+    {
+      "path": "scripts/media/mood-tone",
+      "mode": "source",
+      "copies": ["gt-cloud:apps/dashboard/scripts/mood-tone"],
+      "reason": "the artifact picture cutter; gt-cloud's copy follows this one"
+    },
+    {
+      "path": "src/lib/dither.ts",
+      "mode": "fork",
+      "from": "src/components/plate/lib/dither.ts; gt-cloud:packages/ui/src/lib/dither.ts",
+      "reason": "the hub's engine carries the docs transitions and the exploration presets; 228 lines differ from the plate's copy (2026-10-10)"
     },
     {
       "path": "skills/gt-verify/scripts/page-signature.py",
@@ -76,553 +345,10 @@
       "reason": "the bundled copy uses Pillow's built-in font unless --font names one and writes no fixed path; the session's copy is not re-synced"
     },
     {
-      "path": "src/app/d/production/sections/glyph-field.ts",
-      "mode": "pin",
-      "from": "gt-cloud:packages/ui/src/lib/glyph-field.ts",
-      "sha256": "2720e5089e0dc5da64510408e60b2d12b68e35c74a88a501dbbcf8e267464d43",
-      "reason": "the production mirror's deploy band draws with the shipped engine (bottom clearance, caliper and label as live, gt-cloud main a060525ec3, 2026-11-18, where #5765 changed one comment); unchanged at gt-cloud 27e2f03e16 (checked 2026-12-09); src/lib/glyph-field.ts stays the explorations' fork"
-    },
-    {
       "path": "src/app/d/production/sections/EdgeGlobe.tsx",
       "mode": "fork",
       "from": "src/app/d/toolchain/diagrams/EdgeGlobe.tsx; gt-cloud:apps/landing/src/components/landing/sections/global/EdgeGlobe.tsx",
       "reason": "the mirror's globe draws Heroicons solid marks as the live home does (gt-cloud #5007, 2026-10-13); the toolchain copy keeps its Lucide glyphs for the directions"
-    },
-    {
-      "path": "content/legal/en-US/acceptable-use.md",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/legal@3375cf0d9e84a76a9fefd61bbc26173a3dc65171:en-US/acceptable-use.md (gt-cloud apps/landing/legal, the submodule live renders)",
-      "sha256": "e09ce80e1a15a4470c700d86302cd3abfae595cde1698404d9eaebdc32680530",
-      "reason": "the text of generaltranslation.com/legal/acceptable-use, vendored 2026-10-14 for /d/production/legal/acceptable-use; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/legal/en-US/cookie-policy.md",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/legal@3375cf0d9e84a76a9fefd61bbc26173a3dc65171:en-US/cookie-policy.md (gt-cloud apps/landing/legal, the submodule live renders)",
-      "sha256": "902684a6fe8c163cafa908f3eb04f2f8cf96f84e799914cc2c417feb52eed915",
-      "reason": "the text of generaltranslation.com/legal/cookie-policy, vendored 2026-10-14 for /d/production/legal/cookie-policy; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/legal/en-US/credit-terms.md",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/legal@3375cf0d9e84a76a9fefd61bbc26173a3dc65171:en-US/credit-terms.md (gt-cloud apps/landing/legal, the submodule live renders)",
-      "sha256": "f481bbad36abd0d230ef110106d6d96af27f4f16a4c3c83c62a5cff07ee2e859",
-      "reason": "the text of generaltranslation.com/legal/credit-terms, vendored 2026-10-14 for /d/production/legal/credit-terms; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/legal/en-US/data-processing.md",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/legal@3375cf0d9e84a76a9fefd61bbc26173a3dc65171:en-US/data-processing.md (gt-cloud apps/landing/legal, the submodule live renders)",
-      "sha256": "5b77fae41e84cfd8bdcbdb8d0bc05a316fd9dcdcecd855dbc6c850f90541e058",
-      "reason": "the text of generaltranslation.com/legal/data-processing, vendored 2026-10-14 for /d/production/legal/data-processing; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/legal/en-US/privacy-policy.md",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/legal@3375cf0d9e84a76a9fefd61bbc26173a3dc65171:en-US/privacy-policy.md (gt-cloud apps/landing/legal, the submodule live renders)",
-      "sha256": "782b40515679528aa442073f334c50680e546ab09514218649efadef3b7ffde7",
-      "reason": "the text of generaltranslation.com/legal/privacy-policy, vendored 2026-10-14 for /d/production/legal/privacy-policy; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/legal/en-US/subprocessors.md",
-      "mode": "fork",
-      "from": "github.com/generaltranslation/legal@3375cf0d9e84a76a9fefd61bbc26173a3dc65171:en-US/subprocessors.md (gt-cloud apps/landing/legal, the submodule live renders)",
-      "reason": "the text of generaltranslation.com/legal/subprocessors, vendored 2026-10-14 for /d/production/legal/subprocessors, less one table row (the third subprocessor): its name is a term on the private denylist lint:public enforces, so the row stays out of this public repository until Kevin rules on it; the other rows are the source's bytes"
-    },
-    {
-      "path": "content/legal/en-US/terms.md",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/legal@3375cf0d9e84a76a9fefd61bbc26173a3dc65171:en-US/terms.md (gt-cloud apps/landing/legal, the submodule live renders)",
-      "sha256": "5f95cdbc7b390f1935144a86713127ee39444cc730de1a05461167aff5bd4913",
-      "reason": "the text of generaltranslation.com/legal/terms, vendored 2026-10-14 for /d/production/legal/terms and re-synced 2026-11-18 at legal 3375cf0d (no publicity opt-out; no model training on self-serve inputs and outputs); a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/blog/daniel-white.mdx",
-      "mode": "pin",
-      "from": "gt-cloud@09e84a4119:apps/landing/publications/blog/en-US/daniel-white.mdx",
-      "sha256": "8f511dba48c1f39f5642f2c58aae3928548ea4bfdd04b68b8501da09663edbab",
-      "reason": "the text of generaltranslation.com/blog/daniel-white, which /blog/daniel-white and /d/production/blog/daniel-white both render, copied byte for byte 2026-12-10 at gt-cloud 09e84a4119 (#6469 moved the posts into apps/landing/publications); a re-sync copies the file and records the new sha256"
-    },
-    {
-      "path": "content/blog/designing-docs-for-humans.mdx",
-      "mode": "pin",
-      "from": "gt-cloud@09e84a4119:apps/landing/publications/blog/en-US/designing-docs-for-humans.mdx",
-      "sha256": "66e1bb98503e51fcb49fcefa83dabf9579084958b9760d7a186b3f60986d5478",
-      "reason": "the text of generaltranslation.com/blog/designing-docs-for-humans, which /blog/designing-docs-for-humans and /d/production/blog/designing-docs-for-humans both render, copied byte for byte 2026-12-10 at gt-cloud 09e84a4119 (#6469 moved the posts into apps/landing/publications); a re-sync copies the file and records the new sha256"
-    },
-    {
-      "path": "content/blog/fluidvoice.mdx",
-      "mode": "pin",
-      "from": "gt-cloud@09e84a4119:apps/landing/publications/blog/en-US/fluidvoice.mdx",
-      "sha256": "e9b1a2e9cae947f21cdea28ecbf179946aa3490e92538a043442c73045e12ce9",
-      "reason": "the text of generaltranslation.com/blog/fluidvoice, which /blog/fluidvoice and /d/production/blog/fluidvoice both render, copied byte for byte 2026-12-10 at gt-cloud 09e84a4119 (#6469 moved the posts into apps/landing/publications); a re-sync copies the file and records the new sha256"
-    },
-    {
-      "path": "content/blog/fuma-nama.mdx",
-      "mode": "pin",
-      "from": "gt-cloud@09e84a4119:apps/landing/publications/blog/en-US/fuma-nama.mdx",
-      "sha256": "8c1f9b5dc5a0de59a87771117d8c3145b75dd4a0d6f3e94d91968dea127b2903",
-      "reason": "the text of generaltranslation.com/blog/fuma-nama, which /blog/fuma-nama and /d/production/blog/fuma-nama both render, copied byte for byte 2026-12-10 at gt-cloud 09e84a4119 (#6469 moved the posts into apps/landing/publications); a re-sync copies the file and records the new sha256"
-    },
-    {
-      "path": "content/blog/paraglide-js-context.mdx",
-      "mode": "pin",
-      "from": "gt-cloud@09e84a4119:apps/landing/publications/blog/en-US/paraglide-js-context.mdx",
-      "sha256": "0871fc842a9c2dd39984d8d80f2bf67067459c3325823c5c0f2f341cc4e903b1",
-      "reason": "the text of generaltranslation.com/blog/paraglide-js-context, which /blog/paraglide-js-context and /d/production/blog/paraglide-js-context both render, copied byte for byte 2026-12-10 at gt-cloud 09e84a4119 (#6469 moved the posts into apps/landing/publications); a re-sync copies the file and records the new sha256"
-    },
-    {
-      "path": "content/blog/paraglide-js.mdx",
-      "mode": "pin",
-      "from": "gt-cloud@09e84a4119:apps/landing/publications/blog/en-US/paraglide-js.mdx",
-      "sha256": "9446af9ea4693199721d69a351b576dcd252d3239dcb0e4b4137c14fa87b9ef9",
-      "reason": "the text of generaltranslation.com/blog/paraglide-js, which /blog/paraglide-js and /d/production/blog/paraglide-js both render, copied byte for byte 2026-12-10 at gt-cloud 09e84a4119 (#6469 moved the posts into apps/landing/publications); a re-sync copies the file and records the new sha256"
-    },
-    {
-      "path": "content/blog/rewriting-our-docs.mdx",
-      "mode": "pin",
-      "from": "gt-cloud@09e84a4119:apps/landing/publications/blog/en-US/rewriting-our-docs.mdx",
-      "sha256": "ee50a07f7ba2d1e13443061a97d359671ccdd88cc50afe09271b26f4f405a66f",
-      "reason": "the text of generaltranslation.com/blog/rewriting-our-docs, which /blog/rewriting-our-docs and /d/production/blog/rewriting-our-docs both render, copied byte for byte 2026-12-10 at gt-cloud 09e84a4119 (#6469 moved the posts into apps/landing/publications); a re-sync copies the file and records the new sha256"
-    },
-    {
-      "path": "content/blog/supporting-open-source-software.mdx",
-      "mode": "pin",
-      "from": "gt-cloud@09e84a4119:apps/landing/publications/blog/en-US/supporting-open-source-software.mdx",
-      "sha256": "a063904fb9a004eae5cf9895fa6c9949f460147eb3e4a8d50d208b443b8670a9",
-      "reason": "the text of generaltranslation.com/blog/supporting-open-source-software, which /blog/supporting-open-source-software and /d/production/blog/supporting-open-source-software both render, copied byte for byte 2026-12-10 at gt-cloud 09e84a4119 (#6469 moved the posts into apps/landing/publications); a re-sync copies the file and records the new sha256"
-    },
-    {
-      "path": "content/blog/supporting-slash-companies.mdx",
-      "mode": "pin",
-      "from": "gt-cloud@09e84a4119:apps/landing/publications/blog/en-US/supporting-slash-companies.mdx",
-      "sha256": "b9ebaa85f996ed3538689e9b8b60f3a29921fd67a3238481ad4970ea8c4ddacb",
-      "reason": "the text of generaltranslation.com/blog/supporting-slash-companies, which /blog/supporting-slash-companies and /d/production/blog/supporting-slash-companies both render, copied byte for byte 2026-12-10 at gt-cloud 09e84a4119 (#6469 moved the posts into apps/landing/publications); a re-sync copies the file and records the new sha256"
-    },
-    {
-      "path": "content/blog/rethinking-icu-strings-in-typescript.mdx",
-      "mode": "pin",
-      "from": "gt-cloud@70876a4493:apps/landing/publications/blog/en-US/rethinking-icu-strings-in-typescript.mdx (gt-cloud #6574, open)",
-      "sha256": "636451f6e548b11ef3c19df48956d5b0e8f44d2f1fde7c4f5e6bfe3f0e2c175b",
-      "reason": "the ICU strings post, in review in gt-cloud #6574 and not yet on generaltranslation.com, copied byte for byte 2026-12-10 at its head 70876a4493; /blog/rethinking-icu-strings-in-typescript renders it noindex (POSTS_IN_REVIEW); a re-sync copies the file and records the new sha256"
-    },
-    {
-      "path": "content/blog/shopify-hydrogen.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@98489c1d:blog/en-US/shopify-hydrogen.mdx (content #785, open; images in gt-cloud #6078)",
-      "sha256": "8a1f455f1d91e9096bb39a549af6a6f8400b40c24d00916775299e5e0c927c3c",
-      "reason": "the Shopify Hydrogen post, in review in content #785 with its images in gt-cloud #6078 and not yet on generaltranslation.com, copied byte for byte 2026-12-10 at 98489c1d; /blog/shopify-hydrogen renders it noindex (POSTS_IN_REVIEW); a re-sync copies the file and records the new sha256"
-    },
-    {
-      "path": "src/app/d/production/sections/PostCodeDeck.tsx",
-      "mode": "fork",
-      "from": "gt-cloud:apps/landing/src/components/blog/CodeDeck.tsx",
-      "reason": "the Paraglide JS context post's code deck (gt-cloud #6174), copied 2026-12-09 at 27e2f03e16: its morph is the local PostCodeDeckMorph and CodeToken comes from the hub's figure module"
-    },
-    {
-      "path": "src/app/d/production/sections/PostCodeDeckMorph.tsx",
-      "mode": "fork",
-      "from": "gt-cloud:apps/landing/src/components/blog/CodeDeckMorph.tsx",
-      "reason": "the code deck's morph (gt-cloud #6174), copied 2026-12-09 at 27e2f03e16: gt-next removed, the hub's useMountEffect, --pt-mono in place of Katagami Mono, and commonPairs and CodeToken from the hub's figure module"
-    },
-    {
-      "path": "content/production/devlog/en-US/compiler_v1_0_0_gt-next_v6_7_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/compiler_v1_0_0_gt-next_v6_7_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "a013f46f0619cff35ad6d3f79904315c4f76b9f7b54dafcf31cc51ac78b86c4f",
-      "reason": "the text of generaltranslation.com/blog/compiler_v1_0_0_gt-next_v6_7_0, vendored 2026-10-15 for /d/production/blog/compiler_v1_0_0_gt-next_v6_7_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/compiler_v1_3_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/compiler_v1_3_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "8d7d45fde316185de3c49990ec9764ffc23547c8a0cc7c3eff7cf374d49f94bf",
-      "reason": "the text of generaltranslation.com/blog/compiler_v1_3_0, vendored 2026-10-15 for /d/production/blog/compiler_v1_3_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/generaltranslation_v7_8_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/generaltranslation_v7_8_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "71c9c99fa86780d1afa2455b5949b79bd7ca8260dcf3240092bb834a777dbeed",
-      "reason": "the text of generaltranslation.com/blog/generaltranslation_v7_8_0, vendored 2026-10-15 for /d/production/blog/generaltranslation_v7_8_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/generaltranslation_v8.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/generaltranslation_v8.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "20062204ab2230e2e314b6140e6d98243a2e88daca273ac784e95261fda3dc16",
-      "reason": "the text of generaltranslation.com/blog/generaltranslation_v8, vendored 2026-10-15 for /d/production/blog/generaltranslation_v8; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/generaltranslation_v8_1_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/generaltranslation_v8_1_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "ba555941e1b790b08c28f6b5a3768edd1c333e54de0542d5cb7ac909348b815f",
-      "reason": "the text of generaltranslation.com/blog/generaltranslation_v8_1_0, vendored 2026-10-15 for /d/production/blog/generaltranslation_v8_1_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-cli_v2_11_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-cli_v2_11_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "00a38c5e9e0bee808c0081309d1091fc0e2627bff209490b28e0e3ac6c9f4f48",
-      "reason": "the text of generaltranslation.com/blog/gt-cli_v2_11_0, vendored 2026-10-15 for /d/production/blog/gt-cli_v2_11_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-cli_v2_11_3.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-cli_v2_11_3.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "152a77b9388fe77e467ea72d93698cd93fef8c085e1a7f5ab8f76ef3bfb3f590",
-      "reason": "the text of generaltranslation.com/blog/gt-cli_v2_11_3, vendored 2026-10-15 for /d/production/blog/gt-cli_v2_11_3; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-cli_v2_12_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-cli_v2_12_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "219ce9d8d4635cf53d09277fab103113daaf45f81a924ef604f11a9ba2025a27",
-      "reason": "the text of generaltranslation.com/blog/gt-cli_v2_12_0, vendored 2026-10-15 for /d/production/blog/gt-cli_v2_12_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-cli_v2_8_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-cli_v2_8_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "9741918afa82fdee279a68c8eb009af7c2bd2c8670d65540bd2dcf5ba9b360f1",
-      "reason": "the text of generaltranslation.com/blog/gt-cli_v2_8_0, vendored 2026-10-15 for /d/production/blog/gt-cli_v2_8_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-cli_v2_9_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-cli_v2_9_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "4d55be110766e13610f0fc62a76b1bd2bef471c187d0041319f9fc7ef2674434",
-      "reason": "the text of generaltranslation.com/blog/gt-cli_v2_9_0, vendored 2026-10-15 for /d/production/blog/gt-cli_v2_9_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-flask_v0_1_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-flask_v0_1_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "2b218c26f81b2ffbf26183af5a6850e12de7178edcb46a933f6e8db209693ea1",
-      "reason": "the text of generaltranslation.com/blog/gt-flask_v0_1_0, vendored 2026-10-15 for /d/production/blog/gt-flask_v0_1_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-i18n_v0_1_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-i18n_v0_1_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "59c632a310888e20f8956d8cd242d07cba1ded7aa6a24c353aabf5e45531b2d8",
-      "reason": "the text of generaltranslation.com/blog/gt-i18n_v0_1_0, vendored 2026-10-15 for /d/production/blog/gt-i18n_v0_1_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-i18n_v0_9_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-i18n_v0_9_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "72e186feff8aab2205e69065e1b48c453921d0538d3ac57844a7aebd291675ca",
-      "reason": "the text of generaltranslation.com/blog/gt-i18n_v0_9_0, vendored 2026-10-15 for /d/production/blog/gt-i18n_v0_9_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-next_v11_1_3.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-next_v11_1_3.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "d054a81c0540c55fc09e2233fef687fa497906ff5348f430dfcd5af735a32dbb",
-      "reason": "the text of generaltranslation.com/blog/gt-next_v11_1_3, vendored 2026-10-15 for /d/production/blog/gt-next_v11_1_3; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-next_v6_10_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-next_v6_10_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "a738e5412e47e1e7848374261717c96da7ba0cbfb90a18d6b41dc39e6ed7b56d",
-      "reason": "the text of generaltranslation.com/blog/gt-next_v6_10_0, vendored 2026-10-15 for /d/production/blog/gt-next_v6_10_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-next_v6_11_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-next_v6_11_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "37719cf0cfa33520312b66478d1e3e7465b25de587f0d5cef4ac6835b0b0ab76",
-      "reason": "the text of generaltranslation.com/blog/gt-next_v6_11_0, vendored 2026-10-15 for /d/production/blog/gt-next_v6_11_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-next_v6_12_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-next_v6_12_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "ac1477b890d2c40bd37fac516682173ccf4d773d82c7bf841e023523d526e6c3",
-      "reason": "the text of generaltranslation.com/blog/gt-next_v6_12_0, vendored 2026-10-15 for /d/production/blog/gt-next_v6_12_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-next_v6_13_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-next_v6_13_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "5b873d3aaf81a994182885709199989398ce4c903214ad9c0a09e87ff445063f",
-      "reason": "the text of generaltranslation.com/blog/gt-next_v6_13_0, vendored 2026-10-15 for /d/production/blog/gt-next_v6_13_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-next_v6_14_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-next_v6_14_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "3de30d9784ea92de197267830f305ff5a14a2dafff285d71e79411a3bf8775c7",
-      "reason": "the text of generaltranslation.com/blog/gt-next_v6_14_0, vendored 2026-10-15 for /d/production/blog/gt-next_v6_14_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-next_v6_15_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-next_v6_15_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "8e9502635a0f5e04fa0abe7db83f0f19b8e3a543c990fe7f6ef25ff788788bf8",
-      "reason": "the text of generaltranslation.com/blog/gt-next_v6_15_0, vendored 2026-10-15 for /d/production/blog/gt-next_v6_15_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-next_v6_2_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-next_v6_2_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "0c44601e93d632e90ef3a40b09c0f106f883a8f5e32fc40da2584a2d325e8b56",
-      "reason": "the text of generaltranslation.com/blog/gt-next_v6_2_0, vendored 2026-10-15 for /d/production/blog/gt-next_v6_2_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-next_v6_3_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-next_v6_3_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "4dd1c682895b0e11dacecd049aaf9157aacb8c6b5ca4654404e9a216fc124bea",
-      "reason": "the text of generaltranslation.com/blog/gt-next_v6_3_0, vendored 2026-10-15 for /d/production/blog/gt-next_v6_3_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-next_v6_4_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-next_v6_4_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "f536094ddb6f52242f59fc857c3065a18b17ad56252f2ada84a34031ef8d59ba",
-      "reason": "the text of generaltranslation.com/blog/gt-next_v6_4_0, vendored 2026-10-15 for /d/production/blog/gt-next_v6_4_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-next_v6_6_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-next_v6_6_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "903657328a3e403544aca0c493748d4f1fe9f6c17cf84e1e54adcd8e89d40dba",
-      "reason": "the text of generaltranslation.com/blog/gt-next_v6_6_0, vendored 2026-10-15 for /d/production/blog/gt-next_v6_6_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-next_v6_8_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-next_v6_8_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "15ef5fb4c5d04e92a5144c67a3a2f358daa7f0177e635cf481c5d06b49f5372b",
-      "reason": "the text of generaltranslation.com/blog/gt-next_v6_8_0, vendored 2026-10-15 for /d/production/blog/gt-next_v6_8_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-next_v6_9_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-next_v6_9_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "f7d5063e157343164113a7d1c61467d9689aec3c660e0b42b7e3bc228029cc45",
-      "reason": "the text of generaltranslation.com/blog/gt-next_v6_9_0, vendored 2026-10-15 for /d/production/blog/gt-next_v6_9_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-node_v0_2_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@3ad3a5316dce7a257b48cbb9ac55bc98a488395a:devlog/en-US/gt-node_v0_2_0.mdx (content main, which the live deploy checks out)",
-      "sha256": "61a5725025eccd6c1045a300407d58f6b110218e95a66982b7c581e494a4c356",
-      "reason": "the text of generaltranslation.com/blog/gt-node_v0_2_0, vendored 2026-10-15 for /d/production/blog/gt-node_v0_2_0 and re-synced 2026-10-26 for content #598 (the Discord invite); a re-sync copies the file at content main and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-node_v0_3_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-node_v0_3_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "232a383b04d260890f196e224fea1d297be9b09a9a7b55db972433306f2dbe30",
-      "reason": "the text of generaltranslation.com/blog/gt-node_v0_3_0, vendored 2026-10-15 for /d/production/blog/gt-node_v0_3_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-node_v0_6_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-node_v0_6_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "80618e1c4438b64dedfa5b092dac58427c3b4260a46a98e9a206bfaa52fe1a0e",
-      "reason": "the text of generaltranslation.com/blog/gt-node_v0_6_0, vendored 2026-10-15 for /d/production/blog/gt-node_v0_6_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-react-native_v10_20_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-react-native_v10_20_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "bea4a2aed90c032446f1ff143b6cb399f0e937c68067dc8b347840c9ceb0db9f",
-      "reason": "the text of generaltranslation.com/blog/gt-react-native_v10_20_0, vendored 2026-10-15 for /d/production/blog/gt-react-native_v10_20_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-react_v10_12_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-react_v10_12_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "e63fbe4e904c1bf97ab985e51f5cad1a6b31ef331de9d6a9d4f5ede9516edd31",
-      "reason": "the text of generaltranslation.com/blog/gt-react_v10_12_0, vendored 2026-10-15 for /d/production/blog/gt-react_v10_12_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-react_v10_13_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-react_v10_13_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "8df6a732a7cc646da393923c3920b302d2f502e6b5787cc3dc6b810b5d7fc2e1",
-      "reason": "the text of generaltranslation.com/blog/gt-react_v10_13_0, vendored 2026-10-15 for /d/production/blog/gt-react_v10_13_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-react_v10_15_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-react_v10_15_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "8b11e6371c5c385f416a68ce42cda0ea62830cb1e8fd071d4acde066b1d37c38",
-      "reason": "the text of generaltranslation.com/blog/gt-react_v10_15_0, vendored 2026-10-15 for /d/production/blog/gt-react_v10_15_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-react_v10_16_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-react_v10_16_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "c30db8167dc7e5b2feb04e9feb91a67d5948e4743bfb6793eafab22dacb803dc",
-      "reason": "the text of generaltranslation.com/blog/gt-react_v10_16_0, vendored 2026-10-15 for /d/production/blog/gt-react_v10_16_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-react_v10_18_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-react_v10_18_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "cb344d7337eda0ed8d9776e30a17c66a7ef6455a5ec2202638b98feb171b7948",
-      "reason": "the text of generaltranslation.com/blog/gt-react_v10_18_0, vendored 2026-10-15 for /d/production/blog/gt-react_v10_18_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-react_v10_19_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-react_v10_19_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "5b2d27464c4b6bd55dcef76acb90a733648ec7910aabaf9803c8e57fb51baa70",
-      "reason": "the text of generaltranslation.com/blog/gt-react_v10_19_0, vendored 2026-10-15 for /d/production/blog/gt-react_v10_19_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-react_v10_8_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-react_v10_8_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "a4a26679490e206c68f7fa8042f9748deaa7781d9dd5e8bda79fc1df9aae7229",
-      "reason": "the text of generaltranslation.com/blog/gt-react_v10_8_0, vendored 2026-10-15 for /d/production/blog/gt-react_v10_8_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-react_v11_0_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-react_v11_0_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "786ec8a183cec5969b0fbd415d56679e798bdb45971502a6d7b7cc45f6607c0d",
-      "reason": "the text of generaltranslation.com/blog/gt-react_v11_0_0, vendored 2026-10-15 for /d/production/blog/gt-react_v11_0_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-react_v11_1_2.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-react_v11_1_2.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "ff8df60bc80b3df1aa660ce20ab067c769b84452fa74cd03977809eff638d774",
-      "reason": "the text of generaltranslation.com/blog/gt-react_v11_1_2, vendored 2026-10-15 for /d/production/blog/gt-react_v11_1_2; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-rrweb_v0_2_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-rrweb_v0_2_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "a14fd874e5b8f86f0279d0fd3ba3b8a06c611dde07e5ade46fc017b33934c47c",
-      "reason": "the text of generaltranslation.com/blog/gt-rrweb_v0_2_0, vendored 2026-10-15 for /d/production/blog/gt-rrweb_v0_2_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-sanity_v2_0_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-sanity_v2_0_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "2f593c0f538516974b952ca5c8da5ac0f39c094a8ff01b68dbe7e7818d2c5884",
-      "reason": "the text of generaltranslation.com/blog/gt-sanity_v2_0_0, vendored 2026-10-15 for /d/production/blog/gt-sanity_v2_0_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-sanity_v2_1_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-sanity_v2_1_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "605c315aed28a0ac0379c58724b49f6a46b0763c0e3424925eabf06bbcab786d",
-      "reason": "the text of generaltranslation.com/blog/gt-sanity_v2_1_0, vendored 2026-10-15 for /d/production/blog/gt-sanity_v2_1_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-sanity_v3_0_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-sanity_v3_0_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "f78ff6c07b08b38bbfed2d6f8b2c769a9202b4b228c38010fa5915aa63eb8677",
-      "reason": "the text of generaltranslation.com/blog/gt-sanity_v3_0_0, vendored 2026-10-15 for /d/production/blog/gt-sanity_v3_0_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-sanity_v3_1_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-sanity_v3_1_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "d352bb1767255643d2b7058c252c27263d37c5c634f4c90549707f87e9c6d423",
-      "reason": "the text of generaltranslation.com/blog/gt-sanity_v3_1_0, vendored 2026-10-15 for /d/production/blog/gt-sanity_v3_1_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-sanity_v3_1_1.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-sanity_v3_1_1.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "75f5553f93c4176571a2694cd19d1c3124966314aed01f80f2a43649f3952881",
-      "reason": "the text of generaltranslation.com/blog/gt-sanity_v3_1_1, vendored 2026-10-15 for /d/production/blog/gt-sanity_v3_1_1; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-sanity_v4_0_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-sanity_v4_0_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "96bf2035264fbfc2cf91af8943fe4718ca77f68cc15d2f879c4763fac07cb727",
-      "reason": "the text of generaltranslation.com/blog/gt-sanity_v4_0_0, vendored 2026-10-15 for /d/production/blog/gt-sanity_v4_0_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-tanstack-start_v0_1_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@3ad3a5316dce7a257b48cbb9ac55bc98a488395a:devlog/en-US/gt-tanstack-start_v0_1_0.mdx (content main, which the live deploy checks out)",
-      "sha256": "1e00670e32ef2a62218af9fb1579fc8ab42b860173238f3b52bef6f61dc9c0fa",
-      "reason": "the text of generaltranslation.com/blog/gt-tanstack-start_v0_1_0, vendored 2026-10-15 for /d/production/blog/gt-tanstack-start_v0_1_0 and re-synced 2026-10-26 for content #598 (the Discord invite); a re-sync copies the file at content main and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-tanstack-start_v11_1_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-tanstack-start_v11_1_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "371d05cf94226ba4daea56093a0544d734f348d81226a76bbbe491da344c39ae",
-      "reason": "the text of generaltranslation.com/blog/gt-tanstack-start_v11_1_0, vendored 2026-10-15 for /d/production/blog/gt-tanstack-start_v11_1_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt-vue_v0_1_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt-vue_v0_1_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "14eb46181e5b1c40f1dcadd37c087390623e87b297a0ee3c10fe12008e5c077d",
-      "reason": "the text of generaltranslation.com/blog/gt-vue_v0_1_0, vendored 2026-10-15 for /d/production/blog/gt-vue_v0_1_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt_v2_13_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt_v2_13_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "217d7412020f8f8f75581265de4984764b76985ad0c5bedc2a20a7266abc3dd8",
-      "reason": "the text of generaltranslation.com/blog/gt_v2_13_0, vendored 2026-10-15 for /d/production/blog/gt_v2_13_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gt_v2_23_0_generaltranslation-api_v0_5_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gt_v2_23_0_generaltranslation-api_v0_5_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "2822731ca0bab0b573ad899e25b7d9b20dccc23ab5d8dc473adced2efd617a6d",
-      "reason": "the text of generaltranslation.com/blog/gt_v2_23_0_generaltranslation-api_v0_5_0, vendored 2026-10-15 for /d/production/blog/gt_v2_23_0_generaltranslation-api_v0_5_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gtx-cli_v2_10_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gtx-cli_v2_10_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "2f8d883ecd1d183200d35cab600bc438fd430d61e29a8bc37fc69eb71f095ce2",
-      "reason": "the text of generaltranslation.com/blog/gtx-cli_v2_10_0, vendored 2026-10-15 for /d/production/blog/gtx-cli_v2_10_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/gtx-cli_v2_3_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/gtx-cli_v2_3_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "42e5ee05678f06a36e7a7197945b42951fb5c029e2f802d2ea933fce1b956aab",
-      "reason": "the text of generaltranslation.com/blog/gtx-cli_v2_3_0, vendored 2026-10-15 for /d/production/blog/gtx-cli_v2_3_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/local-edits.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/local-edits.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "9ac34a58581c13531cc6b455d644f70795ef83c59091d2f38551532177e1bced",
-      "reason": "the text of generaltranslation.com/blog/local-edits, vendored 2026-10-15 for /d/production/blog/local-edits; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "content/production/devlog/en-US/react-core-linter_v0_1_0.mdx",
-      "mode": "pin",
-      "from": "github.com/generaltranslation/content@befd13c1fbd2158e382a21f298e5c9a1bb59ac37:devlog/en-US/react-core-linter_v0_1_0.mdx (gt-cloud apps/landing/content, the submodule live renders)",
-      "sha256": "cdd8297adc8e1bc33f1dfbbd3b3722ccf350cd46eab3c332901deb970e30b0b0",
-      "reason": "the text of generaltranslation.com/blog/react-core-linter_v0_1_0, vendored 2026-10-15 for /d/production/blog/react-core-linter_v0_1_0; a re-sync copies the file at the commit gt-cloud pins and records the new sha256"
-    },
-    {
-      "path": "src/components/docs/SidebarMotion.tsx",
-      "mode": "fork",
-      "from": "gt-cloud:apps/landing/src/components/docs/SidebarMotion.tsx at 51cf3bdda5",
-      "ported": "2026-10-15",
-      "reason": "the docs sidebar's motion, copied with only its import line changed (useMountEffect from src/lib/use-mount-effect.ts); its styles are in src/app/docs/docs.css rather than gt-cloud's globals.css, and the copy is not re-synced"
-    },
-    {
-      "path": "src/components/docs/SidebarActiveScroll.tsx",
-      "mode": "fork",
-      "from": "gt-cloud:apps/landing/src/components/docs/SidebarActiveScroll.tsx at 51cf3bdda5",
-      "ported": "2026-10-15",
-      "reason": "the docs sidebar's motion, copied with only its import line changed (useMountEffect from src/lib/use-mount-effect.ts); its styles are in src/app/docs/docs.css rather than gt-cloud's globals.css, and the copy is not re-synced"
     },
     {
       "path": "src/app/d/blog-globe/_rounds",
@@ -681,34 +407,6 @@
       "mode": "source",
       "copies": ["gt-cloud:apps/atlas/public/atlas/og/translating-euclid.png"],
       "reason": "node scripts/build/atlas-og.mjs draws the logo into the captured card here; gt-cloud's copy follows this one"
-    },
-    {
-      "path": "src/components/blog/figure",
-      "mode": "fork",
-      "from": "gt-cloud:apps/landing/src/components/blog/figure",
-      "ported": "gt-cloud 5635cb476a (2026-12-09)",
-      "reason": "the blog figure shell; gt-next imports read the plate port's stand-in (src/components/plate/shims/gt-next.tsx), which renders the English as written, CopyButton.tsx stands in for @generaltranslation/ui's CodeBlockCopyButton, the code reads the hub's --pt-mono in place of Katagami Mono (one typeface besides code), and commonPairs and the CodeToken type come over from CodeDeckMorph"
-    },
-    {
-      "path": "src/components/blog/fluidvoice",
-      "mode": "fork",
-      "from": "gt-cloud:apps/landing/src/components/blog/fluidvoice",
-      "ported": "gt-cloud 5635cb476a (2026-12-09)",
-      "reason": "the FluidVoice post's figures; gt-next imports read the plate port's stand-in (src/components/plate/shims/gt-next.tsx), which renders the English as written, CleanupStyles and CommunityNote render synchronously so they mount as client plates, FleursLanguagesLive names languages with Intl.DisplayNames in place of generaltranslation's getLocaleProperties, the maker marks are copies of packages/ui's icons in icons/, social.tsx holds SocialIcon's GitHub and X marks, and markdown.ts (the post's Markdown twin) is left out"
-    },
-    {
-      "path": "src/components/blog/paraglide",
-      "mode": "fork",
-      "from": "gt-cloud:apps/landing/src/components/blog/paraglide",
-      "ported": "gt-cloud 5635cb476a (2026-12-09)",
-      "reason": "the Paraglide JS context post's figures; gt-next imports read the plate port's stand-in (src/components/plate/shims/gt-next.tsx), which renders the English as written, and the four wrappers read Shiki tokens that scripts/build/blog-figures.mjs writes in place of highlighting at render time"
-    },
-    {
-      "path": "src/components/blog/cuelume",
-      "mode": "fork",
-      "from": "gt-cloud:apps/landing/src/components/blog/cuelume",
-      "ported": "gt-cloud 5635cb476a (2026-12-09)",
-      "reason": "the Daniel White post's Cuelume figures; gt-next imports read the plate port's stand-in (src/components/plate/shims/gt-next.tsx), which renders the English as written, and the cuelume package is a dependency at the same range"
     },
     {
       "path": "src/lib/chrome-motion.ts",

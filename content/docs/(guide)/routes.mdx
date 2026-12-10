@@ -53,7 +53,7 @@ The design lab's directions are whole pages, each self-contained under `src/app/
 | --- | --- |
 | `/d/<slug>` | A direction itself. `src/app/d/toolchain` holds the source the forks import |
 | `/directions/<slug>` | One direction presented with its captures |
-| `/d/production/...` | The shipped generaltranslation.com rebuilt page for page, with the dashboard's sign-in and onboarding states. Each file copied from gt-cloud is pinned by its hash in `scripts/lint/copies.json`, and `pnpm lint:copies` fails a copy that drifted |
+| `/d/production/...` | The shipped generaltranslation.com rebuilt page for page, with the dashboard's sign-in and onboarding states. Each copy of a gt-cloud file is recorded in `scripts/lint/copies.json`: `pnpm sync:copies` refreshes the mirrors and lists the upstream commits a port has not taken, and `pnpm lint:copies` fails a mirror edited by hand |
 | `/archive/<slug>` | A retired direction, kept as a full-page capture at its own address (`src/lib/archive.ts`) |
 
 A new direction adds its entry to `DIRECTIONS` in `src/lib/directions.ts` and its captures under `public/shots/light/` and `public/shots/dark/`, then runs `pnpm build:thumbs`. [The design lab and the directions](/docs/directions) covers the gallery, the directions and the production mirror in full.

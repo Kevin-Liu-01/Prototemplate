@@ -39,7 +39,7 @@ export const dynamicParams = false;
 
 /* The meta description for a document whose vendored frontmatter
    description is shorter than the 50 characters lint:seo B1 requires. The
-   files in content/legal are pinned copies (scripts/lint/copies.json), so
+   files in content/legal are mirrors (scripts/lint/copies.json), so
    the longer text lives here and the page body keeps live's words. */
 const META_DESCRIPTION: Readonly<Record<string, string>> = {
   'credit-terms':

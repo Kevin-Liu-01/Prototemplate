@@ -55,8 +55,8 @@ export const BLOG_POSTS: readonly BlogPostMeta[] = [
       },
     ],
     tags: ['engineering', 'i18n', 'icu', 'typescript', 'intl', 'performance'],
-    image: '/static/blogs/rethinking-icu-strings-in-typescript/cover.webp?v=20261210-1700',
-    imageLight: '/static/blogs/rethinking-icu-strings-in-typescript/cover-light.webp?v=20261210-1700',
+    image: '/static/blogs/rethinking-icu-strings-in-typescript/cover.webp?v=20261210-2200',
+    imageLight: '/static/blogs/rethinking-icu-strings-in-typescript/cover-light.webp?v=20261210-2200',
   },
   {
     slug: 'fluidvoice',
@@ -122,7 +122,7 @@ export const BLOG_POSTS: readonly BlogPostMeta[] = [
       },
     ],
     tags: ['announcement', 'integrations', 'shopify', 'hydrogen', 'i18n'],
-    image: '/static/blogs/shopify-hydrogen/cover.webp?v=20261119-0100',
+    image: '/static/blogs/shopify-hydrogen/cover.webp?v=20261210-1400',
   },
   {
     slug: 'paraglide-js',

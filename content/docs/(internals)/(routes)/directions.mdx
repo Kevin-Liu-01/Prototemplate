@@ -70,7 +70,7 @@ On 2026-10-08 the frozen local copies of Toolchain sections that two forks still
 2. Copy each gt-cloud stylesheet the page uses whole, then transform it: its source roots (`.enterprise-root`, `.toolchain-root`) become the port's root, a doubled root collapses to one, `--color-emphasis` becomes `--tc-accent`, and `!important` is stripped. A mirror holds nothing else, so a re-sync replaces it in one copy.
 3. Put everything the port adds, such as bridges to the hub's tokens and explicit form margins, in one compatibility sheet, `port-compat.css`. Mirrors are never edited by hand.
 4. Pass each section file through the same transform: `gt-next` is stripped, so `<T>` and `gt()` become plain strings; `LocaleFlag` becomes `flag-icons`; and `Cta` is ported locally with link shims.
-5. Record the copy in `scripts/lint/copies.json` in one of three modes: `pin`, where gt-cloud is the source and the copy is frozen at a sha256; `source`, where this repository is the source; or `fork`, where the copies differ on purpose and `from` and `reason` say why.
+5. Record the copy in `scripts/lint/copies.json` in one of four modes: `mirror`, a byte copy that `pnpm sync:copies --write` keeps current; `port`, a hand port whose source commit `pnpm sync:copies --ported` records; `source`, where this repository is the source; or `fork`, where the copies differ on purpose and `from` and `reason` say why.
 
 Two traps meet every port. Tailwind's margin utilities are dead on a ported route, because the family's unlayered reset outranks Tailwind's utilities layer, so margins go in the compatibility sheet. Lightning CSS folds a standalone `scale` into `transform`, so a hover-scale reset happens in the markup.
 
