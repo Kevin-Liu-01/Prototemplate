@@ -7,6 +7,7 @@
  *   /d/production/<dashboard state>      noindex, self canonical, not listed (no public page exists)
  *   every other /d/ page                 noindex, self canonical, not listed (a design study of General Translation copy)
  *   /blog/<slug>                         index, canonical on generaltranslation.com/en-US/blog, not listed
+ *   /blog/<slug> of a post in review     noindex, self canonical, not listed (POSTS_IN_REVIEW; no live page yet)
  *   /atlas/<slug> of a blog post         index, canonical on generaltranslation.com/en-US/blog, not listed
  *   /atlas/directions and its pages      noindex, self canonical, not listed (design studies of the magazine page)
  *   /atlas/shelf and its pages           noindex, self canonical, not listed (the shelf direction, kept explorable)
@@ -75,6 +76,12 @@ export function isPrivatePath(path: string): boolean {
   return PRIVATE_PATHS.some((base) => p === base || p.startsWith(`${base}/`));
 }
 
+/** Posts /blog carries from an open pull request before generaltranslation.com publishes them, by slug: where each is in review. */
+export const POSTS_IN_REVIEW: Readonly<Record<string, string>> = {
+  'rethinking-icu-strings-in-typescript': 'gt-cloud #6574',
+  'shopify-hydrogen': 'gt-cloud #6078 and content #785',
+};
+
 /** The Atlas stories that are General Translation blog posts: like /blog/<slug>, each takes the post as its canonical. */
 export const PRESS_POSTS: readonly string[] = ['designing-docs-for-humans', 'rewriting-our-docs', 'fuma-nama'];
 
@@ -130,6 +137,7 @@ export function policyFor(path: string): SeoPolicy {
   }
 
   if (/^\/blog\/[^/]+$/.test(p)) {
+    if (p.slice('/blog/'.length) in POSTS_IN_REVIEW) return { index: false, canonical: self, inSitemap: false };
     return { index: true, canonical: `${GT_URL}/${GT_LOCALE}${p}`, inSitemap: false };
   }
   const press = /^\/atlas\/([^/]+)$/.exec(p);

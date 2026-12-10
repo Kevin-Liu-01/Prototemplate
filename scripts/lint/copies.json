@@ -200,6 +200,20 @@
       "reason": "the text of generaltranslation.com/blog/supporting-slash-companies, which /blog/supporting-slash-companies and /d/production/blog/supporting-slash-companies both render, copied byte for byte 2026-12-10 at gt-cloud 09e84a4119 (#6469 moved the posts into apps/landing/publications); a re-sync copies the file and records the new sha256"
     },
     {
+      "path": "content/blog/rethinking-icu-strings-in-typescript.mdx",
+      "mode": "pin",
+      "from": "gt-cloud@70876a4493:apps/landing/publications/blog/en-US/rethinking-icu-strings-in-typescript.mdx (gt-cloud #6574, open)",
+      "sha256": "636451f6e548b11ef3c19df48956d5b0e8f44d2f1fde7c4f5e6bfe3f0e2c175b",
+      "reason": "the ICU strings post, in review in gt-cloud #6574 and not yet on generaltranslation.com, copied byte for byte 2026-12-10 at its head 70876a4493; /blog/rethinking-icu-strings-in-typescript renders it noindex (POSTS_IN_REVIEW); a re-sync copies the file and records the new sha256"
+    },
+    {
+      "path": "content/blog/shopify-hydrogen.mdx",
+      "mode": "pin",
+      "from": "github.com/generaltranslation/content@98489c1d:blog/en-US/shopify-hydrogen.mdx (content #785, open; images in gt-cloud #6078)",
+      "sha256": "8a1f455f1d91e9096bb39a549af6a6f8400b40c24d00916775299e5e0c927c3c",
+      "reason": "the Shopify Hydrogen post, in review in content #785 with its images in gt-cloud #6078 and not yet on generaltranslation.com, copied byte for byte 2026-12-10 at 98489c1d; /blog/shopify-hydrogen renders it noindex (POSTS_IN_REVIEW); a re-sync copies the file and records the new sha256"
+    },
+    {
       "path": "src/app/d/production/sections/PostCodeDeck.tsx",
       "mode": "fork",
       "from": "gt-cloud:apps/landing/src/components/blog/CodeDeck.tsx",

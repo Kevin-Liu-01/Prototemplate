@@ -1,6 +1,7 @@
 import { BLOG_POSTS, BLOG_RELEASES } from '@/lib/blog-posts';
 import type { BlogPostMeta, BlogRelease } from '@/lib/blog-posts';
 import { formatDay } from '@/lib/dates';
+import { POSTS_IN_REVIEW } from '@/lib/seo/policy';
 import { POST_SHORT } from '@/lib/post-names';
 import type { ShellSection } from '@/lib/shell-data';
 import { pad2 } from '@/lib/shell-data';
@@ -61,6 +62,12 @@ export function findPost(slug: string): NumberedPost | undefined {
   return POSTS.find((row) => row.post.slug === slug);
 }
 
+/** The note a post carries while it is in review and not yet on generaltranslation.com, or null. */
+export function reviewNote(slug: string): string | null {
+  const where = POSTS_IN_REVIEW[slug];
+  return where ? `In review in ${where}; not on generaltranslation.com yet.` : null;
+}
+
 /** `Kevin Liu and Taylor Fang`, `Archie McKenzie`. */
 export function authorNames(post: BlogPostMeta): string {
   const names = post.authors.map((author) => author.name);
@@ -103,7 +110,7 @@ export const SECTIONS: readonly ShellSection[] = [
       title: post.title,
       short: POST_SHORT[post.slug],
       href: postHref(post.slug),
-      desc: `${formatDay(post.date)}. ${authorNames(post)}. ${post.summary}`,
+      desc: `${POSTS_IN_REVIEW[post.slug] ? 'In review. ' : ''}${formatDay(post.date)}. ${authorNames(post)}. ${post.summary}`,
       ...(post.image ? { shot: post.imageLight ? { light: post.imageLight, dark: post.image } : { light: post.image } } : {}),
     })),
   },

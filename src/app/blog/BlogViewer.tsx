@@ -19,7 +19,7 @@ import type { PageUpdated } from '@/lib/page-updated';
 import { rangeText } from '@/lib/shell-data';
 import type { ShellMode } from '@/lib/shell-data';
 
-import { AUTHOR_COUNT, CHANGELOG_ID, POSTS, RAISE, RAISE_ID, RELEASES, SECTIONS, postHref, releaseHref } from './model';
+import { AUTHOR_COUNT, CHANGELOG_ID, POSTS, RAISE, RAISE_ID, RELEASES, SECTIONS, postHref, releaseHref, reviewNote } from './model';
 
 import './blog.css';
 
@@ -157,6 +157,7 @@ function BlogBook({ sheetRef, jumpRef, activeOut, updated, coverNotes }: BlogBoo
                 <Link href={postHref(post.slug)}>{post.title}</Link>
               </h3>
               <p>{post.summary}</p>
+              {reviewNote(post.slug) ? <p className='bl-review'>{reviewNote(post.slug)}</p> : null}
               <PostAuthors authors={post.authors} date={post.date} />
               <Link className='bl-cover' href={postHref(post.slug)} aria-hidden='true' tabIndex={-1}>
                 <PostCover post={post} sizes={ROW_COVER_SIZES} note={coverNotes[post.slug]} />

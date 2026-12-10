@@ -13,7 +13,7 @@ import type { PageUpdated } from '@/lib/page-updated';
 import { PAGE_NAMES } from '@/lib/page-names';
 import type { ShellMode } from '@/lib/shell-data';
 
-import { CHANGELOG_ID, POSTS, SECTIONS, authorNames, findPost, postHref } from './model';
+import { CHANGELOG_ID, POSTS, SECTIONS, authorNames, findPost, postHref, reviewNote } from './model';
 
 import './blog.css';
 
@@ -60,6 +60,7 @@ export default function PostViewer({ slug, body, minutes, updated, coverNote, gr
   const row = findPost(slug) ?? POSTS[0];
   if (!row) return null;
   const { post, n } = row;
+  const review = reviewNote(post.slug);
 
   const onSelect = (id: string) => {
     if (id === slug) return;
@@ -100,6 +101,7 @@ export default function PostViewer({ slug, body, minutes, updated, coverNote, gr
             <div className='bl-doc-row'>
               <div aria-hidden='true' />
               <div className='bl-doc-body'>
+                {review ? <p className='bl-review'>{review}</p> : null}
                 <PostCover post={post} priority note={coverNote} />
                 <div className='blog-body'>
                   {body}

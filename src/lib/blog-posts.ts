@@ -41,6 +41,24 @@ export type BlogRelease = {
 /** Every post, newest first. */
 export const BLOG_POSTS: readonly BlogPostMeta[] = [
   {
+    slug: 'rethinking-icu-strings-in-typescript',
+    title: 'Rethinking ICU strings in TypeScript',
+    summary: 'We kept ICU MessageFormat and rebuilt how a message is written and stored. Messages are typed tagged templates, the app ships no ICU parser, and a translation cannot change how a value is formatted.',
+    date: '2026-12-10',
+    authors: [
+      {
+        slug: 'cyan',
+        name: 'Chenxin (Cyan) Yan',
+        occupation: 'Software Engineer',
+        company: 'General Translation',
+        avatar: '/static/avatars/cyan.jpg',
+      },
+    ],
+    tags: ['engineering', 'i18n', 'icu', 'typescript', 'intl', 'performance'],
+    image: '/static/blogs/rethinking-icu-strings-in-typescript/cover.webp?v=20261210-1700',
+    imageLight: '/static/blogs/rethinking-icu-strings-in-typescript/cover-light.webp?v=20261210-1700',
+  },
+  {
     slug: 'fluidvoice',
     title: 'FluidVoice: Voice dictation built for the community',
     summary: 'How FluidVoice grew to half-a-million downloads and a 20,000-person waitlist, and trained their own model along the way',
@@ -81,6 +99,30 @@ export const BLOG_POSTS: readonly BlogPostMeta[] = [
     tags: ['engineering', 'paraglide', 'i18n', 'context', 'developers'],
     image: '/static/blogs/paraglide-js-context/cover.webp?v=20261118-1200',
     imageLight: '/static/blogs/paraglide-js-context/cover-light.webp?v=20261118-1200',
+  },
+  {
+    slug: 'shopify-hydrogen',
+    title: 'General Translation is now a Shopify Hydrogen integration',
+    summary: 'Translate a Hydrogen storefront\'s copy and product content, and serve each language through Hydrogen\'s locale context',
+    date: '2026-11-19',
+    authors: [
+      {
+        slug: 'taylor',
+        name: 'Taylor Fang',
+        occupation: 'Writer',
+        company: 'General Translation',
+        avatar: '/static/avatars/taylor.png',
+      },
+      {
+        slug: 'kevin-wu',
+        name: 'Kevin Wu',
+        occupation: 'Special Projects',
+        company: 'General Translation',
+        avatar: '/static/avatars/kevin-wu.jpg',
+      },
+    ],
+    tags: ['announcement', 'integrations', 'shopify', 'hydrogen', 'i18n'],
+    image: '/static/blogs/shopify-hydrogen/cover.webp?v=20261119-0100',
   },
   {
     slug: 'paraglide-js',

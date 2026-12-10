@@ -1,0 +1,156 @@
+---
+title: Rethinking ICU strings in TypeScript
+summary: We kept ICU MessageFormat and rebuilt how a message is written and stored. Messages are typed tagged templates, the app ships no ICU parser, and a translation cannot change how a value is formatted.
+date: 2026-12-10
+authors: [cyan]
+graphicsBy: [kevin]
+tags: ['engineering', 'i18n', 'icu', 'typescript', 'intl', 'performance']
+images: ['/static/blogs/rethinking-icu-strings-in-typescript/cover.webp?v=20261210-1700']
+imagesLight: ['/static/blogs/rethinking-icu-strings-in-typescript/cover-light.webp?v=20261210-1700']
+ogImages: ['/static/blogs/rethinking-icu-strings-in-typescript/og.png?v=20261210-1700']
+---
+
+Telling someone how many new messages they have sounds easy until you do it in more than one language. English needs two plural forms of that sentence ("1 new message", "3 new messages"). Russian needs four, and Arabic needs six.
+
+[ICU MessageFormat](https://unicode-org.github.io/icu/userguide/format_parse/messages/) is the open format most libraries use to write that sentence once and let each language branch it:
+
+```text
+{count, number} {count, plural, one {new message} other {new messages}}
+```
+
+Most libraries take that string as a function argument at runtime, and General Translation's open-source library [gt](https://github.com/generaltranslation/gt) does the same in its current release. To TypeScript the message is plain text, so nothing reads it until the app runs.
+
+In the `samsara` prerelease of gt, the same message is code:
+
+```ts
+t`${num({ count })} ${plural({ count }, {
+  one: "new message",
+  other: "new messages",
+})}`;
+```
+
+TypeScript checks the message as you type, and a coding agent reads the same errors and fixes its own mistakes on the next try. The app no longer ships an ICU parser. We drop 7.1 kB of formatting code after gzip (74% less), render messages 3.5 times faster on the server (9.9 times faster than Intlayer), and cut the time to first page load by 45% (2.7 times faster than FormatJS).
+
+## Benchmarks
+
+<IcuBenchmarks />
+
+## What changes when you write a message
+
+A message is a TypeScript tagged template, such as `` t`Hello, ${{ name }}!` ``. The library turns each template into a message tree, a plain JavaScript object that can be checked without a parser.
+
+### Coding agents can fix their own mistakes
+
+An agent checks its work by running the type checker and reading the errors. An ICU string is a string to TypeScript, so a misspelled type or variable passes the check and fails when the app runs. In gt the same mistake is a type error on the exact token, and the error says how to fix it.
+
+<SyntaxCatches />
+
+### A translator cannot change how a value is formatted
+
+The currency, the number of decimal places and the time zone stay out of the text a translator sees. They come from your code, such as a prop or a user setting. A translator, human or AI, sees only the words, so a translation cannot turn US dollars into rubles or round a price differently. Changing the currency in code does not create a new message to translate.
+
+<TranslatorSees />
+
+### Every option of a select is checked
+
+A message can change its text with a value, such as a user's role. ICU requires a catch-all `other` branch, and a role added later falls into it without a warning. In gt, TypeScript reads the role's type and checks that every value has text:
+
+```ts
+type Role = "admin" | "member";
+declare const role: Role;
+
+// ICU string: other is required, so members, and any role added later, see "Everyone"
+t("{role, select, admin {Admins} other {Everyone}}", { role });
+
+// gt: every role gets its own text, and no catch-all is needed
+t`${select({ role }, { admin: "Admins", member: "Members" })}`;
+
+// gt: a role with no text is a type error
+t`${select({ role }, { admin: "Admins" })}`;
+//                   ~~~~~~~~~~~~~~~~~~~ select needs a branch for 'member', or an other branch
+```
+
+### Text is plain text, and messages print back as ICU
+
+In an ICU string, characters such as `{` and `'` have special meanings, so you quote them to show them literally. In a template they are just characters. Every message tree prints back as a standard ICU string, so your messages can move to any tool that reads ICU.
+
+<RoundTrip />
+
+## How ICU becomes text
+
+An ICU message decides what a sentence says. The formatting comes from [`Intl`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl), which is built into browsers and Node. `Intl` applies each locale's rules for plurals, numbers, dates, currencies and times, using the locale data in [CLDR](https://cldr.unicode.org/). Each formatter answers one question about one value:
+
+<IntlFormatters />
+
+`Intl` formats values and has no message formatter of its own, so an i18n library reads the ICU message and makes the `Intl` calls itself. A plural message lists one branch per plural category, and the number is only known at runtime. On every render the library asks `Intl.PluralRules` which category the number is in, then formats the number and the rest of the sentence:
+
+<PluralTrace />
+
+## Formatting context and translation context
+
+For most i18n libraries, ICU does its job well. They handle one layer, internationalization, and send ICU strings to a separate translation service. A problem in a translation becomes the translator's problem.
+
+General Translation is also the translation service. We build the i18n libraries and the translation platform together, so we design each message for the developer who writes it and for the translator who works on it. A message holds two kinds of information. The translator needs to know that a value is money, but only the app needs to know which currency it is:
+
+<ContextVenn />
+
+The developer chooses the formatting, and the translator's job is the text. Because the formatting is out of the translation, the platform can check every translation against its source. A translation can be valid ICU and still print the wrong words: a Russian translation with only the two plural branches English has prints `other` for 2, where Russian needs `few`. The library refuses each of these mistakes and names the fix:
+
+<NombreCheck />
+
+ICU has no specification that settles cases like these. Its syntax is described across the [ICU User Guide](https://unicode-org.github.io/icu/userguide/format_parse/messages/), [UTS #35](https://unicode.org/reports/tr35/) and CLDR, and each JavaScript library writes its own formatter on top of `Intl`. Our library follows the official guidelines and throws on the forms the guide calls old or discouraged, such as string patterns and `choice`.
+
+## A message that is data
+
+We chose ICU MessageFormat over a format of our own, as Intlayer and i18next have, because it is the most universal open standard for messages. FormatJS, Lingui and next-intl read the same strings, and translators who work in i18n already know it.
+
+ICU also combines two jobs in one string. The translator's job is the text and what it means. The app's job is formatting and presentation. We created a new representation that keeps the two apart. A message has two parts: `tree`, the message tree, which is what the message says, and `formats`, the formatting context, which only the app knows. The message sits between the source file, the catalog, the translator and the runtime, and each of them is built from it or turned into it:
+
+<MessageFlow />
+
+The tree holds what ICU and `Intl` can both say. Options that only `Intl` can format, such as `timeZone` and `calendar`, go in `formats`. ICU features that `Intl` cannot format, such as number patterns and `spellout`, throw an error that names them. The runtime hands the tree and its formats straight to `Intl`, with no parsing, and the output is what `Intl` itself would print:
+
+<IntlMapVenn />
+
+## Try it yourself
+
+The tagged-template API is in the `samsara` prerelease:
+
+```bash
+npm install gt-react@samsara
+```
+
+```tsx
+import { useGT, plural, part, n } from "gt-react";
+```
+
+`gt-next@samsara`, `gt-node@samsara` and `gt-i18n@samsara` export the same API. The compiler (`@generaltranslation/compiler`) and the CLI (`gt`) are on the same tag.
+
+The message library works on its own, with no dependencies:
+
+```bash
+npm install @generaltranslation/icu@samsara
+```
+
+```ts
+import { formatMessageTree } from "@generaltranslation/icu";
+import { checkIcuTranslation, icuToMessage } from "@generaltranslation/icu/convert";
+
+const { tree, formats } = icuToMessage("Total: {total, number, ::currency/EUR .00}");
+// tree: ["Total: ",["total","number","currency"]]
+// formats:
+//   {"total":{"currency":"EUR","maximumFractionDigits":2,"minimumFractionDigits":2}}
+
+formatMessageTree(tree, "ru", { total: 12.5 }, { formats, timeZone: "UTC" });
+// Total: 12,50 €
+
+checkIcuTranslation(
+  "{n, plural, one {# file} other {# files}}",
+  "{n, plural, one {# файл} other {# файлов}}",
+  { locale: "ru" },
+);
+// The translation does not match its source:
+// "n" is missing the plural branches few, many, which ru needs.
+```
+
+The source and the compatibility rules are in [`packages/icu`](https://github.com/generaltranslation/gt/tree/samsara/packages/icu) on the `samsara` branch. The benchmark's method, machine and raw results are in its [README](https://github.com/generaltranslation/gt/tree/samsara/tools/message-format-bench).

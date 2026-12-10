@@ -22,6 +22,16 @@ import StarHistory from '@/components/blog/fluidvoice/StarHistory';
 import FumadocsArchitecture from '@/components/blog/FumadocsArchitecture';
 import GitHubLink from '@/components/blog/GitHubLink';
 import HitList, { HitItem } from '@/components/blog/HitList';
+import ContextVenn from '@/components/blog/icu-strings/ContextVenn';
+import IcuBenchmarks from '@/components/blog/icu-strings/IcuBenchmarks';
+import IntlFormatters from '@/components/blog/icu-strings/IntlFormatters';
+import IntlMapVenn from '@/components/blog/icu-strings/IntlMapVenn';
+import MessageFlow from '@/components/blog/icu-strings/MessageFlow';
+import NombreCheck from '@/components/blog/icu-strings/NombreCheck';
+import PluralTrace from '@/components/blog/icu-strings/PluralTrace';
+import RoundTrip from '@/components/blog/icu-strings/RoundTrip';
+import SyntaxCatches from '@/components/blog/icu-strings/SyntaxCatches';
+import TranslatorSees from '@/components/blog/icu-strings/TranslatorSees';
 import OpenSourceGrants from '@/components/blog/OpenSourceGrants';
 import CallSiteDiff from '@/components/blog/paraglide/CallSiteDiff';
 import ContextWindow from '@/components/blog/paraglide/ContextWindow';
@@ -104,6 +114,7 @@ export const mdxComponents: Components = {
   CodeCard,
   CodeDeck,
   CommunityNote,
+  ContextVenn,
   ContextWindow,
   CuelumeCues,
   CuelumeHearing,
@@ -117,12 +128,21 @@ export const mdxComponents: Components = {
   GitHub: GitHubLink,
   HitItem,
   HitList,
+  IcuBenchmarks,
+  IntlFormatters,
+  IntlMapVenn,
   LeaderboardRank,
+  MessageFlow,
+  NombreCheck,
   OpenSourceGrants,
   OrderSenses,
+  PluralTrace,
+  RoundTrip,
   Spotlight,
   StarHistory,
+  SyntaxCatches,
   TracingSteps,
+  TranslatorSees,
   Tweet,
   Video,
   X,
