@@ -56,8 +56,8 @@ Per (page, device, theme) cell, once the page is ready:
   the progress line, the index panel, the docs contents, the presenter
   dock, `main`), which the report compares across pages per device
 - the site's own reads (`hooks.mjs`): the shell's data attributes, the
-  docs contents grid's column count, the anatomy wall's tiles past the
-  edge, and the deck's sheet inside the viewport with its scale
+  docs contents grid's column count, and the deck's sheet inside the
+  viewport with its scale
 - console errors, page errors and failed resources, against an allowlist
 
 Every element reading (a box past the edge, a clipped text, a tap target)

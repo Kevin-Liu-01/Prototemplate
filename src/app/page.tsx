@@ -1,12 +1,8 @@
-import { brandFontVariables } from '@/lib/brand-fonts';
 import JsonLd from '@/lib/seo/JsonLd';
 import { seoRoute } from '@/lib/seo/route';
 
-import AnatomyWall from './AnatomyWall';
 import GalleryViewer from './GalleryViewer';
-import SystemLedger from './SystemLedger';
-
-import './prototemplate.css';
+import Home from './home/Home';
 
 const route = seoRoute({
   path: '/',
@@ -20,21 +16,16 @@ const route = seoRoute({
 export const metadata = route.metadata;
 
 /**
- * The gallery: a server page that mounts the viewer shell (GalleryViewer, a
- * client component) around the article. The two blocks that must render on
- * the server are passed in as nodes: AnatomyWall reads the capture files
- * from disk, and SystemLedger is static markup that need not ship as
- * client code.
+ * The home page: a server page that mounts the viewer shell (GalleryViewer,
+ * a client component) around the article. The article is server markup
+ * passed in as a node, so its lists and figures ship no client code beyond
+ * the index pane and the funnel's link handler.
  */
 export default function IndexPage() {
   return (
     <>
       <JsonLd nodes={route.jsonLd} />
-      <GalleryViewer
-        fontClass={brandFontVariables}
-        anatomy={<AnatomyWall />}
-        ledger={<SystemLedger />}
-      />
+      <GalleryViewer article={<Home />} />
     </>
   );
 }

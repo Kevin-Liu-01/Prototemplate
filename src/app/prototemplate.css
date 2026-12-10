@@ -1,9 +1,9 @@
 /* ============================================================
-   PROTOTEMPLATE: the article layer of the index page, in the toolchain's grammar.
-   Version 10's material system verbatim: paper ground, a ruled
-   1170px column with one hairline rail at each edge, white cards
-   with the nested-frame mat, mono ledgers, hatch spacers, and
-   the same ink-black dark remap behind [data-theme='dark'].
+   PROTOTEMPLATE: the article layer, in the toolchain's grammar: the
+   home page's nameplate hero and the pages that share its parts
+   (/brand, /skills, the motion and raise viewers). Paper ground,
+   hatch spacers, ruled ledgers and the ink-black dark remap behind
+   [data-theme='dark'].
    ============================================================ */
 
 /* The article's own token family (decision 6). The shell chrome around
@@ -54,16 +54,6 @@
 .pt-root a {
   color: inherit;
   text-decoration: none;
-}
-
-/* ---------- the ruled column, one rail each side ---------- */
-
-.pt-rail {
-  position: relative;
-  width: min(var(--pt-rail), 100%);
-  margin-inline: auto;
-  border-inline: 1px solid var(--pt-hair);
-  background: var(--pt-paper);
 }
 
 .pt-sec {
@@ -313,7 +303,6 @@
   }
 }
 
-
 /* ---------- hatch spacer ---------- */
 
 .pt-hatch {
@@ -326,128 +315,6 @@
     var(--pt-hatch) 6px,
     var(--pt-hatch) 7px
   );
-}
-
-/* ---------- the Present feature: a nested-frame cell ---------- */
-
-.pt-feature-sec {
-  background: var(--pt-hair);
-  /* the ground never extends under the section's own close rule */
-  background-clip: padding-box;
-  /* every edge line already exists once — hatch above, rails beside, the
-     section close below — so the ground draws no reveal strips of its own */
-  padding: 0;
-}
-
-/* The feature is the page's one dark panel in BOTH themes — the special
-   shader is its light, and the content composes over it. */
-.pt-feature {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 56px);
-  align-items: center;
-  min-height: clamp(340px, 30vw, 440px);
-  background: #070707;
-  border-radius: var(--pt-radius-card);
-  padding: clamp(26px, 3.4vw, 44px) var(--pt-gut);
-  overflow: hidden;
-}
-
-.pt-feature-field {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  opacity: 0.78;
-}
-
-/* the burst's hotspot sits under the copy AND the deck ledger — scrims on
-   both flanks keep the words legible while the field stays full-blaze
-   through the middle */
-.pt-feature::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background:
-    linear-gradient(90deg, rgba(12, 14, 17, 0.66) 0%, rgba(12, 14, 17, 0) 46%),
-    linear-gradient(90deg, rgba(12, 14, 17, 0) 42%, rgba(12, 14, 17, 0.6) 74%);
-  pointer-events: none;
-}
-
-.pt-feature > :not(.pt-feature-field) {
-  position: relative;
-  z-index: 1;
-}
-
-.pt-feature h2 {
-  font-size: var(--pt-d2);
-  line-height: var(--pt-d2-lh);
-  letter-spacing: var(--pt-d2-track);
-  color: #ffffff;
-}
-
-.pt-feature p {
-  margin-top: 12px;
-  font-size: 15px;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.7);
-  max-width: 46ch;
-}
-
-/* `.pt-root a`'s color: inherit outranks a lone class — anchor the CTA
-   under the root so its ink survives the dark panel. */
-.pt-root .pt-feature-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  margin-top: 22px;
-  padding: 11px 20px;
-  border-radius: var(--pt-radius-control);
-  background: #ffffff;
-  color: #070707;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  transition: opacity 0.15s ease;
-}
-
-.pt-root .pt-feature-cta:hover {
-  opacity: 0.88;
-}
-
-/* the deck's own ledger — seven slides, one ruled table, set in Inter */
-.pt-deck {
-  align-self: center;
-  width: 100%;
-  font-family: var(--pt-text);
-  font-size: 13px;
-}
-
-.pt-deck-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 8px 2px;
-  border-top: 1px solid var(--pt-hair);
-  color: rgba(255, 255, 255, 0.62);
-}
-
-.pt-deck-row:last-child {
-  border-bottom: 1px solid var(--pt-hair);
-}
-
-.pt-deck-row b {
-  font-weight: 500;
-  letter-spacing: var(--pt-track-label);
-  color: #ffffff;
-}
-
-.pt-deck-row span {
-  color: rgba(255, 255, 255, 0.45);
 }
 
 /* ---------- the index ledger ---------- */
@@ -493,77 +360,10 @@
   opacity: 1;
 }
 
-.pt-row-label {
-  font-family: var(--pt-mono);
-  font-size: 12px;
-  color: var(--pt-ink-3);
-}
-
-.pt-row-main h3 {
-  font-size: var(--pt-t-title);
-  line-height: var(--pt-t-title-lh);
-  font-weight: var(--pt-w-label);
-  letter-spacing: var(--pt-track-label);
-}
-
-.pt-row-main p {
-  margin-top: 4px;
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: var(--pt-ink-2);
-  max-width: 52ch;
-}
-
-/* each direction's capture, pinned to the row's bottom-right and cut off
-   by the row's own bounds — a contact print sliding out of the sleeve */
-.pt-row-shot {
-  display: none;
-  position: absolute;
-  top: 16px;
-  right: clamp(16px, 3vw, 36px);
-  width: 272px;
-  aspect-ratio: 5 / 4;
-  overflow: hidden;
-  border: 1px solid var(--pt-hair);
-  border-radius: var(--pt-radius-card);
-  background: var(--pt-white);
-  opacity: 0.9;
-  transition: opacity 0.15s ease;
-}
-
-.pt-row:hover .pt-row-shot,
-.pt-row:focus-visible .pt-row-shot {
-  opacity: 1;
-}
-
-.pt-row-shot img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-
-.pt-row-shot img.is-dark {
-  display: none;
-}
-
-[data-theme='dark'] .pt-root .pt-row-shot img.is-light {
-  display: none;
-}
-
-[data-theme='dark'] .pt-root .pt-row-shot img.is-dark {
-  display: block;
-}
-
 @media (min-width: 1150px) {
   .pt-row {
     padding-right: 344px;
     min-height: 128px;
-  }
-
-  .pt-row-shot {
-    display: block;
   }
 }
 
@@ -580,30 +380,6 @@
   color: var(--pt-ink-4);
 }
 
-.pt-foot-right {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 22px;
-}
-
-.pt-foot-right a {
-  color: var(--pt-ink-3);
-  text-decoration: none;
-}
-
-.pt-foot-right a:hover,
-.pt-foot-right a:focus-visible {
-  color: var(--pt-ink);
-}
-
-/* ---------- small screens ---------- */
-
-@media (max-width: 900px), (pointer: coarse) and (max-height: 500px) {
-  .pt-feature {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 760px) {
   .pt-row {
     grid-template-columns: 40px minmax(0, 1fr);
@@ -611,38 +387,8 @@
   }
 }
 
-/* ============================================================
-   THE POST — the index below the nameplate reads as a short
-   article: motivation, research, discovery, sharing. Set in the
-   site's Inter (tokens.css). Reading scale, normal tracking, no
-   eyebrows — the rails, hatches and hairlines still do all the
-   separating.
-   ============================================================ */
-
-.pt-post {
-  font-family: var(--pt-text);
-}
-
 .pt-post-sec {
   padding: clamp(40px, 4.6vw, 64px) var(--pt-gut);
-}
-
-/* the article's title sits under the 68px nameplate hero, the page's top
-   step, so it takes d2; its section titles d3 (DESIGN.md section 4) */
-.pt-post h1 {
-  max-width: 30ch;
-  font-size: var(--pt-d2);
-  line-height: var(--pt-d2-lh);
-  letter-spacing: var(--pt-d2-track);
-  color: var(--pt-ink);
-}
-
-.pt-post h2 {
-  max-width: 40ch;
-  font-size: var(--pt-d3);
-  line-height: var(--pt-d3-lh);
-  letter-spacing: var(--pt-d3-track);
-  color: var(--pt-ink);
 }
 
 .pt-post-sec p {
@@ -651,13 +397,6 @@
   font-size: var(--pt-t-body);
   line-height: var(--pt-t-body-lh);
   color: var(--pt-ink-2);
-}
-
-.pt-post .pt-post-byline {
-  margin-top: 10px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--pt-ink-3);
 }
 
 /* the research rules: a ruled list, one hairline per rule */
@@ -680,102 +419,6 @@
   border-bottom: 1px solid var(--pt-hair);
 }
 
-/* the exploration rows, article-cleaned: number and name and one line —
-   the tone chips and mono signatures step out of the reading flow */
-.pt-post .pt-row {
-  grid-template-columns: 52px minmax(0, 1fr);
-}
-
-.pt-post .pt-row-main h3 {
-  font-size: var(--pt-t-title);
-  line-height: var(--pt-t-title-lh);
-  font-weight: var(--pt-w-label);
-  letter-spacing: var(--pt-track-label);
-}
-
-.pt-post .pt-row-main p {
-  max-width: 62ch;
-}
-
-.pt-post-rows {
-  border-bottom: 1px solid var(--pt-hair);
-}
-
-/* the section above the rows already draws the seam — the first row yields */
-.pt-post-rows .pt-row:first-child {
-  border-top: 0;
-}
-
-/* ---- the three sites: title, one line, the seam. Each site is a
-   .pt-sec, so its own border-bottom draws every horizontal rule —
-   a border-top here would double against the section above ---- */
-
-.pt-site {
-  padding: 30px var(--pt-gut) 40px;
-}
-
-/* three columns from 980 up: hairline gutters between, the intro's
-   border-bottom as the shared top rule. The signature stretches so
-   all three rigs sit on one line and the links rows share the floor. */
-@media (min-width: 980px) {
-  .pt-sites {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .pt-sites .pt-site {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .pt-sites .pt-site + .pt-site {
-    border-left: 1px solid var(--pt-hair);
-  }
-
-  .pt-sites .pt-site > p:first-of-type {
-    flex: 1 0 auto;
-  }
-
-  /* at column width the 16/10 crop starves the capture — the grid
-     cut runs taller, with a floor so the seam tab never crowds */
-  .pt-sites .pt-compare-stage {
-    aspect-ratio: 4 / 3;
-    min-height: 220px;
-  }
-}
-
-.pt-site h3 {
-  font-size: var(--pt-t-title);
-  line-height: var(--pt-t-title-lh);
-  font-weight: var(--pt-w-label);
-  letter-spacing: var(--pt-track-label);
-  color: var(--pt-ink);
-}
-
-.pt-site > p {
-  max-width: 64ch;
-  margin-top: 6px;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--pt-ink-2);
-}
-
-/* the completed direction wears its flag — the one chip a site heading
-   is allowed, hairline-boxed in the mono voice */
-.pt-site-flag {
-  display: inline-block;
-  margin-left: 12px;
-  padding: 2px 9px;
-  border: 1px solid var(--pt-hair);
-  border-radius: var(--pt-radius-chip);
-  background-clip: padding-box;
-  vertical-align: middle;
-  font-size: var(--pt-t-meta);
-  font-weight: var(--pt-w-text);
-  letter-spacing: 0;
-  color: var(--pt-ink-2);
-}
-
 .pt-site-links {
   margin-top: 14px;
   font-size: 14px;
@@ -792,59 +435,6 @@
 .pt-site-links a:hover {
   color: var(--pt-ink);
   text-decoration-color: var(--pt-ink-2);
-}
-
-/* ---- the marks: the shortlist in one row (--n columns, its length), each
-   mark a link to its card on /marks; on a phone in even rows of at most
-   four (--n-sm). A tile is square, so the row holds its height before the
-   files arrive; the mark is a mask of its file cut to its drawn box and
-   takes the box's aspect inside the square. ---- */
-
-.pt-marks-row {
-  display: grid;
-  grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr));
-  gap: clamp(16px, 2.4vw, 36px);
-  align-items: center;
-  margin-top: 28px;
-}
-
-.pt-marks-tile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 1;
-  color: var(--pt-ink);
-  transition: opacity var(--pt-dur-fast) var(--pt-ease-out);
-}
-
-.pt-marks-tile:hover {
-  opacity: 0.64;
-}
-
-.pt-marks-tile:focus-visible {
-  outline: 1px solid var(--pt-ink);
-  outline-offset: 4px;
-}
-
-.pt-marks-tile span {
-  display: block;
-  width: min(100%, calc(var(--mk-ar) * 100%));
-  aspect-ratio: var(--mk-ar);
-  background: currentColor;
-  -webkit-mask: var(--mk-mask) var(--mk-pos, center) / var(--mk-size, contain) no-repeat;
-  mask: var(--mk-mask) var(--mk-pos, center) / var(--mk-size, contain) no-repeat;
-}
-
-@media (max-width: 760px) {
-  .pt-marks-row {
-    grid-template-columns: repeat(var(--n-sm, 4), minmax(0, 1fr));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pt-marks-tile {
-    transition: none;
-  }
 }
 
 /* ---- the compare seam: two pages of one site, overlaid ---- */
@@ -1009,16 +599,6 @@
   outline-offset: 2px;
 }
 
-/* the deck feature joins the article's voice — but the plate is
-   permanently dark, so its heading stays white in both themes
-   (.pt-post h2's ink would win by source order otherwise) */
-.pt-post .pt-feature h2 {
-  font-size: var(--pt-d3);
-  line-height: var(--pt-d3-lh);
-  letter-spacing: var(--pt-d3-track);
-  color: #ffffff;
-}
-
 /* ============================================================
    THE HDR MARK — the crop frame stays ink; the core it holds
    becomes the one jewel of chroma, pushed to display-p3 where
@@ -1046,13 +626,6 @@
   -webkit-user-drag: none;
 }
 
-/* ---- footer brand: the mark beside the name ---- */
-.pt-foot-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
 /* ---- the mark remembers: hovering the HDR core brings back the old
    hatched fill; leaving restores the chroma ---- */
 .pt-mark-fill::after {
@@ -1069,267 +642,6 @@
   );
   opacity: 0;
   transition: opacity 0.16s ease;
-}
-
-.pt-foot-brand:hover .pt-mark-fill::after {
-  opacity: 1;
-}
-
-/* ---- what shipped: copy left, the finished site boxed right ----
-   The last stop after the three proposals. Same two-column law as the opener
-   and the same crop frame: the box's four rules run past its corners to the
-   section's own edges, so the outcome reads as a plate cut out of the page
-   rather than a card sitting on it. */
-.pt-shipped {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: clamp(28px, 4vw, 64px);
-  align-items: center;
-  overflow: clip;
-}
-
-.pt-shipped-copy {
-  padding-block: clamp(26px, 3.2vw, 48px);
-}
-
-.pt-shipped-box {
-  position: relative;
-  display: grid;
-  gap: 10px;
-  align-content: start;
-  padding: clamp(20px, 2.2vw, 30px);
-}
-
-/* the box owns the card's own type scale, so the plate reads at the same
-   weight as the three proposals below it */
-.pt-shipped-box h3 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-size: var(--pt-t-title);
-  line-height: var(--pt-t-title-lh);
-  font-weight: var(--pt-w-label);
-  letter-spacing: var(--pt-track-label);
-}
-
-.pt-shipped-box > p {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: var(--pt-ink-2);
-}
-
-@media (max-width: 900px), (pointer: coarse) and (max-height: 500px) {
-  .pt-shipped {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  /* stacked, the vertical extenders would cut the copy above; only the
-     horizontals still describe the plate */
-  .pt-shipped-box .pt-xline.is-v {
-    display: none;
-  }
-}
-
-/* ---- the opener: copy left, the distillation right, crop-framed ---- */
-.pt-opener {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: clamp(28px, 4vw, 64px);
-  align-items: stretch;
-  overflow: clip;
-}
-
-/* the frame's rules bound the text too: the copy breathes well inside
-   the band the extenders define */
-.pt-opener-copy {
-  padding-block: clamp(26px, 3.2vw, 48px);
-}
-
-.pt-opener-fig {
-  position: relative;
-  margin: 0;
-  padding: clamp(18px, 2vw, 28px);
-  display: grid;
-  place-items: center;
-}
-
-
-.pt-opener-fig .pt-funnel {
-  /* 1:1 with the viewBox at desktop, so every hairline lands on a
-     device pixel; below that the strokes hold 1px via vector-effect */
-  max-width: 360px;
-}
-
-/* the frame's four rules extend from the box's edges to the section's —
-   clipped by the opener, so they land exactly on the rails and seams */
-.pt-xline {
-  position: absolute;
-  pointer-events: none;
-}
-
-.pt-xline.is-h {
-  left: -100vw;
-  right: -100vw;
-  height: 1px;
-  background: var(--pt-hair);
-}
-
-.pt-xline.is-h.is-top {
-  top: 0;
-}
-
-.pt-xline.is-h.is-bot {
-  bottom: 0;
-}
-
-.pt-xline.is-v {
-  top: -100vh;
-  bottom: -100vh;
-  width: 1px;
-  background: var(--pt-hair);
-}
-
-.pt-xline.is-v.is-l {
-  left: 0;
-}
-
-.pt-xline.is-v.is-r {
-  right: 0;
-}
-
-.pt-funnel {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* line law: every structural stroke in the figure — the corridor walls,
-   cell frames, window frames, content strokes — is the hairline token,
-   held at a true 1px whatever the svg scales to */
-.pt-funnel-wall,
-.pt-funnel-cell,
-.pt-funnel-win,
-.pt-funnel-stroke {
-  fill: none;
-  stroke: var(--pt-hair);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-/* the discarded mass: the shell's diagonal hatch, nothing else — fill
-   only, because the corridor wall already draws each wedge's diagonal */
-.pt-funnel-cell.is-retired,
-.pt-funnel-shoulder {
-  fill: url(#pt-fnl-hatch);
-}
-
-.pt-funnel-shoulder {
-  stroke: none;
-}
-
-.pt-funnel-hatchline {
-  stroke: var(--pt-hatch);
-  stroke-width: 1;
-}
-
-/* the windows carry paper so the cascade occludes cleanly */
-.pt-funnel-win {
-  fill: var(--pt-paper);
-}
-
-/* ink enters the figure only here: the ledger numerals and their labels */
-.pt-funnel-n {
-  font-family: var(--pt-mono);
-  font-size: 21px;
-  fill: var(--pt-ink);
-}
-
-.pt-funnel-t {
-  font-family: var(--pt-face-grot);
-  font-weight: 500;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  fill: var(--pt-ink-2);
-}
-
-@media (max-width: 880px) {
-  .pt-opener {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .pt-opener-fig {
-    max-width: 420px;
-    margin-inline: auto;
-  }
-
-  /* stacked: the figure's vertical extenders stop at its own top rule
-     instead of running up through the copy above */
-  .pt-opener-fig .pt-xline.is-v {
-    top: 0;
-  }
-}
-
-/* ---- the three captures, fanned off the section's corner ---- */
-.pt-sites-intro {
-  position: relative;
-  overflow: clip;
-  min-height: 340px;
-}
-
-.pt-sites-fan {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.pt-sites-fan-shot {
-  position: absolute;
-  /* the fan RISES toward the front — later windows step up-right, so the
-     stack reads as an ascending / rather than a descending \. The step
-     math is keyed to the THREE shots: the last one hugs the corner */
-  top: calc(50px + (2 - var(--i)) * 20px);
-  right: calc((2 - var(--i)) * 34px + 8px);
-  width: 300px;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border: 1px solid var(--pt-hair);
-  border-radius: var(--pt-radius-card);
-  background: var(--pt-white);
-  /* the bottom-left window leads the stack; each one behind tucks up-right */
-  z-index: calc(3 - var(--i));
-}
-
-.pt-sites-fan-shot img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  -webkit-user-drag: none;
-}
-
-.pt-sites-fan-shot img.is-dark {
-  display: none;
-}
-
-[data-theme='dark'] .pt-root .pt-sites-fan-shot img.is-light {
-  display: none;
-}
-
-[data-theme='dark'] .pt-root .pt-sites-fan-shot img.is-dark {
-  display: block;
-}
-
-@media (max-width: 1080px) {
-  .pt-sites-fan {
-    display: none;
-  }
 }
 
 /* ---- the craft page's library entries ---- */
@@ -1367,8 +679,4 @@
   font-size: 15px;
   line-height: 1.66;
   color: var(--pt-ink-2);
-}
-
-.pt-funnel-shoulder.is-left {
-  fill: url(#pt-fnl-hatch-l);
 }

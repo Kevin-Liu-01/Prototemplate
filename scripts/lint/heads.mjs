@@ -113,7 +113,7 @@ const BOX_TYPE = /^(margin|padding|border|gap$|row-gap$|column-gap$|grid-|displa
 
 /** The book routes S3 reads, and the gallery files and the craft article it allows by name. */
 const BOOK_ROUTES = ['src/app/brand/', 'src/components/book/', 'src/app/motion/', 'src/app/raise/', 'src/app/graphics/', 'src/app/socials/', 'src/app/ideas/', 'src/app/skills/', 'src/app/components/', 'src/app/marks/', 'src/app/directions/', 'src/app/blog/', 'src/components/viewer/BookView', 'src/components/viewer/InstallField'];
-const HATCH_ALLOWED = ['src/app/prototemplate.css', 'src/app/system-ledger.css', 'src/app/GalleryViewer.tsx', 'src/app/AnatomyWall.tsx', 'src/app/craft/'];
+const HATCH_ALLOWED = ['src/app/prototemplate.css', 'src/app/home/', 'src/app/GalleryViewer.tsx', 'src/app/craft/'];
 
 /** S5's exception: the home page (the nameplate). */
 const TITLE_EXCEPT = ['src/app/page.tsx'];

@@ -136,7 +136,7 @@ function thumb(stem: string): { shot: string; shotDark: string } {
  * name (the 208px column takes Docs for Documentation).
  */
 const PAGES: readonly Surface[] = [
-  internal('gallery', pageLabel('gallery'), '/', `The gallery of ${DIRECTIONS.length} directions.`, 'Pages', thumb('gallery')),
+  internal('gallery', pageLabel('gallery'), '/', `The hub's index, and the redesign's ${DIRECTIONS.length} directions.`, 'Pages', thumb('gallery')),
   internal('brand', pageLabel('brand'), '/brand', 'The identity canon in fourteen sections.', 'Pages', thumb('brand')),
   internal('docs', pageLabel('docs'), '/docs', 'The handbook, the live component library with the blog globe figure, and how the hub is built, in the docs layout General Translation runs.', 'Pages', thumb('docs')),
   internal('deck', pageLabel('deck'), '/deck', 'The General Translation brand deck: the identity in slides, its own viewer.', 'Pages', thumb('deck')),
@@ -718,7 +718,7 @@ export const PUBLIC_SURFACES: readonly Surface[] = [
     'Gallery',
     'https://prototemplate.com',
     'prototemplate.com',
-    'The explorations side by side.',
+    'The hub and the redesign record.',
     'Prototemplate',
     'proto-gallery.jpg'
   ),

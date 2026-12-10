@@ -1,0 +1,385 @@
+/* The home page's shared layer: the root, the hero's frame, the capture box
+   and the foot. Shell tokens only (tokens.css);
+   the hero keeps the article family on its own .pt-root. */
+
+.hm {
+  /* the two quieter ink steps and the working blue the law figures read */
+  --pt-ink-3: color-mix(in srgb, var(--pt-ink) 52%, transparent);
+  --pt-ink-4: color-mix(in srgb, var(--pt-ink) 30%, transparent);
+  --lf-accent: #2f5ce0;
+  --hm-gut: clamp(20px, 3.4vw, 48px);
+
+  container: hm / inline-size;
+  min-height: 100%;
+  background: var(--pt-paper);
+  color: var(--pt-ink);
+  font-family: var(--pt-text);
+}
+
+[data-theme='dark'] .hm {
+  --lf-accent: #86a8ff;
+}
+
+.hm a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---- the hero's own frame: full stage width, no page ground of its own ---- */
+.hm .hm-hero {
+  min-height: 0;
+  background: transparent;
+}
+
+/* ---- a capture in the page's theme ---- */
+.hm-shot {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--pt-edge);
+  border-radius: var(--pt-radius-card);
+  background: var(--pt-plate);
+}
+
+.hm-shot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.hm-shot img.is-dark,
+[data-theme='dark'] .hm-shot:has(img.is-dark) img.is-light {
+  display: none;
+}
+
+[data-theme='dark'] .hm-shot img.is-dark {
+  display: block;
+}
+
+/* ---- the foot: the name, the repository and the way to reuse it ---- */
+.hm-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding: 28px var(--hm-gut) 36px;
+  font-size: var(--pt-t-meta);
+  line-height: var(--pt-t-meta-lh);
+  color: var(--pt-ink-2);
+}
+
+.hm-foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.hm-foot a:hover {
+  color: var(--pt-ink);
+}
+
+/* ---- the index: one ruled list of the whole site beside a pane that
+   shows the row in view. Rows draw the row role (--pt-hair-soft),
+   each group's first row the structural rule above it (--pt-hair); the
+   pane's capture draws the frame role. */
+
+.hm-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
+  gap: clamp(32px, 4vw, 64px);
+  padding: 0 var(--hm-gut) clamp(56px, 7vw, 96px);
+}
+
+.hm-list {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.hm-say {
+  max-width: 20em;
+  margin: 0;
+  padding: clamp(56px, 7vw, 96px) 0 clamp(16px, 2vw, 24px);
+  font-size: var(--pt-d2);
+  line-height: var(--pt-d2-lh);
+  letter-spacing: var(--pt-d2-track);
+  font-weight: var(--pt-w-display);
+  text-wrap: balance;
+}
+
+/* ---- the pane ---- */
+.hm-pane {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.hm-pane-in {
+  position: sticky;
+  top: 32px;
+  padding-top: clamp(56px, 7vw, 96px);
+}
+
+.hm-pane-view {
+  position: relative;
+  aspect-ratio: 16 / 10;
+}
+
+.hm-pane-shot {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+}
+
+.hm-pane-figs {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 6%;
+}
+
+/* every figure stays rendered, so its hatch pattern can paint wherever it is
+   referenced; only the current one is visible */
+.hm-fig {
+  grid-area: 1 / 1;
+  width: 100%;
+  visibility: hidden;
+}
+
+/* a pattern paints wherever it is referenced, so its lines never take the
+   hidden figure's visibility */
+.hm-pane-figs pattern * {
+  visibility: visible;
+}
+
+.hm-pane-view[data-kind='shot'] .hm-pane-figs {
+  visibility: hidden;
+}
+
+.hm-pane-view[data-cur='law-01'] [data-fig='law-01'],
+.hm-pane-view[data-cur='law-02'] [data-fig='law-02'],
+.hm-pane-view[data-cur='law-03'] [data-fig='law-03'],
+.hm-pane-view[data-cur='law-04'] [data-fig='law-04'],
+.hm-pane-view[data-cur='law-05'] [data-fig='law-05'],
+.hm-pane-view[data-cur='law-06'] [data-fig='law-06'],
+.hm-pane-view[data-cur='law-07'] [data-fig='law-07'],
+.hm-pane-view[data-cur='law-08'] [data-fig='law-08'],
+.hm-pane-view[data-cur='funnel'] [data-fig='funnel'] {
+  visibility: visible;
+}
+
+.hm-pane-name {
+  min-height: calc(var(--pt-t-title) * var(--pt-t-title-lh));
+  margin: 18px 0 0;
+  font-size: var(--pt-t-title);
+  line-height: var(--pt-t-title-lh);
+  font-weight: var(--pt-w-label);
+  letter-spacing: var(--pt-track-label);
+}
+
+.hm-pane-line {
+  min-height: calc(2 * var(--pt-t-small) * var(--pt-t-small-lh));
+  max-width: var(--pt-measure-lead);
+  margin: 4px 0 0;
+  font-size: var(--pt-t-small);
+  line-height: var(--pt-t-small-lh);
+  color: var(--pt-ink-2);
+}
+
+/* ---- groups and rows ---- */
+.hm-group {
+  padding-top: clamp(48px, 5vw, 72px);
+}
+
+.hm-group h2 {
+  margin: 0 0 18px;
+  font-size: var(--pt-d3);
+  line-height: var(--pt-d3-lh);
+  letter-spacing: var(--pt-d3-track);
+  font-weight: var(--pt-w-display);
+}
+
+.hm-rows {
+  border-top: 1px solid var(--pt-hair);
+}
+
+.hm-row {
+  display: block;
+  border-bottom: 1px solid var(--pt-hair-soft);
+  cursor: pointer;
+}
+
+.hm-row:focus-visible {
+  outline: none;
+}
+
+.hm-row-in {
+  display: grid;
+  grid-template-columns: 9em minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 20px;
+  padding: 16px 0 17px;
+}
+
+.hm-row-name {
+  font-size: var(--pt-t-title);
+  line-height: var(--pt-t-title-lh);
+  font-weight: var(--pt-w-label);
+  letter-spacing: var(--pt-track-label);
+}
+
+.hm-row-line {
+  font-size: var(--pt-t-small);
+  line-height: var(--pt-t-small-lh);
+  color: var(--pt-ink-2);
+  text-wrap: pretty;
+}
+
+.hm-row-count,
+.hm-row-n {
+  font-size: var(--pt-t-meta);
+  line-height: var(--pt-t-meta-lh);
+  color: var(--pt-ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hm-row-thumb {
+  display: none;
+}
+
+.hm-row:hover .hm-row-name,
+.hm-row:focus-visible .hm-row-name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* the redesign's rows: compact, the number Kevin uses first */
+.hm-row.is-dir .hm-row-in {
+  grid-template-columns: 2.4em minmax(0, 1fr) auto;
+  padding: 10px 0 11px;
+}
+
+.hm-row.is-dir .hm-row-name {
+  font-size: var(--pt-t-body);
+  line-height: var(--pt-t-body-lh);
+}
+
+.hm-archive > summary {
+  list-style: none;
+}
+
+.hm-archive > summary::-webkit-details-marker {
+  display: none;
+}
+
+.hm-archive[open] > summary .hm-row-count {
+  color: var(--pt-ink);
+}
+
+/* the funnel under the redesign's heading stands only where the pane is gone */
+.hm .hm-funnel-inline {
+  display: none;
+}
+
+/* the laws: the head and its line, the figure in the pane */
+.hm-row.is-law {
+  cursor: default;
+}
+
+.hm-row.is-law .hm-row-in {
+  grid-template-columns: 2.4em minmax(0, 1fr);
+  padding: 14px 0 15px;
+}
+
+.hm-law-text {
+  max-width: var(--pt-measure);
+  font-size: var(--pt-t-small);
+  line-height: var(--pt-t-small-lh);
+  color: var(--pt-ink-2);
+}
+
+.hm-law-text b {
+  font-weight: var(--pt-w-strong);
+  color: var(--pt-ink);
+}
+
+.hm-law-text code {
+  font-family: var(--pt-mono);
+  font-size: 0.92em;
+}
+
+.hm-law-fig {
+  display: none;
+}
+
+.hm-row.is-law:hover .hm-law-text b,
+.hm-row.is-law:focus-visible .hm-law-text b {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* ---- a narrow stage: no pane; each place row carries its own cut, each
+   law its figure ---- */
+@container hm (max-width: 900px) {
+  .hm-body {
+    display: block;
+  }
+
+  .hm-pane {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .hm-row.is-place .hm-row-in {
+    grid-template-columns: minmax(0, 1fr) 112px;
+    grid-template-rows: auto auto auto;
+    align-items: start;
+    column-gap: 16px;
+  }
+
+  .hm-row.is-place .hm-row-name {
+    grid-column: 1;
+  }
+
+  .hm-row.is-place .hm-row-line {
+    grid-column: 1;
+  }
+
+  .hm-row.is-place .hm-row-count {
+    grid-column: 1;
+  }
+
+  .hm-row.is-place .hm-row-count:empty {
+    display: none;
+  }
+
+  .hm-row.is-place .hm-row-thumb {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .hm-law-fig {
+    display: block;
+    grid-column: 2;
+    max-width: 320px;
+    margin-top: 12px;
+  }
+
+  .hm .hm-funnel-inline {
+    display: flow-root;
+    margin-bottom: clamp(24px, 6vw, 40px);
+  }
+}

@@ -273,13 +273,14 @@ export function siteRoutes() {
   /* the Components pages mount the plates in src/components/docs/demos */
   const components = [...docsSite, 'src/components/docs/demos'];
   const shell = [
-    { id: 'gallery', path: '/', tools: 'check live lines capture', source: ['src/app/*'] },
+    { id: 'gallery', path: '/', tools: 'check live lines capture', source: ['src/app/*', 'src/app/home'] },
     { id: 'brand', path: '/brand', tools: 'check live lines capture', source: ['src/app/brand'] },
     { id: 'docs', path: '/docs', tools: 'check live capture', source: docsSite },
     { id: 'docs-internals', path: '/docs/internals', tools: 'check capture', source: docsSite },
     { id: 'docs-seo', path: '/docs/seo', tools: 'check live', source: docsSite },
     { id: 'docs-template', path: '/docs/template', tools: 'check', source: docsSite },
     { id: 'docs-components', path: '/docs/components', tools: 'check live capture', source: components },
+    { id: 'docs-components-home-index', path: '/docs/components/home-index', tools: 'check', source: [...components, 'src/app/home'] },
     { id: 'docs-components-globes', path: '/docs/components/globes', tools: 'check', source: [...components, 'src/components/blog-globe'] },
     { id: 'docs-components-glyph-globe', path: '/docs/components/glyph-globe', tools: 'check capture', source: [...components, 'src/components/shared/GlyphGlobe.tsx', 'src/lib/glyph-globe.ts', 'src/lib/glyph-globe-presets.ts'] },
     { id: 'docs-components-blog-globe', path: '/docs/components/blog-globe', tools: 'check capture', source: [...docsSite, 'src/components/blog-globe', 'src/app/d/blog-globe'] },

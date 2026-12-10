@@ -3,8 +3,8 @@
 // gt-theme, pre-applied by the root inline script) and at desktop/mobile
 // widths, then writes manifest.json beside the tiles. Element screenshots,
 // not scroll depths: each tile is one section's own box, so side-by-side
-// pairs align regardless of viewport. src/app/AnatomyWall.tsx reads the
-// sec-* tiles by name.
+// pairs align regardless of viewport. Nothing on the site reads the sec-*
+// tiles since the home page's anatomy wall was retired (2026-12-09).
 // Usage: node scripts/check/gallery-shoot.mjs <out-dir>
 //   PT_BASE overrides the dev server (default http://localhost:3005).
 //   CHROME_PATH overrides the browser (scripts/lib/site-pages.mjs).

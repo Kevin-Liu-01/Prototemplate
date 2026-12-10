@@ -1,7 +1,8 @@
 /* The page plates of content/docs/components/(pages): the live frame's
    still and its fade-in, the anatomy overlay of the page templates, and
-   the page gallery's list. Every class starts with .pgx-. The frame box
-   and the frame are demos.css's .dmo-frame-box and .dmo-frame-doc, which
+   the page gallery's list, then the home plates. Classes start with
+   .pgx-, and the home plates' root is .hmx. The frame box and the frame
+   are demos.css's .dmo-frame-box and .dmo-frame-doc, which
    set --dmo-frame-w, --dmo-frame-h and --dmo-frame-s; the rules here read
    the same three. Corners and type come from the tokens. */
 
@@ -314,4 +315,32 @@
   .pgx-tile {
     transition: none;
   }
+}
+
+/* ---- the home plates (HomeIndexDemo, FunnelDemo): the home's own sheets
+   inside the stage. Wide takes the home root out of its container, so the
+   narrow rule never runs and the pane stays at any plate width above a
+   phone's; on a phone both layouts are the narrow one. ---- */
+.hmx {
+  min-height: 0;
+  background: transparent;
+}
+
+@media (min-width: 641px) {
+  .hmx.is-wide {
+    container: none;
+  }
+}
+
+.hmx .hm-body {
+  padding: 0;
+}
+
+.hmx .hm-group:first-child {
+  padding-top: 0;
+}
+
+.hmx .hm-pane-in {
+  top: 72px;
+  padding-top: 0;
 }

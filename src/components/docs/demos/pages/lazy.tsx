@@ -21,3 +21,5 @@ function slot(height: number) {
 
 export const PageGalleryDemo = dynamic(() => import('./PageGalleryDemo'), { loading: slot(1000) });
 export const PageTemplateDemo = dynamic(() => import('./PageTemplateDemo'), { loading: slot(600) });
+export const HomeIndexDemo = dynamic(() => import('./HomeIndexDemo'), { loading: slot(760) });
+export const FunnelDemo = dynamic(() => import('./FunnelDemo'), { loading: slot(420) });

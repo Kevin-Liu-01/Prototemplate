@@ -1,0 +1,94 @@
+/* The distillation figure: captures as cells inside a corridor of two
+   walls. The walls and the throat pockets draw the hairline; each cell
+   draws its own frame; the retired cells sit under the hatch. */
+
+/* flow-root keeps the drawing's caption room inside the figure */
+.hm-fnl-fig {
+  display: flow-root;
+  margin: 0;
+}
+
+.hm-fnl {
+  position: relative;
+  width: 100%;
+}
+
+.hm-fnl-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* the last caption hangs under the shipped cell, so the box keeps its line */
+.hm-fnl.is-v {
+  max-width: 420px;
+  margin-inline: auto;
+  margin-bottom: calc(18px + var(--pt-t-small) * var(--pt-t-small-lh));
+}
+
+.hm-fnl-wall {
+  fill: none;
+  stroke: var(--pt-hair);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.hm-fnl-shoulder {
+  stroke: none;
+}
+
+.hm-fnl-hatchline {
+  stroke: var(--pt-hatch);
+  stroke-width: 1;
+}
+
+.hm-fnl-cell image.is-dark,
+[data-theme='dark'] .hm-fnl-cell:has(image.is-dark) image.is-light {
+  display: none;
+}
+
+[data-theme='dark'] .hm-fnl-cell image.is-dark {
+  display: inline;
+}
+
+.hm-fnl-cell.is-retired image {
+  opacity: 0.32;
+}
+
+.hm-fnl-veil {
+  stroke: none;
+}
+
+.hm-fnl-frame {
+  fill: none;
+  stroke: var(--pt-hair);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.hm-fnl-cell:is(.is-site, .is-shipped) .hm-fnl-frame {
+  stroke: var(--pt-edge);
+}
+
+.hm-fnl-cap {
+  position: absolute;
+  margin: 0;
+  padding-top: 14px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: var(--pt-t-small);
+  line-height: var(--pt-t-small-lh);
+  color: var(--pt-ink-2);
+}
+
+.hm-fnl-cap b {
+  font-weight: var(--pt-w-strong);
+  color: var(--pt-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* down the page the captions stand in the throats, inside the corridor */
+.hm-fnl.is-v .hm-fnl-cap {
+  padding-top: 18px;
+}

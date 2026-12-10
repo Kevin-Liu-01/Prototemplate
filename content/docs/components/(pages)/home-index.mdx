@@ -1,0 +1,50 @@
+---
+title: 'Home index'
+description: 'The home page as one ruled index of the hub beside a pane that shows the row in view, and the funnel of every direction built.'
+icon: Queue
+sources:
+  - src/app/home
+  - src/app/page.tsx
+  - src/app/GalleryViewer.tsx
+  - src/components/docs/demos/pages/HomeIndexDemo.tsx
+  - src/components/docs/demos/pages/FunnelDemo.tsx
+---
+
+import { FunnelDemo } from '@/components/docs/demos/pages/lazy';
+import { HomeIndexPlate } from '@/components/docs/demos/pages/HomeIndexPlate';
+
+The [home page](/) keeps the nameplate and sets everything under it as one ruled index of the hub. The rows run in four groups: the identity, how the work is done, what it made, and the redesign. The laws the build settled come last. A pane beside the list shows the row in view: the first fold of a section, the capture of a direction, or a law's figure.
+
+## Index pane
+
+Point at a row, tab to it, or scroll it past the read line and the pane shows it. Layout switches between the two columns and the narrow stage.
+
+<HomeIndexPlate />
+
+`IndexPane` is the page's one client part. Each row carries what the pane needs as data attributes (`data-pv` with its name, line and light and dark captures), so the rows stay server markup and the pane reads them on `pointerover`, on `focus` and from an `IntersectionObserver`. The observer's read line sits 40 percent down the stage's scroll region, `.pt-scroll`, which is the viewport on a docs page. A row that names no capture names one of the figures the server rendered into the pane, and the pane shows that figure. The pane keeps its 16 by 10 box and reserves two lines for its caption, so a swap never moves the page.
+
+Every figure stays rendered in the pane and only the current one is visible, because an SVG pattern paints only where its own subtree is rendered. The pane comes before the list in the document, so the first copy of each hatch pattern is the one in the pane.
+
+### Narrow stage
+
+At 900 pixels of page width and under, the home root's container rule (`@container hm`) clips the pane away. Each place row then shows its own cut at 112 pixels, each law shows its figure under its text, and the observer stops writing to the pane.
+
+### Rows
+
+| Group | Rows | Source |
+| --- | --- | --- |
+| The identity | Brand, Marks, Deck | `PLACES` in `src/app/home/places.ts` |
+| How the work is done | Docs, Handbook, Components, Skills | `PLACES` and `MORE` |
+| What it made | Graphics, Motion, Blog, Atlas, Socials, Transcreate, Ideas | `PLACES` and `MORE` |
+| The redesign | Shipped, the sites and explorations by their numbers, Presenter, Compare and the archive | `src/app/directions/sections.ts`, `src/lib/archive.ts` |
+| What building it taught | The eight laws | `LAWS` in `src/app/home/laws.tsx` |
+
+The counts on the place rows come from the registries the pages render from: the marks catalog, the docs pages, the skills, the films and the posts. A row for a direction carries `data-gv-id`, so the viewer shell's read line marks it in the sidebar as it passes.
+
+## Funnel
+
+The distillation from every direction built to the site that shipped, drawn from the directions' own captures. Direction switches between the drawing across the pane and the one down the page.
+
+<FunnelDemo />
+
+`FunnelFigure` draws one layout from `funnelLayout()` in `src/app/home/funnel.ts`: the field of every exploration and retired version, the three full sites cascaded, and the shipped site, inside two walls that narrow at each throat. Retired cells sit at 32 percent under the hatch. The cells are drawing and take no clicks: the direction rows beside or under the figure carry every link at a full row's height, which a 15 pixel cell on a phone cannot. The counts come from `FUNNEL` in `src/app/home/cells.ts`, read from the direction and archive registries.

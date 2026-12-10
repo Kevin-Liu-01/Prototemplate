@@ -2,6 +2,7 @@
   "title": "Pages",
   "defaultOpen": true,
   "pages": [
+    "home-index",
     "page-gallery",
     "page-templates"
   ]

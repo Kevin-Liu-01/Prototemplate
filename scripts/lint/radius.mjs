@@ -154,7 +154,7 @@ export const GROUPS = ['.pt-seg .pt-ib', '.pt-corner .pt-ib', '.pt-cmd .pt-cmd-c
 
 /** Chips, key caps, tags and inline code: the chip corner. */
 export const CHIPS = [
-  '.pt-search-kbd', '.pt-site-flag', '.ptb-pill', '.pt-compare-tag', '.aw-chip', '.blog-body code',
+  '.pt-search-kbd', '.ptb-pill', '.pt-compare-tag', '.blog-body code',
   '.ptd-book .ptd-body code', '.spotlight-links img',
 ];
 

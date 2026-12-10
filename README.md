@@ -33,7 +33,7 @@ https://prototemplate.vercel.app and https://prototemplate.kevinliu.studio
 (both from Kevin's personal Vercel project) redirect every path to the same
 path on www, from the host redirects in `next.config.ts`.
 
-- `/`: the design lab, the twenty-seven directions read as an article, one live exhibit at a time, or as a grid of captures, with the anatomy wall (the flagship cut into section tiles, light and dark, desktop and mobile) and the capabilities ledger (what the system can do, each entry pointing at where it runs live)
+- `/`: the home page, the nameplate over one ruled index of every section, with a pane that shows the capture of the row in view; then the redesign record (every direction by its number, the funnel from 38 built to 1 shipped, and the archive) and the eight laws the build settled, each with its figure. The directions also read one live exhibit at a time or as a grid of captures
 - `/brand`: the brand book, the identity canon in fourteen sections
 - `/docs`: the docs site, in the fumadocs notebook layout generaltranslation.com/docs runs, outside the viewer shell, in five tabs: the Guide (what Prototemplate is, getting started and the handbook under `/docs/handbook`), Components (the live component library under `/docs/components`: every instrument mounted with controls for its props, its import path and its reduced-motion still, and the blog globe figure with all three rounds of its four directions live), Craft (`/docs/craft`, the numbers and traps behind the design rules), Engineering (`/docs/engineering`, the browser and build traps) and Internals (how the hub is built; `/docs/template` explains how to lift the docs site into another project). Each page has a Markdown twin at its address plus `.md`
 - `/deck`: the General Translation brand deck, 93 slides in its own viewer
@@ -269,10 +269,7 @@ rescoping; `src/components/viewer` holds the viewer shell the site's own
 routes run on; `src/lib` holds the registries and the visual engines;
 `src/components/shared` holds the instruments. `src/lib/directions.ts`
 registers every direction, and the index, the presenter and the sitemap
-all follow it. The anatomy wall's tiles come from
-`scripts/check/gallery-shoot.mjs` under deterministic names (`ARCHITECTURE.md`,
-"The gallery pipeline"), and a missing tile leaves hatched ground on the
-wall.
+all follow it. `src/app/home/` holds the home page's article.
 
 ## License
 

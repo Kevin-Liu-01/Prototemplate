@@ -116,7 +116,7 @@ export const NAMEPLATE = {
 };
 
 export const GROTESK_LABELS = {
-  selectors: ['.pt-line.is-h i', '.pt-src-spec', '.pt-funnel-t', '.aw-chip', '.sl-cap-name', '.sl-fig-label', '.sl-fig-word'],
+  selectors: ['.pt-line.is-h i', '.pt-src-spec'],
   reason: "the gallery's grotesk labels (DESIGN.md section 4, the grotesk for labels): Space Grotesk with positive tracking",
 };
 
@@ -132,18 +132,15 @@ export const SPECIMENS = {
  */
 export const MONO = {
   selectors: [
-    '.pt-row-label', // the gallery's row numbers, 01 to 20
     '.gt-logo-ascii-grid', // the ASCII loader's character grid, which needs a monospace face to hold its cells
     '.gimbal-ascii-grid', // the gimbal's 20-line character grid, which needs a monospace face to hold its cells
-    '.sl-law-n', // the ledger's law numbers
-    '.pt-funnel-n', // the funnel's counts, 20+
     '.ptb-swatch span', // hex values
     '.ptb-pill', // locale codes
     '.pt-craft-lib h3', // the code name horizon-field
     '.ptc-n', // the craft figure's numbers
     '.ptc-part-token', // the craft figure's tokens
     '.ptb-device-row b', // the brand device names: doubled-line, locale-tag, horizon-field (component identifiers)
-    '.sl-fig-mono', // the ledger figures' CSS tokens: non-scaling-stroke and the property names
+    '.lf-fig-mono', // the law figures' CSS tokens: non-scaling-stroke and the property names
     '.blog-fumadocs-architecture .fm', // the Fumadocs figure's package names: fumadocs-mdx, fumadocs-core, base-ui
     '.dmo-plate-tag', // the Components plates' entry points: createStudioField(), <EdgeGlobe />
     '.dmo-tiers-token', // the Bayer tiers plate's threshold numbers

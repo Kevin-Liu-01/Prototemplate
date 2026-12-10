@@ -1,0 +1,129 @@
+/* The law figures (src/app/home/laws.tsx). The host sets --lf-accent,
+   --pt-ink-3 and --pt-ink-4; the home root sets all three. */
+.lf-fig {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* line law: every structural stroke is the hairline token, held at a
+   true 1px whatever the svg scales to */
+.lf-fig-stroke {
+  fill: none;
+  stroke: var(--pt-hair);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* the one active element per drawing wears the working blue */
+.lf-fig-accent {
+  fill: none;
+  stroke: var(--lf-accent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.lf-fig-accent-fill {
+  fill: var(--lf-accent);
+  stroke: none;
+}
+
+/* hatched regions: fill only where the boundary is already drawn by a
+   neighboring stroke, so no rule doubles inside a figure */
+.lf-fig-hatch {
+  stroke: none;
+}
+
+/* a hatched region that owns its boundary, because nothing else draws it */
+.lf-fig-hatch-box {
+  stroke: var(--pt-hair);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.lf-fig-hatchline {
+  stroke: var(--pt-hatch);
+  stroke-width: 1;
+}
+
+/* dashed strokes never carry non-scaling-stroke: law 02, dashes must
+   stay in object space or Chromium recomputes them per screen pixel */
+.lf-fig-dash-even {
+  fill: none;
+  stroke: var(--lf-accent);
+  stroke-width: 1;
+  stroke-dasharray: 5 4.5;
+}
+
+.lf-fig-dash-broken {
+  fill: none;
+  stroke: var(--pt-ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 10 2 1 8 15 1 4 7;
+}
+
+.lf-fig-rule-dashed {
+  fill: none;
+  stroke: var(--pt-ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+/* the fan lines of the unsplit module: weight is the argument */
+.lf-fig-heavy {
+  fill: none;
+  stroke: var(--pt-ink-3);
+  stroke-width: 1.8;
+  vector-effect: non-scaling-stroke;
+}
+
+/* wrong-mark x strokes */
+.lf-fig-mark {
+  fill: none;
+  stroke: var(--pt-ink-2);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* copy bars: quieter than structure, so the read line stays loudest */
+.lf-fig-copybar {
+  fill: none;
+  stroke: var(--pt-ink-4);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.lf-fig-dot {
+  fill: var(--pt-ink-2);
+  stroke: none;
+}
+
+/* ink enters a figure only as micro-labels */
+.lf-fig-label {
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 9px; /* lint-type: allow an svg drawing unit, scaled with the figure's viewBox */
+  fill: var(--pt-ink-3);
+}
+
+.lf-fig-label.is-accent {
+  fill: var(--lf-accent);
+}
+
+.lf-fig-mono {
+  font-family: var(--pt-mono);
+  font-size: 8.5px; /* lint-type: allow an svg drawing unit, scaled with the figure's viewBox */
+  fill: var(--pt-ink-3);
+}
+
+.lf-fig-mono.is-accent {
+  fill: var(--lf-accent);
+}
+
+/* real words, where the figure argues about text itself */
+.lf-fig-word {
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 15px; /* lint-type: allow an svg drawing unit, scaled with the figure's viewBox */
+  fill: var(--pt-ink-2);
+}

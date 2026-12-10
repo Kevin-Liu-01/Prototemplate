@@ -28,9 +28,6 @@
 //                   and runs four columns above 900px, two at or below and
 //                   on a phone on its side (the shared .pt-book-toc in
 //                   BookView.css and its 900px cut, the deck's .book-toc)
-//   galleryCells    no tile of the gallery's anatomy wall crosses the
-//                   viewport edge on any viewport (src/app/anatomy-wall.css;
-//                   DESIGN.md section 3, the rails hold the column)
 // No page scrolls horizontally: the generic noOverflow and noPastEdge
 // checks in probes.mjs hold that one for every page.
 //
@@ -172,19 +169,14 @@ const GLYPH_MAX = 16;
 
 /**
  * The reads beyond the generic probe, run after it on the same page:
- * the shell's data attributes, the docs contents grid's column count, the
- * anatomy wall's tiles past the edge, and the deck's sheet inside the
- * viewport (/deck serves the built deck as the page, next.config.ts).
+ * the shell's data attributes, the docs contents grid's column count and
+ * the deck's sheet inside the viewport (/deck serves the built deck as the
+ * page, next.config.ts).
  */
 export async function siteReads(page, cell, item) {
   const site = await page.evaluate(() => {
     const viewer = document.querySelector('.pt-viewer');
     const toc = document.querySelector('.ptd-toc');
-    const cells = [...document.querySelectorAll('.aw-cell')];
-    const past = cells.filter((el) => {
-      const b = el.getBoundingClientRect();
-      return b.width > 0 && (b.left < -1 || b.right > window.innerWidth + 1);
-    });
     return {
       shell: viewer
         ? { sb: viewer.dataset.sb ?? null, density: viewer.dataset.density ?? null, settled: 'settled' in viewer.dataset, present: viewer.classList.contains('is-present') }
@@ -197,8 +189,6 @@ export async function siteReads(page, cell, item) {
         return cs.visibility !== 'hidden' && cs.display !== 'none' && parseFloat(cs.opacity) > 0.02;
       })(),
       tocColumns: toc ? getComputedStyle(toc).gridTemplateColumns.split(' ').filter(Boolean).length : null,
-      awCells: cells.length,
-      awCellsPastEdge: past.map((el) => el.className).slice(0, 6),
     };
   });
   if (item.id === 'deck') {
@@ -277,10 +267,6 @@ export function judge(reads, site, cell, item) {
     const wanted = isNarrowCell(cell) ? 2 : 4;
     judge.docsToc = t.x >= -1 && t.right <= reads.innerWidth + 1 && site.tocColumns === wanted;
     info.docsToc = { x: t.x, right: t.right, columns: site.tocColumns, wanted };
-  }
-  if (item.id === 'gallery' && site.awCells > 0) {
-    judge.galleryCells = site.awCellsPastEdge.length === 0;
-    info.galleryCells = { cells: site.awCells, pastEdge: site.awCellsPastEdge };
   }
   return { judge, info };
 }
@@ -377,8 +363,6 @@ export function where(key, detail, item) {
       };
     case 'docsToc':
       return { file: `${classRef('pt-book-toc', item)} and its 900px rule`, fix: 'four columns above 900, two at or below; keep the grid inside the sheet' };
-    case 'galleryCells':
-      return { file: `${classRef('aw-collage', item)} and ${classRef('aw-cell', item)}`, fix: 'let the collage wrap or shrink its tiles inside the rail at this width' };
     case 'tapTargets':
       return { file: placeElement(detail, item), fix: tapFix(first) };
     case 'noPastEdge':

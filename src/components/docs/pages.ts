@@ -267,6 +267,13 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
       'The viewer shell, the sheet frame and the plate: the frames every hub page and figure sits in, taken apart and adjustable.',
   },
   {
+    slug: 'components/home-index',
+    href: '/docs/components/home-index',
+    title: 'Home index',
+    description:
+      'The home page as one ruled index of the hub beside a pane that shows the row in view, and the funnel of every direction built.',
+  },
+  {
     slug: 'components/page-gallery',
     href: '/docs/components/page-gallery',
     title: 'Page gallery',
