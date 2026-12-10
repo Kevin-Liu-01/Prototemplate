@@ -8,11 +8,11 @@ import type { PostType } from './blog-article-data';
 /**
  * The MDX body of a /d/production blog post, read at build time.
  *
- * The text is vendored in content/production/{blog,devlog}/en-US from the
- * public repository github.com/generaltranslation/content at befd13c1
- * (2026-10-09), the commit gt-cloud pins as the apps/landing/content
- * submodule, with the blog posts at content main 333efa3b (2026-10-30),
- * which the live deploy checks out; the content is licensed CC BY 4.0. This reader follows live's
+ * The text is vendored in content/production/{blog,devlog}/en-US from
+ * gt-cloud origin/main 27e2f03e16 (2026-12-09), apps/landing/publications/
+ * {blog,devlog}/en-US, where gt-cloud #6469 moved the posts out of the
+ * public generaltranslation/content submodule (CC BY 4.0) on 2026-12-03.
+ * This reader follows live's
  * apps/landing/src/components/blog/utils.ts: getPostBySlug reads the file
  * and drops the frontmatter, splitHeaderIntro lifts a leading <Callout>
  * or <OpenSourceGrants /> into the header when the frontmatter sets

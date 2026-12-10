@@ -4,7 +4,8 @@ The MDX source of every post on generaltranslation.com/blog, read by the
 production mirror's article page (`/d/production/blog/<slug>`, through
 `src/app/d/production/sections/blog-post-source.ts`).
 
-- `blog/en-US/`: the six posts.
+- `blog/en-US/`: nine of the ten posts. The tenth stays out of this public
+  repository.
 - `devlog/en-US/`: the 55 releases.
 
 Source: the public repository
@@ -24,11 +25,23 @@ main at bc2f97167c5b30aa5e2a85b208eab782ab39d62e: content #740 spells out
 the company name in `designing-docs-for-humans.mdx`,
 `supporting-open-source-software.mdx` and `supporting-slash-companies.mdx`,
 and content #741 updates the Slash partnership copy; every release file
-matched that commit. `scripts/lint/copies.json` holds each file's
-sha256. The content is
+matched that commit.
+
+On 2026-12-03 gt-cloud #6469 moved the posts, the releases and the author
+records out of the content submodule into gt-cloud's
+`apps/landing/publications/{blog,devlog,authors}`, which is now the source.
+On 2026-12-09 every file was compared with gt-cloud origin/main at
+27e2f03e16: the 55 releases match byte for byte; the seven blog posts
+already here take the new cover stamps (the covers re-rendered with a 2px
+dither in #6036 and the partner covers of #6071 and #6102), the
+`graphicsBy` credit of #6458 and, in `daniel-white.mdx`, the live figures
+of #6456 in place of the carousel images; and `fluidvoice.mdx` (#6457) and
+`paraglide-js-context.mdx` (#6174, dated November 23 by #6535) were added.
+`scripts/lint/copies.json` holds each file's sha256. The content is
 licensed CC BY 4.0 by General Translation, Inc.
 
-A re-sync copies the folders at content main and records the new hashes.
+A re-sync copies the folders from gt-cloud's `apps/landing/publications`
+and records the new hashes.
 `content/blog`, which `/blog` renders, holds the same six posts with the
 same text; its image stamps are newer, for the redrawn covers, so
 copies.json lists those files as forks until content main carries the same

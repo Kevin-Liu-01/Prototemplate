@@ -107,9 +107,10 @@ export default function BlogPostBoard({ posts }: BlogPostBoardProps) {
     return `${post.title} ${post.summary}`.toLowerCase().includes(needle);
   });
 
-  /* the front page leads with the first post in content/blog/order.json
-     order on a two-column card; a filtered or searched deck keeps the plain
-     three columns */
+  /* the front page leads with the newest post on a two-column card (the
+     deck is in date order since gt-cloud #6469 dropped content's
+     blog/order.json); a filtered or searched deck keeps the plain three
+     columns */
   const featuring = activeCategory === 'all' && needle === '';
   const lead = featuring ? visiblePosts[0] : undefined;
   const rest = lead ? visiblePosts.slice(1) : visiblePosts;

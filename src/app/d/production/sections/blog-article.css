@@ -37,9 +37,10 @@
   --pba-h3-fs: clamp(1.15rem, 1.5vw, 1.35rem);
   /* mirrors the .toolchain-root heading line-height in the engine sheet */
   --pba-heading-lh: 1.06;
-  /* Katagami Text's cap height as a share of font size (1430/2048), as
-     gt-cloud's blog.css since #5765 */
-  --pba-cap-ratio: 0.698;
+  /* Katagami Text's cap height as a share of font size (1490/2048), as
+     gt-cloud's blog.css since #6300 (Katagami 1.8; the face in
+     public/fonts/katagami has the same 1490 cap height) */
+  --pba-cap-ratio: 0.7275;
   --pba-heading-cap-ratio: var(--pba-cap-ratio);
   /* optical lift on top of the metric alignment, per first-block type */
   --pba-first-line-trim-body: 0.4px;
@@ -619,6 +620,20 @@
   margin-block: 1.25em;
 }
 
+/* the graphics credit that closes a post whose frontmatter sets graphicsBy
+   (blog.css's .blog-post-credit, gt-cloud #6458) */
+.prod-root .pba-prose .pba-post-credit {
+  margin-top: 2em;
+  font-size: 14px;
+  color: var(--tc-ink-3);
+}
+
+.prod-root .pba-post-credit a:is(:hover, :focus-visible) {
+  color: var(--tc-ink-2);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* headings: fumadocs' Heading (a flex row: the anchor text, then the
    copy-anchor button) in blog.css's display ramp */
 .prod-root .pba-prose :is(h1, h2, h3, h4, h5, h6) {
@@ -753,21 +768,28 @@
   text-decoration: underline;
 }
 
-.prod-root .pba-prose strong {
+/* The typography rules below (emphasis, inline code, rules, lists and
+   quotes) restate fumadocs' .prose, which stops at a not-prose element:
+   typography's :not(:where([class~=not-prose], [class~=not-prose] *)).
+   The post figures (the Cuelume, FluidVoice and Paraglide figures and the
+   code deck) are not-prose, so their lists and quotes keep their own
+   styles here as they do on live. The paragraph and heading rules above
+   are blog.css's own, which reach into not-prose on live too. */
+.prod-root .pba-prose strong:not(:where(.not-prose, .not-prose *)) {
   font-weight: 500;
   color: var(--pba-fd-fg);
 }
 
-.prod-root .pba-prose a strong {
+.prod-root .pba-prose a strong:not(:where(.not-prose, .not-prose *)) {
   color: inherit;
 }
 
-.prod-root .pba-prose em {
+.prod-root .pba-prose em:not(:where(.not-prose, .not-prose *)) {
   font-style: italic;
 }
 
 /* inline code */
-.prod-root .pba-prose code:not(pre code) {
+.prod-root .pba-prose code:not(pre code):not(:where(.not-prose, .not-prose *)) {
   padding: 0.1875em;
   border: 1px solid var(--pba-fd-border);
   border-radius: 6px;
@@ -779,7 +801,7 @@
   color: var(--pba-fd-fg);
 }
 
-.prod-root .pba-prose a code:not(pre code) {
+.prod-root .pba-prose a code:not(pre code):not(:where(.not-prose, .not-prose *)) {
   color: inherit;
 }
 
@@ -791,43 +813,43 @@
   margin-top: 0;
 }
 
-.prod-root .pba-prose hr {
+.prod-root .pba-prose hr:not(:where(.not-prose, .not-prose *)) {
   height: 0;
   margin-block: 3em;
   border: 0;
   border-top: 1px solid var(--pba-fd-border);
 }
 
-.prod-root .pba-prose ul {
+.prod-root .pba-prose ul:not(:where(.not-prose, .not-prose *)) {
   margin-block: 1.25em;
   padding-inline-start: 1rem;
   list-style-type: disc;
 }
 
-.prod-root .pba-prose ol {
+.prod-root .pba-prose ol:not(:where(.not-prose, .not-prose *)) {
   margin-block: 1.25em;
   padding-inline-start: 1.625em;
   list-style-type: decimal;
 }
 
-.prod-root .pba-prose li {
+.prod-root .pba-prose li:not(:where(.not-prose, .not-prose *)) {
   margin-block: 0.5em;
 }
 
-.prod-root .pba-prose ol > li {
+.prod-root .pba-prose ol:not(:where(.not-prose, .not-prose *)) > li {
   padding-inline-start: 0.375em;
 }
 
-.prod-root .pba-prose ul > li::marker {
+.prod-root .pba-prose ul:not(:where(.not-prose, .not-prose *)) > li::marker {
   color: var(--pba-fd-muted-fg);
 }
 
-.prod-root .pba-prose ol > li::marker {
+.prod-root .pba-prose ol:not(:where(.not-prose, .not-prose *)) > li::marker {
   font-weight: 400;
   color: var(--pba-fd-muted-fg);
 }
 
-.prod-root .pba-prose :is(ul, ol) :is(ul, ol) {
+.prod-root .pba-prose :is(ul, ol) :is(ul, ol):not(:where(.not-prose, .not-prose *)) {
   margin-block: 0.75em;
 }
 
@@ -843,7 +865,7 @@
   margin-bottom: 1.25em;
 }
 
-.prod-root .pba-prose blockquote {
+.prod-root .pba-prose blockquote:not(:where(.not-prose, .not-prose *)) {
   margin-block: 1.6em;
   padding-inline-start: 1em;
   border-inline-start: 0.25rem solid var(--pba-fd-border);
@@ -853,11 +875,11 @@
   quotes: '\201C' '\201D' '\2018' '\2019';
 }
 
-.prod-root .pba-prose blockquote p:first-of-type::before {
+.prod-root .pba-prose blockquote:not(:where(.not-prose, .not-prose *)) p:first-of-type::before {
   content: open-quote;
 }
 
-.prod-root .pba-prose blockquote p:last-of-type::after {
+.prod-root .pba-prose blockquote:not(:where(.not-prose, .not-prose *)) p:last-of-type::after {
   content: close-quote;
 }
 
@@ -1016,6 +1038,26 @@
 
 .prod-root .pba-code-pre .line:empty {
   height: 1lh;
+}
+
+/* the code deck's cards (PostCodeDeck, gt-cloud #6174): live's CodeDeckMorph
+   sets each card's fence full width, wrapping, flush and at the 6px corner
+   through [&_figure] and [&_pre] utilities, which the code block's own
+   rules above outrank in this sheet, so the deck states them here */
+.prod-root [data-testid='code-deck'] .pba-code {
+  width: 100%;
+  margin-block: 0;
+  border-radius: 0.375rem;
+}
+
+.prod-root [data-testid='code-deck'] .pba-code-pre {
+  width: 100%;
+  white-space: pre-wrap;
+}
+
+.prod-root [data-testid='code-deck'] .pba-code-pre code {
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
 }
 
 /* callouts: fumadocs' Callout, with the two class lists the posts pass */

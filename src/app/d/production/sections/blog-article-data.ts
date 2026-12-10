@@ -2,22 +2,22 @@
  * PRODUCTION · the blog's own content, vendored as a typed module.
  *
  * The shipped article page reads each post's MDX off disk
- * (apps/landing/src/components/blog/utils.ts walks content/blog/en-US and
- * content/devlog/en-US, the generaltranslation/content submodule). This
- * module transcribes the frontmatter the article header, the index and the
- * neighbour links read; nothing is paraphrased and nothing is added:
+ * (apps/landing/src/components/blog/utils.ts walks
+ * apps/landing/publications/blog/en-US and publications/devlog/en-US, which
+ * gt-cloud #6469 moved out of the generaltranslation/content submodule on
+ * 2026-12-03). This module transcribes the frontmatter the article header,
+ * the index and the neighbour links read; nothing is paraphrased and
+ * nothing is added:
  *
- *   AUTHORS      content/authors/<slug>.mdx: `name` and `avatar`.
- *   BLOG_POSTS   content/blog/en-US: seven of live's eight posts, all but
- *                one, which stays out of this
- *                public repository (Paraglide JS at content main 1e4522e7,
- *                read on 2026-11-18).
- *   DEVLOG_POSTS content/devlog/en-US: all 55 releases.
+ *   AUTHORS      publications/authors/<slug>.mdx: `name` and `avatar`.
+ *   BLOG_POSTS   publications/blog/en-US: nine of live's ten posts, all but
+ *                one, which stays out of this public repository.
+ *   DEVLOG_POSTS publications/devlog/en-US: all 55 releases.
  *
- * Source: the public generaltranslation/content repository at befd13c1
- * (2026-10-09), the commit gt-cloud pins, read on 2026-10-15; the blog
- * posts at content main 333efa3b, which the live deploy checks out, read on
- * 2026-10-30.
+ * Source: gt-cloud origin/main 27e2f03e16 (2026-12-09), read on
+ * 2026-12-09. The releases were first read from the public
+ * generaltranslation/content repository at befd13c1 (2026-10-09), and
+ * every release file in publications matches that text.
  *
  * Both lists are stored in the order getAllPosts resolves: date descending,
  * with a descending numeric-aware title tiebreak. That order is what the
@@ -34,13 +34,13 @@
  */
 
 export type ArticleAuthor = {
-  /** content/authors/<slug>.mdx `name`. */
+  /** publications/authors/<slug>.mdx `name`. */
   name: string;
-  /** content/authors/<slug>.mdx `avatar`, absent where the file omits it. */
+  /** publications/authors/<slug>.mdx `avatar`, absent where the file omits it. */
   avatar?: string;
 };
 
-/** content/authors, keyed by the slug post frontmatter names. */
+/** publications/authors, keyed by the slug post frontmatter names. */
 export const AUTHORS: Readonly<Record<string, ArticleAuthor>> = {
   archie: { name: 'Archie McKenzie', avatar: '/static/avatars/archie.png' },
   brian: { name: 'Brian Lou', avatar: '/static/avatars/brian.png' },
@@ -49,6 +49,7 @@ export const AUTHORS: Readonly<Record<string, ArticleAuthor>> = {
   jackie: { name: 'Jackie Chen', avatar: '/static/avatars/jackie.png' },
   kevin: { name: 'Kevin Liu', avatar: '/static/avatars/kevin.png' },
   'kevin-wu': { name: 'Kevin Wu', avatar: '/static/avatars/kevin-wu.jpg' },
+  jackson: { name: 'Jackson Otto', avatar: '/static/avatars/jackson.jpg' },
   samuel: { name: 'Samuel Stroschein', avatar: '/static/avatars/samuel.jpg' },
   cyan: { name: 'Chenxin (Cyan) Yan', avatar: '/static/avatars/cyan.jpg' },
   taylor: { name: 'Taylor Fang', avatar: '/static/avatars/taylor.png' },
@@ -66,6 +67,8 @@ export type ArticlePost = {
   date: string;
   /** Author slugs, in frontmatter order. */
   authors: readonly string[];
+  /** Frontmatter `graphicsBy`: the author slugs the article's last line credits for its graphics (gt-cloud #6458). */
+  graphicsBy?: readonly string[];
   /** Frontmatter `summary` — blog only; '' on every release. */
   summary: string;
   tags: readonly string[];
@@ -75,8 +78,29 @@ export type ArticlePost = {
   imagesLight?: readonly string[];
 };
 
-/** content/blog/en-US, newest first. */
+/** publications/blog/en-US, newest first. */
 export const BLOG_POSTS: readonly ArticlePost[] = [
+  {
+    slug: 'fluidvoice',
+    title: 'FluidVoice: Voice dictation built for the community',
+    date: '2026-12-02',
+    authors: ['taylor'],
+    graphicsBy: ['kevin'],
+    summary: 'How FluidVoice grew to half-a-million downloads and a 20,000-person waitlist, and trained their own model along the way',
+    tags: ['open-source', 'grants', 'fluidvoice', 'altic', 'developers', 'community'],
+    images: ['/static/blogs/fluidvoice/cover.webp?v=20261202-2000'],
+  },
+  {
+    slug: 'paraglide-js-context',
+    title: 'Compiler-driven context extraction',
+    date: '2026-11-23',
+    authors: ['jackson', 'taylor'],
+    graphicsBy: ['kevin'],
+    summary: 'A deep analysis of your JavaScript for better translation context in Paraglide JS',
+    tags: ['engineering', 'paraglide', 'i18n', 'context', 'developers'],
+    images: ['/static/blogs/paraglide-js-context/cover.webp?v=20261118-1200'],
+    imagesLight: ['/static/blogs/paraglide-js-context/cover-light.webp?v=20261118-1200'],
+  },
   {
     slug: 'paraglide-js',
     title: 'Paraglide JS is joining General Translation',
@@ -84,16 +108,17 @@ export const BLOG_POSTS: readonly ArticlePost[] = [
     authors: ['taylor', 'samuel'],
     summary: 'Paraglide JS, the compiler-based i18n library, is now maintained by the GT team',
     tags: ['company', 'announcement', 'paraglide', 'i18n', 'developers'],
-    images: ['/static/blogs/paraglide-js/cover.webp?v=20261116-1900'],
+    images: ['/static/blogs/paraglide-js/cover.webp?v=20261118-1700'],
   },
   {
     slug: 'daniel-white',
     title: 'Daniel White: Interfaces that follow the physics of sound',
     date: '2026-10-28',
     authors: ['taylor'],
+    graphicsBy: ['kevin'],
     summary: 'Why Daniel cares about the touches that make a page seem alive, and how he’s bringing a new sense to interface design',
     tags: ['open-source', 'grants', 'daniel-white', 'cuelume', 'developers', 'community'],
-    images: ['/static/blogs/daniel-white/cover.webp?v=20261028-2300'],
+    images: ['/static/blogs/daniel-white/cover.webp?v=20261117-1800'],
   },
   {
     slug: 'supporting-slash-companies',
@@ -102,17 +127,18 @@ export const BLOG_POSTS: readonly ArticlePost[] = [
     authors: ['kevin-wu', 'taylor'],
     summary: 'General Translation is giving $2,000 in translation credits to help companies that bank with Slash localize their products and scale to global markets.',
     tags: ['slash', 'partners', 'credits', 'startups', 'community'],
-    images: ['/static/blogs/supporting-slash-companies.jpg?v=20261007-1215'],
+    images: ['/static/blogs/supporting-slash-companies.jpg?v=20261119-1200'],
   },
   {
     slug: 'designing-docs-for-humans',
     title: 'Designing docs for humans',
     date: '2026-09-17',
     authors: ['kevin', 'taylor'],
+    graphicsBy: ['kevin'],
     summary: 'Why design still matters in the age of AI and our docs design principles to clean up mental clutter.',
     tags: ['craft', 'docs', 'documentation', 'design', 'developer-experience'],
-    images: ['/static/blogs/designing-docs.webp?v=20260920-0930'],
-    imagesLight: ['/static/blogs/designing-docs-light.webp?v=20260920-0930'],
+    images: ['/static/blogs/designing-docs.webp?v=20261117-1800'],
+    imagesLight: ['/static/blogs/designing-docs-light.webp?v=20261117-1800'],
   },
   {
     slug: 'rewriting-our-docs',
@@ -121,8 +147,8 @@ export const BLOG_POSTS: readonly ArticlePost[] = [
     authors: ['taylor'],
     summary: 'How we designed the reading experience with a 13,000-word style guide and structured docs for agent-readability.',
     tags: ['craft', 'docs', 'documentation', 'agents', 'llms', 'developer-experience'],
-    images: ['/static/blogs/rewriting-our-docs-dark.png?v=20260918-2200'],
-    imagesLight: ['/static/blogs/rewriting-our-docs.png?v=20260918-2200'],
+    images: ['/static/blogs/rewriting-our-docs-dark.png?v=20261117-1800'],
+    imagesLight: ['/static/blogs/rewriting-our-docs.png?v=20261117-1800'],
   },
   {
     slug: 'fuma-nama',
@@ -131,7 +157,7 @@ export const BLOG_POSTS: readonly ArticlePost[] = [
     authors: ['taylor'],
     summary: 'Why Fuma Nama believes in less abstraction, less opinionated software, and a beautiful reader experience.',
     tags: ['open-source', 'grants', 'fuma-nama', 'fumadocs', 'developers', 'community'],
-    images: ['/static/blogs/fumadocs.png'],
+    images: ['/static/blogs/fumadocs.png?v=20261117-1800'],
   },
   {
     slug: 'supporting-open-source-software',
@@ -140,11 +166,11 @@ export const BLOG_POSTS: readonly ArticlePost[] = [
     authors: ['archie'],
     summary: 'General Translation is giving away $15,000 to developers who build and maintain open-source projects.',
     tags: ['open-source', 'grants', 'developers', 'community'],
-    images: ['/static/blogs/supporting-open-source-software.png?v=8704532b'],
+    images: ['/static/blogs/supporting-open-source-software.png?v=20261117-1800'],
   },
 ];
 
-/** content/devlog/en-US, newest first. */
+/** publications/devlog/en-US, newest first. */
 export const DEVLOG_POSTS: readonly ArticlePost[] = [
   {
     slug: 'gt_v2_23_0_generaltranslation-api_v0_5_0',
@@ -668,4 +694,18 @@ export function siblingsOf(postType: PostType): readonly ArticlePost[] {
 /** The author records a post's frontmatter names, in order. */
 export function authorsOf(post: ArticlePost): readonly ArticleAuthor[] {
   return post.authors.map((slug) => AUTHORS[slug] ?? { name: slug });
+}
+
+/**
+ * The authors a post credits for its graphics, in frontmatter order, each
+ * with live's author page when the slug has a profile. Every author file in
+ * publications/authors carries a bio, so every known slug links
+ * (authorHref, /blog/authors/<slug>); an unknown slug reads as its own
+ * name with no link, as getAuthors gives it.
+ */
+export function graphicsCreditOf(post: ArticlePost): readonly { name: string; slug: string; profile: boolean }[] {
+  return (post.graphicsBy ?? []).map((slug) => {
+    const author = AUTHORS[slug];
+    return author ? { name: author.name, slug, profile: true } : { name: slug, slug, profile: false };
+  });
 }

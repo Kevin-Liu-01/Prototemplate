@@ -1,0 +1,140 @@
+---
+title: "FluidVoice: Voice dictation built for the community"
+summary: "How FluidVoice grew to half-a-million downloads and a 20,000-person waitlist, and trained their own model along the way"
+date: 2026-12-02
+authors: [taylor]
+graphicsBy: [kevin]
+tags: ['open-source', 'grants', 'fluidvoice', 'altic', 'developers', 'community']
+images: ['/static/blogs/fluidvoice/cover.webp?v=20261202-2000']
+ogImages: ['/static/blogs/fluidvoice/og.png?v=20261202-2000']
+headerIntro: true
+---
+
+<OpenSourceGrants />
+
+We’re excited to announce our next open-source grantee project: [FluidVoice](https://fluidvoice.com/), built by the team at [Altic](https://github.com/altic-dev).
+
+FluidVoice is a **free dictation app that runs entirely on your own device**, with **13,000+ GitHub stars** and **nearly 500,000 downloads**. Hold a hotkey, speak normally, and cleaned-up text appears in your app.
+
+Open-source ASR (automatic speech recognition) models have gotten really good at transcription in the past few years, but raw transcripts aren’t ready to be used. They still need to be cleaned up and formatted. No one has really perfected this **last 10% of dictation**. The FluidVoice team trained their own post-processing model to improve how a transcript is polished: Fluid-1 handles filler words, capitalization, paragraph breaks, lists, email formatting, and even tone. And **everything works locally**.
+
+<Spotlight
+  name='Altic'
+  href='https://github.com/altic-dev'
+  image='https://avatars.githubusercontent.com/altic-dev?s=1200'
+  project='FluidVoice'
+  projectUrl='https://fluidvoice.com'
+  githubUrl='https://github.com/altic-dev/FluidVoice'
+>
+  The team behind FluidVoice, the free, on-device dictation app.
+</Spotlight>
+
+FluidVoice was one of our [most-nominated](https://x.com/generaltxn/status/2090135549780848662) projects in our open call for submissions. We were curious how this open-source tool has become so widely loved by their users. During our conversation with the team, it was evident how much passion, time, and energy they’ve poured into the FluidVoice ecosystem. It’s grown beyond what they’ve ever imagined, driven by a lot of love and feedback from the community. We look forward to seeing where it goes next!
+
+## From 30 followers to 2 million views
+
+FluidVoice was originally a curiosity project for the co-founders of Altic. When NVIDIA released [Parakeet TDT 0.6B v2](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) in May 2025, they built a dictation app for their personal use.
+
+“Before that, the devices were capable, but the open-source models were too slow,” the team said. “You needed two to three seconds of waiting every time. A five-year-old laptop wouldn’t be able to handle that.”
+
+“When Parakeet v2 and v3 came out, it ran a thousand times faster. You could get **under 100 milliseconds of time for transcription**.”
+
+While they built the app just for themselves, they decided to open-source it after they saw other products, also built on Parakeet, charging $50 for the service.
+
+“Not everyone can afford a monthly subscription, and local AI is literally running on your computer,” they said. “That’s why we decided to open-source FluidVoice and show some love for the community.”
+
+Their first post on Reddit went viral, accumulating 50,000 views.
+
+“We didn’t expect it. But when it went viral, we knew there was something special here. **People really cared about what we were doing.**”
+
+They knew the app could be better.
+
+“Converting speech to text is one part. But there’s a big gap between raw text and ‘can I send it directly after I dictate?’ That gap is the last 10%,” they said.
+
+They took four months to train their own small language model, **Fluid-1, to improve dictated text**. Fluid-1 drops ums, false starts, fixes capitalization, and formats lists and paragraphs. It also adapts to an app’s register; users can give custom prompts for tone, like keeping Slack as casual lowercase phrases and email as full sentences with proper punctuation.
+
+<CleanupStyles />
+
+Fluid-1 was a huge step forward for a free, open-source tool. The team shared their achievement on social media. On X, they had “around thirty followers” and the post was pretty much buried the first day.
+
+But at the very tail end of the day, someone found the post and tried the tool. They posted that they were “uninstalling Wispr Flow.” That post went viral and **reached two million views**; FluidVoice 10x’ed its users. They now amass thousands of views on every post.
+
+<StarHistory />
+
+## A community QA team
+
+“The beta is where things blossom and develop,” they said. “People really love and want what we’re building, so as soon as we put things out, we get feedback after. It’s a good cycle. It brings us joy and brings people joy.”
+
+FluidVoice has **thousands of beta users** (the iPhone beta app alone has over 2,000 testers). Moreover, they’re highly engaged. When they put Fluid-1.1 Splash (which reads your screen to get names and nouns right) to beta, **the first tester message came within three minutes**.
+
+“People are really excited to try new releases,” the team said. “Feedback coming back to the developer is quite rare, but for us it happens every single day.”
+
+<CommunityNote />
+
+Given that the app runs locally and thus can’t collect data, this community-driven feedback loop is especially important.
+
+In fact, **the users write their roadmap**.
+
+“The entire product was built for the community. We try to include every request on the roadmap,” they said. “The only reason we trained our own models was because of the complaints we got from users. We saw there wasn’t anything else out there.”
+
+The community has been responsible for pushing all the features thus far shipped.
+
+“Anything other than the basic Mac app is because of what the community wanted. We weren’t planning to work on anything else.” The community wants FluidVoice on new devices. The team put up a waitlist for Windows and Linux after they got a few YouTube comments.
+
+“We thought that maybe one person would care about this,” they said. “**The waitlist now has 20,000 people.**”
+
+The team treats their deep community engagement as an honor and responsibility. It fuels their passion to keep improving and building. They spend most of their waking hours and weekends on FluidVoice, sleeping at 2 or 3 AM on most days.
+
+“It doesn’t feel like work. It feels more like breathing,” they said. “People know we care. It’s a very nice symbiotic loop.”
+
+## Close your eyes and hit send
+
+“Initially, we thought dictation was solved. That’s what a lot of people think,” they said.
+
+“But would you close your eyes, dictate into a microphone, and send that message directly to your colleague? Probably not. You’re not confident enough. You need that verification step, which bothers us. **If dictation was really solved, you would be able to do that.**”
+
+The team never planned to train their own speech model. But they started tinkering. The primary problem was that local models must be small enough to run on-device. “If they’re small, they’re dumb. It’s hard to combine those two,” they said.
+
+“It’s similar to the tradeoff between privacy and intelligence. ChatGPT and Claude are amazingly good models but you cannot put them on your device,” they said. “But we thought that for dictation and daily assistant-type work, we could make it local.”
+
+Existing off-the-shelf ASR models are built for **speech-to-text (STT), not dictation-to-text**.
+
+“There are differences if you analyze it closely,” they said. STT models are trained to transcribe everything they hear, so background speech, like people talking in an office or coffee shop, is also brought in.
+
+Their first model, [Fluid Speech Mini](https://fluidvoice.com/labs/fluid-speech-mini), matches Moondream’s Parakeet Ultra on the Open ASR Leaderboard’s eight English test sets at **one-fifth the download**, 253 MB against 1.26 GB. The team distilled it from a full-size teacher: for each training clip, the teacher heard the clean recording while the student heard the same clip with noise, reverberation, or a second speaker mixed in. On speech with another voice in the room, Fluid Speech Mini posts a **10.9% word error rate compared to 20.4% for Parakeet v3**.
+
+The team recently released [Fluid Speech Pro](https://fluidvoice.com/fluid/blog/fluidspeech-pro), a 0.63B-parameter model that covers **25 languages**. It runs on a phone.
+
+<FleursLanguages />
+
+At launch, it was **#2 among all open models** on Hugging Face’s Open ASR Leaderboard, and ranked **ahead of models 50x its size**.
+
+<LeaderboardRank />
+
+<AccuracyVsSize />
+
+“We ship models built specifically for dictation, for you to talk to your computer,” they said. “This is just the beginning.”
+
+## Seven microphones
+
+“People who can’t afford another dictation app can now have access to really good dictation,” they said. “**That is the biggest win for us.**”
+
+Many of their users have accessibility needs, including one who runs a special needs organization. These users have shared that dictation has made their lives easier.
+
+Other users are tech power users with interesting setups.
+
+“One YouTuber was running our app with **seven or eight microphones plugged in at once**,” they said. Others have hardware rings to trigger recording or use Apple Vision Pros. “It’s some sci-fi stuff. We had to patch some things to work at the extremes of tech-savvy.”
+
+The team is continuing to build and improve their models.
+
+“Building models along with the product helps us because we can **co-design the product with the model in mind**, rather than relying on someone else.”
+
+Their focus on privacy is also appreciated. “For something as personal as typing, you might not want everything you say to go to the cloud,” they said. “There’s a middle ground, and we want to lead that.”
+
+When asked about other open-source projects they admire, they reference [Unsloth](https://github.com/unslothai/unsloth).
+
+“We use Unsloth for training our models. They’re changing the world from the other side. It lets ‘normal people’ be able to train their own models,” the team said. “A lot of enterprises use them, but they’re also fully open. Without them, the community would cry.”
+
+FluidVoice hasn’t spent a dollar on marketing, instead relying on word of mouth. (Parts of this article were dictated with FluidVoice!)
+
+“We’re really grateful. Our community is extremely strong. **The people are amazingly good.**”

@@ -97,8 +97,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
  * confident match (normalized-exact, or a near miss clearly ahead of the
  * runner-up) redirects to the live slug, and everything else renders the
  * blog's own not-found shell with the closest posts. The shipped route has
- * one rung this control does not: an alias hit, for a retitled post. No post
- * in the content tree declares `aliases`, so there is nothing to carry.
+ * one rung this control does not: an alias hit, for a retitled post. The one
+ * post in publications that declares `aliases` is the one this public
+ * repository leaves out, so there is nothing to carry.
  */
 export default async function ProductionBlogPostPage({ params }: Params) {
   const { slug } = await params;

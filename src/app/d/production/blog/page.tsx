@@ -35,8 +35,9 @@ export const metadata = route.metadata;
  * catalog's scripts while "General Translation Blog" lands on flap cells;
  * the changelog as a horizontal departures board carrying all 55 devlog
  * releases, newest first; and the essays deck (filter pills, a search
- * box and an RSS button), which leads with the first three of the five
- * blog posts at feature size, in content/blog/order.json order.
+ * box and an RSS button), which leads with the newest post on a
+ * two-column card and runs in date order (gt-cloud #6469 dropped
+ * content's blog/order.json).
  *
  * CHROME. The shipped blog route wraps its content in the same site
  * Header and SiteFooterMount as the landing page, so this page mounts the

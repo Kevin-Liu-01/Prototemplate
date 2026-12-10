@@ -2,26 +2,28 @@
  * The real blog index's content, vendored as a typed module.
  *
  * The shipped page reads MDX frontmatter off disk
- * (apps/landing/src/components/blog/utils.ts → content/blog/en-US and
- * content/devlog/en-US, the public generaltranslation/content repository
- * this repo does not carry), so the frontmatter is transcribed here.
- * Nothing is paraphrased. Source: generaltranslation/content at 361ec4a8
- * and the live generaltranslation.com/en-US/blog, read on 2026-10-13; the
- * posts at content main 333efa3b, read on 2026-10-30, and Paraglide JS at
- * content main 1e4522e7, read on 2026-11-18.
+ * (apps/landing/src/components/blog/utils.ts → apps/landing/publications/
+ * blog/en-US and publications/devlog/en-US, which gt-cloud #6469 moved out
+ * of the generaltranslation/content submodule on 2026-12-03), so the
+ * frontmatter is transcribed here. Nothing is paraphrased. Source: gt-cloud
+ * origin/main 27e2f03e16 (2026-12-09), read on 2026-12-09; the releases
+ * were first read from generaltranslation/content at 361ec4a8 and the live
+ * generaltranslation.com/en-US/blog on 2026-10-13, and publications holds
+ * the same 55.
  *
- *   POSTS:    content/blog/en-US/*.mdx in the order of
- *              content/blog/order.json, which the shipped index applies
- *              before rendering (gt-cloud #5211, orderPosts): seven of the
- *              eight live posts. One post stays out
- *              of this public repository, so the mirror's index is
- *              live's less that one card.
- *   AUTHORS:  content/authors/<slug>.mdx (name and avatar) for the
+ *   POSTS:    publications/blog/en-US/*.mdx, nine of the ten live posts,
+ *              in the order getAllPosts resolves: date descending with a
+ *              descending title tiebreak. #6469 dropped content's
+ *              blog/order.json and orderPosts with it, so the index is in
+ *              date order again. One post stays out of this public
+ *              repository, so the mirror's index is live's less that one
+ *              card.
+ *   AUTHORS:  publications/authors/<slug>.mdx (name and avatar) for the
  *              authors the posts name, co-authors included (gt-cloud #4855).
- *   RELEASES: content/devlog/en-US/*.mdx, all 55, in the order the live
- *              page renders them: getAllPosts sorts by date descending with
- *              a descending title tiebreak, and this array is that resolved
- *              order as the live page printed it.
+ *   RELEASES: publications/devlog/en-US/*.mdx, all 55, in the order the
+ *              live page renders them: getAllPosts sorts by date descending
+ *              with a descending title tiebreak, and this array is that
+ *              resolved order as the live page printed it.
  *
  * The helpers below (categories, date format, release-title split) are the
  * shipped model.ts and UpdatesBoard rules, carried over unchanged.
@@ -40,7 +42,7 @@ export type IndexPost = {
   authors: readonly IndexAuthor[];
 };
 
-/** An author record, resolved from content/authors/<slug>.mdx. */
+/** An author record, resolved from publications/authors/<slug>.mdx. */
 export type IndexAuthor = {
   name: string;
   avatar: string;
@@ -56,24 +58,45 @@ export type IndexRelease = {
   date: string;
 };
 
-/** content/authors, keyed by the slug post frontmatter names. */
+/** publications/authors, keyed by the slug post frontmatter names. */
 const AUTHORS = {
   archie: { name: 'Archie McKenzie', avatar: '/static/avatars/archie.png' },
+  jackson: { name: 'Jackson Otto', avatar: '/static/avatars/jackson.jpg' },
   kevin: { name: 'Kevin Liu', avatar: '/static/avatars/kevin.png' },
   'kevin-wu': { name: 'Kevin Wu', avatar: '/static/avatars/kevin-wu.jpg' },
   samuel: { name: 'Samuel Stroschein', avatar: '/static/avatars/samuel.jpg' },
   taylor: { name: 'Taylor Fang', avatar: '/static/avatars/taylor.png' },
 } as const satisfies Record<string, IndexAuthor>;
 
-/** content/blog/en-US: the whole tree, in content/blog/order.json order. */
+/** publications/blog/en-US, newest first. */
 export const POSTS: readonly IndexPost[] = [
+  {
+    slug: 'fluidvoice',
+    title: 'FluidVoice: Voice dictation built for the community',
+    date: '2026-12-02',
+    summary:
+      'How FluidVoice grew to half-a-million downloads and a 20,000-person waitlist, and trained their own model along the way',
+    tags: ['open-source', 'grants', 'fluidvoice', 'altic', 'developers', 'community'],
+    images: ['/static/blogs/fluidvoice/cover.webp?v=20261202-2000'],
+    authors: [AUTHORS.taylor],
+  },
+  {
+    slug: 'paraglide-js-context',
+    title: 'Compiler-driven context extraction',
+    date: '2026-11-23',
+    summary: 'A deep analysis of your JavaScript for better translation context in Paraglide JS',
+    tags: ['engineering', 'paraglide', 'i18n', 'context', 'developers'],
+    images: ['/static/blogs/paraglide-js-context/cover.webp?v=20261118-1200'],
+    imagesLight: ['/static/blogs/paraglide-js-context/cover-light.webp?v=20261118-1200'],
+    authors: [AUTHORS.jackson, AUTHORS.taylor],
+  },
   {
     slug: 'paraglide-js',
     title: 'Paraglide JS is joining General Translation',
     date: '2026-11-16',
     summary: 'Paraglide JS, the compiler-based i18n library, is now maintained by the GT team',
     tags: ['company', 'announcement', 'paraglide', 'i18n', 'developers'],
-    images: ['/static/blogs/paraglide-js/cover.webp?v=20261116-1900'],
+    images: ['/static/blogs/paraglide-js/cover.webp?v=20261118-1700'],
     authors: [AUTHORS.taylor, AUTHORS.samuel],
   },
   {
@@ -83,29 +106,7 @@ export const POSTS: readonly IndexPost[] = [
     summary:
       'Why Daniel cares about the touches that make a page seem alive, and how he’s bringing a new sense to interface design',
     tags: ['open-source', 'grants', 'daniel-white', 'cuelume', 'developers', 'community'],
-    images: ['/static/blogs/daniel-white/cover.webp?v=20261028-2300'],
-    authors: [AUTHORS.taylor],
-  },
-  {
-    slug: 'designing-docs-for-humans',
-    title: 'Designing docs for humans',
-    date: '2026-09-17',
-    summary:
-      'Why design still matters in the age of AI and our docs design principles to clean up mental clutter.',
-    tags: ['craft', 'docs', 'documentation', 'design', 'developer-experience'],
-    images: ['/static/blogs/designing-docs.webp?v=20260920-0930'],
-    imagesLight: ['/static/blogs/designing-docs-light.webp?v=20260920-0930'],
-    authors: [AUTHORS.kevin, AUTHORS.taylor],
-  },
-  {
-    slug: 'rewriting-our-docs',
-    title: 'Rewriting docs for humans and agents',
-    date: '2026-09-14',
-    summary:
-      'How we designed the reading experience with a 13,000-word style guide and structured docs for agent-readability.',
-    tags: ['craft', 'docs', 'documentation', 'agents', 'llms', 'developer-experience'],
-    images: ['/static/blogs/rewriting-our-docs-dark.png?v=20260918-2200'],
-    imagesLight: ['/static/blogs/rewriting-our-docs.png?v=20260918-2200'],
+    images: ['/static/blogs/daniel-white/cover.webp?v=20261117-1800'],
     authors: [AUTHORS.taylor],
   },
   {
@@ -115,8 +116,30 @@ export const POSTS: readonly IndexPost[] = [
     summary:
       'General Translation is giving $2,000 in translation credits to help companies that bank with Slash localize their products and scale to global markets.',
     tags: ['slash', 'partners', 'credits', 'startups', 'community'],
-    images: ['/static/blogs/supporting-slash-companies.jpg?v=20261007-1215'],
+    images: ['/static/blogs/supporting-slash-companies.jpg?v=20261119-1200'],
     authors: [AUTHORS['kevin-wu'], AUTHORS.taylor],
+  },
+  {
+    slug: 'designing-docs-for-humans',
+    title: 'Designing docs for humans',
+    date: '2026-09-17',
+    summary:
+      'Why design still matters in the age of AI and our docs design principles to clean up mental clutter.',
+    tags: ['craft', 'docs', 'documentation', 'design', 'developer-experience'],
+    images: ['/static/blogs/designing-docs.webp?v=20261117-1800'],
+    imagesLight: ['/static/blogs/designing-docs-light.webp?v=20261117-1800'],
+    authors: [AUTHORS.kevin, AUTHORS.taylor],
+  },
+  {
+    slug: 'rewriting-our-docs',
+    title: 'Rewriting docs for humans and agents',
+    date: '2026-09-14',
+    summary:
+      'How we designed the reading experience with a 13,000-word style guide and structured docs for agent-readability.',
+    tags: ['craft', 'docs', 'documentation', 'agents', 'llms', 'developer-experience'],
+    images: ['/static/blogs/rewriting-our-docs-dark.png?v=20261117-1800'],
+    imagesLight: ['/static/blogs/rewriting-our-docs.png?v=20261117-1800'],
+    authors: [AUTHORS.taylor],
   },
   {
     slug: 'fuma-nama',
@@ -125,7 +148,7 @@ export const POSTS: readonly IndexPost[] = [
     summary:
       'Why Fuma Nama believes in less abstraction, less opinionated software, and a beautiful reader experience.',
     tags: ['open-source', 'grants', 'fuma-nama', 'fumadocs', 'developers', 'community'],
-    images: ['/static/blogs/fumadocs.png'],
+    images: ['/static/blogs/fumadocs.png?v=20261117-1800'],
     authors: [AUTHORS.taylor],
   },
   {
@@ -135,12 +158,12 @@ export const POSTS: readonly IndexPost[] = [
     summary:
       'General Translation is giving away $15,000 to developers who build and maintain open-source projects.',
     tags: ['open-source', 'grants', 'developers', 'community'],
-    images: ['/static/blogs/supporting-open-source-software.png?v=8704532b'],
+    images: ['/static/blogs/supporting-open-source-software.png?v=20261117-1800'],
     authors: [AUTHORS.archie],
   },
 ];
 
-/** content/devlog/en-US — every release, in the real page's own order. */
+/** publications/devlog/en-US — every release, in the real page's own order. */
 export const RELEASES: readonly IndexRelease[] = [
   {
     slug: 'gt_v2_23_0_generaltranslation-api_v0_5_0',

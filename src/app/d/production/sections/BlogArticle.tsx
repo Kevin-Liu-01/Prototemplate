@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 import BlogArticleCover from './BlogArticleCover';
 import BlogArticleFooter from './BlogArticleFooter';
@@ -10,6 +10,7 @@ import BlogArticleSidebar from './BlogArticleSidebar';
 import PostAuthors from './PostAuthors';
 import {
   authorsOf,
+  graphicsCreditOf,
   siblingsOf,
   type ArticlePost,
   type PostType,
@@ -34,7 +35,9 @@ import type { PostHeading } from './blog-post-source';
  *           summary and the author-and-date byline; the cover (the post's
  *           image or the motif plate) and a header intro follow in the
  *           copy column above 980px
- *   grid:   the contents-and-share rail beside the prose
+ *   grid:   the contents-and-share rail beside the prose, which closes
+ *           on the graphics credit where the frontmatter sets graphicsBy
+ *           (gt-cloud #6458)
  *   footer: a release's previous/next pair, then Explore
  *
  * The body and the header intro arrive rendered: the page compiles the
@@ -64,6 +67,7 @@ export default function BlogArticle({ post, postType, body, headerIntro, heading
   const related = rankRelatedPosts(post, siblings, 2);
   const { previous, next } = getPostNeighbors(post.slug, siblings);
   const authors = authorsOf(post);
+  const graphicsBy = graphicsCreditOf(post);
 
   const title =
     postType === 'devlog' && post.headline
@@ -144,7 +148,35 @@ export default function BlogArticle({ post, postType, body, headerIntro, heading
         />
 
         <article className='pba-main'>
-          <div className='pba-prose'>{body}</div>
+          <div className='pba-prose'>
+            {body}
+            {graphicsBy.length > 0 ? (
+              <p className='pba-post-credit not-prose' data-testid='post-graphics-credit'>
+                Graphics designed by{' '}
+                {/* live's AuthorNames: each name links to its author page,
+                    which the mirror does not carry, so the link goes to
+                    generaltranslation.com */}
+                <span data-testid='author-names'>
+                  {graphicsBy.map((author, index) => (
+                    <Fragment key={author.slug}>
+                      {index > 0 ? ', ' : null}
+                      {author.profile ? (
+                        <a
+                          className='relative z-10 underline-offset-4 hover:underline'
+                          href={`https://generaltranslation.com/blog/authors/${author.slug}`}
+                          rel='author'
+                        >
+                          {author.name}
+                        </a>
+                      ) : (
+                        author.name
+                      )}
+                    </Fragment>
+                  ))}
+                </span>
+              </p>
+            ) : null}
+          </div>
         </article>
       </div>
 

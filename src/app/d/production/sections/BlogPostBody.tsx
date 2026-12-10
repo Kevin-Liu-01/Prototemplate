@@ -8,9 +8,27 @@ import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 
 import Carousel, { CarouselItem } from '@/components/blog/Carousel';
+import CuelumeCues from '@/components/blog/cuelume/CuelumeCues';
+import CuelumeHearing from '@/components/blog/cuelume/CuelumeHearing';
+import CuelumeOvertones from '@/components/blog/cuelume/CuelumeOvertones';
+import CuelumeRepeats from '@/components/blog/cuelume/CuelumeRepeats';
+import CuelumeSine from '@/components/blog/cuelume/CuelumeSine';
+import CuelumeStrike from '@/components/blog/cuelume/CuelumeStrike';
+import CuelumeThemes from '@/components/blog/cuelume/CuelumeThemes';
+import AccuracyVsSize from '@/components/blog/fluidvoice/AccuracyVsSize';
+import CleanupStyles from '@/components/blog/fluidvoice/CleanupStyles';
+import CommunityNote from '@/components/blog/fluidvoice/CommunityNote';
+import FleursLanguages from '@/components/blog/fluidvoice/FleursLanguages';
+import LeaderboardRank from '@/components/blog/fluidvoice/LeaderboardRank';
+import StarHistory from '@/components/blog/fluidvoice/StarHistory';
+import CallSiteDiff from '@/components/blog/paraglide/CallSiteDiff';
+import ContextWindow from '@/components/blog/paraglide/ContextWindow';
+import OrderSenses from '@/components/blog/paraglide/OrderSenses';
+import TracingSteps from '@/components/blog/paraglide/TracingSteps';
 import Spotlight from '@/components/blog/Spotlight';
 import { pictureNote } from '@/lib/previous-mark';
 
+import PostCodeDeck, { CodeCard } from './PostCodeDeck';
 import PostFumadocsArchitecture from './PostFumadocsArchitecture';
 import PostGitHub from './PostGitHub';
 import { PostAccordion, PostAccordions, PostCodeBlock, PostHeading, PostVideo } from './PostMdxControls';
@@ -25,6 +43,14 @@ import PostTweet from './PostTweet';
  * a copy button, links, images, tables, callouts) and the blog's own
  * components. Each component renders live's markup with pba- classes,
  * which blog-article.css dresses with live's computed values.
+ *
+ * The post figures live's map registers (gt-cloud origin/main 27e2f03e16:
+ * the Cuelume figures of #6456, the Paraglide JS context figures of #6174
+ * and the FluidVoice figures of #6457 and #6463) are the hub's ports under
+ * src/components/blog/{cuelume,paraglide,fluidvoice}, which match
+ * origin/main but for the port transform (gt-next through the plate shim,
+ * the Paraglide code highlighted at build time in tokens.ts, the mono face).
+ * CodeDeck and CodeCard are this route's own port (PostCodeDeck).
  */
 
 const BASE = '/d/production';
@@ -227,6 +253,25 @@ const components: NonNullable<MDXRemoteProps['components']> = {
   Carousel,
   CarouselItem,
   Check: PostCheck,
+  CodeCard,
+  CodeDeck: PostCodeDeck,
+  CallSiteDiff,
+  CuelumeCues,
+  CuelumeHearing,
+  CuelumeOvertones,
+  CuelumeRepeats,
+  CuelumeSine,
+  CuelumeStrike,
+  CuelumeThemes,
+  ContextWindow,
+  OrderSenses,
+  TracingSteps,
+  AccuracyVsSize,
+  CleanupStyles,
+  CommunityNote,
+  FleursLanguages,
+  LeaderboardRank,
+  StarHistory,
   FumadocsArchitecture: PostFumadocsArchitecture,
   GitHub: PostGitHub,
   OpenSourceGrants: PostOpenSourceGrants,
