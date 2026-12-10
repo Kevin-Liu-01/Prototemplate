@@ -57,6 +57,8 @@ export default function V0Customers({
             target='_blank'
           >
             <span className={`v0-cust-mark is-${customer.id}`} aria-hidden='true' />
+            {/* live's visually hidden name (gt-cloud #5483) */}
+            <span className='sr-only'>{customer.name}</span>
           </a>
         ))}
       </div>

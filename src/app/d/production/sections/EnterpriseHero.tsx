@@ -84,27 +84,38 @@ export default function EnterpriseHero() {
                   (item) => item.label === logo.name
                 );
                 return (
-                  <div className='tce-hero-proof-row' key={logo.name}>
+                  /* each row links the customer's site, the logos are
+                     decorative and the name is visually hidden (gt-cloud
+                     #5483) */
+                  <a
+                    aria-label={logo.name}
+                    className='tce-hero-proof-row'
+                    href={logo.href}
+                    key={logo.name}
+                    rel='noreferrer'
+                    target='_blank'
+                  >
                     <span className='tce-hero-proof-logo'>
                       <Image
                         src={logo.lightSrc}
-                        alt={logo.name}
+                        alt=''
                         width={150}
                         height={logo.height ?? 42}
                         className={`is-light ${logo.className ?? ''}`}
                       />
                       <Image
                         src={logo.darkSrc}
-                        alt={logo.name}
+                        alt=''
                         width={150}
                         height={logo.height ?? 42}
                         className={`is-dark ${logo.className ?? ''}`}
                       />
+                      <span className='sr-only'>{logo.name}</span>
                     </span>
                     <span className='tce-hero-proof-copy'>
                       {proof ? proof.value : null}
                     </span>
-                  </div>
+                  </a>
                 );
               })}
             </div>
