@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 
 import { cn } from '@/lib/cn';
+import { PREVIOUS_MARK_PICTURE_NOTE } from '@/lib/previous-mark';
 
 import { funnelLayout } from './funnel';
 import type { Box } from './funnel';
@@ -64,8 +65,9 @@ function Drawing({ cells, dir }: { cells: readonly Cell[]; dir: 'h' | 'v' }) {
 
 export function FunnelFigure({ cells, dir, className }: { cells: readonly Cell[]; dir: 'h' | 'v'; className?: string }) {
   return (
-    <figure className={cn('hm-fnl-fig', className)}>
+    <figure className={cn('hm-fnl-fig', className)} data-previous-mark=''>
       <Drawing cells={cells} dir={dir} />
+      <figcaption className='hm-fnl-note'>Retired directions: {PREVIOUS_MARK_PICTURE_NOTE}</figcaption>
     </figure>
   );
 }

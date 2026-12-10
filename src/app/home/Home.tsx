@@ -103,12 +103,12 @@ export default function Home() {
               </PlaceLink>
             );
           })}
-          <details className='hm-archive' data-gv-anchor='archive'>
+          <details className='hm-archive' data-gv-anchor='archive' data-previous-mark=''>
             <summary className='hm-row is-dir'>
               <span className='hm-row-in'>
                 <span className='hm-row-n' />
                 <span className='hm-row-name'>Archive</span>
-                <span className='hm-row-count'>{ARCHIVE.length} retired</span>
+                <span className='hm-row-count'>{ARCHIVE.length} retired, captured before the logo</span>
               </span>
             </summary>
             {ARCHIVE.map((entry) => (

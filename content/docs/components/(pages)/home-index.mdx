@@ -10,8 +10,8 @@ sources:
   - src/components/docs/demos/pages/FunnelDemo.tsx
 ---
 
-import { FunnelDemo } from '@/components/docs/demos/pages/lazy';
-import { HomeIndexPlate } from '@/components/docs/demos/pages/HomeIndexPlate';
+import { FunnelDemo, HomeIndexDemo } from '@/components/docs/demos/pages/lazy';
+import { HOME_INDEX_LAWS, HOME_INDEX_PLACES } from '@/components/docs/demos/pages/home-index-values';
 
 The [home page](/) keeps the nameplate and sets everything under it as one ruled index of the hub. The rows run in four groups: the identity, how the work is done, what it made, and the redesign. The laws the build settled come last. A pane beside the list shows the row in view: the first fold of a section, the capture of a direction, or a law's figure.
 
@@ -19,7 +19,7 @@ The [home page](/) keeps the nameplate and sets everything under it as one ruled
 
 Point at a row, tab to it, or scroll it past the read line and the pane shows it. Layout switches between the two columns and the narrow stage.
 
-<HomeIndexPlate />
+<HomeIndexDemo places={HOME_INDEX_PLACES} laws={HOME_INDEX_LAWS} />
 
 `IndexPane` is the page's one client part. Each row carries what the pane needs as data attributes (`data-pv` with its name, line and light and dark captures), so the rows stay server markup and the pane reads them on `pointerover`, on `focus` and from an `IntersectionObserver`. The observer's read line sits 40 percent down the stage's scroll region, `.pt-scroll`, which is the viewport on a docs page. A row that names no capture names one of the figures the server rendered into the pane, and the pane shows that figure. The pane keeps its 16 by 10 box and reserves two lines for its caption, so a swap never moves the page.
 

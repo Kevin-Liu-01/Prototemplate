@@ -2,6 +2,7 @@ import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs
 import { join } from 'node:path';
 
 import * as films from '@/components/docs/demos/artifacts/films';
+import * as homeIndex from '@/components/docs/demos/pages/home-index-values';
 import { LAZY_PLATE_MODULES, SERVER_PLATE_MODULES } from '@/lib/component-library-model';
 import type { LazyPlateModule, LibraryBlock, LibraryEntry, LibraryPlate, ServerPlateModule } from '@/lib/component-library-model';
 
@@ -53,6 +54,7 @@ const LEFT_OUT: ReadonlySet<string> = new Set(['kinetic#the-language-wheel']);
 /** The modules a plate's prop reads a value from, by the specifier the MDX imports; the value reaches the client as data, as on the docs page. */
 const VALUE_MODULES: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
   '@/components/docs/demos/artifacts/films': films,
+  '@/components/docs/demos/pages/home-index-values': homeIndex,
 };
 
 /** The export and the file a section shows, by `<page>#<heading id>`, with a name where the heading reads as a sentence. */

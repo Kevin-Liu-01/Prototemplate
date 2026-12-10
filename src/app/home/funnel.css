@@ -92,3 +92,10 @@
 .hm-fnl.is-v .hm-fnl-cap {
   padding-top: 18px;
 }
+
+.hm-fnl-note {
+  margin-top: 8px;
+  font-size: var(--pt-t-small);
+  line-height: var(--pt-t-small-lh);
+  color: var(--pt-ink-2);
+}
