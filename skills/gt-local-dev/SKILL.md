@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Review servers and local environments
   areas: workflow, website
-  updated: 2026-12-02
+  updated: 2026-12-10
   origin: prototemplate
   owner: O
 ---
@@ -44,7 +44,7 @@ As of 2026-10-05:
   ```
 
   The shell is zsh: unquoted variables do not split, so loop over ports as an explicit list (`for p in 3001 3011 3013; do ...; done`), and brace a variable before a colon (`"${b}:apps/..."`).
-- Report each server as URL, port, branch, commit and folder: "localhost:3001 serves `k/<topic>` at `abc1234` from `~/gt/gt-cloud-wt-<topic>`; /en-US/pricing compiled and returns 200." Kevin asks for this when it is missing ("localhost 3001 is our gt cloud branch right?", 2026-08-07). gt-reporting holds the rest of the report.
+- Report each server as URL, port, branch, commit and folder: "localhost:3001 serves `k/<topic>` at `abc1234` from `~/gt/gt-cloud/.claude/worktrees/<topic>`; /en-US/pricing compiled and returns 200." Kevin asks for this when it is missing ("localhost 3001 is our gt cloud branch right?", 2026-08-07). gt-reporting holds the rest of the report.
 - Confirm it compiled before saying a change is ready. The first request to a route compiles it, and the landing root answers 307 to the locale path, so fetch a real page and read both its status and its body:
 
   ```sh
@@ -53,11 +53,11 @@ As of 2026-10-05:
   ```
 
   A 200 with a count of 0 passes. Read the server log for the same two strings.
-- Keep one review server per app and stop the extra servers you started: "cancel all our other servers we made for this just do localhost 3001" (Kevin, 2026-08-11). Never stop a server Kevin owns, the shared 3005 server, or another session's environment.
+- Keep one review server per app and stop the extra servers you started: "cancel all our other servers we made for this just do localhost 3001" (Kevin, 2026-08-11). Never stop a server Kevin owns, the shared 3005 server (except to restart it when it has wedged, section 2, item 9), or another session's environment.
 
 ## 2. "I can't see the change"
 
-First establish which surface he is looking at. A merged change missing from generaltranslation.com is a deploy question (gt-website section 8). For localhost, check in this order:
+First establish which surface he is looking at. A merged change missing from generaltranslation.com is a deploy question (gt-website section 8). For localhost, match the symptom to its cause below; when none matches, check 1 and 2 first:
 
 1. **The server crashed.** `lsof -nP -iTCP:<port> -sTCP:LISTEN` prints nothing. Restart it from its launch entry. At the desktop app's date change the servers a session started can die, and so can the scratch files beside them (memory `blog-graphics-pipeline-traps`).
 2. **It serves the wrong worktree or branch.** Read the process's folder, branch and commit (section 1). A change made in another worktree reaches the server only after it is committed and merged into the served tree.
@@ -82,7 +82,7 @@ Internal to gt-cloud: the per-worktree environment, the `/dev/states` review gal
 ## 5. Letting Kevin try it
 
 - Hand him a running build and the exact command or URL, deep-linked to the state he asked about.
-- The CLI login from a PR head runs from a scratch worktree with his credentials left alone (gt#2341, 2026-10-02):
+- The CLI login from a PR head runs from a scratch worktree with his credentials left alone (gt#2341, 2026-10-02). On Kevin's Mac, `wt add gt-<pr> origin/<branch>` run in `$GT` makes it at `$GT/.claude/worktrees/gt-<pr>`:
 
   ```sh
   git -C $GT fetch origin <branch>
@@ -107,16 +107,9 @@ Internal to gt-cloud: the per-worktree environment, the `/dev/states` review gal
 
 ## Review checklist
 
+- [ ] The changed pages pass the section 1 compile check (a 200 and a count of 0) on the latest commit.
 - [ ] Each server is reported with URL, port, branch, commit and folder.
-- [ ] The server compiled the changed pages (a 200 with no `Module not found`) and serves the latest commit.
-- [ ] One review server per app; the extra servers you started are stopped; no server of Kevin's or of another session was stopped.
-- [ ] Port ownership was checked with `lsof` before any kill, and the kill was listen-only.
-- [ ] Authenticated dashboard work followed gt-cloud's setup and the gt-dashboard skill (section 4).
-- [ ] Real providers, `pnpm aws:login` and tunnels ran only after Kevin approved.
-- [ ] Kevin's credentials stayed isolated: `XDG_STATE_HOME` in a scratch folder, and no sign-in as him.
-- [ ] Kevin got the exact command or URL, and a warning when his worktree is behind the branch.
-- [ ] Tests ran headless, and the servers and environments you started are stopped at the end.
-- [ ] The shared 3005 server was restarted only when it had wedged (section 2, item 9), and the other sessions were told.
+- [ ] The servers and environments you started are stopped, and no server of Kevin's or of another session was stopped, except a wedged 3005 (section 2, item 9).
 
 ## Related skills
 

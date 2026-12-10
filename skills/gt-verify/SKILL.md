@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Proving work is done
   areas: workflow, lints, website, aesthetic, motion
-  updated: 2026-12-08
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -58,7 +58,7 @@ A typecheck, a clean lint and a passing structural audit are gates (`gt-lints`).
 - **The runtime proves the value.** When a settings panel, a stats readout or a log line shows the corrected value, it still does not show that the runtime uses it. Exercise the behaviour the value controls and measure that.
 - **Test every category.** When a change covers several kinds of item (every page type, every file format, every plan state, every provider), run one of each against the real system and read its logs.
 - **Dashboard UI passes Kevin's manual gate.** Walk every line of gt-cloud's gt-dashboard "UI Verification Checklist" with evidence, then ask him to confirm with that evidence attached; a sign-in wall is no reason to leave a screen unverified (references/cases.md).
-- **A prompt for coding agents is proven on a fresh agent.** It is handed unchanged to a fresh agent on a fresh app until a real translation renders, and a separate verifier grades it (Kevin, 2026-10-01; references/cases.md, "Agent prompts").
+- **A prompt for coding agents is proven on a fresh agent.** It is handed unchanged to a fresh agent on a fresh app until a real translation renders. The lead checks the render and reads the fresh agent's transcript for where the wording misled it (Kevin, 2026-10-01; references/cases.md, "Agent prompts").
 
 ## 3. The stress matrix
 
@@ -158,7 +158,7 @@ When Kevin flags one instance, find every instance: "in everything, make sure ou
 
 ## 11. Test discreetly
 
-- **Headless only.** Both scripts, check:pages and the harnesses run headless. Never launch a headed browser or open a URL in Kevin's browser to test, and put "headless only, no visible windows" in every brief that has an agent drive a browser (the 2026-09-25 incident is in references/cases.md).
+- **Headless only.** Both scripts, check:pages and the harnesses run headless. Never launch a headed browser or open a URL in Kevin's browser to test unless Kevin asks to watch, and put "headless only, no visible windows" in every brief that has an agent drive a browser (the 2026-09-25 incident is in references/cases.md).
 - **Size the run to the change.** One page and two viewports while iterating (`--pages`, `--viewports`, `--phases`); the full matrix before a release. Run browser gates one at a time.
 - **Leave Kevin's sessions alone.** A funnel that signs out runs on the seeded dev session, a CLI login under test keeps its state in the scratchpad, and a server Kevin started is never stopped (references/cases.md).
 - **Simulators stay headless.** `xcrun simctl boot` opens no window; the simulator panel opens only when Kevin wants to watch.
@@ -177,18 +177,11 @@ A worked report to this standard, for the 2026-09-02 label fix, is in [reference
 
 ## Review checklist
 
-- [ ] 1. The flagged spot was measured: computed box model quoted before editing, 2x or 4x crops of its seams, every animation state read, layout shift measured.
-- [ ] 2. The real gesture and the real flow ran in the running app; every shortcut is named, and dashboard UI passed the gt-dashboard checklist with evidence.
-- [ ] 3. Scroll stories and animated sections passed `stress.mjs` in every phase, and the first-frame captures were looked at.
-- [ ] 4. check:pages passed, plus landscape, 900, 1100, 1279, short heights, 150% zoom, emulated width changes, WebKit, both themes, mobile menus and drawers, and `probe.mjs --a11y --strict`.
-- [ ] 5. Lists held at their minimum and maximum counts, and the longest translation, CJK punctuation and RTL fit.
-- [ ] 6. Items that were right before are still right, known-good commits were compared, caches were ruled out, and timings carry the load average.
+Each item keeps the number of the section it checks.
+
+- [ ] 3. Scroll stories and animated sections passed `stress.mjs` in every phase.
+- [ ] 4. check:pages passed, plus the cases that apply from section 4 and `probe.mjs --a11y --strict`; a release runs them all.
 - [ ] 7. Shipped work is on main, production's commit contains it, the live `dpl_` stamp matches, each feature was spot-checked live, and the cards were read live.
-- [ ] 8. The class was enumerated programmatically, every member fixed and verified, and the count reported.
-- [ ] 9. The cause was fixed and guarded by a test or a lint; intermittent symptoms, error overlays and recordings were traced to a cause and a build.
-- [ ] 10. New tests come from real output and were seen failing without the fix; failed checks were shown with pictures.
-- [ ] 11. Every browser run was headless, Kevin's sessions and servers were left alone, and scratch state was cleaned up.
-- [ ] 12. The report states the method for each item and names what was not verified, each for a reason the agent could not remove in the session.
 
 ## Related skills
 

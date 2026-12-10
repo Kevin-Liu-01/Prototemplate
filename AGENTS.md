@@ -7,9 +7,9 @@ Kevin's own words, 2026-10-05: "this prototemplate is supposed to be my hub for 
 ## Read in this order
 
 1. This file.
-2. [Operating principles](docs/handbook/operating-principles.md), before the first task.
+2. [Operating principles](docs/handbook/operating-principles.md), when the brief and the skill do not cover the case.
 3. The skill for the task, from the routing table below. Its Review checklist is the bar for the work.
-4. [Quality bar](docs/handbook/quality-bar.md), before showing Kevin anything or shipping it.
+4. The [quality bar](docs/handbook/quality-bar.md) row for the artifact being shown, before showing Kevin anything or shipping it.
 5. [Decisions log](docs/handbook/decisions.md), before changing a standard or when two sources disagree.
 
 ## The principles in brief
@@ -18,7 +18,7 @@ The [operating principles](docs/handbook/operating-principles.md) hold all eight
 
 1. Finish everything that was asked. "Continue" resumes every open item and every open lane.
 2. Do every step an agent can do, and collect what only Kevin can do (a login, a payment, an approval) into one numbered list.
-3. Change only what was asked, keep what he approved, and after a rejection restore the exact earlier state.
+3. Change only what was asked, keep what he approved, and after he rejects a whole surface restore the exact earlier state.
 4. Fix the whole class of a defect, and add the lint or test that keeps it from coming back.
 5. Measure the rendered result at the spot Kevin flagged. A page that loads is a proxy check and proves nothing about the look.
 6. Show the result before he asks: before and after crops, a running URL, a gallery of takes.
@@ -26,6 +26,9 @@ The [operating principles](docs/handbook/operating-principles.md) hold all eight
 8. Ship nothing unnecessary, and prefer the free and cheap design.
 9. Keep secrets in protected files, and keep private facts off this public repository.
 10. Codify what worked as a skill, a document or a lint that any agent can load.
+11. Treat a startup gap, a flash on reload and lag on the first interaction as defects, and check the first frame after a cold load and after a reload.
+12. "Fully" means every section and capability with real diagrams, visuals and code; on a page that exists, "enhance" keeps the page and adds to it.
+13. Keep agent tools vendor-agnostic: skills use only the Agent Skills frontmatter fields, and no script hard-wires one provider.
 
 ## Which skill to load
 
@@ -118,4 +121,4 @@ README.md's "Import this into another project" section gives the commands. In sh
 
 ## Ending a turn
 
-A turn that changed something ends the way `gt-reporting` section 4 sets out: the answer to what Kevin asked in the first line, what shipped with its exact state, something he can see, a numbered list of what only he can do, and the risks, numbered so he can answer by number.
+A turn that changed something ends the way `gt-reporting` section 4 sets out. It always opens with the answer to what Kevin asked and holds a numbered list of what only he can do. What shipped with its exact state, something he can see and the numbered risks come when they apply.

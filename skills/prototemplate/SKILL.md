@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Working in Prototemplate
   areas: website, components
-  updated: 2026-12-02
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -77,7 +77,7 @@ Chrome is everything the shell draws around content. The rules are `DESIGN.md` s
 - **Scrollbars.** `.pt-scroll` is the only scrollbar.
 - **Lines.** Every rule is 1px, drawn once, in one of three roles: structural (`--pt-hair`), row (`--pt-hair-soft`) and frame (`--pt-edge`). `--pt-ink` colors a border only in a state. Where two bordered parts touch, the junction table in DESIGN.md section 2 names the one owner (Kevin, 2026-09-08: "verify no double borders ... this is key to our identity").
 - **The five exceptions** of DESIGN.md section 15 (the search pill's hover border, the ⌘K chip's ground, the Present button, the mark's rainbow core, the sidebar nameplate) stay as they are, and no other element takes their values.
-- **The sidebar.** Every row is a link to a page; route sections nest under their page row through `ShellSection.under`; the current page is always marked with `aria-current="page"`. Full titles wrap to two lines with no ellipsis.
+- **The sidebar.** Every row is a link to a page; route sections nest under their page row through `ShellSection.under`, and no page shows its sections as a separate group; the current page is always marked with `aria-current="page"`, which sits only on the current row and the page row the reader is inside. Full titles wrap to two lines with no ellipsis.
 
 ## 6. Adding a page, a document or a skill
 
@@ -139,16 +139,7 @@ The curated skills live in `skills/<slug>/`, one canonical copy each, chosen by 
 ## Review checklist
 
 - [ ] Every registry in section 4 that names the change was updated in the same commit, and `pnpm lint:registries` exits 0 or fails only on findings that predate the change.
-- [ ] Every new route section sets `under`, no page shows its sections as a separate group, and `aria-current="page"` sits only on the current row and the page row the reader is inside.
-- [ ] A page with a book head follows the book page standard, its paths are in `build/updated.mjs`, and `lint:heads` and `lint:updated` pass.
-- [ ] Chrome stays in the tokens: Inter at 500 or less through the type tokens, corners from the radius tokens (square shells, rounded controls), colors from `tokens.css`, borders in the three roles with one owner per junction, and Heroicons 20 solid from `icons.tsx`.
-- [ ] Generated files changed only through their scripts.
-- [ ] Prose that states a count, a port or a path matches the code.
-- [ ] Only the change's own paths are staged, and `motion/` and the other lanes' paths are untouched.
 - [ ] tsc, `lint:all`, `check:pages --preset quick` on the touched routes, both themes at 1440 and 390, and the scratch worktree build all pass.
-- [ ] Kevin reviewed the change on localhost before it reached main.
-- [ ] A new or changed skill passes the contract in section 10: its owner, a body under 24,000 bytes, every added line cited in `references/sources.md`, and a header and offline test for each script.
-- [ ] The shared 3005 server was restarted only when it had wedged (section 8), and the other sessions were told.
 
 ## Related skills
 

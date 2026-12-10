@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Brand and Katagami Text
   areas: aesthetic
-  updated: 2026-12-08
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -103,7 +103,7 @@ The color rules have four documented exceptions, each named in `references/color
 
 **Tracking.** The Inter build's ladder carries over, not yet re-tuned for Katagami Text. Tracking tightens with size and weight, and 400 running text is never tracked: -0.025em for titles 32px and up at 500, -0.02em for figures and 24px heads, -0.015em for display quotes, -0.01em for labels, -0.005em for group labels, 0 for running text. Positive tracking appears only on gt-cloud's 13px captions (+0.01em) and the deck's 13px counters (+0.02em). No text goes tighter than -0.025em; generaltranslation.com's engine heads (-0.028em, `engine.css`) are a known gap that #5765 keeps.
 
-**Measure and wrapping.** Body text runs 60 to 70 characters a line: `--pt-measure: 32em` for body and `--pt-measure-lead: 30em` for leads. Set measures in em, never in `ch`: Katagami Text's zero is 0.58em wide, so 62ch runs well past 70 characters. Headings h1 to h3 take `text-wrap: balance`.
+**Measure and wrapping.** Body text runs 60 to 70 characters a line: `--pt-measure: 32em` for body and `--pt-measure-lead: 30em` for leads, and a lead reads in two or three lines. Set measures in em, never in `ch`: Katagami Text's zero is 0.58em wide, so 62ch runs well past 70 characters. Headings h1 to h3 take `text-wrap: balance`.
 
 **Monospace** is an instrument voice. Geist Mono sets code, tokens, terminals, file paths, hex values and locale codes, and nothing else: no headline, body or marketing line is ever set in mono. gt-cloud binds it as `--font-mono`; the Prototemplate shell uses the system stack `--pt-mono` until its switch.
 
@@ -165,26 +165,14 @@ prototemplate.com, the deck, the public Prototemplate repository, generaltransla
 
 ### Third-party material
 
-Any logo, picture, font, model or shader the company did not make follows [references/third-party.md](references/third-party.md): the source order (house components, then the owner's brand page, then thesvg.org, CC0 or licensed scans, and real recordings; keep searching and never redraw an approximation by hand), provenance and credit recorded as each asset lands, licences kept or the material removed (a public repository stays public and loses the material, Kevin, 2026-10-02), and customer marks limited to those BRAND.md section 9 and production already show. Prototemplate reserves all rights to General Translation (`LICENSE`).
+Any logo, picture, font, model or shader the company did not make follows [references/third-party.md](references/third-party.md): the source order (house components, then the owner's brand page, then thesvg.org, CC0 or licensed scans, and real recordings; keep searching and never redraw an approximation by hand), provenance and credit recorded as each asset lands, borrowed work credited on the page that shows it, licences kept or the material removed (a public repository stays public and loses the material, Kevin, 2026-10-02), and customer marks limited to those BRAND.md section 9 and production already show. Prototemplate reserves all rights to General Translation (`LICENSE`).
 
 ## Review checklist
 
 Run it on any surface that carries the brand, in both themes, at 1440 and at 390 wide.
 
-- [ ] Every Latin run renders from the self-hosted Katagami Text file: Chrome DevTools lists it under Rendered Fonts as a network resource, never as a local file (`references/type.md` has the CDP check). On prototemplate.com, until its switch, the InterVariable file, and `pnpm lint:type` and `pnpm lint:type:live` pass.
-- [ ] Headings are weight 500, with balanced wrap and the tracking for their size. Running text is 400 and untracked. `b` and `strong` compute 500.
-- [ ] No `font-variation-settings`. On Katagami, no feature list except `cv05` on the logo's name and the Atlas masthead; on the Inter build, none outside the two tokens.
-- [ ] Mono is Geist Mono and appears only on code, tokens, paths, hex values and locale codes.
-- [ ] Lines run 60 to 70 characters, and a lead reads in two or three lines.
-- [ ] Four colors and one accent, with the lift `#86a8ff` on ink. Small titanium text in the light theme clears 4.5:1, darkened the way gt-cloud's plate pages darken it.
-- [ ] Marks are one ink, from the files or the generator, at a size their minimum allows, with no glow, gradient, shadow or gif. A new mark was reviewed in a row of competing logos and beside the current mark.
-- [ ] A new palette gives each color's share as well as its value.
-- [ ] Flags are SVG chips next to locale codes.
-- [ ] The copy has no em dashes, exclamation marks, eyebrows or heading periods, and follows `gt-voice`.
-- [ ] Running text names General Translation in full, never GT or the logo.
-- [ ] Non-Latin samples (CJK, Arabic, Devanagari) render in a face for their script and keep the layout.
-- [ ] Nothing about funding, revenue, headcount or launch timing appears.
-- [ ] Every third-party asset came from its owner or the named source, its source and terms are recorded, borrowed work is credited on the page, no approximation was drawn by hand, and every licence is kept or the material removed (`references/third-party.md`).
+- [ ] Every Latin run renders from the self-hosted Katagami Text file, or from the InterVariable file in a build that has not switched: Chrome DevTools lists it under Rendered Fonts as a network resource, never as a local file (`references/type.md` has the CDP check).
+- [ ] On prototemplate.com, `pnpm lint:type` and `pnpm lint:type:live` pass; together they hold the face, weights, features, variation settings, tracking, heading wrap and mono of section 4.
 
 ## Related skills
 

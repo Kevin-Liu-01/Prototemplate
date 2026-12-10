@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Drawing diagrams
   areas: diagrams, isometry
-  updated: 2026-12-02
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -58,7 +58,16 @@ Each surface spends the accent differently.
 | surface | accent rule | source |
 | --- | --- | --- |
 | site page | One spectral accent per page (`#2f5ce0` on paper, `#86a8ff` on the dark band), spent by each drawing on exactly one element. On the toolchain page the accent's six places are all diagram states. | DESIGN.md sections 1 and 6; `src/app/d/toolchain/styles.css` |
-| deck | No accent on text, lineEach surface spends the accent differently: one element per drawing on a site page, none on text, lines or fills in the deck, one edge at a time in a film (whose palette since round 4 is its material), and red for removed with blue for the replacement in a blog graphic (`references/color.md`). s in technical diagrams as an instrument and avoids them where possible; the deck uses no mono outside its `.panel`. The shared DiagramFrame set's 9.5px mono text predates this rule.
+| deck | No accent on text, lines or fills. The four semantic hues appear on icons only. | DECK-GRAMMAR.md, Color |
+
+Each surface spends the accent differently: one element per drawing on a site page, none on text, lines or fills in the deck, one edge at a time in a film (whose palette since round 4 is its material), and red for removed with blue for the replacement in a blog graphic (`references/color.md`).
+
+When a page's accent budget is spent, emphasis is ink weight or an ink underline, as on LocaleRouting's localized pathname.
+
+## 4. Labels
+
+- Labels are horizontal and sit at least 12px clear of any line.
+- Labels are Katagami Text at weight 500 or less (Inter in `graphics/` until its switch). Mono is for real code, file paths, commands and locale codes. BRAND.md keeps small mono labels in technical diagrams as an instrument and avoids them where possible; the deck uses no mono outside its `.panel`. The shared DiagramFrame set's 9.5px mono text predates this rule.
 - Labels follow gt-voice: sentence case, proper nouns capitalized, product tokens in their exact form and never as the first word, no trailing period, no eyebrow above the figure, no title inside a blog graphic.
 - A non-Latin label is one text node with `lang` and `dir` (DESIGN.md section 8).
 
@@ -134,22 +143,8 @@ General Translation draws every three-dimensional figure in one isometric family
 
 ## Review checklist
 
-- [ ] The diagram shows a relationship the text does not; a list stayed a list.
-- [ ] An existing component was mounted where the content matched; any new drawing holds new content and sits in a framed cell.
-- [ ] Every object is the real artifact (files, strings, URLs, measured widths); nothing is invented or drawn as a stand-in.
-- [ ] Strokes are 1 or 1.5 in the three roles, `non-scaling-stroke` where the SVG scales, square caps, no rounded joins.
-- [ ] Fills and strokes come from tokens or `currentColor`; no raw hex in a page component, including SVG attributes the lint does not read.
-- [ ] No arrowheads; markers are 11px ink squares or short ticks.
-- [ ] Links between objects are doubled lines at the thread tokens with a core that matches the ground; flows, axes and scales are single 1px lines.
-- [ ] Layer order is threads, pulses, cores; every merge reads as one pair.
-- [ ] The pulse is the accent only where it is the drawing's one accent element, and ink otherwise; it moves as geometry, starts hidden, and never runs under reduced motion.
-- [ ] Each line has one owner; crossings carry a border cross; leaders bury their ends under the hull.
-- [ ] A stretched SVG holds straight taps and no text.
-- [ ] No dash relies on `pathLength` under `non-scaling-stroke`.
-- [ ] Labels are horizontal, 12px clear of lines, Katagami Text (Inter in `graphics/` until its switch), at or above the surface's floor after scale.
-- [ ] The accent follows the surface's rule and sits on one element.
-- [ ] Marks are seated as alpha masks; no flat logo, no gif.
-- [ ] Geometry is identical in both themes; `figure-check.mjs` passes and its 2x junction crops were read in light and dark.
+- [ ] `figure-check.mjs` passes, and its 2x junction crops were read in light and dark.
+- [ ] Marks are seated as alpha masks, and no mark is a gif (`no-gif-mark`).
 - [ ] The surface's own gate passed (shoot-slide, graphics audit, page check).
 
 Related skills: create-graphics (choosing a route for a figure outside these surfaces), design-engineering-polish (the final visual pass), hyperframes-animation and hyperframes-keyframes (diagrams that move in a film), animated-component-libraries (before hand-building a chart or interaction). In this set: gt-verify (captures and live checks), gt-dither (Bayer grounds behind a figure), gt-deck (slide layout), gt-graphics (blog graphics), gt-motion (lines in motion and the full dash traps) and gt-films (diagrams in a film), gt-lints (the line law and its auditor), gt-voice (label and caption copy). The wiki's diagram-to-html is not used for General Translation work: its Nacelle type, 700 weights and uppercase labels conflict with the brand's type rules (one face at 400 and 500, sentence case).

@@ -54,7 +54,7 @@ const results = await parallel(
         break
       }
       verdict = await agent(
-        `You are a harsh critic who did not build this. Capture ${SHOOT(`${t.key}-critic-r${r}`)} and judge it against Kevin's words: ${t.directive}. Write the gaps and problems before the score. Score 0 to 10; pass = score >= ${PASS} and no spec gaps and an error count of 0.`,
+        `You are a critic who did not build this. Capture ${SHOOT(`${t.key}-critic-r${r}`)} and judge it against Kevin's words: ${t.directive}. List the gaps and problems with the score; keep the lower score when unsure. Score 0 to 10; pass = score >= ${PASS} and no spec gaps and an error count of 0.`,
         { label: `${t.key}:critic:r${r}`, phase: 'Critique', schema: VERDICT, effort: 'high' },
       )
       if (verdict === null) {

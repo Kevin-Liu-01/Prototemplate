@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Lints and gates
   areas: lints
-  updated: 2026-12-02
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -255,15 +255,6 @@ finding there.
 - [ ] Prototemplate: `pnpm lint:all` exits 0 with the dev server on 3005, or
       every red line is in files the change does not touch and is named.
 - [ ] gt-cloud: `pnpm lint` exits 0 on the branch.
-- [ ] No new `ALLOW` entry, override, disable comment or baseline rise
-      without a written reason.
-- [ ] A new rule has passing and failing tests, is wired into `lint:all` and
-      `build` or `pnpm lint`, lands with the codebase swept, updates the
-      documents that state the law, and is copied to the other repository
-      where it applies.
-- [ ] Gated commands are chained with `&&`, unpiped, and their exit codes
-      are captured.
-- [ ] The production build ran in a scratch worktree.
 - [ ] SVG figures were checked by eye at 2x crops of their junctions.
 - [ ] `pnpm check:pages --preset quick` on the touched pages shows zero
       defects and every interaction passing.

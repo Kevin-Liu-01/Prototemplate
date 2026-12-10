@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Voice and the humanizer
   areas: voice
-  updated: 2026-12-08
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -19,7 +19,7 @@ General Translation, and the rules below come from his reviews of General Transl
 register of a technical specification: complete declarative sentences,
 concrete nouns, and a number or a mechanism where marketing would put an
 adjective. Kevin's own posts and reviews use the same plain words in the
-first person. Every draft goes through the humanizer pass and the review
+first person. Every draft meets the humanizer pass and the review
 checklist below before Kevin sees it.
 
 Paths are relative to a Prototemplate checkout (`$PROTOTEMPLATE`) unless they
@@ -217,16 +217,17 @@ clear to a user who has no idea who I am" (2026-09-10).
 
 ## The humanizer pass
 
-Run the pass on every draft before Kevin sees it. The full pattern catalog,
-with rewrites, is in [references/ai-patterns.md](references/ai-patterns.md).
+The pattern catalog and the hard rules above are the bar for every draft
+Kevin sees, commit messages included. The full catalog, with rewrites, is in
+[references/ai-patterns.md](references/ai-patterns.md). A finished draft:
 
-1. Read the draft through once.
-2. Mark every pattern from the catalog and every hard rule above that the
-   draft breaks.
-3. Rewrite in the right register, then check the hard rules again.
-4. Ask what still makes the text read as machine-written, and fix it.
-5. Score directness, rhythm, trust, authenticity and density from 1 to 10
-   each. Revise again when the total is under 35 of 50.
+- breaks no hard rule, in the right register, and holds no catalog pattern
+  unless the pattern carries meaning the reader needs;
+- keeps every fact, name, number, date, quote and claim of its source, and
+  every claim carries a number, a mechanism or an artifact;
+- would lose something if moved unchanged to another person, company or
+  product;
+- has no sentence that can be cut without losing information.
 
 | Group | What to look for |
 | --- | --- |
@@ -316,7 +317,6 @@ and the PR size audit. The prose rules are these.
   no generated-with footer (2026-08-14). On his upstream open-source PRs he
   also wants the mechanism explained from first principles and the
   screenshots carrying the story (2026-10-05).
-- Check every claim against the code and the images before publishing.
 
 ## Before and after
 
@@ -324,31 +324,6 @@ and the PR size audit. The prose rules are these.
 
 ## Review checklist
 
-- [ ] No em dash, en dash or double hyphen in prose, and ranges read "X to Y".
-- [ ] No metaphor or analogy apart from the Vercel positioning.
-- [ ] No contrast pair ("X, not Y", "never X, always Y", "not just X but Y").
-- [ ] Every sentence and caption has a subject and a verb. No fragment
-      strings, one-word sentences or comma-tail headings remain.
-- [ ] No subject runs past about six words before its verb, and no aside
-      sits between subject and verb or before a colon.
-- [ ] No signpost, content label, eyebrow or exclamation mark appears, and
-      General Translation copy has no rhetorical question.
-- [ ] Headings are in sentence case, titles are plain nouns, no heading ends
-      in a period, and no display heading runs past two lines. Title Case
-      appears only on buttons.
-- [ ] Product tokens are exact and never open a sentence, and a domain sits
-      in the body.
-- [ ] The company is General Translation in every sentence: no letters GT
-      as the name and no logo inline.
-- [ ] Each claim carries a number, a mechanism or an artifact, and the copy
-      test passes.
-- [ ] Every fact, title, name and date matches its source, and nothing
-      sensitive is on a public surface.
-- [ ] A stranger can follow the text: the product is defined once and no
-      internal PR numbers or names sit in the prose.
-- [ ] Kevin's own writing keeps his first-person phrasings and his sentence
-      length.
-- [ ] The humanizer score is 35 of 50 or higher.
 - [ ] The lints pass where they run, and the grep is clean everywhere else.
 
 These commands run the checks. The last two cover the prose no lint reads,

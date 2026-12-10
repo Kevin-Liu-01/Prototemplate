@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Making a film
   areas: videos, motion
-  updated: 2026-12-08
+  updated: 2026-12-10
   origin: prototemplate
   owner: V
 ---
@@ -68,8 +68,8 @@ These hold for every film (Kevin's notes, 2026-10-01 to 2026-10-10). A film's ow
 | step | output | rule |
 | --- | --- | --- |
 | Research package (series) | `films/<slug>/BRIEF.md` | five numbered sections; opens `# Brief: <slug>` |
-| Three directors | `motion/concepts/<slug>/<lens>/` | a one-sentence story, a script, key frames, a motion test of the signature move |
-| Judge | `films/<slug>/SCRIPT.md`, `CONCEPT.md` | six criteria of 10; picks one; grafts only moves in the winner's grammar |
+| Directors | `motion/concepts/<slug>/<lens>/` | three for a film built from scratch; each makes a one-sentence story, a script, key frames, a motion test of the signature move |
+| Judge, when several directors ran | `films/<slug>/SCRIPT.md`, `CONCEPT.md` | six criteria of 10; picks one; grafts only moves in the winner's grammar |
 | Kevin reads the scripts | a sent page or file | the build waits for his answer |
 | Storyboard | `films/<slug>/STORYBOARD.md` | beats on the 0.5 s grid, words verbatim, picture, motion and easing, transition out |
 | Takes and bed | `audio/` (or `sound/`) | one take per line through `kit/audio/el.mjs`; the bed edited to length |
@@ -80,7 +80,7 @@ These hold for every film (Kevin's notes, 2026-10-01 to 2026-10-10). A film's ow
 - **Directors** use three lenses chosen for the film (people, idea, viewer for the blog films; page, words, geometry for jihe-yuanben). In a from-scratch round they never open the earlier cuts.
 - **When Kevin rejects a script, diagnose the story first.** His note on the series (2026-10-05): "a little too slow paced. the video isnt very interesting and the script is just kind of weird ... we love the diagrams and visuals though". The scripts were fact inventories with no hook; a story editor's diagnosis, three writers and a fact-checking editor wrote SCRIPT-v2.md.
 - **When a move fails twice, change the idea** instead of tuning it again.
-- Every round runs as a workflow: `references/workflows.md` has the three shapes (treatments and judge; build, critique, fix and verify; script variations and editors) and the hard rules every lane prompt carries. `references/pipeline.md` has the package format, the briefs and Kevin's direction round by round.
+- A round whose lanes are independent runs them as separate sessions, one per lane, and a Workflow script runs only when Kevin asks for one (his lane rule, October 2026). `references/workflows.md` has the three shapes (treatments and judge; build, critique, fix and verify; script variations and editors) and the hard rules every lane prompt carries. `references/pipeline.md` has the package format, the briefs and Kevin's direction round by round.
 
 ## 6. The project and the kit
 
@@ -153,7 +153,7 @@ A critic watches the render frame by frame against MOTION.md's "How a film is ju
 - The whole-film scan (`scripts/scan.mjs`): no unplanned black frame, no single-frame flicker, the largest changes on the planned cuts.
 - Sound: `el.mjs hear` against SCRIPT.md, then loudness, true peak and stream lengths (`scripts/measure-render.mjs`).
 - Facts, non-Latin text (one text node with `lang` and `dir`), safe areas (120 px, 160 px for titles), reading floors, holds and the count of headings and quotes.
-- Critics are separated by lane: picture, sound and story, and history and rights for a series film. Kevin's note outranks a critic's pass: a beat he called wrong stays open until he says otherwise.
+- A long film or a series gets critics separated by lane: picture, sound and story, and history and rights for a series film. A short film gets one critic, since `scan.mjs`, `measure-render.mjs` and `film.mjs final` check the measurables. Kevin's note outranks a critic's pass: a beat he called wrong stays open until he says otherwise.
 
 ## 11. Reaching the site
 
@@ -169,15 +169,11 @@ Promos, product demo videos, README and launch GIFs, launch captures and vendor 
 
 ## Review checklist
 
-- [ ] MOTION.md's dated sections, the film's own rounds and the rules of its kind (section 4) were applied, and section 2 holds: plain and humble copy, its own story with at most one quote, stakes in 6 to 8 s, 4 to 6 spoken headings, every set piece Kevin saw kept, physical transitions, 3 px dither, Frederick Surrey.
-- [ ] Section 3 holds: one main motion at a time, holds about 0.5 s, no still over about 2 s except the end card, reading floors met, cuts on the grid.
-- [ ] Type is `var(--font)`; the render log has no Google Fonts line; nothing loads from a CDN.
 - [ ] `hyperframes check` ends with 0 errors; NOTES.md names every kept warning.
-- [ ] -16 LUFS within 0.5, true peak at or below -1 dBTP, AAC, audio length equals video length, 1920 x 1080 at 60 fps; every take at speed 1.0 passed `el.mjs hear`; non-English takes have a native listener's sign-off.
-- [ ] `scan.mjs` shows no unplanned black frame or flicker; thin lines read at 640 x 360.
-- [ ] Every picture is credited; facts and hedges match the sources.
-- [ ] `kit/film.mjs final` made the final and its records (the earlier one is in the archive's INDEX.md); NOTES.md is written.
-- [ ] Only allowlisted `motion/` paths are staged, by name, after the public scan; the Prototemplate session knows about a re-render of a published film.
+- [ ] `measure-render.mjs` passes on the final: -16 LUFS within 0.5, true peak at or below -1 dBTP, 1920 x 1080 at 60 fps.
+- [ ] `scan.mjs` shows no unplanned black frame or flicker.
+- [ ] `kit/film.mjs final` made the final and its records.
+- [ ] The public scan on `motion/` passed before any of its paths was staged.
 
 ## Related skills
 

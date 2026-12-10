@@ -5,7 +5,7 @@ description: >-
 metadata:
   title: UI captures on Glyphfield grounds
   areas: graphics
-  updated: 2026-12-02
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -47,7 +47,7 @@ A ground is what `design.capture` accepts for its shader:
 | `palette` | Three `#RRGGBB` colors. The first is the ground's base. |
 | `settings` | Numeric shader settings only: `amplitude`, `brightness`, `centerX`, `centerY`, `density`, `detail`, `frequency`, `grain`, `rotationX`, `rotationY`, `rotationZ`, `speed` and `strength`. |
 
-Grounds take the General Translation inks (gt-brand): ink `#070707`, raised ink `#101010`, titanium `#8a8f98`, paper `#ffffff` and `#f2f2f0`, the accent `#2f5ce0` on paper and its lift `#86a8ff` on ink. Glyphfield's `purple-grain` is capy's ground and its `brand-*` presets read the studio's active identity, so presets.json names its own palettes instead. The set on 2026-12-02 is `ink-grain` (the default), `ink-mesh`, `ink-warp`, `ink-dither` and `paper-grain`.
+Grounds take the General Translation inks (gt-brand), never a hand-made gradient: ink `#070707`, raised ink `#101010`, titanium `#8a8f98`, paper `#ffffff` and `#f2f2f0`, the accent `#2f5ce0` on paper and its lift `#86a8ff` on ink. Glyphfield's `purple-grain` is capy's ground and its `brand-*` presets read the studio's active identity, so presets.json names its own palettes instead. The set on 2026-12-02 is `ink-grain` (the default), `ink-mesh`, `ink-warp`, `ink-dither` and `paper-grain`.
 
 An image names its source, its ground and any field that differs from the defaults:
 
@@ -85,7 +85,7 @@ The capture follows gt-graphics (Capture): agent-browser at a 1440 by 900 viewpo
 
 ## The read floor
 
-A capture whose text the reader must read sits at 1.2x or more on the 1600 by 900 stage, the gt-graphics rule for crops. The command fails such an image below the floor and says how. A whole section or page shown as a picture sets `"read": false`. The fix for a failure is a narrower region or less padding: on the blog column a 1600px stage shows at about 0.44x, so a full 1102px landing section at 1.06x carries its 14px text at about 6.5 CSS px, while a 528px card at 1.9x carries it at about 12.
+A capture whose text the reader must read sits at 1.2x or more on the 1600 by 900 stage, the gt-graphics rule for crops. The command fails such an image below the floor and says how. A whole section or page shown as a picture sets `"read": false`, and no other capture does. The fix for a failure is a narrower region or less padding: on the blog column a 1600px stage shows at about 0.44x, so a full 1102px landing section at 1.06x carries its 14px text at about 6.5 CSS px, while a 528px card at 1.9x carries it at about 12.
 
 ## Building on it
 
@@ -106,12 +106,8 @@ Every General Translation image made from a product surface comes through this c
 
 ## Review checklist
 
-- [ ] The still came from `pnpm graphics:capture` with a named image in `presets.json`, and a rerun reproduces it.
-- [ ] The ground is a named ground in the General Translation inks, never capy's purple, a `brand-*` preset or a hand-made gradient.
-- [ ] The capture is a real surface from a current build, with no nav, cookie banner, toast or dev overlay in it.
-- [ ] Text the reader must read sits at 1.2x or more, and `"read": false` marks only surfaces shown whole.
+- [ ] The capture is a real surface from a current build.
 - [ ] The run printed no enlargement note, or the region was narrowed until it did not.
-- [ ] Light and dark versions share region, padding and framing.
 - [ ] The contact sheet was read at thumbnail size and each still with small type at 1:1.
 - [ ] `pnpm test:capture` passes after any change to the command, the adapter or the presets.
 

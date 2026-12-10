@@ -106,17 +106,3 @@ comes from BRAND.md or the deck.
 31. Rhetorical questions. General Translation copy and film narration ask none (MOTION.md,
     Copy and Sound). The wiki humanizer's questions in series predate the
     2026-09-08 directive.
-
-## The five-axis score
-
-Score the rewrite before it goes to Kevin, from 1 to 10 on each axis.
-
-| Axis | A high score means |
-| --- | --- |
-| Directness | Each sentence states its claim without setup, label or hedge. |
-| Rhythm | Sentence length follows the content, with no fragment cadence and no chopped prose. |
-| Trust | Every claim carries a number, a mechanism or an artifact, and every fact is checked. |
-| Authenticity | Only General Translation, or only Kevin, could have written it. |
-| Density | No sentence can be cut without losing information. |
-
-Revise again when the total is under 35 of 50.

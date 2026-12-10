@@ -83,8 +83,8 @@ Scratch files only under <scratchpad>.
 Code rules for this lane: <the few that apply, for example types not interfaces, no dynamic
 imports, UI strings through <T> or gt()>.
 Before you finish: <format and lint commands on your files>, <type check scoped to your files>.
-Return in about 700 words or fewer: each file added or changed with one line, deviations from
-SPEC.md with reasons, anything left for another lane, and the commands you ran with results.
+Return each file added or changed with one line, deviations from SPEC.md and blockers in full
+with reasons, anything left for another lane, and the commands you ran with results.
 ```
 
 - Workflow subagents receive the repository's CLAUDE.md files, so a lane prompt names only the rules its stage needs.
@@ -115,7 +115,7 @@ Written by one agent from the judged design (`references/workflow-shapes.md`, th
 3. **Acceptance criteria.** The captures and measurements that prove the result, run by the harness the map describes.
 4. **Out of scope and the cut list.**
 
-It stays under about 1,800 words, in plain technical English. A verifier judges every acceptance criterion with evidence, and the spec changes only through the lead.
+It stays short enough to read in one pass, in plain technical English. A verifier judges every acceptance criterion with evidence, and the spec changes only through the lead.
 
 ### Keeping it past the day
 

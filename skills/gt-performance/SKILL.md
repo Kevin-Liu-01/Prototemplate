@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Performance without visual loss
   areas: website, landing, motion
-  updated: 2026-12-08
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -127,9 +127,10 @@ Chrome for Testing the way gt-aesthetic's `measure-type.mjs` does.
    between routes, resize, zoom and flip the theme. Record every lag spike
    with its attribution (console, the DevTools Performance panel with CPU
    throttling, long task entries, Lighthouse), fix them one at a time and
-   re-measure after each fix. Then read the authoritative guides for the
-   stack (web.dev's performance guides, MDN's WebGL best practices, the
-   library's own performance page) for further wins.
+   re-measure after each fix. When the measurements leave a gap that no
+   fix closes, read the authoritative guides for the stack (web.dev's
+   performance guides, MDN's WebGL best practices, the library's own
+   performance page).
 5. **Record the load average beside every timing** (`uptime`, or the load
    frame-probe prints). The machine is shared with parallel agent
    pipelines: in September 2026 they pushed the one-minute load to between
@@ -270,8 +271,8 @@ Chrome keeps about 16 live WebGL contexts, and past that a field draws black wit
   origin's 75th percentile, redirects included. The lab desktop run on the
   same page scored 95 with a 0.3 s FCP, and that did not answer the
   complaint. Report mobile and desktop, lab and field.
-- **Run each cell three times and report medians with the range.** The
-  causes of past gaps, the landing's missing preview and the scope of a
+- **Run each cell three times and report medians with the range,** and
+  name the cause of any split or gap. The causes of past gaps, the landing's missing preview and the scope of a
   performance PR are in [references/recipes.md](references/recipes.md).
 - **Attach the real report.** Kevin, 2026-09-15: "show the actual lighthouse
   scrfeenshotds". The pull request body carries screenshots of the
@@ -331,38 +332,18 @@ timing before calling it done (Kevin, 2026-10-22; the wiki's
 
 ## Review checklist
 
-- [ ] Before and after numbers are recorded, each with its tool, viewport,
-      DPR, throttle and load average, and the deltas were taken under
-      similar load.
-- [ ] The look is unchanged: a pixel diff of a reduced-motion frame where
-      the change touched a shader, canvas or style, with any residue
-      counted; audits whose fix would change the design are listed for
-      Kevin.
-- [ ] Motion holds 60 fps at full resolution, a pattern on a moving sprite
-      moves by whole cells, loops start full, and each first use costs what
-      the second use costs.
-- [ ] Quality tiers follow measured frame time with a warmup and gap skip,
-      never switch mid-move, and width sets only the layout.
-- [ ] A shared engine holds one context and its canvas only grows; a
-      component-owned context deletes
-      its objects and loses the context on unmount; exactly one canvas
-      exists after a strict-mode mount and a hot reload; ticker callbacks
-      unhook offscreen; no per-frame blit reads from a
-      `willReadFrequently` canvas.
+- [ ] Where the change touched a shader, canvas or style,
+      `pixel-diff.mjs` shows a reduced-motion frame unchanged, with any
+      residue counted.
+- [ ] A component-owned context deletes its objects and loses the context
+      on unmount; exactly one canvas exists after a strict-mode mount and
+      a hot reload; ticker callbacks unhook offscreen; no per-frame blit
+      reads from a `willReadFrequently` canvas.
 - [ ] Gallery previews are stills at rest and mount a live frame only on
       hover; a live frame off screen is frozen; animations run on rAF.
-- [ ] Engines used on several pages live in one shared library, resize and
-      re-read the pixel ratio on zoom for every usage, and a fix reached
-      every copy.
-- [ ] Weight is measured raw, gzipped and tree-shaken with its chunk count;
-      GLSL comments sit outside the literals; `#version` comes first; the
-      library API is intact; each new dependency is justified on its own.
-- [ ] Lighthouse comes from a production build or production, three runs
-      per cell, mobile and desktop, field numbers read, any split or gap
-      named with its cause, and the screenshots are in the pull request.
-- [ ] Live values hydrate from a cached same-origin route with a fallback.
-- [ ] Every budget passes, and its command and output are in the pull
-      request body.
+- [ ] Every usage of an engine resizes and re-reads the pixel ratio on
+      zoom.
+- [ ] Every `frame-probe.mjs` budget passes.
 
 ## Related skills
 

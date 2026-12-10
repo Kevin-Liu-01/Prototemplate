@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Brand deck
   areas: aesthetic, graphics
-  updated: 2026-12-02
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -198,18 +198,9 @@ Kevin judged the first dashboard, onboarding and auth pass against the deck on 2
 
 ## Review checklist
 
-- [ ] Only the assigned slide files changed, or the brief named the shared files.
-- [ ] Each slide file is one `<section class="slide ...">` with its name comment, a scoped `<style>` if any, and no `<script>`.
-- [ ] Type uses the head classes; nothing under 15 px; no weight above 500 outside the Typography specimen; no italic; no restated features or tracking.
-- [ ] Color comes from the tokens; semantic hues appear only on icons; code sits on `.panel`.
-- [ ] Lists are ruled rows; icons sit only in key cells or at the start of `.plain` rows.
-- [ ] A diagram shows a relationship, follows section 7, and keeps labels horizontal and 12 px clear.
-- [ ] No new image files outside an assigned picture round; screenshots carry `data-dark` twins or their border.
-- [ ] Copy reads as plain technical English: sentence-case headings without periods, full sentences, the company written out as General Translation with no logo inline.
 - [ ] `node deck/shoot-slide.mjs N` shows no overflow and no page error, and both JPEGs were looked at.
 - [ ] `node skills/gt-deck/scripts/check-deck.mjs` exits 0, with every registry in section 12 updated for an added, moved or retitled slide.
 - [ ] `pnpm build:deck` ran, `public/brand-deck.html` and `public/deck-assets/` are staged with the slides, and `pnpm lint:pictures` passes.
-- [ ] A new presentation was planned in text first, each slide stands alone and ties to the one before it, and every idea is introduced before a slide relies on it.
 
 ## Related skills
 

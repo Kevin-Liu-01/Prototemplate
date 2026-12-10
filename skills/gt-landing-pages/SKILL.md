@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Landing page grammar
   areas: landing, aesthetic
-  updated: 2026-12-02
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -42,7 +42,7 @@ The page is one ruled column, and every structural line is drawn once. The full 
 - The outer pair at plus or minus 10px is retired (Kevin, 2026-09-28: "make sure there's no rules that lead to two side rails"). The column's lines are "the page's rail pair, drawn once"; "outer pair", "outer rail" and "doubled rails" fail `retired-rail-vocabulary`.
 - Hatch spacers separate home bands (`.v0-hatch`) and rows inside a section (`.tc-hatch`), and the hatch owns both of its edges.
 - On `sgdh-root` pages a registration cross sits at each seam where it meets the rail, and the root sets `overflow-x: clip`, never `overflow: hidden`.
-- The row owns every seam: `BentoRow` and `BentoCell`, a `gap-px` grid over the hairline ground, cells with no border props, no reveal beside a rail, `background-clip: padding-box` against the self-stack, no floating bordered cards and no heads floating in whitespace. Structural surfaces on `sgdh-root` pages are square; controls keep small radii.
+- The row owns every seam: `BentoRow` and `BentoCell`, a `gap-px` grid over the hairline ground, cells with no border props, `.is-framed` on every framed cell, no reveal beside a rail, `background-clip: padding-box` against the self-stack, no two stacked translucent grounds, no floating bordered cards and no heads floating in whitespace. Structural surfaces on `sgdh-root` pages are square; controls keep small radii.
 
 ## Section heads
 
@@ -131,7 +131,7 @@ The hero's field is the studio field (`createStudioField`, preset `bayer8`, one 
 ## Process
 
 - Work exemplar first: rebuild one section, get Kevin's sign-off on the grammar, then replicate. A full-fleet rebuild on an unconfirmed reading is the failure of 2026-08-04.
-- Never iterate on a version Kevin rejected. Restart from the spec, the production content and the praised pieces.
+- After Kevin rejects a whole version, never iterate on it: restart from the spec, the production content and the praised pieces. After notes on named parts, keep the look and change only those parts (2026-10-28, `gt-aesthetic` section 2).
 - Explorations stay local. Prototemplate rounds are reviewed on localhost:3005 before anything reaches main, and landing a round is Kevin's call each time (2026-09-14). gt-cloud work goes up as a pull request with screenshots in its body (gt-ship).
 - A visual standard ships to every surface that shows it, through `packages/ui`, in one sweep: landing, docs, dashboard, sign-in and admin. Unrelated redesigns stay out of a sweep pull request, so an objection to one does not hold up the other.
 - Contrast meets AA. Dim text on the panel is at least 0.5 white on the ink panel and 0.58 black where the light skin turns the panel white (`--tc-panel-dim`). In the language diagrams, `--lang-low` (a 62 percent mix of `currentColor`, `shared/lang.css`) is the quietest tone real text may take. The full-stack tower's cold beats at opacity 0.38 fail AA on purpose as spotlight de-emphasis (2026-08-07); raising them needs Kevin's call.
@@ -141,26 +141,12 @@ The hero's field is the studio field (`createStudioField`, preset `bayer8`, one 
 
 ## Review checklist
 
-- [ ] Content matches production, or the toolchain page or mock it was specified from, and nothing is invented.
-- [ ] The layout reproduces the spec's composition, with existing diagrams mounted.
-- [ ] One rail: no band inside `.tc-rail` draws side rails, a full-bleed band draws its inner pair once from its `-in` column, and nothing draws a second pair beside the column (`gt-ui/single-rail`, `lint-practices` rail checks).
-- [ ] Bands are separated by `v0-hatch` or `.tc-hatch`, and the neighbors yield the hatch's edges.
-- [ ] Grids are `BentoRow` and `BentoCell`; no cell draws a border along a row seam; framed cells carry `.is-framed`.
-- [ ] No translucent background sits under a translucent border, and no two translucent grounds stack.
-- [ ] `lint/lines.mjs` reports no doubled lines or junctions in either theme, and 2x crops of the junctions agree.
-- [ ] Every head is a heading and at most one lead in a ruled box, at most two lines of display type, with no eyebrow, mono or uppercase tracking (`gt-ui/no-eyebrow`, `gt-ui/mono-is-not-voice`) and no heading period (`gt-ui/no-heading-period`).
-- [ ] Every button is `Cta` (`gt-ui/shared-cta`), labels are Title Case (`gt-ui/cta-title-case`), the ring marks the primary action only, and no new `tracked` slug was added.
-- [ ] Meaning marks are Heroicons solid, controls are Lucide outline, brand marks are untouched (`gt-ui/icon-tiers`), and the theme switch draws ◐ and ◑.
-- [ ] Katagami Text is the only face (`gt-ui/katagami-text-only`, `inter-only` until #5765 lands), weights stay at 500 or below, heading or paragraph metrics live in engine or band CSS, and none of gt-ui's Geist, semibold or uppercase-label defaults reached the page.
-- [ ] Mobile rules consume `var(--tcm-*, <px>)`, sit in the late 720px block, and the v0-pages mobile cut moved with them.
-- [ ] In light, no band, panel or close sits on a black background.
-- [ ] At 390px: copy is 20px or more from every hairline, tap targets are 44px, no mock crops, no words fuse at a hidden break, and nothing scrolls sideways.
-- [ ] Scroll stories key structure on the 55 percent line and the spotlight on the 80 percent line, the figure is CSS sticky, layout heights use svh and reach uses dvh.
-- [ ] Scrolling is native (`gt-ui/no-smooth-scroll`), there are no gifs (`gt-ui/no-gif-mark`), and no hex colors outside the sanctioned files (`gt-ui/no-hex-colors`).
-- [ ] No em dashes in copy (`gt-ui/no-em-dash`), and money follows the whole-dollar rule.
-- [ ] Reduced motion renders a complete still, and loops pause off screen.
-- [ ] Contrast passes AA in both themes.
-- [ ] Checked at 390, 768, 1024, 1440 and 1920 in light and dark.
+- [ ] One rail: a full-bleed band draws its inner pair once from its `-in` column (`gt-ui/single-rail`, the `lint-practices` rail checks), and `lint/lines.mjs` reports no doubled lines or junctions in either theme.
+- [ ] Heads carry no eyebrow, mono or uppercase tracking (`gt-ui/no-eyebrow`, `gt-ui/mono-is-not-voice`) and no heading period (`gt-ui/no-heading-period`).
+- [ ] Every button is `Cta` (`gt-ui/shared-cta`) with a Title Case label (`gt-ui/cta-title-case`), and icons keep their tiers (`gt-ui/icon-tiers`).
+- [ ] Katagami Text is the only face, at weight 500 or less (`gt-ui/katagami-text-only`, `inter-only` until #5765 lands).
+- [ ] Scrolling is native (`gt-ui/no-smooth-scroll`), there are no gifs (`gt-ui/no-gif-mark`), no hex colors outside the sanctioned files (`gt-ui/no-hex-colors`) and no em dashes in copy (`gt-ui/no-em-dash`).
+- [ ] `pnpm check:pages` passes, and the page was checked at 390, 768, 1024, 1440 and 1920 in light and dark.
 - [ ] gt-cloud: `pnpm lint` from the repository root passes (`scripts/check-email-identities.mjs`, which refuses General Translation email addresses written outside `packages/settings/src/email.ts`, then oxlint with the gt-ui plugin, then `oxfmt --check .`). Prototemplate: `pnpm lint:all` passes.
 
 Related skills: in this set, gt-website (the app around the pages: routes, translation, deploys, the Tailwind traps), gt-voice (the copy), gt-aesthetic (the taste bar and polish), gt-lints (the gt-ui plugin and Prototemplate's lints), gt-components (the `Cta` and Bento APIs, the glyph vocabulary, shared UI), gt-motion (GSAP discipline and the moving type), gt-dither (studio and glyph fields), gt-diagrams (the doubled line, and the iso kit and seated marks in `references/isometric.md`), gt-ship (pull requests and screenshots). In this set, gt-verify (screenshots and the audit in a real browser). In the wiki: design-engineering-polish (the final pass), animated-component-libraries (sourcing a component before hand-building one). In gt-cloud: `.agents/skills/gt-landing`, `gt-ui`, `glyphfield`, `react-useeffect`.

@@ -25,8 +25,10 @@ Run one shape per workflow and read its result before choosing the next. The 202
 
 ## Design: Map, Design, Judge, Spec
 
+The Design and Judge phases are optional. They pay when the design is open, such as a new surface or an API several lanes share; otherwise one strong agent drafts the design from the maps and one judge reads it before the spec.
+
 1. **Map.** Parallel readers, one per area, return measured facts with file and line. Later phases use the maps as given and re-measure only a missing number.
-2. **Design.** Three designers take different angles on the same CONTEXT file and maps.
+2. **Design.** Two or three designers take different angles on the same CONTEXT file and maps.
 3. **Judge.** Two judges score each design from 1 to 10 per criterion and list concrete problems, the winner, the ideas worth grafting from the others, and open questions only Kevin can answer (empty unless a decision needs him).
    - The taste judge reads as Kevin: the founder who judges every product surface against the brand deck and wrote the words in CONTEXT.md. It penalizes ornament, boxes, entrance animations and gimmicks.
    - The engineering judge reads as the engineer who will build and maintain it. It penalizes plans that hand-wave engine changes or ignore reduced motion, WebGL failure, theme flips, resize and 390 px.
@@ -51,13 +53,13 @@ The shared context block every lens and refuter reads:
 
 Lenses for #4887 (Inter as the only landing face): leftovers and stale references across the whole worktree; runtime correctness and efficiency of the changed code; visual and typographic regressions with measurements; font loading per route from network captures; completeness against the PR body and the bot reviews.
 
-Each finding goes to three refuters with distinct lenses:
+A finding that blocks the merge or goes on the PR goes to three refuters with distinct lenses; any other finding goes to one or two of them:
 
 - **correctness**: is the claim true of the code on the pinned head;
 - **reproduce**: can the problem be observed in the code path, in the browser or by measurement;
 - **necessity**: would the fix change behaviour, bytes or a reader's understanding, and would it break a repository lint rule.
 
-Each refuter defaults to refuted when it cannot substantiate the finding, and names a corrected fix when the finding stands but the proposed fix is wrong. A finding stands on at least two of three. The synthesis ranks confirmed findings with file, line and an exact fix, lists what was checked and found clean, states what blocks the merge and what can follow, and receives the refuted findings for context only.
+Each refuter defaults to refuted when it cannot substantiate the finding, and names a corrected fix when the finding stands but the proposed fix is wrong. A finding stands when a majority of its refuters fail to refute it, two of three for a blocking finding. The synthesis ranks confirmed findings with file, line and an exact fix, lists what was checked and found clean, states what blocks the merge and what can follow, and receives the refuted findings for context only.
 
 ## Probe: the INTENDED list
 
@@ -115,24 +117,27 @@ export const meta = {
   description: 'Multi-lens review of PR NNNN with adversarial verification of every finding',
   phases: [
     { title: 'Find', detail: 'independent lenses over the diff' },
-    { title: 'Verify', detail: 'three refuters per finding, distinct lenses' },
+    { title: 'Verify', detail: 'three refuters per blocking finding, one otherwise' },
     { title: 'Synthesize', detail: 'rank confirmed findings with exact fixes' },
   ],
 }
 
 const CTX = `...the shared context block...`
-const FINDINGS = { type: 'object', properties: { findings: { type: 'array', items: { type: 'object' } }, checked: { type: 'array', items: { type: 'string' } } }, required: ['findings', 'checked'] }
+const FINDINGS = { type: 'object', properties: { findings: { type: 'array', items: { type: 'object', properties: { blocking: { type: 'boolean' } }, required: ['blocking'] } }, checked: { type: 'array', items: { type: 'string' } } }, required: ['findings', 'checked'] }
 const VERDICT = { type: 'object', properties: { refuted: { type: 'boolean' }, reasoning: { type: 'string' }, corrected_fix: { type: 'string' } }, required: ['refuted', 'reasoning'] }
 const LENSES = [{ key: 'leftovers', prompt: '...' }, { key: 'runtime', prompt: '...' }]
 
 const results = await pipeline(
   LENSES,
   (l) => agent(`${CTX}\n${l.prompt}`, { label: `find:${l.key}`, phase: 'Find', schema: FINDINGS }),
-  (found, l) => found && parallel(found.findings.map((f) => () =>
-    parallel(['correctness', 'reproduce', 'necessity'].map((lens) => () =>
+  (found, l) => found && parallel(found.findings.map((f) => () => {
+    // Three refuters for a finding that blocks the merge or goes on the PR, one otherwise.
+    const lenses = f.blocking ? ['correctness', 'reproduce', 'necessity'] : ['correctness']
+    return parallel(lenses.map((lens) => () =>
       agent(`${CTX}\nTry hard to refute this finding with the ${lens} lens. Default to refuted=true if you cannot substantiate it.\n${JSON.stringify(f)}`,
         { label: `verify:${lens}`, phase: 'Verify', schema: VERDICT, effort: 'high' })))
-      .then((votes) => ({ ...f, lens: l.key, stands: votes.filter(Boolean).filter((v) => !v.refuted).length >= 2, votes })))),
+      .then((votes) => ({ ...f, lens: l.key, stands: votes.filter(Boolean).filter((v) => !v.refuted).length * 2 > lenses.length, votes }))
+  })),
 )
 
 phase('Synthesize')

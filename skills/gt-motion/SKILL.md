@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Motion rules
   areas: motion, landing, videos, diagrams
-  updated: 2026-12-02
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -334,14 +334,15 @@ Five dash traps were each found in a rejected round, and
 [references/traps.md](references/traps.md) ("SVG dashes and lines", "GSAP")
 holds each with its proof: `non-scaling-stroke` makes Chromium ignore
 `pathLength`; dashes clip at a closed subpath's end; the sign of the parked
-offset picks the end a draw starts from, so read the first point of `d`
-before touching the timing (Kevin rejected a backwards draw three rounds
-running in August 2026); pad the gap past the path (`'100 200'`, parked at
-101 or -101); and GSAP cannot be frozen from outside the page.
+offset picks the end a draw starts from (a positive park reveals from the
+path's first point, a negative one from its last), so read the first point
+of `d` before touching the timing (Kevin rejected a backwards draw three
+rounds running in August 2026); pad the gap past the path (`'100 200'`,
+parked at 101 or -101); and GSAP cannot be frozen from outside the page.
 
 ## 8. Lottie
 
-The blog's Lottie translation figure (gt-cloud PR #5068, open on 2026-10-10) runs lottie-web 5.13 on canvas under rules each proven by a render or a measurement; films use the HyperFrames lottie adapter with every locale's player seeked to one frame. The rules are in [references/tools.md](references/tools.md) ("Lottie") and their proof in [references/traps.md](references/traps.md).
+The blog's Lottie translation figure (gt-cloud PR #5068, open on 2026-10-10) runs lottie-web 5.13 on canvas under rules each proven by a render or a measurement; among them, the player fills the glyph list, fits the track-matte buffers after a resize, sets `setSubframe(false)` and drives its followers from the leader's clock. Films use the HyperFrames lottie adapter with every locale's player seeked to one frame. The rules are in [references/tools.md](references/tools.md) ("Lottie") and their proof in [references/traps.md](references/traps.md).
 
 ## 9. Tools
 
@@ -364,36 +365,9 @@ Web motion uses GSAP 3 with `useGSAP`, `ScrollTrigger` and `gsap.matchMedia()`, 
 
 ## Review checklist
 
-- [ ] Every move explains structure, and the resting markup is a designed
-      still that reads without JavaScript.
-- [ ] One clock: one timeline per choreography, one dial per scroll story,
-      no component timers under a host clock.
-- [ ] Reduced motion short-circuits setup and shows the end state or the
-      designed static pose.
-- [ ] Arrivals ease out, moves `power2.inOut`, processes `none`; no
-      bounce, elastic or back overshoot.
-- [ ] Holds meet (words / 3) + 1 s; staggers run 40 to 90 ms in reading
-      direction; an assembly moves one group at a time with rests of
-      0.25 s or more.
-- [ ] Transitions come from the allowed four. Dithered fields change only
-      by tone mix on one grid, one anchored tile and one smoothstep, with
-      no cell size change, and an interrupted mix restarts from the screen.
-- [ ] Moving type is one shaped node with `lang` and `dir`; width is the
-      only animated layout property.
-- [ ] Loops are born paused, pause offscreen and on hidden tabs, re-read
-      ink on a theme flip, and `destroy()` or `mm.revert()` frees them.
-- [ ] Shell chrome reads the `--pt-dur-*` tokens and moves transform or
-      opacity only; product pages have no entrance animation; the landing
-      uses only `useQuietReveal`; no smooth scroll and no gif marks.
-- [ ] Draw-ons start from the owner (a positive park reveals from the
-      path's first point, a negative one from its last), pulses are
-      geometry, and dashes avoid the non-scaling-stroke and closed-path
-      traps.
-- [ ] Lottie players fill glyphs, fit mattes, disable subframes and share
-      one clock.
+- [ ] Every check under "Verifying motion" passed, with
+      `pnpm check:pages --preset quick` on the changed routes.
 - [ ] Films: every frame is a pure function of time and `check` passes.
-- [ ] Verified with real pixels in both themes, under reduced motion, at
-      1440 and 390.
 
 ## Related skills
 

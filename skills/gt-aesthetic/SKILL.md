@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Taste and the review standard
   areas: aesthetic, website, landing, components
-  updated: 2026-12-02
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -144,7 +144,7 @@ The spacing numbers of the deck sheet, the deck book head, the dashboard plate a
 ### Simplify, and keep the page
 
 - Kevin, 2026-10-06, on the caption-card morph: "Beautiful but don't complicate. Always simplify." Reach for the platform feature that removes code before adding code: an auto height animates with a CSS grid row from `0fr` to `1fr`, never with a ResizeObserver and React state measuring the text. Comments stay at one or two lines and PR bodies stay short (`gt-ship`). When a review asks for tests of machinery that need not exist, remove the machinery.
-- "Enhance" on an existing page means keep the page and add to it. Its sections, the parts Kevin likes and its copy word for word stay; the change adds to them. On 2026-10-08 a careers rebuild that dropped the hero, the logo band, the glyph rain and the original copy was rejected, and the second pass kept the page and added the team photo band (gt-cloud #5226, open on 2026-10-10). For new work, "enhance fully" still means cover every section with real visuals (`docs/handbook/operating-principles.md`).
+- "Enhance" on an existing page means keep the page and add to it. Its sections, the parts Kevin likes and its copy word for word stay; the change adds to them. On 2026-10-08 a careers rebuild that dropped the hero, the logo band, the glyph rain and the original copy was rejected, and the second pass kept the page and added the team photo band (gt-cloud #5226). For new work, "enhance fully" still means cover every section with real visuals (`docs/handbook/operating-principles.md`).
 
 ### Local review, Kevin's asks and showing the work
 
@@ -158,27 +158,13 @@ The wiki's general design skills stay useful, and where they disagree with a ver
 
 Built from the deck's defect list (DECK-GRAMMAR.md, "What a defect is") and Kevin's verdicts.
 
-- [ ] The surface matches its reference measure for measure, and every new value has a stated reason.
-- [ ] Nothing overflows its sheet, column or viewport, and no text is clipped.
-- [ ] No text sits under its ladder's smallest rung, and nothing on a deck slide is under 15px.
-- [ ] No label crosses a line, diagram labels keep 12px from lines, and mobile copy keeps 20px from a hairline.
-- [ ] Columns align, gaps in a pair are equal, and no box, column or half of a layout holds a void; quotes and diagrams fill their box.
-- [ ] Padding is no larger than the content needs, air sits under headers, and nothing touches an edge, a rule or a neighbor.
-- [ ] Every line is drawn once in its role, rules run edge to edge, `pnpm lint:lines:shell` is clean, and junctions pass at 2x.
-- [ ] There are no boxed tiles, floating cards, shadows, gradients, glass or container fills.
-- [ ] Text uses three steps, contrast holds in both themes, and titanium text a reader needs clears 4.5:1.
-- [ ] The page uses one accent, and semantic color sits only on icons.
-- [ ] Headings are weight 500, balanced, tracked for their size, in sentence case with no trailing period, and display heads hold two lines at every width.
-- [ ] Leads read in two or three lines at 60 to 70 characters, prose stays under 75, and no paragraph ends on one short word.
-- [ ] There are no eyebrows, no mono outside code, no em dashes and no exclamation marks.
-- [ ] The surface carries one material at the hero's strength or under it, and its pictures follow the standard and hold no English prose.
-- [ ] Marks come from the brand components or are seated as alpha masks, and none is a flat overlay or a gif.
-- [ ] A poster holds about three text elements, and a new mark carries one idea and passes `gt-brand`'s review of a new mark.
+- [ ] Nothing overflows its sheet, column or viewport, no text is clipped, and nothing shifts after first paint (client-mounted rows reserve their height).
+- [ ] No text sits under its ladder's smallest rung or under 15px on a deck slide, no label crosses a line, diagram labels keep 12px from lines, mobile copy keeps 20px from a hairline, and columns align.
+- [ ] `pnpm lint:lines:shell` is clean, and junctions pass at 2x.
+- [ ] Copy has no em dashes and no exclamation marks.
 - [ ] Content comes from production or the prototype spec, and nothing is invented.
 - [ ] Numbers agree with every other place they appear, and chart marks match their values.
-- [ ] Nothing shifts after first paint, and client-mounted rows reserve their height.
 - [ ] Product pages have no entrance animation, and reduced motion renders a still.
-- [ ] Both themes at 1440 and 390 are shot and looked at, with plate pages also at 1527 by 814.
 - [ ] `measure-type.mjs --strict` passes on the changed pages, or each flag has a stated reason.
 
 ## Related skills

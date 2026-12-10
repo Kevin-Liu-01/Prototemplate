@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: General Translation website
   areas: website
-  updated: 2026-12-02
+  updated: 2026-12-10
   origin: prototemplate
   owner: O
 ---
@@ -33,7 +33,7 @@ Paths that start with `src/`, `public/`, `scripts/` or `__tests__/` are inside `
 
 ### Worktrees and dev servers
 
-- Each branch gets its own worktree off origin/main (named `~/gt/gt-cloud-wt-<topic>` on branch `k/<topic>`) and its own dev server. The gt-ship skill holds the branch and worktree rules.
+- Each branch gets its own worktree off origin/main on branch `k/<topic>` (`wt add <topic> origin/main --branch k/<topic>` on Kevin's Mac) and its own dev server. The gt-ship skill holds the branch and worktree rules.
 - A fresh worktree needs `apps/landing/.env.local` copied from the main checkout, `pnpm install --frozen-lockfile`, and `pnpm turbo run build --filter="landing^..."` to build the workspace packages the landing imports. Without that build the app cannot resolve `@generaltranslation/settings/cookies.js`, whose export points at `dist/`. Run `pnpm --dir apps/landing exec next typegen` before the first `tsc`.
 - The dev server runs from an entry in the primary checkout's `.claude/launch.json` (untracked, local to Kevin's machine) with a port of its own: `APP_NODE_ENV=development pnpm --dir <worktree>/apps/landing exec next dev --turbopack --port <port>`. `.claude/skills` beside it is tracked (links to `.agents/skills`), so never delete a worktree's whole `.claude` folder; `git checkout -- .claude` restores it. `pnpm dev` uses port 3001 and regenerates the framework variant manifest first. The root answers 307 to the locale path, so poll with `curl -L`.
 - After merging main into a branch, run `pnpm install --frozen-lockfile` and restart the dev server before judging routes. On 2026-09-24 a dependency missing from a worktree made every docs page 404 with nothing in the log.
@@ -138,17 +138,10 @@ A bracketed utility in a code comment can break the CSS build, and a plain `@the
 
 ## Review checklist
 
-- [ ] The page passes gt-landing-pages' checklist (tokens, one rail, `Cta`, icon tiers, Katagami Text) and gt-components' translation rules, and docs labels translate on the server.
-- [ ] Links the site renders point at leaf pages, and links to root files bypass `gt-next`'s `Link`.
-- [ ] A new docs rewrite in `src/proxy.ts` sits below the unsupported-locale guard, and rules for dotted paths live in `next.config.ts` or the route.
+- [ ] A marketing page passes gt-landing-pages' review checklist.
 - [ ] Markdown twins, `llms*.txt` routes and the machine-only anchors still render for the changed pages.
-- [ ] Blog components take string attributes and children, and each new one has a stand-in in the content preview app.
 - [ ] Every blog asset reference carries a fresh `?v=` stamp and returns 200.
-- [ ] The merge order is gt-cloud first, content second, whenever the post needs anything from gt-cloud.
-- [ ] `robots.ts` still lets every crawler reach every public page.
-- [ ] New routes in the `(home)` or blog groups get the site footer through `SiteFooterMount` and the theme through the root layout.
-- [ ] The landing's `tsconfig.json` references only packages the landing imports, and `next` stays on 16.2.x until 16.3's prerender memory is fixed.
-- [ ] Lint, tests, `tsc`, `gt validate` and, where needed, a production build pass, and the pull request body shows crops in both themes.
+- [ ] The section 9 checks pass.
 
 ## Related skills
 

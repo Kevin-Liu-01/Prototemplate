@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Blog and brand graphics
   areas: graphics
-  updated: 2026-12-08
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -124,7 +124,7 @@ Blog visuals take the docs' colours because they depict the docs. Brand artwork 
 
 ## Still artwork
 
-`public/media/` keeps the finished General Translation artwork made with the system, the stills and the films, and `public/media/README.md` describes every file in a table; a new file gets its row there. `references/still-artwork.md` lists the partnership globes and the X banner, the settings of each globe, and the render path: sources in `motion/stills/` (untracked, owned by the Videos session, read-only from other lanes), sha256 pins on approved stills (`REPIN=1` to repin), copies into `public/media/` at their existing names, a lossless WebP beside each PNG (`cwebp -lossless -z 9 -exact -metadata none`), and a raw-pixel comparison of the PNG and the WebP before committing.
+`public/media/` keeps the finished General Translation artwork made with the system, the stills and the films, and `public/media/README.md` describes every file in a table; a new file gets its row there, and a still a partner will place gets a transparent twin. `references/still-artwork.md` lists the partnership globes and the X banner, the settings of each globe, and the render path: sources in `motion/stills/` (untracked, owned by the Videos session, read-only from other lanes), sha256 pins on approved stills (`REPIN=1` to repin), copies into `public/media/` at their existing names, a lossless WebP beside each PNG (`cwebp -lossless -z 9 -exact -metadata none`), and a raw-pixel comparison of the PNG and the WebP before committing.
 
 - Kevin named the glyph globe his favourite and then asked that only the versions without the General Translation logo be shown (2026-10-02).
 - `/graphics` is the page for still artwork and `/motion` the page for films (Kevin, 2026-10-03).
@@ -161,23 +161,8 @@ Every failure the toolchain has shown, with its cause and fix, is in `references
 
 ## Review checklist
 
-- [ ] Every crop comes from a registered capture that exists, cut from a named rectangle.
-- [ ] Labels are the only text, and each names something the reader can find in the product.
-- [ ] Each slide makes one point, and no two slides in a carousel make the same one.
 - [ ] `pnpm graphics:audit` passes with no text under 26px, and every overlap warning was judged.
-- [ ] Lines are 3px, leaders start at one x and meet their targets at one offset.
-- [ ] Red marks removals and blue marks the page and its replacements; before and after share a scale.
-- [ ] No glass panels around diagrams, sparkle icons, over-rounded boxes, eyebrow text, gradients or glows.
-- [ ] Each article visual has its own ground in `ASSIGN`, dimmed by `BG_WASH`; covers keep their light wash of 0.1 to 0.3.
-- [ ] Every render is a real page (standard deviation check), the contact sheet was read at thumbnail size, and visuals with lines or small type were read at 1:1.
-- [ ] Covers exist in dark and light at the same framing, and both OpenGraph cards are 2400 by 1260.
-- [ ] Clips: the still matches the first recorded frame, every state that should persist does persist, and the GIF is 1400 wide.
-- [ ] Exports are 3840 webp at quality 95, file names carry the post's slug, and every `?v=` stamp in the post was bumped.
-- [ ] The page serves each image through `next/image` at the column's device width.
-- [ ] Every image has alt text that names what it shows.
-- [ ] `/graphics` and the post on `/blog` were checked on localhost:3005 in both themes before anything landed.
-- [ ] The gt-cloud pull request with the images merges before the content pull request that publishes the post.
-- [ ] Still artwork has a row in `public/media/README.md`, a transparent twin where a partner will place it, and a pinned hash for an approved render.
+- [ ] Clips: the still matches the first recorded frame, and every state that should persist does persist.
 
 Related skills: agent-browser (captures, the audit and the render), create-graphics (choosing a route for diagrams and illustrations outside this toolchain), design-engineering-polish (the final visual pass), hyperframes (motion beyond a stop-motion clip). In this set: gt-ui-capture (one surface framed at 16:9 on a Glyphfield ground), gt-website (the blog section and its MDX components), gt-brand (the inks and marks), gt-dither (artifact pictures and live dither fields), gt-diagrams (doubled-line connectors, and isometric plates and exploded views in `references/isometric.md`), gt-films (blog trailers and the reel), gt-voice (alt text and post copy).
 

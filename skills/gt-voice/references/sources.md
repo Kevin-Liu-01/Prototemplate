@@ -62,7 +62,7 @@ Provenance for `gt-voice`. The first list is the skill's sources as written on 2
 
 | Change | Where | Source |
 | --- | --- | --- |
-| The naming line says running text writes General Translation in full, with no letters GT as the name and no logo inline; the examples and the checklist follow it | SKILL.md "Headings and casing" and "Review checklist", `references/ai-patterns.md`, `references/before-after.md` | Kevin's request of 2026-11-08 to change the inline GT logos in text to "General Translation" (decisions log, 2026-11-08) |
+| The naming line says running text writes General Translation in full, with no letters GT as the name and no logo inline; the examples follow it | SKILL.md "Headings and casing", `references/ai-patterns.md`, `references/before-after.md` | Kevin's request of 2026-11-08 to change the inline GT logos in text to "General Translation" (decisions log, 2026-11-08) |
 
 ## Changed on 2026-12-08
 

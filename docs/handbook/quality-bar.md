@@ -6,9 +6,9 @@ Kevin Liu reviews General Translation design and site work. Work is ready to sho
 
 - General Translation's own finished work is the reference. The brand deck governs product surfaces, and the shipped site, generaltranslation.com, governs landing and marketing pages ([gt-aesthetic](../../skills/gt-aesthetic/SKILL.md), section 1). The deck is built from `deck/` and served at `/deck`, and the site is built from `apps/landing` on gt-cloud origin/main. From 2026-08-06 the Dossier (`/d/singularity-dossier`) governed the site (Kevin, 2026-08-06: "dossier is indeed our completed version and treat it as such"). On 2026-10-07 Kevin ruled "fix the dossier references", and the Dossier stays in the gallery as the direction the site grew from. Before the deck and the Dossier existed, the July rounds measured against generaltranslation.com and resend.com (Kevin, 2026-07-30).
 - Clearing every row on this page is the minimum. The work must also hold up beside its reference at the same geometry, and the convergence loop below checks that.
-- When tweaks will not reach the bar, restart from the reference. A version Kevin rejected is never the base of the next attempt ([gt-aesthetic](../../skills/gt-aesthetic/SKILL.md), section 2). On 2026-08-11 he had the diagrams of the new site pages restarted outright.
+- When tweaks will not reach the bar, restart from the reference. After Kevin rejects a whole surface, the rejected version is never the base of the next attempt; after notes on named parts, the look stays and only those parts change (Kevin, 2026-10-28; [gt-aesthetic](../../skills/gt-aesthetic/SKILL.md), section 2). On 2026-08-11 he had the diagrams of the new site pages restarted outright.
 - Every page gets a second pass against its reference before it is shown ([gt-aesthetic](../../skills/gt-aesthetic/SKILL.md), verdict of 2026-08-17).
-- A bar is met on the rendered result. A gate is a typecheck or a lint. A structural check confirms that a page loads with the right hierarchy and dimensions, and reports also call it a proxy check. A measured check reads computed values or pixels on the render, and a visual check is a person or a fresh critic comparing a crop with its reference. An item that passed only gates and structural checks is reported as unverified ([gt-verify](../../skills/gt-verify/SKILL.md), The definition of done). Every report says which kind of check passed ([gt-orchestration](../../skills/gt-orchestration/SKILL.md), section 4; [gt-reporting](../../skills/gt-reporting/SKILL.md), section 1).
+- A bar is met on the rendered result. A gate is a typecheck or a lint. A structural check confirms that a page loads with the right hierarchy and dimensions, and reports also call it a proxy check. A measured check reads computed values or pixels on the render, and a visual check compares a crop with its reference: for a single change the builder's measured crop comparison counts, and sets and rounds need a person or a fresh critic. An item that passed only gates and structural checks is reported as unverified ([gt-verify](../../skills/gt-verify/SKILL.md), The definition of done). Every report says which kind of check passed ([gt-orchestration](../../skills/gt-orchestration/SKILL.md), section 4; [gt-reporting](../../skills/gt-reporting/SKILL.md), section 1).
 
 ## Reading the tables
 
@@ -37,7 +37,7 @@ The rows apply to product surfaces, the site, Prototemplate's own pages and docs
 | A Prototemplate page with a book head follows the book page standard (nothing drawn above the title, the panel with Updated first, one band ruled on both edges), and its corners follow the radius law. `pnpm lint:heads` and `pnpm lint:radius` pass, live modes included. | [prototemplate](../../skills/prototemplate/SKILL.md), sections 3 and 5; [DESIGN.md](../../DESIGN.md), sections 2 and 4 | 2026-10-06 |
 | The lints pass: `pnpm lint:all` in Prototemplate and `pnpm lint` in gt-cloud. | [gt-lints](../../skills/gt-lints/SKILL.md), review checklist | 2026-10-05 |
 
-A landing or marketing page also clears the [gt-landing-pages](../../skills/gt-landing-pages/SKILL.md) checklist (one rail, hatch spacers, heads, the shared `Cta`), checked at 390, 768, 1024, 1440 and 1920 in both themes.
+A landing or marketing page also clears the [gt-landing-pages](../../skills/gt-landing-pages/SKILL.md) checklist (one rail, heads, the shared `Cta`), checked at 390, 768, 1024, 1440 and 1920 in both themes.
 
 ## Motion
 
@@ -70,7 +70,7 @@ A landing or marketing page also clears the [gt-landing-pages](../../skills/gt-l
 | --- | --- | --- |
 | The hard rules hold: no em dashes, metaphors, contrast pairs, fragment rhythm, exclamation marks, rhetorical questions, signposts, eyebrows, marketing vocabulary or emojis. | [gt-voice](../../skills/gt-voice/SKILL.md), Hard rules | 2026-10-05 |
 | Every line passes the copy test: it states a number or a mechanism, and a line a competitor could use unchanged is cut. | [gt-voice](../../skills/gt-voice/SKILL.md), Facts and public surfaces | 2026-10-05 |
-| The humanizer pass scores 35 of 50 or higher across directness, rhythm, trust, authenticity and density. | [gt-voice](../../skills/gt-voice/SKILL.md), The humanizer pass | 2026-10-05 |
+| The draft meets the humanizer pass: no hard rule broken, no catalog pattern left that carries no meaning, every fact of its source kept. | [gt-voice](../../skills/gt-voice/SKILL.md), The humanizer pass | 2026-10-05 |
 | Heads are plain nouns in sentence case with no trailing period, and Title Case is kept for buttons. | [gt-voice](../../skills/gt-voice/SKILL.md), Headings and casing | 2026-10-05 |
 | Running text writes the company as General Translation in every sentence, with no letters GT as the name and no logo inline. | [gt-voice](../../skills/gt-voice/SKILL.md), Headings and casing | 2026-11-08 |
 | Every sentence has a subject and a verb, the subject is short, and no aside interrupts a clause. | [gt-voice](../../skills/gt-voice/SKILL.md), Sentence shape | 2026-10-05 |
@@ -97,9 +97,9 @@ A convergence loop iterates on quality until a bar holds: a page against its ref
 | --- | --- | --- |
 | The brief names the reference and the bar before the first round. For a set, the bar is the best item Kevin has accepted. | [gt-orchestration](../../skills/gt-orchestration/SKILL.md), section 4 | 2026-10-05 |
 | The work and the reference are captured at the same geometry (viewport, theme, camera, crop) and placed side by side. | [gt-orchestration](../../skills/gt-orchestration/SKILL.md), section 4 | 2026-10-05 |
-| A fresh critic that did not build the work scores each view blind against the reference. It is told to be harsh, and it names what the reference does that the work does not. | [gt-orchestration](../../skills/gt-orchestration/SKILL.md), section 4 | 2026-10-05 |
+| A fresh critic that did not build the work scores each view blind against the reference, and it names what the reference does that the work does not. | [gt-orchestration](../../skills/gt-orchestration/SKILL.md), section 4 | 2026-10-05 |
 | Each view has a numeric bar wherever it can be scored, stated in the brief. The bar ends the loop; a cap on rounds is a budget stop, and the report lists the gaps still open. | [gt-orchestration](../../skills/gt-orchestration/SKILL.md), section 4 | 2026-10-05 |
-| One strong view never averages away a weak one, and the builder never scores its own work. | [gt-orchestration](../../skills/gt-orchestration/SKILL.md), section 4 | 2026-10-05 |
+| One strong view never averages away a weak one, and the builder's own score never ends the loop; a fresh critic's does. | [gt-orchestration](../../skills/gt-orchestration/SKILL.md), section 4 | 2026-10-05 |
 | Refiners fix only the gaps the critic named. | [gt-orchestration](../../skills/gt-orchestration/SKILL.md), section 4 | 2026-10-05 |
 | Kevin's note outranks a critic's pass. An item he called wrong stays open until he says otherwise. | [gt-orchestration](../../skills/gt-orchestration/SKILL.md), section 4 | 2026-10-05 |
 | When scores stop rising, the method changes: measure the reference and rebuild, or change the idea. | [gt-orchestration](../../skills/gt-orchestration/SKILL.md), section 4; [gt-films](../../skills/gt-films/SKILL.md), section 3 | 2026-10-05 |

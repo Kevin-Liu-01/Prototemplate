@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Exploration rounds and convergence
   areas: aesthetic, website, landing, graphics
-  updated: 2026-12-02
+  updated: 2026-12-10
   origin: prototemplate
   owner: P
 ---
@@ -21,17 +21,17 @@ Paths are relative to a checkout. `$PROTOTEMPLATE` is Prototemplate, Kevin's des
 
 ### Kevin's sources
 
-- Read Kevin's own sources before designing: the design pages of his wiki (`wiki/design/README.md` is the index, and `ui-library-ranking.md`, `component-library-sources.md` and `x-bookmarks-design-ui.md` list the libraries and references he trusts), his X bookmarks, and every post he links. Kevin, 2026-07-28: "read the x posts and ingest artifacts using fieldtheory and see the pictures to see what i want".
-- Read a post's pictures and video as well as its text. Kevin, 2026-09-18: "look through tweet and watch its media to learn abotu the feature it adds".
+- Read Kevin's own sources before designing: the design pages of his wiki (`wiki/design/README.md` is the index, and `ui-library-ranking.md`, `component-library-sources.md` and `x-bookmarks-design-ui.md` list the libraries and references he trusts), his X bookmarks, and every post he links, because they show what he wants (Kevin, 2026-07-28).
+- Read a post's pictures and video as well as its text, since the media show the feature the post adds (Kevin, 2026-09-18).
 - The bookmarks live in the fieldtheory CLI (`ft`, wiki page `wiki/tools/fieldtheory.md`). `ft sync` downloads new bookmarks and their media, `ft search "<terms>"` searches them, and `ft show <id> --json` prints one. A post Kevin links without bookmarking it is captured with the wiki skill `absorb-sources`, media included.
-- Write down which part of the page each reference informs. `$PROTOTEMPLATE/docs/research/STORYBOARD.md` opens with the July references, each named for the section it governs (the hero mechanic, the hero background, the story window), and `docs/research/inspo.md` ranks the reference sites from the bookmarks with what to take from each.
-- Credit a borrowed effect on the page with a link to its author. On 2026-07-31 Kevin asked for a shader taken from an X post to be credited at the foot of the page.
+- Write down which part of the page each reference informs (`docs/research/STORYBOARD.md` is the worked example).
+- Credit a borrowed effect on the page with a link to its author, as Kevin asked for a shader taken from an X post (2026-07-31).
 
 ### The reference sites
 
-- Open each named reference and the new work at the same viewport and theme, measure both, and write down what makes the reference work before imitating it (`gt-aesthetic`, "Measuring the reference"). Kevin, 2026-07-29: "first we need to delve deep into what makes the vite plus and oxlint websites tick". The answer was `docs/research/teardown-measured.md`, which read every value with `getComputedStyle` and found that the two sites are one system in two modes.
-- The reference has changed with the work. The July site rounds named generaltranslation.com and resend.com as the bar, with viteplus.dev as the frame for the home page and oxc.rs for product pages. The docs took their polish from Vercel's Geist docs on Fumadocs and from Linear's docs (2026-09-01). Today the Dossier (the direction at `/d/singularity-dossier`) governs the site, and the brand deck governs product surfaces (`gt-aesthetic` section 1). Each round names its reference in its brief.
-- `docs/reference-shots/<site>/` holds the July captures of generaltranslation.com, oxc, resend and viteplus. The July documents under `docs/research/` show the method. Their aesthetic mandates (black, white and metallic, Switzer headings) were replaced later, and `gt-aesthetic` holds the current ones.
+- Open each named reference and the new work at the same viewport and theme, measure both, and write down what makes the reference work before imitating it (`gt-aesthetic`, "Measuring the reference"; Kevin, 2026-07-29). `docs/research/teardown-measured.md` is the worked example.
+- The reference has changed with the work, and `references/rounds.md` records each one. The docs took their polish from Vercel's Geist docs on Fumadocs and from Linear's docs (2026-09-01). The shipped generaltranslation.com governs the site (the Dossier at `/d/singularity-dossier` did until Kevin retired it on 2026-10-07), and the brand deck governs product surfaces (`gt-aesthetic` section 1). Each round names its reference in its brief.
+- The July captures in `docs/reference-shots/<site>/` and the documents under `docs/research/` show the method. Their aesthetic mandates are out of date, and `gt-aesthetic` holds the current ones.
 
 ### Product research
 
@@ -42,21 +42,20 @@ Before cloning a product or building a feature that answers one, research the pr
 - how it solves the hard part, such as sync, collaboration or layout;
 - prior art beyond that one product.
 
-Kevin asked for this on 2026-09-12 and 2026-10-01 on a project of his own, and the method applies here unchanged. `docs/archive/feature-inventory.md` is the worked example: each capability with the proof a visual must show and the misunderstanding it must prevent.
+Kevin set the method on projects of his own (2026-09-12, 2026-10-01). `docs/archive/feature-inventory.md` is the worked example: each capability with the proof a visual must show and the misunderstanding it must prevent.
 
 ### Text first
 
-- For a page with many product visuals, write the page as text first, with every section's copy and a text description of every diagram, and build from that. Kevin, 2026-07-29: "create pages of text and then text describing diagrams u would build".
-- `docs/archive/MODULES_PLAN.md` came from that ask. It is a build contract written so that five builders could work in parallel without inventing anything, ordered module by module the way Kevin reviews.
-- Copy comes from production or approved text. On 2026-08-12 Kevin set the minimum: the live page's own wording beats any new copy that reads worse.
+- For a page with many product visuals, write the page as text first, with every section's copy and a text description of every diagram, and build from that, so that builders can work in parallel without inventing anything (Kevin, 2026-07-29). `docs/archive/MODULES_PLAN.md` is the worked example.
+- Copy comes from production or approved text, and the live page's own wording beats any new copy that reads worse (Kevin, 2026-08-12).
 
 ### The charter
 
-Every round starts from a written charter that every builder and reviewer reads (`references/charter.md`): the brand elements every direction keeps, the ordered section contract, the homes where the round's new idea may live, the copy rules, the builders' technical limits, and a completeness checklist run by reading code. From the second round on it quotes the last round's decision and feedback, and each direction names a tension and a focus (part G). The deco rounds of 2026-09-14 and 2026-09-15 ran from one after Kevin rejected the round before it as incomplete. Keep the charter in the round's notes or the repository, since the deco charter was lost with a scratchpad.
+Every round starts from a written charter that every builder and reviewer reads (`references/charter.md`): the brand elements every direction keeps, the ordered section contract, the homes where the round's new idea may live, the copy rules, the builders' technical limits, and a completeness checklist run by reading code. From the second round on it quotes the last round's decision and feedback, every note of that feedback is answered or listed as open, and each direction names a tension and a focus (part G). The charter exists because Kevin rejected a deco round built without one as incomplete (2026-09-14). Keep the charter in the round's notes or the repository, since the deco charter was lost with a scratchpad.
 
 ### One exemplar first
 
-Build one section, page or state, show it, and replicate it only after Kevin signs off on its grammar (`gt-aesthetic` section 5). On 2026-08-04 Kevin kept one element of a full build made on an unconfirmed reading, the Locadex isometric.
+Build one section, page or state, show it, and replicate it only after Kevin signs off on its grammar (`gt-aesthetic` section 5), because he kept one element of a full build made on an unconfirmed reading (2026-08-04).
 
 ## 2. Making directions
 
@@ -70,17 +69,17 @@ A direction differs from the others on three axes.
 | Material | What is the surface made of, and which engine draws it? | hairlines alone; an ordered-dither field; glyph rain; a lensing shader |
 | Action | What is the one motion moment, and what visibly changes? | words condense out of rain; a component crosses a lens and exits translated |
 
-A palette, a title or a new arrangement of the same parts does not make a new direction. On 2026-09-14 a deco round rebuilt ten directions as forks of one earlier direction, and seven of the ten heroes came out with the same layout, headline and hero visual. Kevin rejected the round. Before building, write a table with one row per direction and these three columns. Two rows that match in every column are one direction. The registry keeps each direction's action as `signature`.
+A palette, a title or a new arrangement of the same parts does not make a new direction: Kevin rejected a deco round of forks of one direction in which seven of ten heroes shared one layout, headline and visual (2026-09-14). Before building, write a table with one row per direction and these three columns. Two rows that match in every column are one direction. The registry keeps each direction's action as `signature`.
 
 ### Rules for a set
 
-- "Completely new" means starting from scratch while saying the same things about the company and keeping its design elements: the hairline grammar, the dither, the marks and real product content. Directions that follow the previous round closely are redone. Kevin, 2026-09-14: "for those new 10 i see they followed our old onees vvery closely. they need to be COMPLETELY NEW".
-- When Kevin names a style or lineage, research it before drawing. The deco rounds of 2026-09-14 drew machine-age Metropolis forms, and Kevin meant the revival of Egyptian, Mayan and Assyrian forms, in geometry only.
+- "Completely new" means starting from scratch while saying the same things about the company and keeping its design elements: the hairline grammar, the dither, the marks and real product content. Directions that follow the previous round closely are redone (Kevin, 2026-09-14).
+- When Kevin names a style or lineage, research it before drawing, since a deco round drew Metropolis forms where he meant the Egyptian, Mayan and Assyrian revival, in geometry only (2026-09-14).
 - Each direction is complete at rest: every section built, the content contract met, and the page readable before any motion runs. Kevin rejected the first deco round as incomplete and short of the brand's design elements (2026-09-14).
 - A redesign Kevin asks for is visibly new. A change that keeps the old shape is returned as not done (2026-09-30).
 - Build the number he asked for. "literally 20 samples" (2026-07-28) meant twenty.
-- Start the sibling variants he implies. On 2026-08-04 Kevin sent the plan for the terminal-hero version of the landing and added "you are still responsible for self starting other non-terminal-hero version !"
-- Check that the set differs before anyone sees it. On 2026-09-04 a set of ten shader frames went out and Kevin answered "they all looks the same bro 9 / 10 are the same". Run the check on every set of stills, frames or captures:
+- Start the sibling variants he implies without a separate ask: his plan for a terminal-hero landing also meant starting the version without one (Kevin, 2026-08-04).
+- Check that the set differs before anyone sees it, since Kevin found nine of ten shader frames the same (2026-09-04). Run the check on every set of stills, frames or captures:
 
   ```bash
   node skills/gt-explorations/scripts/distinct-set.mjs public/shots/light/<slug-a>.jpg public/shots/light/<slug-b>.jpg
@@ -103,7 +102,7 @@ A palette, a title or a new arrangement of the same parts does not make a new di
 - Refer to every version by the number Kevin uses, in reports, notes and commits (2026-07-29). The number he uses is the one he saw: the gallery's book view shows `label`, and the shell's sidebar and toolbar count positions. When a number could name two directions, find which view he was on, and ask once if it is still unclear.
 - A version that was overwritten comes back under a number of its own, and keeps the trait it was kept for (versions 0 and 11, 2026-07-29).
 - Renumber only when Kevin asks, in one registry pass: remove the losers, number the keepers from the one he names, and keep every slug and URL (2026-07-31). Otherwise survivors keep their numbers, new directions take the next free ones, and gaps are expected (2026-09-14).
-- Counts written in prose drift from the registry (on 2026-10-05 six files disagreed with its 27 entries). After any registry change, find and fix them in the same change:
+- Counts written in prose drift from the registry (six files disagreed with it on 2026-10-05). After any registry change, find and fix them in the same change:
 
   ```bash
   grep -rniE "\b(thirteen|sixteen|seventeen|twenty|[0-9]+ directions)\b" README.md ARCHITECTURE.md public/llms.txt src/app src/lib src/components | grep -v "src/app/d/"
@@ -113,7 +112,7 @@ A palette, a title or a new arrangement of the same parts does not make a new di
 
 ### One place to switch
 
-Kevin compares directions live in one place. Kevin, 2026-07-28: "give me one place to switch between all of these". Prototemplate has four views over the registry.
+Kevin compares directions live in one place (Kevin, 2026-07-28). Prototemplate has four views over the registry.
 
 | Route | What it shows | Source |
 | --- | --- | --- |
@@ -137,18 +136,18 @@ Kevin compares directions live in one place. Kevin, 2026-07-28: "give me one pla
 
 ## 5. Picking and forking
 
-- Kevin picks by number and can compose a design from parts of several directions. On 2026-07-29 version 1 had "the best layout direction", number 6 had the best wheel, and 5 had the best story section and bentos. Record each pick against its number before building, in a table the next round reads; `docs/archive/ITERATION_SPEC.md` is the July table.
-- Keepers become real routes. On 2026-07-29 Kevin listed the first keepers and wrote "make these into next apps and begin iterating off of these".
+- Kevin picks by number and can compose a design from parts of several directions, as when he took the layout, the wheel and the story section from three versions (2026-07-29). Record each pick against its number before building, in a table the next round reads; `docs/archive/ITERATION_SPEC.md` is the July table.
+- Keepers become real routes that the next round iterates from (Kevin, 2026-07-29).
 - A new version is a fork with its own number, slug and root class, and the original stays as it was.
-- When one direction is the single source of truth, the forks import its parts and fork work never edits it. In July that source was Toolchain: forks import `src/app/d/toolchain` and rescope its CSS under their own root class (`ARCHITECTURE.md`, "The SSOT rule").
-- Rounds narrow from directions to variants: N directions, a pick, then variants of the pick. Kevin, 2026-08-05: "i like 01 bayer dither the most, give a bunch ofoptions based off of this ins tead". The variants of a winner move along real axes of its engine (for the Bayer family: matrix order, cell scale, the tone field under the matrix, motion and palette balance), and slot 01 stays the pick, byte for byte (`src/lib/studio-field.ts`).
-- A shortlist deepens the survivors. In the fifth deco round the seven Kevin shortlisted were built out within their own forms, and three new forms were added beside them (2026-09-14).
+- When one direction is the single source of truth, the forks import its parts and rescope its CSS under their own root class, and fork work never edits it (`ARCHITECTURE.md`, "The SSOT rule").
+- Rounds narrow from directions to variants: N directions, a pick, then variants of the pick (Kevin, 2026-08-05). The variants of a winner move along real axes of its engine, and slot 01 stays the pick, byte for byte (the Bayer family in `src/lib/studio-field.ts`).
+- A shortlist deepens the survivors within their own forms, as the fifth deco round did with Kevin's seven (2026-09-14).
 
 ## 6. Converging
 
 ### The critic loop
 
-A round converges through a separate harsh critic who scores the work against the reference side by side. `gt-orchestration` section 4 holds the loop, the bar and the July rubric (`docs/archive/DESIGN_STANDARD.md` section 8). A design round feeds the critic composites.
+A round converges through a separate critic who scores the work against the reference side by side. `gt-orchestration` section 4 holds the loop, the bar and the July rubric (`docs/archive/DESIGN_STANDARD.md` section 8). A design round feeds the critic composites.
 
 - Capture the work and the reference at the same viewport and theme, section against matching section. Shoot each section as an element screenshot anchored on its own landmark selector, so the pairs align at any viewport. A capture taken at a scroll depth drifts when the viewport changes. `scripts/check/gallery-shoot.mjs` does this for the Dossier's sections against the dev server on 3005, and `REDESIGN_BASE` points it at another address.
 - Join each pair into one image the critic reads. `docs/composites/` holds the July composites of the work beside resend, oxc and viteplus. Two captures join at a common height with ffmpeg:
@@ -159,8 +158,8 @@ A round converges through a separate harsh critic who scores the work against th
 
 ### After a rejection
 
-- When Kevin rejects a round, restart from the reference or the last approved state. The rejected version is never the base of the next attempt (`gt-aesthetic` section 2). Kevin, 2026-08-11: "these diagrams are so bad. i literally want you to restart these lol".
-- Before restarting, list everything Kevin praised and everything he screenshotted, and carry each item into the new round unchanged. Kevin, 2026-08-12: "my screenshotted ones are the most important to keep". On 2026-08-04 the one element he praised, the Locadex isometric, became the base of the rebuild.
+- When Kevin rejects a round, restart from the reference or the last approved state, as he asked when he rejected the redrawn diagrams (2026-08-11). The rejected version is never the base of the next attempt (`gt-aesthetic` section 2).
+- Before restarting, list everything Kevin praised and everything he screenshotted, and carry each item into the new round unchanged, since he counts the screenshotted parts the most important to keep (Kevin, 2026-08-12).
 
 ### The default
 
@@ -170,38 +169,27 @@ The exemplar Kevin picks becomes the documented default, with its parameters in 
 
 ### Remove the losers
 
-- In production code, the alternatives and the switcher leave the code after Kevin picks, and they stay in git history. Kevin's words on the gt-cloud variants (2026-08-12) were "get rid of the variation system, the first ones of each are teh ones we'll go with more likely".
-- Prototemplate is the record of the rounds, so a reviewed direction stays in `DIRECTIONS` with its in-page switches until Kevin cuts or retires it. `HeroFieldSwitcher` still swaps the Dossier hero's field on 2026-10-05. A direction cut inside a round leaves in a commit that names it: b6a7eba names the three revival directions cut on 2026-09-14, and its parent holds their code.
-- The winner stays byte-identical through the removal. Diff its files against the commit before the removal (`git diff <before> -- <winner's paths>` prints nothing), and capture its route before and after at the same viewport. On 2026-08-12 the flattened sign-in route was checked byte-identical to the committed page.
+- In production code, the alternatives and the switcher leave the code after Kevin picks, and they stay in git history (Kevin, 2026-08-12, on the gt-cloud variants).
+- Prototemplate is the record of the rounds, so a reviewed direction stays in `DIRECTIONS` with its in-page switches until Kevin cuts or retires it. A direction cut inside a round leaves in a commit that names it, and that commit's parent holds its code (b6a7eba, 2026-09-14).
+- The winner stays byte-identical through the removal. Diff its files against the commit before the removal (`git diff <before> -- <winner's paths>` prints nothing), and capture its route before and after at the same viewport (the variants flatten, 2026-08-12).
 - Name the commits that held the alternatives in the body of the removal commit, so any of them can be recovered.
 
 ### Archive before overwriting
 
-- Archive each published version before replacing it, so an earlier element can come back exactly. On 2026-10-03 Kevin asked for part of an earlier film cut to return: "bring back the isometric view that transitions into more in the designing docs film, no need to replace anything".
+- Archive each published version before replacing it, so an earlier element can come back exactly, as part of an earlier film cut did (Kevin, 2026-10-03).
 - A direction retired from the lineup becomes an entry in `src/lib/archive.ts`: its slug and name, a 1440 first-fold capture and a full-page capture under `public/shots/archive`, and the last commit that held its code. `/archive/<slug>` shows it, and `git checkout <lastCommit> -- src/app/d/<slug>` restores it. Retiring also prunes its paths from `scripts/lint/practices.baseline.json`.
 - A film's final is copied to the next `motion/out/v<N>/` folder before it is overwritten, and each film folder keeps `archive/` for earlier compositions (`gt-films`, "Renders").
 
 ### Landing
 
-- A round stays uncommitted or on its own branch until Kevin reviews it on localhost and says to land it. Kevin, 2026-09-14: "wait what theyre on main? they shouldnt be pushed i should be revieiwing them loclaly". Prototemplate main deploys www.prototemplate.com, which the public sees. He reviews on the running Prototemplate server (`gt-local-dev` section 1).
-- Landing is his call for each round. On 2026-09-15 he shortlisted seven deco directions on localhost and said "commit and push oriignn main, we can put this on live prototemplate now". The commit he had reviewed (b6a7eba) went to main, and the next round continued on the branch. `gt-ship` section 8 holds the landing steps for the shared checkout.
+- A round stays uncommitted or on its own branch until Kevin reviews it on localhost and says to land it, because Prototemplate main deploys www.prototemplate.com, which the public sees (Kevin, 2026-09-14). He reviews on the running Prototemplate server (`gt-local-dev` section 1).
+- Landing is his call for each round: the commit he reviewed goes to main, and the next round continues on the branch (b6a7eba, 2026-09-15). `gt-ship` section 8 holds the landing steps for the shared checkout.
 - In gt-cloud a round lives on a `k/<topic>` branch in its own worktree and becomes a PR when Kevin asks for one (`gt-ship` section 1).
 
 ## Review checklist
 
-- [ ] Kevin's sources were read, including the media of every post he linked, and each reference is mapped to the section it informs.
-- [ ] The named reference sites were measured at the same viewport and theme, and the findings are written down.
-- [ ] A product being cloned or answered was researched (features, controls, import paths, the hard part) and the notes exist before the first direction.
-- [ ] A page with many visuals was written as text first, with every diagram described.
-- [ ] The directions differ in silhouette, material and action, the table shows how, and `distinct-set.mjs` flags no pair.
-- [ ] Each direction is complete at rest, says the same things about the company, and keeps its design elements.
-- [ ] Every direction is in `DIRECTIONS` once, its `label` is the number Kevin uses, and every count written in prose matches the registry.
-- [ ] Kevin can switch between all options in one place, and effect variants have an in-page menu.
-- [ ] No version was overwritten: each fork has its own number, slug and root class, and the source of truth was not edited during fork work.
-- [ ] Every element Kevin praised or screenshotted is still present, and every note of the last round's feedback is answered or listed as open.
-- [ ] Critic scores came from side-by-side composites against a written rubric.
-- [ ] After the pick, production code holds only the winner, byte-identical, and the removal commit names the commits that held the alternatives. A direction retired from Prototemplate's lineup is archived with its last commit.
-- [ ] Nothing reached Prototemplate main or a gt-cloud PR before Kevin said to land it.
+- [ ] `distinct-set.mjs` flags no pair in any set Kevin sees.
+- [ ] Every count written in prose matches the registry (the grep in section 3).
 
 ## Related skills
 
@@ -209,4 +197,4 @@ Skills in this set: `gt-aesthetic` (the references, the verdicts and the review 
 
 ## Sources
 
-`references/sources.md` lists the Prototemplate files and commits, the gt-cloud commits, the wiki pages, the memory notes and Kevin's dated directives behind each section, and the lines added on 2026-10-10.
+`references/sources.md` lists the Prototemplate files and commits, the gt-cloud commits, the wiki pages, the memory notes and Kevin's dated directives behind each section, his words for each rule, and the lines added on 2026-10-10.

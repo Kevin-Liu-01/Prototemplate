@@ -1,6 +1,6 @@
 # Film rounds as workflows
 
-This file is the detail behind section 5 of `../SKILL.md`. Every film round from 2026-10-01 to 2026-10-10 ran as a Workflow script: one lane per film and stage, with a brief shared by every lane. Three shapes cover them. Write a new script for each round; never copy an old one, because each holds its round's paths, notes and backups. Paths that start with `films/`, `kit/` or `out/` sit inside `$PROTOTEMPLATE/motion/`.
+This file is the detail behind section 5 of `../SKILL.md`. Every film round from 2026-10-01 to 2026-10-10 ran as a Workflow script: one lane per film and stage, with a brief shared by every lane. Under Kevin's later lane rule, independent lanes run as separate sessions and a Workflow script runs only when he asks for one; the shapes and the lane rules below hold either way. Three shapes cover the rounds. Write a new script for each round; never copy an old one, because each holds its round's paths, notes and backups. Paths that start with `films/`, `kit/` or `out/` sit inside `$PROTOTEMPLATE/motion/`.
 
 ## 1. Treatments and a judge (a new film, or a from-scratch round)
 
@@ -14,9 +14,9 @@ This file is the detail behind section 5 of `../SKILL.md`. Every film round from
 1. **Back up first**: copy the build's sources that the round will change to `~/gt/motion-archive/<date>/films/<slug>/<round>/`, checked byte for byte, with a row in that folder's INDEX.md. The current final needs no copy: `kit/film.mjs final` moves it and its records to the archive when the new one is written. Nothing goes to `out/v<N>/` or into an `archive*/` folder inside the film.
 2. **Build**: lanes split by what they touch (an opener lane, a voice lane, the rest), each told which files it may edit. A voice lane records only the lines that changed.
 3. **Integrate**: one lane wires the parts, retimes every event to the takes' word times, and renders the draft with `node kit/film.mjs draft <slug>`, which measures it in `renders/draft.report.txt`.
-4. **Critique**: critics in parallel, each with its own lane (the picture as a viewer, frame by frame; sound and delivery; story, facts and rights). Each returns a verdict (pass, pass with minors, fail) and findings graded major or minor, with times and evidence.
+4. **Critique**: for a long film or a series, critics in parallel, each with its own lane (the picture as a viewer, frame by frame; sound and delivery; story, facts and rights); a short film gets one critic. Each returns a verdict (pass, pass with minors, fail) and findings graded major or minor, with times and evidence.
 5. **Fix**: one lane answers every finding or says why it stays.
-6. **Verify**: an independent, read-only lane confirms each fix on the frames and the measurements that showed the defect, and checks the delivery from `node kit/film.mjs final <slug>`: its `renders/final.report.txt` (`check` 0 errors, -16 LUFS within 0.5, true peak at or below -1 dBTP, no Google Fonts in a log, faststart, the length), its `renders/final.compare.txt`, and `el.mjs hear` against the script. A second verification follows when the first needed fixes.
+6. **Verify**: an independent, read-only lane confirms each fix on the frames and the measurements that showed the defect, and checks the delivery from `node kit/film.mjs final <slug>`: its `renders/final.report.txt` (`check` 0 errors, -16 LUFS within 0.5, true peak at or below -1 dBTP, no Google Fonts in a log, faststart, the length), its `renders/final.compare.txt`, and `el.mjs hear` against the script. When the first verification needed fixes, each fixed defect is checked again on the frames that showed it; `kit/film.mjs final` already refuses a delivery that fails its measures.
 
 ## 3. Script variations and editors (when Kevin doubts a script)
 
@@ -52,7 +52,7 @@ The guidance every writer and editor received:
 ## Lane rules (2026-10-09 and 2026-10-10)
 
 - Work only in your film's own folder under `motion/films/`; your film's files under `motion/out/` come only from `kit/film.mjs`. Never edit another film. Never edit MOTION.md or LINEUP.md; the lead does.
-- Disk is tight: keep each film's prototypes under about 1 GB and delete frame dumps when done.
+- Delete frame dumps when done.
 - The machine is shared and loaded: `kit/film.mjs final` renders twice and compares the pair; say if a render dropped frames.
 - Log every ElevenLabs call's purpose in the film's NOTES.md.
 - Load the `hyperframes` skill before writing a composition.

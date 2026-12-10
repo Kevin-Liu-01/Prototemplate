@@ -25,7 +25,9 @@ its two Vercel projects are read after a push. Moved out of `SKILL.md` on
   `check:pages` on the touched pages, both themes at 1440 and 390, the
   build). What each gate checks is in `gt-lints`.
 - **The build gate runs in a scratch worktree.** The dev server owns the
-  shared `.next`, so never build there:
+  shared `.next`, so never build there. On Kevin's Mac the worktree comes
+  from `wt add proto-build HEAD` run in `$PROTOTEMPLATE`, at
+  `$PROTOTEMPLATE/.claude/worktrees/proto-build`:
 
   ```sh
   git -C $PROTOTEMPLATE worktree add --detach <scratch>/proto-build HEAD
