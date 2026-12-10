@@ -299,7 +299,7 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
     href: '/docs/components/icu-strings-figures',
     title: 'ICU strings figures',
     description:
-      'The ten figures of the ICU strings post: Intl formatters, two Venns, the translation check, benchmarks, five mistakes, what the translator sees, the round trip, the plural trace and the message flow.',
+      'The ten live figures of the ICU strings post: benchmarks, Intl formatters, two Venns, the translation check, five mistakes and the message flow.',
   },
   {
     slug: 'components/paraglide-figures',
