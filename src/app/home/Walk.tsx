@@ -27,7 +27,7 @@ export function WalkFeature() {
   return (
     <section className='pt-sec pt-feature-sec'>
       <div className='pt-feature'>
-        <PrismaticField className='pt-feature-field' preset='1' speed={0.4} params={{ exposureScale: 4600 }} />
+        <PrismaticField className='pt-feature-field' preset='1' speed={0.4} params={{ exposureScale: 4600 }} offThread />
         <div>
           <h2>Walk the whole thing</h2>
           <p>

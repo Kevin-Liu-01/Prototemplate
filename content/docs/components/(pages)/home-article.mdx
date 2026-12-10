@@ -20,7 +20,7 @@ The [home page](/) is one ruled column, 1170 pixels wide with a hairline rail at
 
 ## Walk
 
-The feature panel opens the presentation at `/present` and lists what the page shows next, in the order it shows it, from `WALK` in `src/app/home/Walk.tsx`. It is the page's one dark panel in both themes, lit by the [prismatic field](/docs/components/fields#the-prismatic-field). `Shipped` boxes the site live at generaltranslation.com in the opener's crop frame beside its copy. `Sites` sets an intro with the three captures fanned at its corner over one column per site. Each site and the shipped box carry a `SiteCompare` seam: the enterprise page under the home, swept by a drag or the range control, with the seam's place in a CSS variable so nothing renders while it moves.
+The feature panel opens the presentation at `/present` and lists what the page shows next, in the order it shows it, from `WALK` in `src/app/home/Walk.tsx`. It is the page's one dark panel in both themes, lit by the [prismatic field](/docs/components/fields#the-prismatic-field). The field draws in a worker (`offThread`), so its frames never hold up the page's scroll. `Shipped` boxes the site live at generaltranslation.com in the opener's crop frame beside its copy. `Sites` sets an intro with the three captures fanned at its corner over one column per site. Each site and the shipped box carry a `SiteCompare` seam: the enterprise page under the home, swept by a drag or the range control, with the seam's place in a CSS variable so nothing renders while it moves.
 
 <HomeWalkDemo />
 
