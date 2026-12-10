@@ -3,15 +3,25 @@
 import React from 'react';
 import { useGT } from '@/components/plate/shims/gt-next';
 
-import { Ground, stacked } from '@/components/blog/figure/figure';
+import { CODE, Ground, Panel, stacked } from '@/components/blog/figure/figure';
 import useStepper from '@/components/blog/figure/useStepper';
+import { TRANSLATOR_SEES } from '@/components/blog/icu-strings/examples';
 import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
+import { Fork, codeClass, marks } from '@/components/blog/icu-strings/threads';
 import Venn from '@/components/blog/icu-strings/Venn';
 
 import type { VennRegion } from '@/components/blog/icu-strings/Venn';
 
-const PART =
-  'underline underline-offset-4 transition-colors duration-300 motion-reduce:transition-none';
+const TEMPLATE = `t\`Total: \${num({ price }, {
+  style: "currency",
+  currency: user.currency,
+  minimumFractionDigits: 2,
+})}\``;
+const [text, value] = TRANSLATOR_SEES.tree;
+const TREE = `[\n  ${JSON.stringify(text)},\n  [\n${value.map((v) => `    ${JSON.stringify(v)}`).join(',\n')}\n  ]\n]`;
+const FORMATS = `{\n  price: {\n${Object.entries(TRANSLATOR_SEES.formats.price)
+  .map(([k, v]) => `    ${k}: ${JSON.stringify(v)}`)
+  .join(',\n')}\n  }\n}`;
 
 /** What a translator needs to know about a value, and what only the app knows, around one price; it steps region by region. */
 export default function ContextVenn() {
@@ -46,14 +56,12 @@ export default function ContextVenn() {
     },
   ];
   const captions = [
-    gt('In the message tree: the translator sees it'),
+    gt('In the message tree: the translator sees it.'),
     gt(
-      'In both: the translator places the variable, the app fills in its value'
+      'In both: the translator places the variable, the app fills in its value.'
     ),
-    gt('In formats: the translator never sees it'),
+    gt('In formats: the translator never sees it.'),
   ];
-  const part = (region: number) =>
-    `${PART} ${index === region ? 'text-(--fig-accent-line) decoration-(--fig-accent-line)' : 'text-(--fig-muted) decoration-(--fig-hair)'}`;
 
   return (
     <Ground
@@ -75,33 +83,60 @@ export default function ContextVenn() {
         right={{ label: gt('Formatting context') }}
       />
 
-      <div className='mt-8 border-t border-(--fig-hair) pt-5'>
-        <div className='text-[14px] text-(--fig-muted)'>
-          {gt('One call, split in two')}
-        </div>
-        <code className='mt-2 block font-mono text-[14px] leading-7 whitespace-pre text-(--fig-ink) sm:text-[15px]'>
-          {'num({ '}
-          <span className={part(1)}>price</span>
-          {' }, {\n  '}
-          <span className={part(0)}>style: &quot;currency&quot;</span>
-          {',\n  '}
-          <span className={part(2)}>currency: user.currency</span>
-          {',\n  '}
-          <span className={part(2)}>minimumFractionDigits: 2</span>
-          {',\n})'}
-        </code>
-        <div className='mt-3 grid text-[15px] text-(--fig-accent-line)'>
-          {captions.map((caption, i) => (
-            <span
-              key={caption}
-              aria-hidden={i !== index}
-              className='col-start-1 row-start-1 transition-opacity duration-300 motion-reduce:transition-none'
-              style={stacked(i === index)}
-            >
-              {caption}
-            </span>
-          ))}
-        </div>
+      <div className={`mt-10 ${CODE}`}>
+        <Fork
+          stack
+          cols='sm:grid-cols-[2fr_3fr]'
+          leftLink={{ on: index !== 2 }}
+          rightLink={{ on: index !== 0 }}
+          top={
+            <Panel title={gt('template')}>
+              <code className={codeClass('text-(--fig-ink)')}>
+                {marks(TEMPLATE, [
+                  { needle: 'price', on: index === 1 },
+                  { needle: 'style: "currency"', on: index === 0 },
+                  { needle: 'currency: user.currency', on: index === 2 },
+                  { needle: 'minimumFractionDigits: 2', on: index === 2 },
+                ])}
+              </code>
+            </Panel>
+          }
+          left={
+            <Panel title={gt('message tree')}>
+              <code className={codeClass('text-(--fig-ink)')}>
+                {marks(TREE, [
+                  { needle: '"price"', on: index === 1 },
+                  { needle: '"currency"', on: index === 0 },
+                ])}
+              </code>
+            </Panel>
+          }
+          right={
+            <Panel title={gt('formats')}>
+              <code className={codeClass('text-(--fig-ink)')}>
+                {marks(FORMATS, [
+                  { needle: 'price', on: index === 1 },
+                  { needle: 'currency: "USD"', on: index === 2 },
+                  { needle: 'maximumFractionDigits: 2', on: index === 2 },
+                  { needle: 'minimumFractionDigits: 2', on: index === 2 },
+                ])}
+              </code>
+            </Panel>
+          }
+        />
+      </div>
+
+      <div className='mt-6 grid text-[14px] leading-snug text-(--fig-muted) sm:text-[15px]'>
+        {captions.map((caption, i) => (
+          <p
+            key={caption}
+            aria-hidden={i !== index}
+            className='col-start-1 row-start-1 transition-opacity duration-300 motion-reduce:transition-none'
+            style={stacked(i === index)}
+          >
+            {caption}
+          </p>
+        ))}
       </div>
     </Ground>
   );

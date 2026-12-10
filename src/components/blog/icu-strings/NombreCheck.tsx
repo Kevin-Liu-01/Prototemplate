@@ -3,20 +3,72 @@
 import React from 'react';
 import { useGT } from '@/components/plate/shims/gt-next';
 
-import { Ground, Source, stacked } from '@/components/blog/figure/figure';
+import {
+  CODE,
+  Ground,
+  Panel,
+  Source,
+  stacked,
+} from '@/components/blog/figure/figure';
 import Picker from '@/components/blog/figure/Picker';
 import useStepper from '@/components/blog/figure/useStepper';
 import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
 import { CHECKS } from '@/components/blog/icu-strings/examples';
 import { ICU_GUIDE } from '@/components/blog/icu-strings/links';
 import { reveal } from '@/components/blog/icu-strings/reveal';
+import { Fork, codeClass, marked } from '@/components/blog/icu-strings/threads';
 
 type Check = (typeof CHECKS)[number];
 type Sample = Check['samples'][number];
 
-const CODE =
-  'block font-mono text-[14px] leading-6 break-words text-(--fig-ink) sm:text-[15px] sm:leading-7';
 const FADE = 'transition-opacity duration-300 motion-reduce:transition-none';
+
+/** The part of each message the check is about: in the source, the refused translation and the fix; null where it is missing. */
+const PART: Record<
+  Check['id'],
+  { source: string | null; translation: string | null; fix: string | null }
+> = {
+  'renamed-variable': {
+    source: '{name}',
+    translation: '{nombre}',
+    fix: '{name}',
+  },
+  'fr-missing-many': {
+    source: null,
+    translation: null,
+    fix: 'many {# de fichiers}',
+  },
+  'count-in-words': {
+    source: 'one {One file}',
+    translation: 'one {Один файл}',
+    fix: 'one {# файл}',
+  },
+  'dropped-exact': {
+    source: '=0 {No files}',
+    translation: null,
+    fix: '=0 {Aucun fichier}',
+  },
+  'translated-keys': {
+    source: 'male {He} female {She}',
+    translation: 'masculino {Él} femenino {Ella}',
+    fix: 'male {Él} female {Ella}',
+  },
+  'changed-style': {
+    source: '{d, date, short}',
+    translation: '{d, date, long}',
+    fix: '{d, date, short}',
+  },
+  'moved-into-one-branch': {
+    source: '{n, plural, one {# item} other {# items}}',
+    translation: 'other {für sie}',
+    fix: 'other {{n, plural, one {# Artikel} other {# Artikel}} für sie}',
+  },
+  'count-out-of-tag': {
+    source: '<b>{n, plural, one {# item} other {# items}}</b>',
+    translation: '# <b>Artikel</b>',
+    fix: '<b># Artikel</b>',
+  },
+};
 
 const named = (values: Sample['values']) =>
   Object.entries(values)
@@ -29,6 +81,7 @@ const telling = (check: Check) => {
   return differ.length > 0 ? differ.slice(0, 2) : check.samples.slice(0, 1);
 };
 
+/** What a translation prints for each sample, as ruled rows under its plate. */
 function Samples({
   samples,
   text,
@@ -37,12 +90,15 @@ function Samples({
   text: (s: Sample) => string;
 }) {
   return (
-    <ul className='grid gap-1.5'>
+    <ul className='border-t border-(--fig-hair)'>
       {samples.map((s) => (
-        <li key={named(s.values)} className='text-[14px] text-(--fig-muted)'>
-          <span className='font-mono text-(--fig-gutter)'>
+        <li
+          key={named(s.values)}
+          className='grid gap-0.5 border-b border-(--fig-hair)/60 py-2 text-[14px] leading-snug text-(--fig-ink) sm:text-[15px]'
+        >
+          <span className='font-mono text-[13px] text-(--fig-muted) sm:text-[14px]'>
             {named(s.values)}
-          </span>{' '}
+          </span>
           {text(s)}
         </li>
       ))}
@@ -50,7 +106,7 @@ function Samples({
   );
 }
 
-/** Every kind of mistake the translation check catches, one at a time: the refused translation, the verdict, then the fix. */
+/** Every kind of mistake the translation check catches, one at a time: the source splits into the refused translation and the fix. */
 export default function NombreCheck() {
   const gt = useGT();
   const { index, go, rootProps } = useStepper(CHECKS.length, 5500);
@@ -81,61 +137,99 @@ export default function NombreCheck() {
         {CHECKS.map((c, i) => {
           const active = i === index;
           const samples = telling(c);
+          const part = PART[c.id];
           return (
             <div
               key={c.id}
-              className={`grid content-start gap-y-6 [grid-area:1/1] ${FADE}`}
+              className={`grid content-start [grid-area:1/1] ${FADE} ${CODE}`}
               style={stacked(active)}
               data-testid={`nombre-check-${c.id}`}
             >
-              <div className='grid gap-1.5'>
-                <span className='text-[14px] text-(--fig-muted)'>
-                  {gt('Source, {locale} translation', { locale: c.locale })}
-                </span>
-                <code className={`${CODE} text-(--fig-muted)`}>{c.source}</code>
-              </div>
-              <div className='grid content-start gap-x-10 gap-y-3 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-[auto_auto_auto_auto] sm:gap-y-4'>
-                <span className='border-b border-(--fig-hair) pb-2 text-[14px] text-(--fig-red)'>
-                  {gt('Refused')}
-                </span>
-                <code className={CODE}>{c.translation}</code>
-                <p
-                  className={`text-[15px] leading-snug text-(--fig-red) ${FADE}`}
-                  style={reveal(active, 500)}
-                >
-                  {c.verdict}
-                </p>
-                <div className={FADE} style={reveal(active, 500)}>
-                  <Samples
-                    samples={samples}
-                    text={(s) =>
-                      s.broken ??
-                      gt('throws: {error}', { error: s.brokenError ?? '' })
-                    }
-                  />
-                </div>
-                <span
-                  className={`border-b border-(--fig-hair) pb-2 text-[14px] text-(--fig-accent-line) max-sm:mt-6 ${FADE}`}
-                  style={reveal(active, 1200)}
-                >
-                  {gt('Passes')}
-                </span>
-                <code
-                  className={`${CODE} ${FADE}`}
-                  style={reveal(active, 1200)}
-                >
-                  {c.fix}
-                </code>
-                <p
-                  className={`text-[15px] leading-snug text-(--fig-accent-line) ${FADE}`}
-                  style={reveal(active, 1200)}
-                >
-                  {gt('The translation matches its source.')}
-                </p>
-                <div className={FADE} style={reveal(active, 1200)}>
-                  <Samples samples={samples} text={(s) => s.fixed} />
-                </div>
-              </div>
+              <Fork
+                stack
+                leftLink={{ on: active, tone: 'red' }}
+                rightLink={{ on: active }}
+                top={
+                  <Panel title={gt('source')}>
+                    <code className={codeClass('text-(--fig-ink)')}>
+                      {marked(c.source, part.source, { on: active })}
+                    </code>
+                  </Panel>
+                }
+                left={
+                  <div className='grid content-start gap-4'>
+                    <Panel
+                      title={
+                        <span className='text-(--fig-red)'>
+                          {gt('{locale} translation, refused', {
+                            locale: c.locale,
+                          })}
+                        </span>
+                      }
+                    >
+                      <code
+                        lang={c.locale}
+                        className={codeClass('text-(--fig-ink)')}
+                      >
+                        {marked(c.translation, part.translation, {
+                          on: active,
+                          tone: 'red',
+                        })}
+                      </code>
+                    </Panel>
+                    <div
+                      className={`grid gap-3 ${FADE}`}
+                      style={reveal(active, 500)}
+                    >
+                      <p className='font-sans text-[15px] leading-snug text-(--fig-red)'>
+                        {c.verdict}
+                      </p>
+                      <div className='font-sans'>
+                        <Samples
+                          samples={samples}
+                          text={(s) =>
+                            s.broken ??
+                            gt('throws: {error}', {
+                              error: s.brokenError ?? '',
+                            })
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+                }
+                right={
+                  <div
+                    className={`grid content-start gap-4 ${FADE}`}
+                    style={reveal(active, 1200)}
+                  >
+                    <Panel
+                      title={
+                        <span className='text-(--fig-accent-line)'>
+                          {gt('{locale} translation, passes', {
+                            locale: c.locale,
+                          })}
+                        </span>
+                      }
+                    >
+                      <code
+                        lang={c.locale}
+                        className={codeClass('text-(--fig-ink)')}
+                      >
+                        {marked(c.fix, part.fix, { on: active })}
+                      </code>
+                    </Panel>
+                    <div className='grid gap-3'>
+                      <p className='font-sans text-[15px] leading-snug text-(--fig-accent-line)'>
+                        {gt('The translation matches its source.')}
+                      </p>
+                      <div className='font-sans'>
+                        <Samples samples={samples} text={(s) => s.fixed} />
+                      </div>
+                    </div>
+                  </div>
+                }
+              />
             </div>
           );
         })}

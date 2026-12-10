@@ -85,7 +85,7 @@ export default function IntlMapVenn() {
         left={{ label: gt('What ICU can say'), dashed: true }}
         right={{ label: gt('What Intl can format') }}
       />
-      <div className='mt-8 grid border-t border-(--fig-hair) pt-5 text-[15px] leading-snug text-(--fig-ink)'>
+      <div className='mt-8 grid text-[14px] leading-snug text-(--fig-muted) sm:text-[15px]'>
         {captions.map((caption, i) => (
           <p
             key={caption}

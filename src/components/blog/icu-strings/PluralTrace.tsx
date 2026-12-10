@@ -3,17 +3,27 @@
 import React, { useState } from 'react';
 import { useGT } from '@/components/plate/shims/gt-next';
 
-import { Ground, Source } from '@/components/blog/figure/figure';
+import { CODE, Ground, Panel, Source } from '@/components/blog/figure/figure';
 import useStepper from '@/components/blog/figure/useStepper';
 import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
 import { MDN_INTL } from '@/components/blog/icu-strings/links';
 import { LOCALES, MESSAGES } from '@/components/blog/icu-strings/plural';
+import {
+  CodeBody,
+  lineY,
+  boxStyle,
+  Threaded,
+} from '@/components/blog/icu-strings/threads';
 
+import type { CodeLine } from '@/components/blog/icu-strings/threads';
 import type { Locale } from '@/components/blog/icu-strings/plural';
 
 const COUNTS = [1, 2, 5, 21, 1.5];
 const TOTALS = [12.5, 1234.5];
 const CURRENCIES = ['EUR', 'USD'];
+/** The most lines the message takes in any locale: Russian's four branches, the opening and the closing line. */
+const MESSAGE_ROWS = 6;
+const FADE = 'transition-colors duration-300 motion-reduce:transition-none';
 
 type Pick = { locale: Locale; count: number; total: number; currency: string };
 
@@ -27,43 +37,46 @@ const SCRIPT: Pick[] = [
   { locale: 'en', count: 5, total: 1234.5, currency: 'EUR' },
 ];
 
+/** One line of the values plate: the variable's name, then its options as buttons, the picked one in ink. */
 function Choice<T extends string | number>({
-  label,
+  name,
   options,
   value,
+  boxed,
   onPick,
   testId,
 }: {
-  label: string;
+  name: string;
   options: readonly T[];
   value: T;
+  boxed?: boolean;
   onPick: (v: T) => void;
   testId: string;
 }) {
   return (
-    <div role='group' aria-label={label} className='flex items-baseline gap-3'>
-      <span className='w-16 shrink-0 text-[13px] text-(--fig-gutter)'>
-        {label}
-      </span>
-      <div className='flex flex-wrap gap-x-3 gap-y-1'>
-        {options.map((o) => (
+    <div role='group' aria-label={name} className='flex gap-x-3 whitespace-pre'>
+      <span className='w-[9ch] shrink-0 text-(--fig-muted)'>{name}</span>
+      {options.map((o) => {
+        const on = o === value;
+        return (
           <button
             key={o}
             type='button'
-            aria-pressed={o === value}
+            aria-pressed={on}
             onClick={() => onPick(o)}
-            className={`-mb-px cursor-pointer border-b-2 pb-0.5 font-mono text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fig-ink) motion-reduce:transition-none ${o === value ? 'border-(--fig-accent-line) text-(--fig-ink)' : 'border-transparent text-(--fig-muted) hover:text-(--fig-ink)'}`}
+            className={`cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fig-ink) ${FADE} ${on ? 'text-(--fig-ink)' : 'text-(--fig-gutter) hover:text-(--fig-ink)'}`}
+            style={boxed ? boxStyle(on) : undefined}
             data-testid={`${testId}-${o}`}
           >
             {o}
           </button>
-        ))}
-      </div>
+        );
+      })}
     </div>
   );
 }
 
-/** One plural message rendered by hand: the three Intl calls a library makes, and the sentence they build. */
+/** One plural message rendered by hand: the values, the branch they pick, the three Intl calls, and the sentence, joined by one thread. */
 export default function PluralTrace() {
   const gt = useGT();
   const { index, go, rootProps } = useStepper(SCRIPT.length, 3200);
@@ -77,6 +90,7 @@ export default function PluralTrace() {
   };
 
   const { branches, rest } = MESSAGES[locale];
+  const keys = Object.keys(branches) as (keyof typeof branches)[];
   const category = new Intl.PluralRules(locale).select(count);
   const chosen = (
     category in branches ? category : 'other'
@@ -88,27 +102,38 @@ export default function PluralTrace() {
     currency,
   }).format(total);
 
-  const steps = [
-    {
-      n: 1,
-      question: gt('Which plural category is {count}?', {
-        count: String(count),
-      }),
-      call: `new Intl.PluralRules("${locale}").select(${count})`,
-      result: category,
-    },
-    {
-      n: 2,
-      question: gt('How is the count written?'),
-      call: `new Intl.NumberFormat("${locale}").format(${count})`,
-      result: countText,
-    },
-    {
-      n: 3,
-      question: gt('How is the total written?'),
-      call: `new Intl.NumberFormat("${locale}", { style: "currency", currency: "${currency}" }).format(${total})`,
-      result: totalText,
-    },
+  const message: CodeLine[] = [
+    { segs: [{ text: '{count, plural,' }] },
+    ...keys.map((k) => {
+      const text = `${k} {${branches[k]}}`;
+      return {
+        band: k === chosen,
+        segs: [
+          { text: '  ' },
+          k === chosen ? { text, box: true } : { text, tone: 'muted' as const },
+        ],
+      };
+    }),
+    { segs: [{ text: `}${rest}{total, number, currency}` }] },
+  ];
+  const result = (text: string, boxed = false) => (
+    <span
+      lang={locale}
+      className='shrink-0 rounded-md text-(--fig-accent-line)'
+      style={boxed ? boxStyle(true) : undefined}
+    >
+      {text}
+    </span>
+  );
+  const calls: CodeLine[] = [
+    { segs: [{ text: `new Intl.PluralRules("${locale}")` }] },
+    { segs: [{ text: `  .select(${count})` }], aside: result(category, true) },
+    { segs: [{ text: `new Intl.NumberFormat("${locale}")` }] },
+    { segs: [{ text: `  .format(${count})` }], aside: result(countText) },
+    { segs: [{ text: `new Intl.NumberFormat("${locale}", {` }] },
+    { segs: [{ text: '  style: "currency",' }] },
+    { segs: [{ text: `  currency: "${currency}",` }] },
+    { segs: [{ text: `}).format(${total})` }], aside: result(totalText) },
   ];
 
   return (
@@ -127,102 +152,102 @@ export default function PluralTrace() {
       palette={ICU_PALETTE}
       testId='plural-trace'
     >
-      <div className='grid gap-2'>
-        <Choice
-          label={gt('Locale')}
-          options={LOCALES}
-          value={locale}
-          onPick={(v) => pick({ locale: v })}
-          testId='plural-trace-locale'
-        />
-        <Choice
-          label={gt('Count')}
-          options={COUNTS}
-          value={count}
-          onPick={(v) => pick({ count: v })}
-          testId='plural-trace-count'
-        />
-        <Choice
-          label={gt('Total')}
-          options={TOTALS}
-          value={total}
-          onPick={(v) => pick({ total: v })}
-          testId='plural-trace-total'
-        />
-        <Choice
-          label={gt('Currency')}
-          options={CURRENCIES}
-          value={currency}
-          onPick={(v) => pick({ currency: v })}
-          testId='plural-trace-currency'
-        />
-      </div>
-
-      <div className='mt-6 border-t border-(--fig-hair) pt-4'>
-        <div className='text-[12px] text-(--fig-gutter)'>
-          {gt('The message')}
-        </div>
-        <code className='mt-1 block min-h-28 font-mono text-[13px] leading-6 break-words text-(--fig-muted) sm:min-h-[4.5rem]'>
-          {'{count, plural, '}
-          {Object.entries(branches).map(([key, text], i) => (
-            <React.Fragment key={key}>
-              {i ? ' ' : ''}
-              <span
-                className={`transition-colors duration-300 motion-reduce:transition-none ${key === chosen ? 'bg-(--fig-accent-band-strong) text-(--fig-ink)' : ''}`}
-              >{`${key} {${text}}`}</span>
-            </React.Fragment>
-          ))}
-          {`}${rest}{total, number, currency}`}
-        </code>
-      </div>
-
-      <ol className='mt-4 grid'>
-        {steps.map((s) => (
-          <li
-            key={s.n}
-            className='grid grid-cols-[1.25rem_minmax(0,1fr)_minmax(0,9rem)] items-start gap-x-3 border-t border-(--fig-hair) py-3 sm:grid-cols-[1.5rem_minmax(0,1fr)_12rem]'
-          >
-            <span className='font-mono text-[12px] text-(--fig-gutter) tabular-nums'>
-              {s.n}
-            </span>
-            <div className='grid min-w-0 gap-1'>
-              <span className='text-[14px] text-(--fig-ink)'>{s.question}</span>
-              <code className='font-mono text-[12px] leading-5 break-words text-(--fig-gutter)'>
-                {s.call}
-              </code>
-            </div>
-            <span
-              lang={locale}
-              className='truncate text-right font-mono text-[15px] text-(--fig-accent-line)'
-            >
-              {s.result}
-            </span>
-          </li>
-        ))}
-      </ol>
-
-      <div className='mt-2 border-t border-(--fig-hair) pt-4'>
-        <div className='text-[12px] text-(--fig-gutter)'>
-          {gt('Picks the {category} branch and fills it in', {
-            category: chosen,
-          })}
-        </div>
-        <div
-          lang={locale}
-          aria-live='polite'
-          className='mt-1 min-h-[4.5rem] text-[22px] leading-9 text-(--fig-ink) sm:text-[26px]'
-        >
-          {before}
-          <span className='underline decoration-(--fig-accent-line) underline-offset-[6px]'>
-            {countText}
-          </span>
-          {after}
-          {rest}
-          <span className='underline decoration-(--fig-muted) decoration-dotted underline-offset-[6px]'>
-            {totalText}
-          </span>
-        </div>
-      </div>
+      <Threaded
+        on
+        rows={[
+          {
+            key: 'values',
+            marks: [lineY(1)],
+            lit: 0,
+            children: (
+              <Panel title={gt('values')}>
+                <div className={`overflow-x-auto px-4 py-3 ${CODE}`}>
+                  <Choice
+                    name='locale'
+                    options={LOCALES}
+                    value={locale}
+                    onPick={(v) => pick({ locale: v })}
+                    testId='plural-trace-locale'
+                  />
+                  <Choice
+                    name='count'
+                    options={COUNTS}
+                    value={count}
+                    boxed
+                    onPick={(v) => pick({ count: v })}
+                    testId='plural-trace-count'
+                  />
+                  <Choice
+                    name='total'
+                    options={TOTALS}
+                    value={total}
+                    onPick={(v) => pick({ total: v })}
+                    testId='plural-trace-total'
+                  />
+                  <Choice
+                    name='currency'
+                    options={CURRENCIES}
+                    value={currency}
+                    onPick={(v) => pick({ currency: v })}
+                    testId='plural-trace-currency'
+                  />
+                </div>
+              </Panel>
+            ),
+          },
+          {
+            key: 'message',
+            marks: keys.map((_, i) => lineY(i + 1)),
+            lit: keys.indexOf(chosen),
+            children: (
+              <Panel title={gt('message, {locale}', { locale })}>
+                <CodeBody
+                  lines={message}
+                  lit
+                  rows={MESSAGE_ROWS}
+                  lang={locale}
+                />
+              </Panel>
+            ),
+          },
+          {
+            key: 'intl',
+            marks: [lineY(1)],
+            lit: 0,
+            children: (
+              <Panel title='Intl'>
+                <CodeBody lines={calls} lit />
+              </Panel>
+            ),
+          },
+          {
+            key: 'sentence',
+            marks: ['18px'],
+            lit: 0,
+            children: (
+              <div
+                lang={locale}
+                aria-live='polite'
+                className='min-h-[4.5rem] text-[22px] leading-9 text-(--fig-ink) sm:text-[26px]'
+              >
+                {before}
+                <span className='rounded-md' style={boxStyle(true)}>
+                  {countText}
+                </span>
+                {after}
+                {rest}
+                {totalText}
+              </div>
+            ),
+          },
+        ]}
+      />
+      <p className='mt-6 text-[14px] text-(--fig-muted) sm:text-[15px]'>
+        {gt(
+          'Intl.PluralRules picks the {category} branch, Intl.NumberFormat writes the count, and Intl.NumberFormat with a currency writes the total.',
+          { category: chosen }
+        )}
+      </p>
     </Ground>
   );
 }

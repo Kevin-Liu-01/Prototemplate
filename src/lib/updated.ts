@@ -149,7 +149,7 @@ export const UPDATED: Readonly<Record<string, PageUpdated>> = {
   '/blog/rewriting-our-docs': { day: '2026-11-17', at: '2026-11-17T18:14:59-08:00', commit: 'a5fd822', src: 'a79d18f4' },
   '/blog/supporting-open-source-software': { day: '2026-11-17', at: '2026-11-17T18:14:59-08:00', commit: 'a5fd822', src: '4cf25d61' },
   '/blog/supporting-slash-companies': { day: '2026-11-18', at: '2026-11-18T16:39:20-08:00', commit: '7733178', src: '9a8b3000' },
-  '/graphics': { day: '2026-12-09', at: '2026-12-09T19:01:05-08:00', commit: '76ad55d', src: 'd0e23102' },
+  '/graphics': { day: '2026-12-09', at: '2026-12-09', commit: null, src: 'd0e23102' },
   '/socials': { day: '2026-11-26', at: '2026-11-26T01:04:09-05:00', commit: '2bbf968', src: 'e11719c1' },
   '/ideas': { day: '2026-11-26', at: '2026-11-26T01:26:18-05:00', commit: '67c9c2a', src: '303e92dd' },
   '/motion': { day: '2026-12-09', at: '2026-12-09T16:35:31-08:00', commit: '80e2ef5', src: '6f42aa05' },

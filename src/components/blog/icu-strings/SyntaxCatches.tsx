@@ -3,14 +3,26 @@
 import React from 'react';
 import { useGT } from '@/components/plate/shims/gt-next';
 
-import { Ground, Source, stacked } from '@/components/blog/figure/figure';
+import {
+  Ground,
+  Panel,
+  Source,
+  stacked,
+} from '@/components/blog/figure/figure';
 import Picker from '@/components/blog/figure/Picker';
 import useStepper from '@/components/blog/figure/useStepper';
 import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
 import { ICU_GUIDE } from '@/components/blog/icu-strings/links';
 import { MISTAKES } from '@/components/blog/icu-strings/mistakes';
 import { reveal } from '@/components/blog/icu-strings/reveal';
+import {
+  boxedLine,
+  CodeBody,
+  lineY,
+  Threaded,
+} from '@/components/blog/icu-strings/threads';
 
+import type { CodeLine, Seg } from '@/components/blog/icu-strings/threads';
 import type { Code, Mistake } from '@/components/blog/icu-strings/mistakes';
 
 const TAB: Record<string, string> = {
@@ -20,76 +32,32 @@ const TAB: Record<string, string> = {
   onee: 'onee',
   'missing-member': 'member',
 };
+const WIDTH = 34;
 
-function Snippet({
-  code,
-  tone,
-  active,
-}: {
-  code: Code;
-  tone: 'red' | 'accent';
-  active: boolean;
-}) {
-  const [before, bad, after] = code;
-  const color = tone === 'red' ? 'var(--fig-red)' : 'var(--fig-accent-line)';
-  return (
-    <code className='block font-mono text-[14px] leading-6 break-words text-(--fig-ink) sm:text-[15px] sm:leading-7'>
-      {before}
-      <span
-        className='underline decoration-wavy underline-offset-4 transition-[text-decoration-color] duration-300 motion-reduce:transition-none'
-        style={{
-          textDecorationColor: active ? color : 'transparent',
-          transitionDelay: active ? '250ms' : '0ms',
-        }}
-      >
-        {bad}
-      </span>
-      {after}
-    </code>
-  );
+/** Breaks a snippet at spaces into lines of at most WIDTH characters, keeping the mistaken token whole and boxed. */
+function lines([before, bad, after]: Code, tone: Seg['tone']): CodeLine[] {
+  const words = [
+    ...before.split(/(?<= )/).map((text) => ({ text, box: false })),
+    { text: bad, box: true },
+    ...after.split(/(?<= )/).map((text) => ({ text, box: false })),
+  ].filter((w) => w.text);
+  const out: CodeLine[] = [{ segs: [] }];
+  let width = 0;
+  for (const w of words) {
+    const afterSpace = out.at(-1)!.segs.at(-1)?.text.endsWith(' ') ?? false;
+    if (afterSpace && width > 2 && width + w.text.trimEnd().length > WIDTH) {
+      out.push({ segs: [{ text: '  ' }] });
+      width = 2;
+    }
+    out
+      .at(-1)!
+      .segs.push({ text: w.text, box: w.box, tone: w.box ? tone : 'ink' });
+    width += w.text.length;
+  }
+  return out;
 }
 
-function Side({
-  head,
-  checker,
-  tone,
-  code,
-  active,
-  children,
-}: {
-  head: string;
-  checker: string;
-  tone: 'red' | 'accent';
-  code: Code;
-  active: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <>
-      <div
-        className={`flex items-baseline justify-between gap-3 border-b border-(--fig-hair) pb-2 text-[14px] ${tone === 'accent' ? 'max-sm:mt-6' : ''}`}
-      >
-        <span
-          className={
-            tone === 'accent' ? 'text-(--fig-accent-line)' : 'text-(--fig-ink)'
-          }
-        >
-          {head}
-        </span>
-        <span className='text-(--fig-muted)'>{checker}</span>
-      </div>
-      <Snippet code={code} tone={tone} active={active} />
-      <div
-        className='transition-opacity duration-300 motion-reduce:transition-none'
-        style={reveal(active, 550)}
-      >
-        {children}
-      </div>
-    </>
-  );
-}
-
-/** Five mistakes as an ICU string, which TypeScript passes, and as a tagged template, which it stops; one at a time. */
+/** Five mistakes as an ICU string, which TypeScript passes, and as a tagged template, which it stops; the mistake joined across both. */
 export default function SyntaxCatches() {
   const gt = useGT();
   const { index, go, rootProps } = useStepper(MISTAKES.length, 5000);
@@ -101,6 +69,12 @@ export default function SyntaxCatches() {
         : o.text
           ? gt('No error. Renders "{text}"', { text: o.text })
           : gt('No error. Renders nothing for member.');
+  const title = (name: string, checker: string) => (
+    <>
+      <span className='text-(--fig-ink)'>{name}</span>
+      <span className='ml-auto truncate font-sans text-[13px]'>{checker}</span>
+    </>
+  );
 
   return (
     <Ground
@@ -132,41 +106,73 @@ export default function SyntaxCatches() {
       <div className='mt-8 grid'>
         {MISTAKES.map((m, i) => {
           const active = i === index;
+          const icu = lines(m.icu, 'red');
+          const template = lines(m.template, 'ink');
           return (
             <div
               key={m.id}
-              className='grid content-start gap-x-10 gap-y-4 transition-opacity duration-300 [grid-area:1/1] motion-reduce:transition-none sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-[auto_auto_auto] sm:gap-y-5'
+              aria-hidden={!active}
+              className='transition-opacity duration-300 [grid-area:1/1] motion-reduce:transition-none'
               style={stacked(active)}
               data-testid={`syntax-catches-${m.id}`}
             >
-              <Side
-                head={gt('ICU string')}
-                checker={gt('TypeScript: no error')}
-                tone='red'
-                code={m.icu}
-                active={active}
-              >
-                <p
-                  className={`text-[15px] leading-snug ${m.icuOutcome.kind === 'silent' ? 'text-(--fig-red)' : 'text-(--fig-ink)'}`}
-                >
-                  {outcome(m.icuOutcome)}
-                </p>
-              </Side>
-              <Side
-                head={gt('Tagged template')}
-                checker={gt('TypeScript, as you type')}
-                tone='accent'
-                code={m.template}
-                active={active}
-              >
-                <code className='block font-mono text-[14px] leading-6 text-(--fig-accent-line)'>
-                  {m.templateError}
-                </code>
-              </Side>
+              <Threaded
+                on={active}
+                delayStep={300}
+                rows={[
+                  {
+                    key: 'icu',
+                    marks: [lineY(boxedLine(icu))],
+                    lit: 0,
+                    children: (
+                      <Panel
+                        title={title(
+                          gt('ICU string'),
+                          gt('TypeScript: no error')
+                        )}
+                      >
+                        <CodeBody lines={icu} lit={active} />
+                        <p
+                          className={`border-t border-(--fig-hair) px-4 py-3 text-[14px] leading-snug transition-opacity duration-300 motion-reduce:transition-none sm:text-[15px] ${m.icuOutcome.kind === 'silent' ? 'text-(--fig-red)' : 'text-(--fig-ink)'}`}
+                          style={reveal(active, 550)}
+                        >
+                          {outcome(m.icuOutcome)}
+                        </p>
+                      </Panel>
+                    ),
+                  },
+                  {
+                    key: 'template',
+                    marks: [lineY(boxedLine(template))],
+                    lit: 0,
+                    children: (
+                      <Panel
+                        title={title(
+                          gt('tagged template'),
+                          gt('TypeScript, as you type')
+                        )}
+                      >
+                        <CodeBody lines={template} lit={active} />
+                        <code
+                          className='block border-t border-(--fig-hair) px-4 py-3 font-mono text-[13px] leading-6 text-(--fig-accent-line) transition-opacity duration-300 motion-reduce:transition-none sm:text-[14px]'
+                          style={reveal(active, 850)}
+                        >
+                          {m.templateError}
+                        </code>
+                      </Panel>
+                    ),
+                  },
+                ]}
+              />
             </div>
           );
         })}
       </div>
+      <p className='mt-6 text-[14px] text-(--fig-muted) sm:text-[15px]'>
+        {gt(
+          'The same mistake twice: TypeScript reads the ICU string as plain text and passes it, and stops the template as you type.'
+        )}
+      </p>
     </Ground>
   );
 }

@@ -3,58 +3,93 @@
 import React from 'react';
 import { useGT } from '@/components/plate/shims/gt-next';
 
-import { Ground, Source } from '@/components/blog/figure/figure';
+import {
+  Ground,
+  Panel,
+  Source,
+  stacked,
+} from '@/components/blog/figure/figure';
+import Picker from '@/components/blog/figure/Picker';
 import useStepper from '@/components/blog/figure/useStepper';
 import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
 import { ROUND_TRIP } from '@/components/blog/icu-strings/examples';
 import { ICU_GUIDE } from '@/components/blog/icu-strings/links';
+import {
+  boxedLine,
+  CodeBody,
+  codeLines,
+  lineY,
+  Threaded,
+} from '@/components/blog/icu-strings/threads';
 
-const COLS =
-  'sm:grid-cols-[minmax(0,1.2fr)_1.5rem_minmax(0,1fr)_1.5rem_minmax(0,1fr)]';
-const FADE = 'transition-colors duration-300 motion-reduce:transition-none';
+type Json = string | readonly Json[] | { readonly [key: string]: Json };
+const json = (v: Json) => JSON.stringify(v).replace(/","/g, '", "');
 
-function Arrow({ lit }: { lit: boolean }) {
-  return (
-    <span
-      aria-hidden='true'
-      className={`self-center text-[15px] max-sm:hidden ${FADE} ${lit ? 'text-(--fig-accent-line)' : 'text-(--fig-gutter)'}`}
-    >
-      →
-    </span>
+/** The plural tree, laid out over lines as the cover shows it. */
+function treeText() {
+  const [num, space, plural] = ROUND_TRIP.plural.tree;
+  const branches = Object.entries(plural[2]).map(
+    ([k, v], i, all) =>
+      `    ${json(k)}: ${json(v)}${i < all.length - 1 ? ',' : ''}`
   );
+  return [
+    '[',
+    `  ${json(num)},`,
+    `  ${json(space)},`,
+    `  ${json(plural.slice(0, 2)).slice(0, -1)}, {`,
+    ...branches,
+    '  }]',
+    ']',
+  ].join('\n');
 }
 
-/** Two messages from template to tree and back to a standard ICU string, stepped stage by stage. */
+/** The printer's ICU string with line breaks only where ICU ignores white space: after the argument's comma and between branches. */
+const icuText = ROUND_TRIP.plural.back
+  .replace('plural,', 'plural,\n')
+  .replace('} other', '}\nother');
+
+/** Two messages written as templates, stored as trees and printed back as ICU strings, the same part joined across all three. */
 export default function RoundTrip() {
   const gt = useGT();
-  const rows = [
+  const examples = [
     {
       id: 'braces',
-      title: gt('Plain text'),
-      cells: [
-        't`Use {curly braces} here`',
-        JSON.stringify(ROUND_TRIP.bracesTree),
-        ROUND_TRIP.bracesBack,
+      tab: gt('Plain text'),
+      forms: [
+        codeLines('t`Use {curly braces} here`', '{curly braces}'),
+        codeLines(json(ROUND_TRIP.bracesTree), '{curly braces}'),
+        codeLines(ROUND_TRIP.bracesBack, "'{curly braces}'"),
       ],
-      note: gt(
-        'Braces are just characters in a template. The ICU string quotes them.'
+      caption: gt(
+        'Braces are just characters in a template and in the tree. The ICU string quotes them.'
       ),
     },
     {
       id: 'plural',
-      title: gt('A plural'),
-      cells: [
-        't`${num({ count })} ${plural({ count }, { one: "new message", other: "new messages" })}`',
-        JSON.stringify(ROUND_TRIP.plural.tree),
-        ROUND_TRIP.plural.back,
+      tab: gt('A plural'),
+      forms: [
+        codeLines(
+          [
+            't`${num({ count })} ${plural(',
+            '  { count },',
+            '  {',
+            '    one: "new message",',
+            '    other: "new messages",',
+            '  },',
+            ')}`',
+          ].join('\n'),
+          'one: "new message"'
+        ),
+        codeLines(treeText(), '"one": "new message"'),
+        codeLines(icuText, 'one{new message}'),
       ],
-      note: gt('The tree prints back as standard ICU, which other tools read.'),
+      caption: gt(
+        'The tree prints back as standard ICU, which other tools read.'
+      ),
     },
   ];
-  const heads = [gt('Tagged template'), gt('Message tree'), gt('ICU string')];
-  const { index, go, rootProps } = useStepper(rows.length * 3, 2400);
-  const row = Math.floor(index / 3);
-  const stage = index % 3;
+  const titles = ['src/Inbox.tsx', gt('message tree'), gt('ICU string')];
+  const { index, go, rootProps } = useStepper(examples.length, 5200);
 
   return (
     <Ground
@@ -72,59 +107,45 @@ export default function RoundTrip() {
       palette={ICU_PALETTE}
       testId='round-trip'
     >
-      <div className={`hidden gap-x-3 pb-3 text-[14px] sm:grid ${COLS}`}>
-        {heads.map((h, s) => (
-          <React.Fragment key={h}>
-            {s > 0 ? <span /> : null}
-            <span
-              className={`${FADE} ${s === stage ? 'text-(--fig-accent-line)' : 'text-(--fig-muted)'}`}
-            >
-              {h}
-            </span>
-          </React.Fragment>
-        ))}
-      </div>
-      <ol className='grid'>
-        {rows.map((r, ri) => (
-          <li
-            key={r.id}
-            className='grid gap-y-3 border-t border-(--fig-hair) py-6'
-            data-testid={`round-trip-${r.id}`}
-          >
+      <Picker
+        items={examples.map((e) => e.tab)}
+        index={index}
+        onPick={go}
+        label={gt('Pick a message')}
+        testId='round-trip-pick'
+      />
+      <div className='mt-8 grid'>
+        {examples.map((e, i) => {
+          const active = i === index;
+          return (
             <div
-              className={`text-[15px] font-medium ${FADE} ${ri === row ? 'text-(--fig-ink)' : 'text-(--fig-muted)'}`}
+              key={e.id}
+              aria-hidden={!active}
+              className='transition-opacity duration-300 [grid-area:1/1] motion-reduce:transition-none'
+              style={stacked(active)}
+              data-testid={`round-trip-${e.id}`}
             >
-              {r.title}
+              <Threaded
+                on={active}
+                delayStep={350}
+                rows={e.forms.map((lines, s) => ({
+                  key: titles[s]!,
+                  marks: [lineY(boxedLine(lines))],
+                  lit: 0,
+                  children: (
+                    <Panel title={titles[s]}>
+                      <CodeBody lines={lines} lit={active} />
+                    </Panel>
+                  ),
+                }))}
+              />
+              <p className='mt-6 text-[14px] text-(--fig-muted) sm:text-[15px]'>
+                {e.caption}
+              </p>
             </div>
-            <div className={`grid gap-x-3 gap-y-3 ${COLS}`}>
-              {r.cells.map((cell, s) => {
-                const lit = ri === row && s === stage;
-                return (
-                  <React.Fragment key={s}>
-                    {s > 0 ? <Arrow lit={lit} /> : null}
-                    <button
-                      type='button'
-                      aria-pressed={lit}
-                      aria-label={`${r.title}: ${heads[s]}`}
-                      onClick={() => go(ri * 3 + s)}
-                      className={`cursor-pointer border-l-2 py-1 pl-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fig-ink) ${FADE} ${lit ? 'border-(--fig-accent-line) text-(--fig-ink)' : 'border-transparent text-(--fig-muted) hover:text-(--fig-ink)'}`}
-                      data-testid={`round-trip-${r.id}-${s}`}
-                    >
-                      <span className='mb-1 block text-[14px] text-(--fig-muted) sm:hidden'>
-                        {heads[s]}
-                      </span>
-                      <code className='block font-mono text-[14px] leading-6 break-words'>
-                        {cell}
-                      </code>
-                    </button>
-                  </React.Fragment>
-                );
-              })}
-            </div>
-            <p className='text-[14px] text-(--fig-muted)'>{r.note}</p>
-          </li>
-        ))}
-      </ol>
+          );
+        })}
+      </div>
     </Ground>
   );
 }
