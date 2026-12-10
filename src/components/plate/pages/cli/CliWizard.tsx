@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CheckCircleIcon, XCircleIcon } from '@heroicons/react/24/solid';
 
 import { T, Var, useGT } from '@/components/plate/shims/gt-next';
 import { Button } from '@/components/plate/ui/button';
@@ -91,15 +90,8 @@ export default function CliWizard({
   if (!orgs.length) {
     return (
       <AuthFrame
-        title={
-          <span className='flex items-center gap-2'>
-            <XCircleIcon
-              aria-hidden='true'
-              className='text-destructive size-6 shrink-0'
-            />
-            <T>No organizations found</T>
-          </span>
-        }
+        status='error'
+        title={<T>No organizations found</T>}
         lede={<T>Create an organization before authorizing the CLI.</T>}
       >
         <CloseWindowButton />
@@ -110,15 +102,8 @@ export default function CliWizard({
   if (authorizedProjectId) {
     return (
       <AuthFrame
-        title={
-          <span className='flex items-center gap-2'>
-            <CheckCircleIcon
-              aria-hidden='true'
-              className='text-status-success size-6 shrink-0'
-            />
-            <T>CLI authorized</T>
-          </span>
-        }
+        status='success'
+        title={<T>CLI authorized</T>}
         lede={<T>You can now return to your terminal.</T>}
       >
         {authorizedProject && (

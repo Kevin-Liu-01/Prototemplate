@@ -19,6 +19,7 @@ import AuthFrame, {
   authTitleClassName,
 } from '@/components/plate/pages/auth/AuthFrame';
 import SignInForm from '@/components/plate/pages/auth/SignInForm';
+import { Button } from '@/components/plate/ui/button';
 import CliTerminal from '@/components/plate/pages/cli/CliTerminal';
 import CliWizard from '@/components/plate/pages/cli/CliWizard';
 import CompletedSessionState from '@/components/plate/pages/cli/CompletedSessionState';
@@ -79,6 +80,9 @@ const noop = () => {};
 
 // The wizard's step count for a user who creates an organization.
 const TOTAL_STEPS = 4;
+// The step count when an integration install waits for the user: the
+// wizard drops the GitHub step and finishes from payment (gt-cloud #6557).
+const INSTALL_STEPS = 3;
 
 type SurveyFixtureProps = {
   initial: SurveyValues;
@@ -179,10 +183,13 @@ export default function DevStateView({
     );
   }
 
-  function payment(props: Partial<ComponentProps<typeof PaymentStep>>) {
+  function payment(
+    props: Partial<ComponentProps<typeof PaymentStep>>,
+    totalSteps = TOTAL_STEPS
+  ) {
     return (
       <div className='relative'>
-        <StepCounter step={3} totalSteps={TOTAL_STEPS} />
+        <StepCounter step={3} totalSteps={totalSteps} />
         <PaymentStep
           orgId={liveOrgId}
           orgName='Acme'
@@ -209,8 +216,22 @@ export default function DevStateView({
 
   switch (id) {
     case 'signin':
-      // The main sign-in page's content (signin/(main)/page.tsx).
+      // The main sign-in page's content (signin/(main)/page.tsx) for a
+      // first-time visitor: no last-used cookie, so no badge.
       return <SignInForm callbackUrl='/' />;
+    case 'signin-last-used':
+      // The dashboard reads gt_last_used_login_provider on the server and
+      // passes it in; a returning visitor who last used GitHub.
+      return <SignInForm callbackUrl='/' lastUsedProvider='github' />;
+    case 'signin-link-expired':
+      // getSignInErrorState's message for ?error=INVALID_TOKEN, where a
+      // spent or expired magic link returns (errorCallbackURL '/signin').
+      return (
+        <SignInForm
+          callbackUrl='/'
+          initialError='This sign-in link has expired or was already used. Enter your email to get a new one.'
+        />
+      );
     case 'cli-terminal':
       return <CliTerminal />;
     case 'survey':
@@ -294,36 +315,31 @@ export default function DevStateView({
       });
     case 'payment-unavailable-no-card':
       return payment({ initialGrantAvailability: 'unavailable', formPreview });
+    case 'payment-install':
+      // The wizard finishes into the install from here; the gallery has no
+      // install page, so it returns to the sign-in state as the GitHub
+      // step's finish does.
+      return payment({ formPreview, nextState: 'signin' }, INSTALL_STEPS);
     case 'github':
       return github();
     case 'verify-request':
-      return (
-        <AuthFrame
-          title='Check your email'
-          lede='We sent a sign-in link to your email address. Open it to finish signing in. The link works once and expires in 15 minutes.'
-          footnote={
-            <>
-              Wrong address, or no email after a minute?{' '}
-              {/* The real page links to /signin; here the link turns the
-                  gallery back to the sign-in state. */}
-              <button
-                type='button'
-                className='text-foreground underline underline-offset-4'
-                onClick={() => go('signin')}
-              >
-                Try again
-              </button>
-              .
-            </>
-          }
-        />
-      );
+      // The sign-in form's sent view (gt-cloud #5821 replaced the
+      // /auth/verify-request page with it); Try again returns to the form
+      // in place with the address kept.
+      return <SignInForm callbackUrl='/' initialSentTo={accountEmail} />;
     case 'auth-error':
       return (
         <AuthFrame
+          testId='auth-error'
           title='Something went wrong'
-          lede='We could not sign you in. The link may have expired or already been used. Start again and we will send a new one.'
-        />
+          lede='We could not sign you in. If you used a sign-in link, it may have expired or already been used. Start again from the sign-in page.'
+        >
+          {/* The real page links to /signin; here the button turns the
+              gallery back to the sign-in state. */}
+          <Button type='button' className='w-full' onClick={() => go('signin')}>
+            Back to Sign In
+          </Button>
+        </AuthFrame>
       );
     case 'oauth-signin':
       return (

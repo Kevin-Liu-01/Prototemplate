@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CheckBadgeIcon, CommandLineIcon } from '@heroicons/react/16/solid';
+import { CheckBadgeIcon } from '@heroicons/react/16/solid';
 
 import { T, useGT } from '@/components/plate/shims/gt-next';
 import type { getOAuthConsentDetails } from '@/components/plate/lib/oauthConsentRequest';
@@ -22,8 +22,8 @@ type OAuthClientDetailsProps = {
 };
 
 /**
- * The request-details ledger: who is asking for access (our CLI led by a
- * terminal glyph, another client by its initial), which account is
+ * The request-details ledger: who is asking for access (every client led
+ * by its initial, the CLI included), which account is
  * granting it, and where the browser goes afterwards. One hairline per
  * row, one line per fact where the value allows it. The metadata-domain
  * and returns-to rows render only when `clientDetails` is present; the
@@ -47,19 +47,12 @@ export default function OAuthClientDetails({
         <div className='flex flex-col gap-1'>
           <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
             <p className='text-foreground flex items-center gap-2 font-medium break-words'>
-              {trusted ? (
-                <CommandLineIcon
-                  aria-hidden='true'
-                  className='text-foreground size-5 shrink-0'
-                />
-              ) : (
-                <span
-                  aria-hidden='true'
-                  className='text-foreground flex size-5 shrink-0 items-center justify-center rounded-full border border-(--hair) text-[11px] leading-none font-medium select-none'
-                >
-                  {clientInitial}
-                </span>
-              )}
+              <span
+                aria-hidden='true'
+                className='text-foreground flex size-5 shrink-0 items-center justify-center rounded-full border border-(--hair) text-[11px] leading-none font-medium select-none'
+              >
+                {clientInitial}
+              </span>
               <bdi>{clientName}</bdi>
             </p>
             {trusted && (

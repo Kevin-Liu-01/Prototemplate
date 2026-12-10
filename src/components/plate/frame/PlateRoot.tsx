@@ -20,6 +20,9 @@ type PlateRootProps = Pick<FieldStackProps, 'scene' | 'picture'> & {
   children: React.ReactNode;
 };
 
+/** Must match the viewports where FieldStack draws the field. */
+const PICTURE_PRELOAD_MEDIA = '(min-width: 768px)';
+
 /**
  * The frame's root element and the field behind it. Holds the field's
  * controller in a ref the stack registers into and provides that ref to
@@ -60,9 +63,13 @@ export default function PlateRoot({
 
   /* The first picture's grid is asked for with the document, so its
      request starts before hydration instead of after it. The stack loads
-     the same URL through an Image, which the preload serves. */
+     the same URL through an Image, which the preload serves. The media
+     query keeps a phone, where the stack draws no field, from fetching it. */
   if (scene === 1 && picture) {
-    preload(MOOD_PICTURES[picture].src, { as: 'image' });
+    preload(MOOD_PICTURES[picture].src, {
+      as: 'image',
+      media: PICTURE_PRELOAD_MEDIA,
+    });
   }
 
   return (

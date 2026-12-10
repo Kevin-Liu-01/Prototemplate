@@ -1,7 +1,7 @@
 import PlateFoot from '@/components/plate/frame/PlateFoot';
 import PlateRoot from '@/components/plate/frame/PlateRoot';
 import PlateScrollFade from '@/components/plate/frame/PlateScrollFade';
-import GtMark from '@/components/plate/icons/GtMark';
+import GtLogoMotion from '@/components/brand/GtLogoMotion';
 
 import type { FieldStackProps } from '@/components/plate/brand/FieldStack';
 
@@ -62,15 +62,17 @@ export default function PlateFrame({
           <div
             className={`${columnClassName} flex flex-col gap-10 py-8 sm:py-12 md:gap-(--plate-mark-gap) md:pt-(--plate-column-pt) md:pb-(--plate-column-pb)`}
           >
-            {/* On a phone, up to 900px wide or on its side, the padding
-                and the negative margin that cancels it give the 25 by 16
-                mark a 53 by 44 tap target with the mark where it was. */}
+            {/* The logo at 24px, still until the link is hovered or
+                focused, when it runs the loader once round (gt-cloud
+                #5823). On a phone, up to 900px wide or on its side, the
+                padding and the negative margin that cancels it give it a
+                52 by 52 tap target with the logo where it was. */}
             <a
               href={HOMEPAGE_URL}
               className='text-foreground hover:text-foreground/70 w-fit transition-colors duration-150 max-md:-m-3.5 max-md:p-3.5 phone:-m-3.5 phone:p-3.5'
               aria-label={homeLabel}
             >
-              <GtMark className='h-4 w-[25px]' />
+              <GtLogoMotion mode='hover' size={24} />
             </a>
             {children}
           </div>

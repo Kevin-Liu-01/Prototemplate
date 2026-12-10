@@ -42,6 +42,7 @@ export const CONSUMER_EMAIL_DOMAINS = new Set([
   'outlook.co.uk',
   'outlook.fr',
   'outlook.de',
+  'outlook.dk',
   'outlook.es',
   'outlook.it',
   'outlook.com.br',

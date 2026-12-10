@@ -198,7 +198,7 @@ export default function CreditsCard({ grantAvailability }: CreditsCardProps) {
             stroke='rgba(255, 255, 255, 0.12)'
           />
         </svg>
-        <GtMark className='credits-card-mark h-4 w-[25px]' />
+        <GtMark className='credits-card-mark size-6' />
         <div className='credits-card-figure'>
           {grantAvailability === 'available' ? (
             <>

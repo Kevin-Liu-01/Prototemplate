@@ -1,5 +1,3 @@
-import { XCircleIcon } from '@heroicons/react/24/solid';
-
 import { T } from '@/components/plate/shims/gt-next';
 import AuthFrame from '@/components/plate/pages/auth/AuthFrame';
 
@@ -9,15 +7,8 @@ import CloseWindowButton from './CloseWindowButton';
 export default function InvalidSessionState() {
   return (
     <AuthFrame
-      title={
-        <span className='flex items-center gap-2'>
-          <XCircleIcon
-            aria-hidden='true'
-            className='text-destructive size-6 shrink-0'
-          />
-          <T>Session expired</T>
-        </span>
-      }
+      status='error'
+      title={<T>Session expired</T>}
       lede={
         <T>
           This CLI authorization session has expired or is invalid. Start the

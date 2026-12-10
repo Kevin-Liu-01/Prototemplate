@@ -18,7 +18,7 @@ import { cn } from '@/components/plate/lib/utils';
  */
 const OPEN_KEY = 'gt-mood-plate-open';
 
-/** How long the pointer rests on the button before the card slides out. */
+/** How long the pointer rests on the button before the card opens. */
 export const PEEK_DELAY_MS = 120;
 /** How long the card stays after the pointer leaves it and the button. */
 export const LEAVE_DELAY_MS = 200;
@@ -44,9 +44,11 @@ function writeOpen(open: boolean): void {
  * the deck, and the credit, in the viewport's lower right corner where the
  * deck prints it. Closed, it is one small round button with an information
  * glyph. The card is the button's only hover surface: resting the pointer
- * on the button slides the card in from the right edge (300ms, none under
- * reduced motion), moving onto the card keeps it, and leaving both slides
- * it back. A click pins it, turns the glyph into a close mark and keeps it
+ * on the button grows the card out of the button's circle to its full
+ * size at the lower right (250ms, none under reduced motion; gt-cloud
+ * #5191), moving onto the card keeps it, and leaving both shrinks it back
+ * into the button. Closed, the card is the button's ring, so the button
+ * draws no ground or border of its own. A click pins it, turns the glyph into a close mark and keeps it
  * open until the close mark, a second click or Escape. Closing by click or
  * Escape with the pointer still on the button does not let the hover bring
  * it straight back: the pointer has to leave first, and that holds for an
@@ -57,23 +59,23 @@ function writeOpen(open: boolean): void {
  * does, Enter or Space pins it, and a press on the card's text does not
  * close it.
  *
- * The plate is a small card that hovers 12px inside the corner with
- * rounded corners and a hairline, the close mark 8px inside its lower
- * right: 12px medium title in ink, note at 11px in the second ink, credit
+ * Open, the plate is a small card 20px inside the corner with rounded
+ * corners and a hairline, the close mark at its lower right: 12px medium title in ink, note at 11px in the second ink, credit
  * at 10px lighter, so it never competes with the column.
  *
  * Page changes while it is pinned: the plate stays open and its text swaps
- * with the rows' own fade (the inner block is keyed on the picture), since
- * a reader who pinned it wants the captions as the steps go by; the pinned
+ * in place, since a reader who pinned it wants the captions as the steps
+ * go by; the pinned
  * state is kept per tab, so the swap from the sign-in document to the
  * onboarding document keeps it too. A page without a picture renders no
  * plate at all (PlateRoot), so there is nothing to carry there.
  *
  * A coarse pointer (touch) has no hover, so there a tap pins and a second
- * tap closes. Fixed, like the scene 1 field it captions, so a page taller
- * than the viewport keeps it beside the picture; only from lg up, since
- * below that the field is a band or hidden and the plate column would run
- * under it. Everything is an overlay, so nothing in the column moves.
+ * tap closes, and the button grows to 44px. Fixed, like the scene 1 field
+ * it captions, so a page taller than the viewport keeps it beside the
+ * picture; only from md up, as the dashboard shows it. Everything is an
+ * overlay, so nothing in the column moves. plate.css (.plate-caption)
+ * holds the morph's sizes and transition.
  */
 export default function FieldMoodPlate({ picture }: { picture: PictureName }) {
   const gt = useGT();
@@ -83,8 +85,8 @@ export default function FieldMoodPlate({ picture }: { picture: PictureName }) {
   const pinnedRef = useRef(false);
   /* The card shown by hover or focus alone; it goes when they do. */
   const [peek, setPeek] = useState(false);
-  /* True for the mount frame that restores a pinned plate, so it paints
-     open at once instead of sliding in from the closed position. */
+  /* True for the render that restores a pinned plate, so it paints open
+     at once instead of growing from the closed button. */
   const [restoring, setRestoring] = useState(false);
   const [coarse, setCoarse] = useState(false);
   /* Whether the pointer is over the button or the card right now. */
@@ -120,11 +122,6 @@ export default function FieldMoodPlate({ picture }: { picture: PictureName }) {
       pinnedRef.current = true;
       setPinned(true);
       setRestoring(true);
-      const frame =
-        typeof window.requestAnimationFrame === 'function'
-          ? window.requestAnimationFrame.bind(window)
-          : (callback: () => void) => window.setTimeout(callback, 0);
-      frame(() => setRestoring(false));
     }
     function onKey(event: KeyboardEvent) {
       // A layer above (a dialog, a menu) that took the Escape marks it
@@ -190,13 +187,23 @@ export default function FieldMoodPlate({ picture }: { picture: PictureName }) {
     }
   }
 
+  /* Reading a size applies the restored open state while transitions are
+     off, so turning them back on does not replay the morph. */
+  function settle(node: HTMLDivElement | null) {
+    if (!node) return;
+    node.getBoundingClientRect();
+    setRestoring(false);
+  }
+
   return (
     <div
-      className='pointer-events-none fixed right-0 bottom-0 z-10 hidden lg:block'
+      ref={restoring ? settle : undefined}
+      className='plate-caption pointer-events-none fixed right-0 bottom-0 z-10 hidden md:block'
       data-testid='field-mood-plate'
       data-picture={picture}
       data-open={open ? 'true' : 'false'}
       data-pinned={pinned ? 'true' : 'false'}
+      data-restoring={restoring ? 'true' : 'false'}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
     >
@@ -206,23 +213,13 @@ export default function FieldMoodPlate({ picture }: { picture: PictureName }) {
         aria-hidden={!open}
         data-testid='field-mood-plate-card'
         className={cn(
-          // Tailwind 4 writes translate-x-* to the translate property, so that is
-          // the property that moves; a closed or closing card takes no pointer, so
-          // one that slides under a resting pointer does not reopen itself.
-          // The closed card is also visibility hidden, which its children
-          // inherit: faded alone, their boxes still sit past the viewport's
-          // right edge (the page check reads them there) and the card stays
-          // in hit testing. visibility is in the transition list so the slide
-          // out plays to its end before the card goes hidden, and the slide
-          // in starts visible at once.
-          'bg-background absolute right-3 bottom-3 flex w-[272px] flex-col rounded-md border py-3 pr-12 pl-4 text-(--ink-2) transition-[translate,opacity,visibility] duration-300 ease-out motion-reduce:transition-none',
-          open
-            ? 'pointer-events-auto visible translate-x-0 opacity-100'
-            : 'pointer-events-none invisible translate-x-[calc(100%+0.75rem)] opacity-0',
-          restoring && 'transition-none'
+          // A closed card takes no pointer, so one shrinking under a resting
+          // pointer does not reopen.
+          'plate-caption-card bg-background absolute overflow-hidden border text-(--ink-2)',
+          open ? 'pointer-events-auto' : 'pointer-events-none'
         )}
       >
-        <div key={picture} className='plate-row-in flex flex-col gap-1.5'>
+        <div className='plate-caption-rows flex flex-col gap-1.5 py-3 pr-12 pl-4'>
           <p className='text-foreground text-xs leading-[1.3] font-medium text-balance'>
             {caption.title}
           </p>
@@ -243,7 +240,7 @@ export default function FieldMoodPlate({ picture }: { picture: PictureName }) {
         onClick={toggle}
         onFocus={onFocus}
         onBlur={onBlur}
-        className='bg-background hover:text-foreground pointer-events-auto absolute right-5 bottom-5 flex size-8 cursor-pointer items-center justify-center rounded-full border text-(--ink-2) transition-colors duration-150'
+        className='hover:text-foreground pointer-events-auto absolute right-5 bottom-5 flex size-8 cursor-pointer items-center justify-center rounded-full text-(--ink-2) transition-colors duration-150 pointer-coarse:right-3.5 pointer-coarse:bottom-3.5 pointer-coarse:size-11'
       >
         {pinned ? (
           <X aria-hidden='true' className='size-4' />

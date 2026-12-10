@@ -1,8 +1,8 @@
 'use client';
 
-import { Fragment, useState, type ComponentProps } from 'react';
+import { useState, type ComponentProps } from 'react';
 
-import { T, Var, useGT } from '@/components/plate/shims/gt-next';
+import { T, Var, useGT, useLocale } from '@/components/plate/shims/gt-next';
 import { Button } from '@/components/plate/ui/button';
 import { Checkbox } from '@/components/plate/ui/checkbox';
 import { cn } from '@/components/plate/lib/utils';
@@ -53,6 +53,7 @@ export default function OAuthConsent({
 }: OAuthConsentProps) {
   const gt = useGT();
   const m = useGT();
+  const locale = useLocale();
   const claimLabels: Record<string, string> = {
     sub: gt('Account ID'),
     name: gt('Full name'),
@@ -123,19 +124,21 @@ export default function OAuthConsent({
           </T>
         ) : hasBroadAccess ? (
           <T>
-            Choose what this application can do with your account. Approved
-            access is not limited to a single project.
+            Choose what this application is allowed to do with your General
+            Translation account. Approved access follows your account's
+            permissions across organizations and projects and is not limited to
+            a single project.
           </T>
         ) : (
-          <T>Choose what this application can do with your account.</T>
+          <T>
+            Choose what this application is allowed to do with your General
+            Translation account.
+          </T>
         )
       }
       footnote={
         trusted ? (
-          <T>
-            Only approve if you started this sign-in yourself, for example by
-            running a command in your terminal.
-          </T>
+          <T>Only approve if you started this sign-in yourself.</T>
         ) : (
           <T>
             Only approve applications you recognize and trust. Features that
@@ -151,14 +154,13 @@ export default function OAuthConsent({
               data-testid='oauth-requested-claims'
             >
               <span className='text-foreground font-medium'>
-                {requestedClaims.map((claim, index) => (
-                  <Fragment key={claim}>
-                    {index > 0 && ', '}
-                    {Object.hasOwn(claimLabels, claim)
-                      ? claimLabels[claim]
-                      : claim}
-                  </Fragment>
-                ))}
+                {/* The locale's own list punctuation, never a joined string. */}
+                {new Intl.ListFormat(locale, {
+                  style: 'long',
+                  type: 'conjunction',
+                }).format(
+                  requestedClaims.map((claim) => claimLabels[claim] ?? claim)
+                )}
               </span>
             </OAuthDetailRow>
           )}
@@ -207,7 +209,7 @@ export default function OAuthConsent({
                             {required && (
                               <span className='text-muted-foreground font-normal'>
                                 {' '}
-                                ({gt('Required')})
+                                {gt('(Required)')}
                               </span>
                             )}
                           </span>

@@ -37,10 +37,22 @@ export const OAUTH_SCOPE_LABELS: Record<
     label: msg('Create projects'),
     description: msg('Create projects in organizations you can manage.'),
   },
-  'project:api_keys:write': {
-    label: msg('Create project API keys'),
+  'org:context:read': {
+    label: msg('View organization context'),
     description: msg(
-      'Create API keys for projects where you can manage keys, limited to permissions you approve.'
+      'Read context groups, glossaries and custom prompts in your organizations.'
+    ),
+  },
+  'org:context:write': {
+    label: msg('Manage organization context'),
+    description: msg(
+      'Create, update and delete context groups, glossaries and custom prompts, and assign them to projects.'
+    ),
+  },
+  'org:assets:write': {
+    label: msg('Manage organization assets'),
+    description: msg(
+      'Upload and replace assets, such as fonts, shared by every project in your organizations.'
     ),
   },
   'project:write': {

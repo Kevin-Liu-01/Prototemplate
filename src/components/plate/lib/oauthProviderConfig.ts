@@ -7,13 +7,22 @@
 /** The first-party scope that stands for the account's whole dashboard access. */
 export const WILDCARD_TOKEN_SCOPE = 'gt:*';
 
-/** The client id of the gt CLI, the one trusted client. */
+/** The client id of the gt CLI. */
 export const GT_CLI_OAUTH_CLIENT_ID = 'gt-cli';
 
-/** The permissions a third-party client may ask for, in the order shown. */
+/** The client id of the docs playground (@generaltranslation/settings auth.ts). */
+export const DOCS_PLAYGROUND_OAUTH_CLIENT_ID = 'gt-docs-playground';
+
+/**
+ * The permissions a third-party client may ask for, in the order shown:
+ * the organization keys, then PROJECT_API_KEY_GRANTABLE_PERMISSION_KEYS
+ * (@generaltranslation/node auth/apiKeyPermissions.ts).
+ */
 export const THIRD_PARTY_OAUTH_PERMISSION_KEYS = [
   'org:projects:create',
-  'project:api_keys:write',
+  'org:context:read',
+  'org:context:write',
+  'org:assets:write',
   'project:write',
   'project:context:read',
   'project:context:write',
@@ -46,4 +55,7 @@ export type OAuthScope = (typeof oauthScopes)[number];
  * through the client CRUD endpoints; the consent page shows them as verified
  * with a fixed permission set instead of the third-party warning.
  */
-export const trustedOAuthClientIds = new Set([GT_CLI_OAUTH_CLIENT_ID]);
+export const trustedOAuthClientIds = new Set([
+  GT_CLI_OAUTH_CLIENT_ID,
+  DOCS_PLAYGROUND_OAUTH_CLIENT_ID,
+]);

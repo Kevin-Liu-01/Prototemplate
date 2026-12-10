@@ -1,5 +1,3 @@
-import { XCircleIcon } from '@heroicons/react/24/solid';
-
 import { T } from '@/components/plate/shims/gt-next';
 import AuthFrame from '@/components/plate/pages/auth/AuthFrame';
 
@@ -11,15 +9,9 @@ import AuthFrame from '@/components/plate/pages/auth/AuthFrame';
 export default function InvalidConsentState() {
   return (
     <AuthFrame
-      title={
-        <span className='flex items-center gap-2 max-sm:flex-col max-sm:items-start max-sm:gap-3'>
-          <XCircleIcon
-            aria-hidden='true'
-            className='text-destructive size-6 shrink-0'
-          />
-          <T>Invalid authorization request</T>
-        </span>
-      }
+      status='error'
+      stacked
+      title={<T>Invalid authorization request</T>}
       lede={
         <T>
           This request has expired or is missing required information. Return to

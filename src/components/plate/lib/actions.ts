@@ -98,13 +98,28 @@ export type AuthClientResult<T> = {
   error: null | { code?: string; status?: number; message?: string };
 };
 
+/* A rough stand-in for the endpoint's email check: an address with no
+   dotted domain answers with the VALIDATION_ERROR the server returns, so the
+   form's "Enter a valid email address." can be seen. */
+const STUB_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export async function signInMagicLink(input: {
   email: string;
   callbackURL?: string;
+  errorCallbackURL?: string;
   metadata?: Record<string, string>;
   fetchOptions?: Record<string, unknown>;
-}): Promise<AuthClientResult<{ status: boolean }>> {
-  void input;
+}): Promise<AuthClientResult<{ status: boolean } | null>> {
+  if (!STUB_EMAIL.test(input.email)) {
+    return settle({
+      data: null,
+      error: {
+        code: 'VALIDATION_ERROR',
+        status: 400,
+        message: '[body.email] Invalid email address',
+      },
+    });
+  }
   return settle({ data: { status: true }, error: null });
 }
 

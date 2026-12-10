@@ -26,7 +26,8 @@ import BillingFormPreview from './BillingFormPreview';
 import CreditsCard from './CreditsCard';
 import StepBack from './StepBack';
 
-// The gallery state the step leads to, with or without a card.
+// The gallery state the step leads to, with or without a card, unless the
+// fixture names another (nextState).
 const NEXT_STATE = 'github';
 
 type PaymentStepProps = {
@@ -51,6 +52,10 @@ type PaymentStepProps = {
   // port always renders a stand-in: this node when set, else
   // BillingFormPreview with the organization name.
   formPreview?: ReactNode;
+  // The gallery state Next and Skip lead to. The dashboard's wizard finishes
+  // onboarding into a waiting integration install from this step instead of
+  // the GitHub step (gt-cloud #6557); that fixture sets the state it lands on.
+  nextState?: string;
 };
 
 /**
@@ -71,6 +76,7 @@ export default function PaymentStep({
   onNext,
   onBack,
   formPreview,
+  nextState = NEXT_STATE,
 }: PaymentStepProps) {
   const gt = useGT();
   const flow = useFlow();
@@ -81,10 +87,10 @@ export default function PaymentStep({
   const grantAmount = formatWholeDollars(SIGNUP_CREDIT_GRANT_DOLLARS);
 
   // Where the dashboard's wizard routes to the next step, the gallery
-  // moves to the GitHub state.
+  // moves to the GitHub state, or to the fixture's nextState.
   function next() {
     onNext();
-    flow.go(NEXT_STATE);
+    flow.go(nextState);
   }
 
   // "Use a different card": in the dashboard, back to the form with a fresh

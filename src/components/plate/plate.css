@@ -1,9 +1,11 @@
 /*
- * The dashboard's brand-tokens.css (apps/dashboard/src/app), ported for the
- * Shipped section's sign-in and onboarding gallery under
- * src/components/plate. The brand's absolutes as that file states them:
- * paper #ffffff and ink #070707; text in three steps, ink, ink-2 (#3a3d44)
- * for secondary copy and titanium (#8a8f98) for captions and counters;
+ * The dashboard's brand-tokens.css (apps/dashboard/src/app) and the plate
+ * kit's packages/ui/src/css/plate.css, ported for the Shipped section's
+ * sign-in and onboarding gallery under src/components/plate. The brand's
+ * absolutes as those files state them: paper #ffffff and ink #070707; text
+ * in three steps, ink, ink-2 (#3a3d44) for secondary copy and titanium
+ * (#6e737c, #8a8f98 on ink, each clearing 4.5:1 at 13px) for captions and
+ * counters;
  * hairlines of ink at 18% (structure) and 9% (rows); one second surface, a
  * plate of ink at 3.5%; dark mode a token remap, paper to ink, ink to
  * #f2f2f0, hairline alphas raised; one accent (#2f5ce0, #86a8ff on ink) for
@@ -73,7 +75,7 @@
   /* The deck's own names, as raw colors, for anything that draws with them. */
   --ink: #070707;
   --ink-2: #3a3d44;
-  --titanium: #8a8f98;
+  --titanium: #6e737c;
   --paper: #ffffff;
   --panel: #101010;
   --hair: rgba(7, 7, 7, 0.18);
@@ -429,6 +431,77 @@
 @media (prefers-reduced-motion: reduce) {
   .plate-row-in {
     animation: none;
+  }
+}
+
+/*
+ * The picture caption (brand/FieldMoodPlate), from gt-cloud #5191 as
+ * packages/ui/src/css/plate.css holds it. The card grows out of its
+ * button: closed it is the button's 32px circle (44px under a coarse
+ * pointer) at the corner inset, open it is the 272px card with the md
+ * radius, and the rows keep their open width at the lower right throughout.
+ */
+.plate-caption {
+  --plate-caption-size: 2rem;
+  --plate-caption-inset: 1.25rem;
+  /* The button's size inside the card's 1px border. */
+  --plate-caption-min: calc(var(--plate-caption-size) - 2px);
+  /* 272px, or 12px short of the plate column where the field is narrower. */
+  --plate-caption-w: min(
+    272px,
+    calc(
+      100vw - var(--plate-edge) + var(--plate-pad) - 0.75rem -
+        var(--plate-caption-inset)
+    )
+  );
+}
+
+@media (pointer: coarse) {
+  .plate-caption {
+    --plate-caption-size: 2.75rem;
+    --plate-caption-inset: 0.875rem;
+  }
+}
+
+/*
+ * 0fr to 1fr grows the card to its rows' height without measuring them. The
+ * row and the column sit at the card's lower right, so the rows overflow it
+ * up and to the left while it is small.
+ */
+.plate-caption-card {
+  display: grid;
+  grid-template-rows: minmax(var(--plate-caption-min), 0fr);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+  right: var(--plate-caption-inset);
+  bottom: var(--plate-caption-inset);
+  width: var(--plate-caption-size);
+  border-radius: calc(var(--plate-caption-size) / 2);
+  transition-property: grid-template-rows, width, border-radius;
+  transition-duration: 250ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.plate-caption[data-open='true'] .plate-caption-card {
+  grid-template-rows: minmax(var(--plate-caption-min), 1fr);
+  width: var(--plate-caption-w);
+  border-radius: var(--radius-md);
+}
+
+/* The rows keep the open width at the lower right, so they never reflow. */
+.plate-caption-rows {
+  width: calc(var(--plate-caption-w) - 2px);
+  align-self: end;
+  justify-self: end;
+}
+
+.plate-caption[data-restoring='true'] .plate-caption-card {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate-caption-card {
+    transition: none;
   }
 }
 

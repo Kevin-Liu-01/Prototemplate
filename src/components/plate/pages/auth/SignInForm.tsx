@@ -4,7 +4,8 @@ import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { SiGithub, SiGoogle } from '@icons-pack/react-simple-icons';
 import { CheckCircleIcon, KeyIcon } from '@heroicons/react/16/solid';
 
-import { T, useGT } from '@/components/plate/shims/gt-next';
+import { T, Var, useGT } from '@/components/plate/shims/gt-next';
+import { Badge } from '@/components/plate/ui/badge';
 import { Button } from '@/components/plate/ui/button';
 import { Input } from '@/components/plate/ui/input';
 import { Label } from '@/components/plate/ui/label';
@@ -13,8 +14,11 @@ import {
   signInSocial,
   signInSso,
 } from '@/components/plate/lib/actions';
-import { useFlow } from '@/components/plate/gallery/flow';
 import { AUTH_ERROR_CODE } from '@/components/plate/lib/authErrorCodes';
+import { cn } from '@/components/plate/lib/utils';
+import AuthFrame from '@/components/plate/pages/auth/AuthFrame';
+
+import type { LoginProvider } from '@/components/plate/lib/lastUsedLoginProvider';
 
 // The website the legal links point at. The dashboard reads it from its
 // environment; the port has one site.
@@ -24,9 +28,13 @@ const homepageUrl = 'https://generaltranslation.com';
  * The dashboard's sign-in form (src/components/signin/sign-in-form.tsx) on
  * the gallery's stubs: the magic link, SSO and social calls resolve after
  * the stub latency with the button in its pending face, then Continue
- * moves the gallery to the verify-request state. The Cloudflare Turnstile
- * widget is a static plate of its height, so the form loads no script and
- * makes no network call.
+ * swaps the form for the "Check your email" view in place, as the
+ * dashboard does since gt-cloud #5821. `lastUsedProvider` marks the
+ * provider the dashboard reads from its last-used cookie (#6054).
+ * `initialSentTo` is the gallery's own: it opens the form on the sent view
+ * for the verify-request state. The Cloudflare Turnstile widget is a
+ * static plate of its height, so the form loads no script and makes no
+ * network call.
  */
 export default function SignInForm({
   callbackUrl,
@@ -35,6 +43,8 @@ export default function SignInForm({
   onlyShowSSO,
   header,
   oauthQuery,
+  lastUsedProvider,
+  initialSentTo,
 }: {
   callbackUrl: string;
   defaultEmail?: string;
@@ -42,8 +52,10 @@ export default function SignInForm({
   onlyShowSSO?: boolean;
   header?: ReactNode;
   oauthQuery?: string;
+  lastUsedProvider?: LoginProvider | null;
+  initialSentTo?: string;
 }) {
-  const [email, setEmail] = useState(defaultEmail ?? '');
+  const [email, setEmail] = useState(initialSentTo ?? defaultEmail ?? '');
   const [error, setError] = useState(onlyShowSSO ? '' : (initialError ?? ''));
   const [showSsoForm, setShowSsoForm] = useState(onlyShowSSO ?? false);
   const [ssoEmail, setSsoEmail] = useState(defaultEmail ?? '');
@@ -51,12 +63,12 @@ export default function SignInForm({
     onlyShowSSO ? (initialError ?? '') : ''
   );
   const [submitting, setSubmitting] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(initialSentTo ?? null);
   const [ssoSubmitting, setSsoSubmitting] = useState(false);
   const [signingInWith, setSigningInWith] = useState<
     'github' | 'google' | null
   >(null);
   const positionedEmailCaretRef = useRef(false);
-  const flow = useFlow();
   const gt = useGT();
   const errorCallbackURL =
     oauthQuery === undefined
@@ -126,12 +138,15 @@ export default function SignInForm({
       positionedEmailCaretRef.current = true;
       input.focus({ preventScroll: true });
 
-      if (!defaultEmail) return;
-
-      const end = defaultEmail.length;
-      input.setSelectionRange(end, end);
+      const end = input.value.length;
+      if (end) input.setSelectionRange(end, end);
     },
-    [defaultEmail, onlyShowSSO]
+    [onlyShowSSO]
+  );
+
+  const focusSentTitle = useCallback(
+    (heading: HTMLHeadingElement | null) => heading?.focus(),
+    []
   );
 
   async function handleEmailSubmit() {
@@ -141,13 +156,18 @@ export default function SignInForm({
     try {
       const result = await signInMagicLink({
         email,
-        // Magic-link verification decodes the callback before redirecting.
-        callbackURL: encodeURI(callbackUrl),
+        callbackURL: callbackUrl,
+        errorCallbackURL,
         ...(oauthQuery === undefined
           ? {}
           : { metadata: { oauth_query: oauthQuery } }),
       });
       if (result.error) {
+        // The email is the only user-typed field the endpoint validates.
+        if (result.error.code === 'VALIDATION_ERROR') {
+          setError(gt('Enter a valid email address.'));
+          return;
+        }
         setError(
           translateAuthError(
             result.error,
@@ -159,9 +179,7 @@ export default function SignInForm({
         );
         return;
       }
-      // The dashboard pushes /auth/verify-request; the gallery shows that
-      // state.
-      flow.go('verify-request');
+      setSentTo(email);
     } finally {
       setSubmitting(false);
     }
@@ -203,6 +221,38 @@ export default function SignInForm({
     } finally {
       setSigningInWith(null);
     }
+  }
+
+  if (sentTo) {
+    return (
+      <AuthFrame
+        testId='verify-request'
+        title={<T>Check your email</T>}
+        titleRef={focusSentTitle}
+        lede={
+          <T>
+            We sent a sign-in link to <Var>{sentTo}</Var>. Open it to finish
+            signing in. The link works once and expires in 24 hours.
+          </T>
+        }
+        footnote={
+          <T>
+            Wrong address, or no email after a minute?{' '}
+            <button
+              type='button'
+              onClick={() => {
+                positionedEmailCaretRef.current = false;
+                setSentTo(null);
+              }}
+              className='text-foreground underline underline-offset-4 max-md:inline-flex max-md:min-h-11 max-md:items-center phone:inline-flex phone:min-h-11 phone:items-center'
+            >
+              Try again
+            </button>
+            .
+          </T>
+        }
+      />
+    );
   }
 
   return (
@@ -258,8 +308,17 @@ export default function SignInForm({
               className='placeholder:text-muted-foreground/60 h-11 text-base md:text-[clamp(13.5px,1.9svh,15px)]'
             />
           </div>
-          <Button type='submit' className='h-11 w-full' loading={ssoSubmitting}>
+          <Button
+            type='submit'
+            className='relative h-11 w-full'
+            loading={ssoSubmitting}
+          >
             <T>Continue with SSO</T>
+            <LastUsedBadge
+              provider='sso'
+              lastUsedProvider={lastUsedProvider}
+              filled
+            />
           </Button>
           {ssoError && <p className='text-destructive text-sm'>{ssoError}</p>}
           {!onlyShowSSO && (
@@ -305,8 +364,17 @@ export default function SignInForm({
                 className='placeholder:text-muted-foreground/60 h-11 text-base md:text-[clamp(13.5px,1.9svh,15px)]'
               />
             </div>
-            <Button type='submit' className='h-11 w-full' loading={submitting}>
+            <Button
+              type='submit'
+              className='relative h-11 w-full'
+              loading={submitting}
+            >
               <T>Continue</T>
+              <LastUsedBadge
+                provider='email'
+                lastUsedProvider={lastUsedProvider}
+                filled
+              />
             </Button>
             {error && <p className='text-destructive text-sm'>{error}</p>}
           </form>
@@ -331,29 +399,37 @@ export default function SignInForm({
             <Button
               type='button'
               variant='outline'
-              className='h-11 w-full justify-start bg-transparent px-4 font-normal dark:bg-transparent'
+              className='relative h-11 w-full justify-start bg-transparent px-4 font-normal dark:bg-transparent'
               loading={signingInWith === 'github'}
               disabled={signingInWith !== null}
               onClick={() => void handleSocialSignIn('github')}
             >
               <SiGithub className='mr-2.5 h-4 w-4' />
               <T>Continue with GitHub</T>
+              <LastUsedBadge
+                provider='github'
+                lastUsedProvider={lastUsedProvider}
+              />
             </Button>
             <Button
               type='button'
               variant='outline'
-              className='h-11 w-full justify-start bg-transparent px-4 font-normal dark:bg-transparent'
+              className='relative h-11 w-full justify-start bg-transparent px-4 font-normal dark:bg-transparent'
               loading={signingInWith === 'google'}
               disabled={signingInWith !== null}
               onClick={() => void handleSocialSignIn('google')}
             >
               <SiGoogle className='mr-2.5 h-4 w-4' />
               <T>Continue with Google</T>
+              <LastUsedBadge
+                provider='google'
+                lastUsedProvider={lastUsedProvider}
+              />
             </Button>
             <Button
               type='button'
               variant='outline'
-              className='h-11 w-full justify-start bg-transparent px-4 font-normal dark:bg-transparent'
+              className='relative h-11 w-full justify-start bg-transparent px-4 font-normal dark:bg-transparent'
               disabled={signingInWith !== null}
               onClick={() => {
                 setSsoEmail((currentEmail) => currentEmail || email);
@@ -363,6 +439,10 @@ export default function SignInForm({
             >
               <KeyIcon className='mr-2.5 h-4 w-4' />
               <T>Continue with SSO</T>
+              <LastUsedBadge
+                provider='sso'
+                lastUsedProvider={lastUsedProvider}
+              />
             </Button>
           </div>
         </>
@@ -398,5 +478,36 @@ export default function SignInForm({
         </p>
       </T>
     </div>
+  );
+}
+
+function LastUsedBadge({
+  provider,
+  lastUsedProvider,
+  filled,
+}: {
+  provider: LoginProvider;
+  lastUsedProvider?: LoginProvider | null;
+  filled?: boolean;
+}) {
+  if (provider !== lastUsedProvider) return null;
+
+  return (
+    <Badge
+      data-testid='last-used-login-provider'
+      variant='emphasis'
+      className={cn(
+        'absolute top-1/2 right-2.75 h-5 -translate-y-1/2 px-1.5 pt-px pb-0 font-medium',
+        // The badge nests inside a rounded-md button, so a smaller radius keeps its corners concentric with the button's.
+        'rounded-sm',
+        // Below 360px the label needs the full width, so the badge sits on the button's top border over the page.
+        'max-[359px]:top-0 max-[359px]:h-4 max-[359px]:bg-[color-mix(in_oklab,var(--color-emphasis)_12%,var(--color-background))] max-[359px]:px-1.5',
+        // A filled button inverts with the theme, so the blue leans toward the button's own text to stay readable.
+        filled &&
+          'min-[360px]:border-current/30 min-[360px]:bg-current/12 min-[360px]:text-[color:color-mix(in_oklab,var(--color-emphasis)_60%,currentColor)]'
+      )}
+    >
+      <T>Last used</T>
+    </Badge>
   );
 }

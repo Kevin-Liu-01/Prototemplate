@@ -206,7 +206,7 @@ const UNDOCUMENTED: readonly { code: string; path: string; desc: string }[] = [
   { code: 'PlateThemeToggle', path: 'src/components/plate/frame/PlateThemeToggle.tsx', desc: 'The frame’s light and dark switch in the dashboard’s ghost icon button.' },
   { code: 'PlateSignOut', path: 'src/components/plate/frame/PlateSignOut.tsx', desc: 'The dashboard’s sign-out text control as the gallery shows it.' },
   { code: 'FieldStack', path: 'src/components/plate/brand/FieldStack.tsx', desc: 'The field behind every sign-in and onboarding surface.' },
-  { code: 'FieldMoodPlate', path: 'src/components/plate/brand/FieldMoodPlate.tsx', desc: 'The card that slides out with the picture behind the plate.' },
+  { code: 'FieldMoodPlate', path: 'src/components/plate/brand/FieldMoodPlate.tsx', desc: 'The caption card that grows out of its button to name the picture behind the plate.' },
   { code: 'FieldPicture', path: 'src/components/plate/brand/FieldPicture.tsx', desc: 'Asks the frame’s field for a named picture when it mounts.' },
   { code: 'PlateGallery', path: 'src/components/plate/gallery/PlateGallery.tsx', desc: 'The sign-in and onboarding system as one page: every state on its real frame.' },
   { code: 'DevStateConsole', path: 'src/components/plate/gallery/DevStateConsole.tsx', desc: 'The draggable console that pages the gallery’s states.' },
@@ -286,6 +286,7 @@ const UNDOCUMENTED: readonly { code: string; path: string; desc: string }[] = [
 export const INTERNAL: readonly { path: string; reason: string }[] = [
   { path: 'src/components/book/book.tsx', reason: 'readDoc(), a build-time reader of repository files for the Markdown twins and /llms-full.txt; it renders nothing' },
   { path: 'src/components/docs/HubFigures.tsx', reason: 'the docs Guide pages\' route captures, a server component that reads src/lib/surfaces.ts and is only the docs site\'s own chrome' },
+  { path: 'src/components/plate/ui/badge.tsx', reason: 'a verbatim copy of gt-cloud\'s packages/ui badge that only the sign-in form\'s Last used mark reads; the component to reuse is the one in gt-cloud' },
   { path: 'src/components/plate/gallery/flow.tsx', reason: 'the Flow type and context the plate gallery hands the ported pages in place of the router; it draws nothing' },
   { path: 'src/components/plate/shims/gt-next.tsx', reason: 'the stand-in for gt-next that renders the English as written, so ported dashboard and blog code keeps its imports' },
 ];

@@ -1,21 +1,20 @@
 import type { ComponentProps, ReactNode } from 'react';
 
-import AuthFrame from '@/components/plate/pages/auth/AuthFrame';
+import AuthFrame, {
+  type AuthFrameProps,
+} from '@/components/plate/pages/auth/AuthFrame';
 import OAuthClientDetails from './OAuthClientDetails';
 
 type AuthorizationShellProps = Omit<
   ComponentProps<typeof OAuthClientDetails>,
   'children'
-> & {
-  title: ReactNode;
-  lede?: ReactNode;
-  footnote?: ReactNode;
-  /** Decision rail under the request details: permissions, errors, Approve/Deny. */
-  children?: ReactNode;
-  /** Extra ledger rows appended to the request details. */
-  detailRows?: ReactNode;
-  testId?: string;
-};
+> &
+  Omit<AuthFrameProps, 'children'> & {
+    /** Decision rail under the request details: permissions, errors, Approve/Deny. */
+    children?: ReactNode;
+    /** Extra ledger rows appended to the request details. */
+    detailRows?: ReactNode;
+  };
 
 /**
  * Authorization screen in the shared auth frame: the request-details
@@ -28,15 +27,12 @@ export default function AuthorizationShell({
   clientDetails,
   accountEmail,
   trusted = false,
-  title,
-  lede,
-  footnote,
   children,
   detailRows,
-  testId,
+  ...frame
 }: AuthorizationShellProps) {
   return (
-    <AuthFrame title={title} lede={lede} footnote={footnote} testId={testId}>
+    <AuthFrame {...frame}>
       <div className='flex flex-col gap-6'>
         <OAuthClientDetails
           clientName={clientName}

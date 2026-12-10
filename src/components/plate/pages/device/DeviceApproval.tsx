@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCircleIcon, XCircleIcon } from '@heroicons/react/24/solid';
 
 import { T, Var, useGT } from '@/components/plate/shims/gt-next';
 import { Button } from '@/components/plate/ui/button';
@@ -85,15 +84,9 @@ export default function DeviceApproval({
         accountEmail={accountEmail}
         trusted={trusted}
         testId='device-approved'
-        title={
-          <span className='flex items-center gap-2 max-sm:flex-col max-sm:items-start max-sm:gap-3'>
-            <CheckCircleIcon
-              aria-hidden='true'
-              className='text-status-success size-6 shrink-0'
-            />
-            <T>Device connected</T>
-          </span>
-        }
+        status='success'
+        stacked
+        title={<T>Device connected</T>}
         lede={
           <T>
             <bdi>
@@ -115,15 +108,9 @@ export default function DeviceApproval({
         accountEmail={accountEmail}
         trusted={trusted}
         testId='device-denied'
-        title={
-          <span className='flex items-center gap-2 max-sm:flex-col max-sm:items-start max-sm:gap-3'>
-            <XCircleIcon
-              aria-hidden='true'
-              className='text-muted-foreground size-6 shrink-0'
-            />
-            <T>Request denied</T>
-          </span>
-        }
+        status='denied'
+        stacked
+        title={<T>Request denied</T>}
         lede={<T>The device was not connected. You can close this window.</T>}
         detailRows={codeRow}
       />

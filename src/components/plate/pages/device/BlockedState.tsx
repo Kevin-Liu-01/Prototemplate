@@ -1,5 +1,3 @@
-import { XCircleIcon } from '@heroicons/react/24/solid';
-
 import { T } from '@/components/plate/shims/gt-next';
 import AuthFrame from '@/components/plate/pages/auth/AuthFrame';
 
@@ -12,15 +10,9 @@ export default function BlockedState() {
   return (
     <AuthFrame
       testId='device-ip-blocked'
-      title={
-        <span className='flex items-center gap-2 max-sm:flex-col max-sm:items-start max-sm:gap-3'>
-          <XCircleIcon
-            aria-hidden='true'
-            className='text-destructive size-6 shrink-0'
-          />
-          <T>Network access restricted</T>
-        </span>
-      }
+      status='error'
+      stacked
+      title={<T>Network access restricted</T>}
       lede={
         <T>
           Your organization restricts dashboard access to trusted network
