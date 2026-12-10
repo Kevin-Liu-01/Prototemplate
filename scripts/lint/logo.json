@@ -1286,10 +1286,6 @@
       "reason": "stop-motion clips recorded from the docs before the globe, kept as references for the stop-motion guide; no page plays them"
     },
     {
-      "path": "docs/reference-shots/generaltranslation/",
-      "reason": "reference captures of generaltranslation.com from before the globe; no page shows them"
-    },
-    {
       "path": "public/marks/graticule/variations/axis-and-meridian-behind.svg",
       "rules": [
         12

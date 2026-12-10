@@ -31,7 +31,7 @@ Paths are relative to a checkout. `$PROTOTEMPLATE` is Prototemplate, Kevin's des
 
 - Open each named reference and the new work at the same viewport and theme, measure both, and write down what makes the reference work before imitating it (`gt-aesthetic`, "Measuring the reference"; Kevin, 2026-07-29). `docs/research/teardown-measured.md` is the worked example.
 - The reference has changed with the work, and `references/rounds.md` records each one. The docs took their polish from Vercel's Geist docs on Fumadocs and from Linear's docs (2026-09-01). The shipped generaltranslation.com governs the site (the Dossier at `/d/singularity-dossier` did until Kevin retired it on 2026-10-07), and the brand deck governs product surfaces (`gt-aesthetic` section 1). Each round names its reference in its brief.
-- The July captures in `docs/reference-shots/<site>/` and the documents under `docs/research/` show the method. Their aesthetic mandates are out of date, and `gt-aesthetic` holds the current ones.
+- The documents under `docs/research/` show the method. Their aesthetic mandates are out of date, and `gt-aesthetic` holds the current ones.
 
 ### Product research
 

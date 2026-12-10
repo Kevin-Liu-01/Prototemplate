@@ -29,7 +29,6 @@ const UNTRACED = [
   'public/**',
   'deck/**',
   'graphics/**',
-  'docs/reference-shots/**',
   '.pagecheck/**',
   'tsconfig.tsbuildinfo',
 ];

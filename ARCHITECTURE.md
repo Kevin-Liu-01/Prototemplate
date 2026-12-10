@@ -194,7 +194,7 @@ docs/
                           the operating principles, the quality bar, the
                           multi-session playbook, the product map, the
                           glossary and the decisions log, with README.md
-  research/, reference/, reference-shots/
+  research/, reference/
                           the exploration archive the skills cite;
                           nothing here is served
   archive/                finished round specs kept as history, with a
