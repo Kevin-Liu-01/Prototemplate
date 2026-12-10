@@ -19,9 +19,12 @@ const TEMPLATE = `t\`Total: \${num({ price }, {
 })}\``;
 const [text, value] = TRANSLATOR_SEES.tree;
 const TREE = `[\n  ${JSON.stringify(text)},\n  [\n${value.map((v) => `    ${JSON.stringify(v)}`).join(',\n')}\n  ]\n]`;
-const FORMATS = `{\n  price: {\n${Object.entries(TRANSLATOR_SEES.formats.price)
-  .map(([k, v]) => `    ${k}: ${JSON.stringify(v)}`)
-  .join(',\n')}\n  }\n}`;
+const FORMATS = `{
+  price: {
+    currency: user.currency,
+    minimumFractionDigits: 2,
+  },
+}`;
 
 /** What a translator needs to know about a value, and what only the app knows, around one price; it steps region by region. */
 export default function ContextVenn() {
@@ -116,8 +119,7 @@ export default function ContextVenn() {
               <code className={codeClass('text-(--fig-ink)')}>
                 {marks(FORMATS, [
                   { needle: 'price', on: index === 1 },
-                  { needle: 'currency: "USD"', on: index === 2 },
-                  { needle: 'maximumFractionDigits: 2', on: index === 2 },
+                  { needle: 'currency: user.currency', on: index === 2 },
                   { needle: 'minimumFractionDigits: 2', on: index === 2 },
                 ])}
               </code>
