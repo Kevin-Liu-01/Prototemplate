@@ -3,6 +3,7 @@
   "defaultOpen": true,
   "pages": [
     "home-index",
+    "home-article",
     "page-gallery",
     "page-templates"
   ]

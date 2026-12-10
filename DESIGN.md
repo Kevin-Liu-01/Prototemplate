@@ -345,7 +345,7 @@ display size of its own. The /d/ directions keep their own type.
   7. one hatch band ruled on both edges and running across the stage, `--pt-sec-over` under the block above it;
   8. the sections, each a `section.pt-book-part` opened by a divider: a `--pt-hair` rule (the first section's rule is the band's), `--pt-sec-pad`, a gutter note of two lines in titanium (`Section n`, then one fact) on the h2's last baseline, the h2 at d2.
 
-  Under 880px of head width the panel stacks under the lead, ruled the same way, and the mast's rule sits `--pt-head-rule-pad` under it. The home page (`/`) is the site's front page, the nameplate hero over the ruled index of every section (`src/app/home/`), and has no book head; `/compare` is a tool and has none. `scripts/lint/heads.mjs` holds the structure, statically and on the rendered pages.
+  Under 880px of head width the panel stacks under the lead, ruled the same way, and the mast's rule sits `--pt-head-rule-pad` under it. The home page (`/`) is the site's front page, the nameplate hero over the article's ruled column (`src/app/home/`), and has no book head; `/compare` is a tool and has none. `scripts/lint/heads.mjs` holds the structure, statically and on the rendered pages.
 - **The gutter.** Sections and rows keep the deck's 128px gutter and 28px
   gap. A gutter number takes the size, line height and baseline of the
   title beside it, in titanium (ink while active); under 900px it sits

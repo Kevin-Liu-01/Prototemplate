@@ -1,0 +1,167 @@
+/* ============================================================
+   ANATOMY WALL: the flagship dissected, as a gallery collage.
+   Thirty-six theme-locked captures interlock on one 12-column
+   unit grid (row unit = 0.625 column units); each section's four
+   states sit as one solid rectangle, and the nine rectangles
+   tessellate the 12×36 field with no holes. Hovering any capture
+   lights its whole section; grounds are fixed per capture: the
+   page theme never swaps a tile.
+   ============================================================ */
+
+/* the head repeats the post voice so the block survives being
+   mounted outside the article */
+.aw-head h2 {
+  max-width: 40ch;
+  font-size: var(--pt-d3);
+  line-height: var(--pt-d3-lh);
+  letter-spacing: var(--pt-d3-track);
+  color: var(--pt-ink);
+}
+
+.aw-head p {
+  max-width: var(--pt-measure);
+  margin-top: 14px;
+  font-family: var(--pt-text);
+  font-size: var(--pt-t-body);
+  line-height: var(--pt-t-body-lh);
+  color: var(--pt-ink-2);
+}
+
+.aw-wall {
+  padding: 4px var(--pt-gut) 30px;
+  border-bottom: 1px solid var(--pt-hair);
+}
+
+/* rows are 1fr against a fixed field ratio (12u × 22.5u), which
+   keeps every cell's proportion stable at any rail width */
+.aw-collage {
+  --aw-gap: 3px;
+  --aw-accent: #2f5ce0;
+  --aw-accent-ink: #ffffff;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(36, 1fr);
+  grid-auto-flow: dense;
+  gap: var(--aw-gap);
+  aspect-ratio: 12 / 22.5;
+}
+
+[data-theme='dark'] .aw-collage {
+  --aw-accent: #86a8ff;
+  --aw-accent-ink: #070707;
+}
+
+/* placement rides on custom properties set inline, so the mobile
+   override below can still win the cascade */
+.aw-cell {
+  --aw-on: 0;
+  position: relative;
+  grid-column: var(--aw-c);
+  grid-row: var(--aw-r);
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--pt-hair);
+  border-radius: var(--pt-radius-card);
+  outline: 1px solid transparent;
+  background-clip: padding-box;
+  transition:
+    opacity 0.18s ease,
+    filter 0.18s ease,
+    outline-color 0.18s ease;
+}
+
+/* grounds are the capture's own, not the page's: light stays white
+   in the dark theme, dark stays ink in the light */
+.aw-cell.is-light {
+  background-color: #ffffff;
+}
+
+.aw-cell.is-dark {
+  background-color: #070707;
+}
+
+/* tall sources crop at the cell, top-anchored, like every capture
+   frame on the page */
+.aw-cell img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  -webkit-user-drag: none;
+}
+
+/* the group label, on the cluster's top-left tile: revealed only
+   while its section is lit */
+.aw-chip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 8px 2px;
+  border-radius: var(--pt-radius-chip);
+  font-family: var(--pt-face-grot);
+  font-weight: 500;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  background: var(--aw-accent);
+  color: var(--aw-accent-ink);
+  opacity: var(--aw-on);
+  transition: opacity 0.18s ease;
+  pointer-events: none;
+}
+
+/* ---- group hover, pure CSS: any hovered capture dims the field,
+   and the hovered key's own rule restores and lifts its four ---- */
+
+.aw-collage:has(.aw-cell:hover) .aw-cell {
+  opacity: 0.38;
+}
+
+.aw-collage:has([data-g='hero']:hover) [data-g='hero'],
+.aw-collage:has([data-g='customers']:hover) [data-g='customers'],
+.aw-collage:has([data-g='story']:hover) [data-g='story'],
+.aw-collage:has([data-g='developer']:hover) [data-g='developer'],
+.aw-collage:has([data-g='locadex']:hover) [data-g='locadex'],
+.aw-collage:has([data-g='context']:hover) [data-g='context'],
+.aw-collage:has([data-g='global']:hover) [data-g='global'],
+.aw-collage:has([data-g='deploy']:hover) [data-g='deploy'],
+.aw-collage:has([data-g='footer']:hover) [data-g='footer'] {
+  --aw-on: 1;
+  z-index: 1;
+  opacity: 1;
+  outline-color: var(--aw-accent);
+  filter: brightness(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aw-cell,
+  .aw-chip {
+    transition: none;
+  }
+}
+
+/* ≤760px: the tessellation stands down: each section reads as its
+   own stacked cluster, desk pair full-width over the mob pair side
+   by side; the page never scrolls sideways */
+@media (max-width: 760px) {
+  .aw-collage {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: none;
+    aspect-ratio: auto;
+  }
+
+  .aw-collage .aw-cell {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .aw-collage .aw-cell.is-desk {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 10;
+  }
+
+  .aw-collage .aw-cell.is-mob {
+    aspect-ratio: 10 / 19;
+  }
+}

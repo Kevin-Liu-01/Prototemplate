@@ -11,8 +11,10 @@ src/
   app/
     page.tsx              the home page: the viewer shell (GalleryViewer)
                           around the article in home/
-    home/                 the home article: the nameplate, the index with
-                          its pane, the redesign funnel and the law figures
+    home/                 the home article: the nameplate, the opener with
+                          the funnel, the index with its pane, the walk
+                          (presentation, what shipped, the three sites),
+                          the anatomy wall, the laws, every direction
     layout.tsx            the root layout and the pre-boot theme script
     d/<slug>/             one route per direction (src/lib/directions.ts)
     d/toolchain/          THE SSOT: sections, diagrams, styles other forks import
@@ -157,8 +159,8 @@ scripts/                  pnpm names are the interface; every entry point
                           run only when the Videos session hands a film over
   check/capture-pages.mjs the 1440x900 page captures in public/shots/pages
                           that build/thumbs.mjs cuts
-  check/gallery-shoot.mjs section tiles of the flagship (see "The gallery
-                          pipeline"); nothing renders them since 2026-12-09
+  check/gallery-shoot.mjs the anatomy wall's tiles (see "The gallery
+                          pipeline")
   check/pagecheck/        the page check: every page at ten viewports in
                           both themes, layout shifts, interactions, a
                           report (pnpm check:pages; its README explains)
@@ -299,9 +301,8 @@ log entry (body and snippet) in the same round.
 
 ## The gallery pipeline
 
-The home page's anatomy wall was fed by one shooter until the home page
-was rebuilt on 2026-12-09. The shooter still runs, and its file names
-were the contract between the two ends:
+The home page's anatomy wall is fed by one shooter, and the file names
+are the contract between the two ends:
 
 - **The shooter** (`scripts/check/gallery-shoot.mjs`) shoots the flagship home
   section by section across desktop and mobile cuts and both themes. It
@@ -314,8 +315,8 @@ were the contract between the two ends:
 - **The manifest**: the shooter writes `manifest.json` beside the tiles,
   `{ flagship, generatedFor, sections: [{ key, label, cut, theme, file }] }`.
   Nothing reads it today; it records what the last run shot.
-- **The tile names** were read by the home page's anatomy wall until it was
-  retired on 2026-12-09, and nothing renders them now: `sec-<key>-<cut>-<theme>.jpg` under `public/shots/gallery/` (key
+- **The tile names** are what the anatomy wall (`src/app/home/AnatomyWall.tsx`)
+  reads: `sec-<key>-<cut>-<theme>.jpg` under `public/shots/gallery/` (key
   is hero, customers, story, developer, locadex, context, global, deploy or
   footer; cut is desk or mob; theme is light or dark). The wall accepts a
   `.png` under the same stem, and a missing tile leaves hatched ground.

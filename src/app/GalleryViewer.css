@@ -3,9 +3,11 @@
    the sidebar, and the live exhibit in slide mode is DirectionFrame
    (src/app/directions/DirectionFrame.css, shared with the direction
    pages); this sheet owns the book's scroll region that holds the home
-   article (src/app/home/home.css styles it) and the archive capture sheet.
-   Colors are the shell's tokens. Captures take the card corner (DESIGN.md
-   section 2, Corners) and no shadow. */
+   article (src/app/home) full-bleed, the article's direction and archive
+   rows, and the archive capture sheet. Colors are tokens only: the shell's
+   --pt- set outside the article, the article's own .pt-root set inside it
+   (decision 6 keeps the article's hairline family). Captures take the card
+   corner (DESIGN.md section 2, Corners) and no shadow. */
 
 /* ---- the toolbar slot: a link dressed as the shell's button ---- */
 .gv-open {
@@ -14,7 +16,9 @@
 
 /* ---- book mode: the article stands full-bleed in the stage (directive
    8.2). One scroll region on the shell's paper, no sheet mat and no column
-   cap. ---- */
+   cap: the article's own 1170px rail with one hairline at each edge centers
+   itself in the region, and the hero measures against that box. The region
+   paints the same paper as the stage. ---- */
 .gv-flow {
   position: absolute;
   inset: 0;
@@ -25,6 +29,122 @@
 .gv-article [data-gv-id],
 .gv-article [data-gv-anchor] {
   scroll-margin-top: 20px;
+}
+
+/* The exploration rows share their class name with the shell's ListRow
+   (.pt-row in ListRow.css), and both sheets load on this page. The rows
+   keep the article's geometry whatever the sheet order: the row gap, the
+   gutter padding, the top rule alone, and the wide-screen room for the
+   hover capture. Everything else the two rules disagree on is either
+   settled by .pt-post .pt-row and .pt-root a already or has no effect on an
+   anchor row with no .n child. */
+.gv-article .pt-post-rows .pt-row {
+  gap: clamp(14px, 2.4vw, 30px);
+  padding: 16px var(--pt-gut) 17px;
+  border-bottom: 0;
+  color: inherit;
+}
+
+@media (min-width: 1150px) {
+  .gv-article .pt-post-rows .pt-row {
+    padding-right: 344px;
+    min-height: 128px;
+  }
+}
+
+/* ---- the archive rows at the end of the book: the exploration row's
+   geometry, each a link to its capture at /archive/<slug>, with the capture
+   date where the rows put their number and the 1440x900 crop at the right.
+   Article tokens, since they sit under .pt-root. ---- */
+.gv-arows {
+  border-bottom: 1px solid var(--pt-hair);
+}
+
+.gv-arow {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: clamp(14px, 2.4vw, 30px);
+  align-items: start;
+  width: 100%;
+  padding: 16px var(--pt-gut) 17px;
+  border: 0;
+  border-top: 1px solid var(--pt-hair);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gv-arows .gv-arow:first-child {
+  border-top: 0;
+}
+
+.gv-arow:focus-visible {
+  outline: 1px solid var(--pt-ink);
+  outline-offset: -1px;
+}
+
+.gv-arow-date {
+  padding-top: 3px;
+  font-size: var(--pt-t-meta);
+  line-height: var(--pt-t-meta-lh);
+  color: var(--pt-ink-3);
+}
+
+.gv-arow-main {
+  min-width: 0;
+}
+
+.gv-arow h3 {
+  font-size: var(--pt-t-body);
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: var(--pt-t-title-lh);
+  color: var(--pt-ink);
+}
+
+.gv-arow p {
+  margin-top: 4px;
+  font-size: var(--pt-t-small);
+  line-height: var(--pt-t-small-lh);
+  color: var(--pt-ink-2);
+  max-width: 62ch;
+}
+
+.gv-arow:hover h3,
+.gv-arow:focus-visible h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.gv-arow-shot {
+  display: block;
+  width: 160px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--pt-hair);
+  border-radius: var(--pt-radius-card);
+  background: var(--pt-white);
+}
+
+.gv-arow-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+@media (max-width: 760px) {
+  .gv-arow {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+
+  .gv-arow-shot {
+    display: none;
+  }
 }
 
 /* ---- the archive sheet: the full-page capture under its record. Shell

@@ -64,7 +64,7 @@ For product surfaces, Kevin judges the result against the brand deck (2026-09-25
 
 ## 3. Color
 
-Four absolute colors and one accent. The four are declared once in `src/app/globals.css` (`--color-ink` and the rest) and mirrored by the shell (`src/components/viewer/tokens.css`) and the deck (`deck/parts/head.html`). The accent is declared per page root (for example `--tc-accent` in a direction's `styles.css`, `--lf-accent` on the home page), and the deck shows it only as a labelled swatch (`deck/DECK-GRAMMAR.md`).
+Four absolute colors and one accent. The four are declared once in `src/app/globals.css` (`--color-ink` and the rest) and mirrored by the shell (`src/components/viewer/tokens.css`) and the deck (`deck/parts/head.html`). The accent is declared per page root (for example `--tc-accent` in a direction's `styles.css`, `--lf-accent` and `--aw-accent` on the home page), and the deck shows it only as a labelled swatch (`deck/DECK-GRAMMAR.md`).
 
 | token | value | role |
 | --- | --- | --- |

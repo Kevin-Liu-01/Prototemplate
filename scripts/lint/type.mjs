@@ -116,7 +116,7 @@ export const NAMEPLATE = {
 };
 
 export const GROTESK_LABELS = {
-  selectors: ['.pt-line.is-h i', '.pt-src-spec'],
+  selectors: ['.pt-line.is-h i', '.pt-src-spec', '.aw-chip'],
   reason: "the gallery's grotesk labels (DESIGN.md section 4, the grotesk for labels): Space Grotesk with positive tracking",
 };
 
@@ -132,6 +132,7 @@ export const SPECIMENS = {
  */
 export const MONO = {
   selectors: [
+    '.pt-row-label', // the home page's direction numbers, 01 to 20
     '.gt-logo-ascii-grid', // the ASCII loader's character grid, which needs a monospace face to hold its cells
     '.gimbal-ascii-grid', // the gimbal's 20-line character grid, which needs a monospace face to hold its cells
     '.ptb-swatch span', // hex values

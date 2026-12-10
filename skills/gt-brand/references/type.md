@@ -175,7 +175,7 @@ In gt-cloud the gt-ui oxlint plugin holds the type rules (`$GT_CLOUD/tooling/oxl
 | exception | where | why |
 | --- | --- | --- |
 | Fraunces 600 and Space Grotesk 500 | the nameplate `span.pt-brand-word` (`.pt-face-serif`, `.pt-face-grot`), loaded by `src/lib/brand-fonts.ts` | Kevin asked for the old nameplate back (DESIGN.md section 15); they set `font-feature-settings: normal` so the Inter features never reach them |
-| Space Grotesk labels and mono numerals on `/` | `.pt-line.is-h i`, `.pt-src-spec` in the nameplate; `.lf-fig-mono` in the law figures | DESIGN.md section 4: the Prototemplate chrome, which BRAND.md section 6 keeps apart from the product brand |
+| Space Grotesk labels and mono numerals on `/` | `.pt-line.is-h i`, `.pt-src-spec` in the nameplate, `.aw-chip` on the anatomy wall; `.pt-row-label` on the direction rows, `.lf-fig-mono` in the law figures | DESIGN.md section 4: the Prototemplate chrome, which BRAND.md section 6 keeps apart from the product brand |
 | mono tokens | hex values (`.ptb-swatch span`), locale codes (`.ptb-pill`), code names, paths | they are code artifacts |
 | the `/d/` directions | `src/app/d/**` | self-contained explorations with their own faces |
 | specimens | deck slide 27 and `.ptb-display` on `/brand` | they show the weights 300 to 800 on purpose |

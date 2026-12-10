@@ -271,7 +271,14 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
     href: '/docs/components/home-index',
     title: 'Home index',
     description:
-      'The home page as one ruled index of the hub beside a pane that shows the row in view, and the funnel of every direction built.',
+      'The ruled index of the hub on the home page beside a pane that shows the row in view, the laws beside their figures, and the funnel.',
+  },
+  {
+    slug: 'components/home-article',
+    href: '/docs/components/home-article',
+    title: 'Home article',
+    description:
+      'The home page around its index: the opener with the funnel, the walk through the redesign, the three sites and the flagship dissected.',
   },
   {
     slug: 'components/page-gallery',

@@ -344,3 +344,16 @@
   top: 72px;
   padding-top: 0;
 }
+
+/* ---------- the home article's plates ---------- */
+
+/* the article layer inside a plate: no page height, and the plate draws the
+   column's outer edges, so the rail draws none */
+.hmx-article {
+  min-height: 0;
+  width: 100%;
+}
+
+.hmx-article .pt-rail {
+  border-inline: 0;
+}

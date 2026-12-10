@@ -17,8 +17,8 @@ type Dir = 'h' | 'v';
 /**
  * The distillation, live: every direction built, drawn from its own capture
  * inside one corridor that narrows at each throat, the retired ones under
- * the hatch. Across is the drawing the home page's pane shows; Down is the
- * one that stands under the redesign's heading on a narrow stage.
+ * the hatch. Down is the drawing the home page's opener shows; Across lays
+ * the same layout out for a wide, short box.
  */
 export default function FunnelDemo() {
   const [dir, setDir] = useState<Dir>('h');

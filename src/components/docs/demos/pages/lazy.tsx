@@ -23,3 +23,5 @@ export const PageGalleryDemo = dynamic(() => import('./PageGalleryDemo'), { load
 export const PageTemplateDemo = dynamic(() => import('./PageTemplateDemo'), { loading: slot(600) });
 export const HomeIndexDemo = dynamic(() => import('./HomeIndexDemo'), { loading: slot(760) });
 export const FunnelDemo = dynamic(() => import('./FunnelDemo'), { loading: slot(420) });
+export const HomeWalkDemo = dynamic(() => import('./HomeWalkDemo'), { loading: slot(520) });
+export const AnatomyWallDemo = dynamic(() => import('./AnatomyWallDemo'), { loading: slot(1400) });

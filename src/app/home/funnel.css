@@ -71,7 +71,8 @@
   stroke: var(--pt-edge);
 }
 
-.hm-fnl-cap {
+/* two classes, so an article's paragraph rule (.pt-post-sec p) never reaches the captions */
+.hm-fnl .hm-fnl-cap {
   position: absolute;
   margin: 0;
   padding-top: 14px;
@@ -82,7 +83,7 @@
   color: var(--pt-ink-2);
 }
 
-.hm-fnl-cap b {
+.hm-fnl .hm-fnl-cap b {
   font-weight: var(--pt-w-strong);
   color: var(--pt-ink);
   font-variant-numeric: tabular-nums;

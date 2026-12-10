@@ -1,13 +1,13 @@
-/* The home page's shared layer: the root, the hero's frame, the capture box
-   and the foot. Shell tokens only (tokens.css);
-   the hero keeps the article family on its own .pt-root. */
+/* The home page's own layer over the article sheet (prototemplate.css): the
+   index beside its pane, the laws, the capture box and the foot. .hm sits on
+   the column, under .pt-root, so it reads the article's token family. */
 
 .hm {
   /* the two quieter ink steps and the working blue the law figures read */
   --pt-ink-3: color-mix(in srgb, var(--pt-ink) 52%, transparent);
   --pt-ink-4: color-mix(in srgb, var(--pt-ink) 30%, transparent);
   --lf-accent: #2f5ce0;
-  --hm-gut: clamp(20px, 3.4vw, 48px);
+  --hm-gut: var(--pt-gut);
 
   container: hm / inline-size;
   min-height: 100%;
@@ -23,12 +23,6 @@
 .hm a {
   color: inherit;
   text-decoration: none;
-}
-
-/* ---- the hero's own frame: full stage width, no page ground of its own ---- */
-.hm .hm-hero {
-  min-height: 0;
-  background: transparent;
 }
 
 /* ---- a capture in the page's theme ---- */
@@ -92,24 +86,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
   gap: clamp(32px, 4vw, 64px);
-  padding: 0 var(--hm-gut) clamp(56px, 7vw, 96px);
+  padding: 0 var(--hm-gut) clamp(40px, 4.6vw, 64px);
 }
 
 .hm-list {
   grid-column: 1;
   grid-row: 1;
   min-width: 0;
-}
-
-.hm-say {
-  max-width: 20em;
-  margin: 0;
-  padding: clamp(56px, 7vw, 96px) 0 clamp(16px, 2vw, 24px);
-  font-size: var(--pt-d2);
-  line-height: var(--pt-d2-lh);
-  letter-spacing: var(--pt-d2-track);
-  font-weight: var(--pt-w-display);
-  text-wrap: balance;
 }
 
 /* ---- the pane ---- */
@@ -122,7 +105,7 @@
 .hm-pane-in {
   position: sticky;
   top: 32px;
-  padding-top: clamp(56px, 7vw, 96px);
+  padding-top: clamp(48px, 5vw, 72px);
 }
 
 .hm-pane-view {
@@ -169,8 +152,7 @@
 .hm-pane-view[data-cur='law-05'] [data-fig='law-05'],
 .hm-pane-view[data-cur='law-06'] [data-fig='law-06'],
 .hm-pane-view[data-cur='law-07'] [data-fig='law-07'],
-.hm-pane-view[data-cur='law-08'] [data-fig='law-08'],
-.hm-pane-view[data-cur='funnel'] [data-fig='funnel'] {
+.hm-pane-view[data-cur='law-08'] [data-fig='law-08'] {
   visibility: visible;
 }
 
@@ -261,34 +243,6 @@
   text-underline-offset: 4px;
 }
 
-/* the redesign's rows: compact, the number Kevin uses first */
-.hm-row.is-dir .hm-row-in {
-  grid-template-columns: 2.4em minmax(0, 1fr) auto;
-  padding: 10px 0 11px;
-}
-
-.hm-row.is-dir .hm-row-name {
-  font-size: var(--pt-t-body);
-  line-height: var(--pt-t-body-lh);
-}
-
-.hm-archive > summary {
-  list-style: none;
-}
-
-.hm-archive > summary::-webkit-details-marker {
-  display: none;
-}
-
-.hm-archive[open] > summary .hm-row-count {
-  color: var(--pt-ink);
-}
-
-/* the funnel under the redesign's heading stands only where the pane is gone */
-.hm .hm-funnel-inline {
-  display: none;
-}
-
 /* the laws: the head and its line, the figure in the pane */
 .hm-row.is-law {
   cursor: default;
@@ -376,10 +330,5 @@
     grid-column: 2;
     max-width: 320px;
     margin-top: 12px;
-  }
-
-  .hm .hm-funnel-inline {
-    display: flow-root;
-    margin-bottom: clamp(24px, 6vw, 40px);
   }
 }

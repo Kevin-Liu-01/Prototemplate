@@ -18,7 +18,7 @@ Every route of the hub reads its content from a file in the repository, and most
 
 | Route | Code | Source and its build |
 | --- | --- | --- |
-| `/` | `src/app/page.tsx`, `GalleryViewer.tsx`, `src/app/home/` | The home page: the nameplate, then one ruled index of every section with a pane that shows the row in view, the redesign record and the laws the build settled. The directions in `src/lib/directions.ts` also read one live exhibit at a time or as a grid of captures from `public/shots/` |
+| `/` | `src/app/page.tsx`, `GalleryViewer.tsx`, `src/app/home/` | The home page: the nameplate, the opener, one ruled index of every section with a pane that shows the row in view, then the walk through the redesign (the presentation, what shipped, the three sites, the anatomy wall), the laws the build settled and every direction. The directions in `src/lib/directions.ts` also read one live exhibit at a time or as a grid of captures from `public/shots/` |
 | `/brand` | `src/app/brand` | The brand book in fourteen sections, set out in `brand-sections.ts`: the naming system, the palette, the logo system, the type, the brand kit and the profile banners |
 | `/deck` | `deck/`, served as `public/brand-deck.html` | The brand deck's slides. `pnpm build:deck` assembles them, and `next.config.ts` rewrites `/deck` to the built file ([The deck](/docs/toolchains#the-deck)) |
 | `/atlas` | `src/app/atlas/(magazine)` | Atlas, the General Translation magazine: each story an issue with its own cover, art and palette. `/atlas/notes` records why long writing is published this way |

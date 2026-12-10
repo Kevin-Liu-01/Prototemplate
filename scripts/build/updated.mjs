@@ -276,6 +276,8 @@ function pages() {
         'src/app/GalleryViewer.tsx',
         'src/app/GalleryViewer.css',
         'src/app/home',
+        'src/app/prototemplate.css',
+        'src/app/SiteCompare.tsx',
         'src/app/PrototemplateHero.tsx',
         'src/lib/directions.ts',
       ],
