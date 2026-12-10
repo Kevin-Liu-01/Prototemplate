@@ -22,6 +22,12 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
+/** The summary as a head description: whole when it fits the 160 characters lint:seo allows, else its first sentence. */
+function headDescription(summary: string): string {
+  if (summary.length <= 160) return summary;
+  return /^.+?[.!?](?=\s|$)/.exec(summary)?.[0] ?? summary;
+}
+
 /**
  * The head of one post. The post is General Translation's: generaltranslation.com publishes
  * the same file, so the policy gives it General Translation's URL as its canonical (each
@@ -34,7 +40,7 @@ function postRoute(post: Post) {
     title: post.title,
     section: 'Blog',
     kind: 'post',
-    description: post.summary,
+    description: headDescription(post.summary),
     crumbs: [{ name: 'Blog', path: '/blog' }],
     published: post.date,
     authors: getAuthors(post.authors).map((author) => author.name),
