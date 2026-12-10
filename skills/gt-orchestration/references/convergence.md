@@ -13,7 +13,7 @@ Sets, rounds and long runs converge through a separate critic that scores the wo
    - The bar ends the loop. A cap on rounds is a budget stop, and the report lists the gaps still open.
    - One strong view or component never averages away a weak one.
    - The builder's own score never ends the loop; a fresh critic's does. A lane's "pass" counts only with its captures.
-   - The reference is checked first: it renders, it is the right variant, and it is complete. A rubric's anchor composites live in the repository (`docs/composites/`), because a scratchpad path disappears.
+   - The reference is checked first: it renders, it is the right variant, and it is complete. A rubric's anchor composites are kept outside the scratchpad until the round closes, because a scratchpad path disappears.
    - Work from the worst item upward, so showcase items cannot hide failures, and run the whole set. A sample proves nothing about the items it skipped.
    - When a shared base changes, rerun every item built on it.
    - Kevin's note outranks a critic's pass. An item he called wrong stays open until he says otherwise (`gt-films` section 9).

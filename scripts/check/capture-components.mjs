@@ -1,7 +1,8 @@
 // Captures the stage of every plate in the docs Components section: on each
 // page (content/docs/components, its groups and pages in their meta.json
 // order), the first plate stage under each h2 (.dmo-stage, or the blog
-// globe figure's .bgf or .bgg), in the light theme, into
+// globe figure's .bgf or .bgg) that src/lib/plate-heights.json does not
+// measure yet, in the light theme, into
 // public/shots/components/<page>-<heading id>.webp. /components shows no
 // capture: it mounts the live plates, and src/lib/component-library.ts reads
 // only the capture's height from its WebP header, as the stage a row reserves for a
@@ -41,6 +42,8 @@ const SETTLE_MS = 1800;
 const FRAME_SETTLE_MS = 4000;
 const QUALITY = 80;
 const THEMES = ['light'];
+/* a measured plate reserves its measured heights, so its capture is never read */
+const MEASURED = new Set(Object.keys(JSON.parse(readFileSync(join(ROOT, 'src/lib/plate-heights.json'), 'utf8'))));
 
 /** The page slugs of the Components section, group by group. */
 function pages() {
@@ -93,6 +96,7 @@ for (const theme of THEMES) {
       await page.evaluate(() => document.fonts.ready);
       const found = await page.evaluate(stagesByHeading, STAGES);
       for (const [anchor, index] of found) {
+        if (MEASURED.has(`${slug}-${anchor}`)) continue;
         const target = join(OUT, `${slug}-${anchor}${theme === 'dark' ? '-dark' : ''}.webp`);
         try {
           const stage = page.locator(STAGES).nth(index);

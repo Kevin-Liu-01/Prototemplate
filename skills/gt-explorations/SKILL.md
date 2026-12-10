@@ -150,7 +150,7 @@ Kevin compares directions live in one place (Kevin, 2026-07-28). Prototemplate h
 A round converges through a separate critic who scores the work against the reference side by side. `gt-orchestration` section 4 holds the loop, the bar and the July rubric (`docs/archive/DESIGN_STANDARD.md` section 8). A design round feeds the critic composites.
 
 - Capture the work and the reference at the same viewport and theme, section against matching section. Shoot each section as an element screenshot anchored on its own landmark selector, so the pairs align at any viewport. A capture taken at a scroll depth drifts when the viewport changes. `scripts/check/gallery-shoot.mjs` does this for the Dossier's sections against the dev server on 3005, and `REDESIGN_BASE` points it at another address.
-- Join each pair into one image the critic reads. `docs/composites/` holds the July composites of the work beside resend, oxc and viteplus. Two captures join at a common height with ffmpeg:
+- Join each pair into one image the critic reads, kept outside the scratchpad (a reboot wipes it) until the round closes. Two captures join at a common height with ffmpeg:
 
   ```bash
   ffmpeg -i ours.png -i reference.png -filter_complex "[0]scale=-2:900[a];[1]scale=-2:900[b];[a][b]hstack=inputs=2" composite.png

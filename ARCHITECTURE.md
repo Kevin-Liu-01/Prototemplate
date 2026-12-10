@@ -88,8 +88,8 @@ src/
                           PrismaticField, HeroFieldSwitcher, TcMobileNav,
                           LineGlobe (one line globe animation of a mark),
                           diagrams/ (DoubledLine and the older line-art
-                          set); FeatureBento, StorySection and the
-                          line-art diagrams are unmounted references
+                          set); FeatureBento and the line-art
+                          diagrams are unmounted references
     blog/                 the blog's MDX components (PostAuthors, PostCover,
                           Carousel, Spotlight, OpenSourceGrants and the
                           figures)
@@ -194,7 +194,7 @@ docs/
                           the operating principles, the quality bar, the
                           multi-session playbook, the product map, the
                           glossary and the decisions log, with README.md
-  research/, reference/, reference-shots/, composites/
+  research/, reference/, reference-shots/
                           the exploration archive the skills cite;
                           nothing here is served
   archive/                finished round specs kept as history, with a
