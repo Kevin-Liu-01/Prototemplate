@@ -322,7 +322,7 @@ export function siteRoutes() {
     { id: 'blog', path: '/blog', tools: 'check live lines capture', source: blog },
     { id: `blog-${post}`, path: `/blog/${post}`, tools: 'check live lines', source: blog },
     { id: `archive-${archive}`, path: `/archive/${archive}`, tools: 'check live lines', source: ['src/app/archive', 'src/app/*'] },
-    { id: 'directions', path: `/directions/${exploration}`, tools: 'check live lines capture', source: ['src/app/directions'] },
+    { id: 'directions', path: `/directions/${exploration}`, tools: 'check live lines', source: ['src/app/directions'] },
     /* the shipped home with its direction corner, which lint-lines audits as chrome */
     { id: 'production-corner', path: '/d/production', tools: 'lines', source: PRODUCTION_SOURCE },
   ];

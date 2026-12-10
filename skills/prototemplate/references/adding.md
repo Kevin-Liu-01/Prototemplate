@@ -33,8 +33,7 @@ A page outside the shell (`/present`) still takes steps 2, 3, 5 and 6 and the pa
 3. **Give it a page.** Write `<slug>.mdx` in the handbook's canon folder group, `content/docs/(guide)/handbook/(canon)/`, with the entry's title and blurb as `title` and `description`, an `icon` from `src/lib/source.ts`, and the include tag `<include cwd><file></include>`, then add the slug to that folder's `meta.json` in the registry's order. `src/lib/remark-handbook.ts` drops the file's h1 (the page prints the title) and prints raw HTML as text. To set a live plate between two sections, include the file one heading at a time (`<include cwd>DESIGN.md#6-the-isometric-family</include>`); the build fails if such a page leaves a heading out. `pnpm lint:registries` checks the title, the description, the include and the order; `pnpm build:updated` dates the page by its MDX and the file.
 4. **Its links resolve themselves.** `DOC_ROUTES` in `src/components/book/links.ts` is built from the handbook registry, so a relative link from any shown document, written the way GitHub resolves it, opens `/docs/handbook/<slug>`. A link to a file the site does not show opens it on GitHub.
 5. **Index its headings.** Add the document's h2s to `HANDBOOK_HEADINGS` in `src/lib/search-index.ts`, one `['<id>', '<title>']` per heading. The id is the anchor the docs page gives the heading (github-slugger, as fumadocs' remark-heading runs it): lower case, every character but a letter, a digit, a space, a hyphen or an underscore dropped, then each space to a hyphen, so `## 2. The page check` becomes `2-the-page-check` and `## 13. The svh/dvh law` becomes `13-the-svhdvh-law`. Renumbering a document's sections changes every id after the change, so the table changes in the same commit.
-6. **Update the prose.** Add a row to the "Read first" table of `README.md`.
-7. **Capture the thumbnail.** `capture-pages.mjs` shoots every handbook document from the registry: run `pnpm capture:pages --only handbook-<slug>`, then cut the thumbnail (`pnpm build:thumbs`).
+6. **Update the prose.** Add a row to the "Read first" table of `README.md`. The handbook's pages all preview the one `handbook` thumbnail, so a document needs no capture of its own.
 
 ## A handbook document
 
@@ -43,7 +42,7 @@ A page outside the shell (`/present`) still takes steps 2, 3, 5 and 6 and the pa
 3. **Give it a page** in the handbook's `(process)` or `(reference)` folder group under `content/docs/(guide)/handbook/` and place it in that folder's `meta.json`, as a canon document's (above); its address is `/docs/handbook/<slug>`.
 4. **Index its headings** in `HANDBOOK_HEADINGS` in `src/lib/search-index.ts`, with the ids the docs page gives them (above).
 5. **Update the prose:** its row in `docs/handbook/README.md` and the handbook list in `AGENTS.md`.
-6. **Capture its thumbnail** (`pnpm capture:pages --only handbook-<slug>`), then run `pnpm lint:registries`.
+6. Run `pnpm lint:registries`.
 
 ## A direction
 

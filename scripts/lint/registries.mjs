@@ -375,7 +375,7 @@ for (const row of rows) {
 }
 note('lower-case "no" and "fallback" are notes and do not fail the run: /present is not on the shell, and a row without a sidebar icon draws the pages glyph');
 
-for (const stem of [...docsRows.map((d) => `docs-${d.slug.replaceAll('/', '-')}`), ...handbook.map((d) => `handbook-${d.slug}`)]) {
+for (const stem of docsRows.map((d) => `docs-${d.slug.replaceAll('/', '-')}`)) {
   if (!existsSync(join(ROOT, `public/shots/thumb/${stem}.webp`))) {
     note(`${stem}: no thumbnail; run pnpm capture:pages --only ${stem}, then cut public/shots/pages/${stem}-{light,dark}.jpg into public/shots/thumb (pnpm build:thumbs)`);
   }

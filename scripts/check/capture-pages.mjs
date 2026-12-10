@@ -22,9 +22,8 @@
 //     its first fold
 //   - every page of the docs site, /docs and /docs/<path> (`docs-<path>`
 //     with a folder's slash a hyphen, the Documents rows) from
-//     src/components/docs/pages.ts, and every page of the handbook, the
-//     readme first: /docs/handbook and /docs/handbook/<slug>
-//     (`handbook-<slug>`) from src/app/handbook/registry.ts
+//     src/components/docs/pages.ts; the handbook's pages all preview the one
+//     `handbook` capture
 //   - one direction page (`directions`): /directions/<slug> for the first
 //     exploration in src/lib/directions.ts, the route every site and
 //     exploration row opens (the reference keeps /d/production, which the
@@ -134,23 +133,14 @@ const LIVE_PAGES = [
 /** The one live page whose response is a 404 on purpose. */
 const EXPECTED_404 = 'live-404';
 
-/** The `slug` lines of a book registry, in order. */
-function registrySlugs(rel) {
-  return [...readFileSync(join(ROOT, rel), 'utf8').matchAll(/slug: '([^']+)',\s*\n\s*file: '/g)].map((m) => m[1]);
-}
-
 /** The docs site's pages (src/components/docs/pages.ts), in its sidebar's order: [slug, href]. */
 function docsPages() {
   return [...readFileSync(join(ROOT, 'src/components/docs/pages.ts'), 'utf8').matchAll(/slug: '([^']+)',\s*\n\s*href: '([^']+)'/g)].map((m) => [m[1], m[2]]);
 }
 
-/** [id, path] for every docs page (`docs-<path>`, the Documents rows) and every handbook page, the readme first (the registry lists its own first). */
+/** [id, path] for every docs page (`docs-<path>`, the Documents rows); the handbook's pages all preview the one handbook capture. */
 function bookDocuments() {
-  const handbook = registrySlugs('src/app/handbook/registry.ts');
-  return [
-    ...docsPages().map(([slug, href]) => [`docs-${slug.replaceAll('/', '-')}`, href]),
-    ...handbook.map((slug) => [`handbook-${slug}`, slug === 'readme' ? '/docs/handbook' : `/docs/handbook/${slug}`]),
-  ];
+  return docsPages().map(([slug, href]) => [`docs-${slug.replaceAll('/', '-')}`, href]);
 }
 
 /** [id, url] for every capture: the directions under --direction, the live pages under --live, the local pages otherwise. */

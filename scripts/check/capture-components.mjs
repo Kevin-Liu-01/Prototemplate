@@ -1,11 +1,10 @@
 // Captures the stage of every plate in the docs Components section: on each
 // page (content/docs/components, its groups and pages in their meta.json
 // order), the first plate stage under each h2 (.dmo-stage, or the blog
-// globe figure's .bgf or .bgg), in both themes, into
-// public/shots/components/<page>-<heading id>.webp and
-// <page>-<heading id>-dark.webp. /components shows no capture: it mounts
-// the live plates, and src/lib/component-library.ts reads only the light
-// capture's height from its WebP header, as the stage a row reserves for a
+// globe figure's .bgf or .bgg), in the light theme, into
+// public/shots/components/<page>-<heading id>.webp. /components shows no
+// capture: it mounts the live plates, and src/lib/component-library.ts reads
+// only the capture's height from its WebP header, as the stage a row reserves for a
 // plate that src/lib/plate-heights.json does not measure yet.
 //
 // Each page is loaded at 1440x900 with reduced motion requested, so a
@@ -41,7 +40,7 @@ const STAGES = '.dmo-stage, .bgf, .bgg';
 const SETTLE_MS = 1800;
 const FRAME_SETTLE_MS = 4000;
 const QUALITY = 80;
-const THEMES = ['light', 'dark'];
+const THEMES = ['light'];
 
 /** The page slugs of the Components section, group by group. */
 function pages() {
