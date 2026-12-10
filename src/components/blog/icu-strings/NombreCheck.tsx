@@ -4,6 +4,7 @@ import React from 'react';
 import { useGT } from '@/components/plate/shims/gt-next';
 
 import { Ground, Source } from '@/components/blog/figure/figure';
+import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
 import { CHECKS } from '@/components/blog/icu-strings/examples';
 import { ICU_GUIDE } from '@/components/blog/icu-strings/links';
 
@@ -37,6 +38,7 @@ export default function NombreCheck() {
           links={[{ href: ICU_GUIDE, text: gt('ICU message format') }]}
         />
       }
+      palette={ICU_PALETTE}
       testId='nombre-check'
     >
       <div className='hidden grid-cols-2 gap-x-8 pb-3 text-[13px] sm:grid'>

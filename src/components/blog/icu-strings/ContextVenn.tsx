@@ -4,6 +4,7 @@ import React from 'react';
 import { useGT } from '@/components/plate/shims/gt-next';
 
 import { Ground } from '@/components/blog/figure/figure';
+import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
 import Venn from '@/components/blog/icu-strings/Venn';
 
 import type { VennRegion } from '@/components/blog/icu-strings/Venn';
@@ -46,6 +47,7 @@ export default function ContextVenn() {
       label={gt(
         'What a translator needs to know about a price, against what only the app knows'
       )}
+      palette={ICU_PALETTE}
       testId='context-venn'
     >
       <Venn

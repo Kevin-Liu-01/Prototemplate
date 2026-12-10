@@ -4,82 +4,9 @@ import React from 'react';
 import { useGT } from '@/components/plate/shims/gt-next';
 
 import { Ground, Source } from '@/components/blog/figure/figure';
+import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
+import { intlRows } from '@/components/blog/icu-strings/intl';
 import { MDN_INTL } from '@/components/blog/icu-strings/links';
-
-type Branch = { locale: string; output: string; input?: string };
-type Formatter = {
-  name: string;
-  call: string;
-  question: string;
-  branches: Branch[];
-};
-
-const DATE = new Date(Date.UTC(2026, 2, 5));
-
-const words = (locale: string, text: string) =>
-  [...new Intl.Segmenter(locale, { granularity: 'word' }).segment(text)]
-    .filter((s) => s.isWordLike)
-    .map((s) => s.segment)
-    .join(' · ');
-
-/** Every output is what Intl prints at render; nothing here is typed by hand. */
-function formatters(question: (key: string) => string): Formatter[] {
-  return [
-    {
-      name: 'Intl.NumberFormat',
-      call: 'format(1234567.891)',
-      question: question('number'),
-      branches: ['en-US', 'de-DE', 'hi-IN'].map((locale) => ({
-        locale,
-        output: new Intl.NumberFormat(locale).format(1234567.891),
-      })),
-    },
-    {
-      name: 'Intl.PluralRules',
-      call: 'select(21)',
-      question: question('plural'),
-      branches: ['en', 'ru', 'ar'].map((locale) => ({
-        locale,
-        output: new Intl.PluralRules(locale).select(21),
-      })),
-    },
-    {
-      name: 'Intl.DateTimeFormat',
-      call: "format(new Date('2026-03-05'))",
-      question: question('date'),
-      branches: ['en-US', 'ja-JP', 'ru-RU'].map((locale) => ({
-        locale,
-        output: new Intl.DateTimeFormat(locale, {
-          dateStyle: 'medium',
-          timeZone: 'UTC',
-        }).format(DATE),
-      })),
-    },
-    {
-      name: 'Intl.Locale',
-      call: 'maximize()',
-      question: question('locale'),
-      branches: ['en', 'zh-TW', 'sr'].map((locale) => ({
-        locale,
-        output: new Intl.Locale(locale).maximize().toString(),
-      })),
-    },
-    {
-      name: 'Intl.Segmenter',
-      call: "segment(text), { granularity: 'word' }",
-      question: question('segment'),
-      branches: [
-        ['ja-JP', '東京都に住んでいます'],
-        ['th-TH', 'สวัสดีตอนเช้า'],
-        ['zh-CN', '我喜欢学习中文'],
-      ].map(([locale, text]) => ({
-        locale: locale!,
-        input: text,
-        output: words(locale!, text!),
-      })),
-    },
-  ];
-}
 
 /** Three branches from a formatter to its outputs, in the connector's 100 by 100 box. */
 const BRANCHES = [16.7, 50, 83.3].map(
@@ -90,13 +17,13 @@ const BRANCHES = [16.7, 50, 83.3].map(
 export default function IntlFormatters() {
   const gt = useGT();
   const questions: Record<string, string> = {
-    number: gt('How is this number written?'),
-    plural: gt('Which plural category is this number in?'),
-    date: gt('How is this date written?'),
-    locale: gt('What does this locale tag leave out?'),
-    segment: gt('Where does one word end and the next begin?'),
+    'Intl.NumberFormat': gt('How is this number written?'),
+    'Intl.PluralRules': gt('Which plural category is this number in?'),
+    'Intl.DateTimeFormat': gt('How is this date written?'),
+    'Intl.Locale': gt('What does this locale tag leave out?'),
+    'Intl.Segmenter': gt('Where does one word end and the next begin?'),
   };
-  const rows = formatters((key) => questions[key]!);
+  const rows = intlRows();
 
   return (
     <Ground
@@ -110,6 +37,7 @@ export default function IntlFormatters() {
           links={[{ href: MDN_INTL, text: 'Intl, MDN' }]}
         />
       }
+      palette={ICU_PALETTE}
       testId='intl-formatters'
     >
       <ol className='grid'>
@@ -126,7 +54,7 @@ export default function IntlFormatters() {
                 {f.call}
               </span>
               <span className='text-[14px] leading-snug text-(--fig-muted)'>
-                {f.question}
+                {questions[f.name]}
               </span>
             </div>
             <svg

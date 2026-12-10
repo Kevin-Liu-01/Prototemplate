@@ -4,6 +4,7 @@ import React from 'react';
 import { useGT } from '@/components/plate/shims/gt-next';
 
 import { Ground, Source } from '@/components/blog/figure/figure';
+import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
 import { ROUND_TRIP } from '@/components/blog/icu-strings/examples';
 import { ICU_GUIDE } from '@/components/blog/icu-strings/links';
 
@@ -48,6 +49,7 @@ export default function RoundTrip() {
           links={[{ href: ICU_GUIDE, text: gt('ICU message format') }]}
         />
       }
+      palette={ICU_PALETTE}
       testId='round-trip'
     >
       <div className='hidden grid-cols-[minmax(0,1.2fr)_1.5rem_minmax(0,1fr)_1.5rem_minmax(0,1fr)] gap-x-3 pb-3 text-[13px] sm:grid'>

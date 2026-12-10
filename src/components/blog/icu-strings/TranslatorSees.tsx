@@ -4,6 +4,7 @@ import React from 'react';
 import { useGT, useLocale } from '@/components/plate/shims/gt-next';
 
 import { Ground } from '@/components/blog/figure/figure';
+import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
 import { TRANSLATOR_SEES } from '@/components/blog/icu-strings/examples';
 
 const CODE = 'block font-mono text-[13px] leading-6 break-words';
@@ -30,6 +31,7 @@ export default function TranslatorSees() {
       label={gt(
         'A price as an ICU string and as a tagged template, and what the translator sees in each'
       )}
+      palette={ICU_PALETTE}
       testId='translator-sees'
     >
       <div className='grid gap-x-10 gap-y-8 sm:grid-cols-2'>

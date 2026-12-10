@@ -4,6 +4,7 @@ import React from 'react';
 import { useGT } from '@/components/plate/shims/gt-next';
 
 import { Ground } from '@/components/blog/figure/figure';
+import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
 import { TRANSLATOR_SEES } from '@/components/blog/icu-strings/examples';
 
 type Place = { title: string; code: string; note: string; lang?: string };
@@ -104,6 +105,7 @@ export default function MessageFlow() {
       label={gt(
         'A message, its tree and its formats, between the source file and the catalog, the translator and the runtime'
       )}
+      palette={ICU_PALETTE}
       testId='message-flow'
     >
       <div className='grid gap-y-3 sm:grid-cols-[minmax(0,1fr)_40px_minmax(0,1.3fr)_40px_minmax(0,1fr)] sm:gap-y-0'>

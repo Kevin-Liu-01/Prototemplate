@@ -4,28 +4,12 @@ import React, { useState } from 'react';
 import { useGT } from '@/components/plate/shims/gt-next';
 
 import { Ground, Source } from '@/components/blog/figure/figure';
+import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
 import { MDN_INTL } from '@/components/blog/icu-strings/links';
+import { LOCALES, MESSAGES } from '@/components/blog/icu-strings/plural';
 
-/** The message in each locale, as written for the post in generaltranslation/gt-cloud#6035. */
-const MESSAGES = {
-  en: {
-    branches: { one: '# new message', other: '# new messages' },
-    rest: '. Total: ',
-  },
-  ru: {
-    branches: {
-      one: '# новое сообщение',
-      few: '# новых сообщения',
-      many: '# новых сообщений',
-      other: '# нового сообщения',
-    },
-    rest: '. Итого: ',
-  },
-} as const;
+import type { Locale } from '@/components/blog/icu-strings/plural';
 
-type Locale = keyof typeof MESSAGES;
-
-const LOCALES: Locale[] = ['en', 'ru'];
 const COUNTS = [1, 2, 5, 21, 1.5];
 const TOTALS = [12.5, 1234.5];
 const CURRENCIES = ['EUR', 'USD'];
@@ -124,6 +108,7 @@ export default function PluralTrace() {
           links={[{ href: MDN_INTL, text: 'Intl, MDN' }]}
         />
       }
+      palette={ICU_PALETTE}
       testId='plural-trace'
     >
       <div className='grid gap-2'>
@@ -161,7 +146,7 @@ export default function PluralTrace() {
         <div className='text-[12px] text-(--fig-gutter)'>
           {gt('The message')}
         </div>
-        <code className='mt-1 block h-24 overflow-hidden font-mono text-[13px] leading-6 break-words text-(--fig-muted) sm:h-[4.5rem]'>
+        <code className='mt-1 block min-h-28 font-mono text-[13px] leading-6 break-words text-(--fig-muted) sm:min-h-[4.5rem]'>
           {`{count, plural, ${list}}${rest}{total, number, currency}`}
         </code>
       </div>
@@ -200,7 +185,7 @@ export default function PluralTrace() {
         <div
           lang={locale}
           aria-live='polite'
-          className='mt-1 h-9 truncate text-[22px] leading-9 text-(--fig-ink) sm:text-[26px]'
+          className='mt-1 min-h-[4.5rem] text-[22px] leading-9 text-(--fig-ink) sm:text-[26px]'
         >
           {before}
           <span className='underline decoration-(--fig-accent-line) underline-offset-[6px]'>

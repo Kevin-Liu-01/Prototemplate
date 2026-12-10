@@ -4,6 +4,7 @@ import React from 'react';
 import { useGT } from '@/components/plate/shims/gt-next';
 
 import { Ground, Source } from '@/components/blog/figure/figure';
+import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
 import { ICU_GUIDE } from '@/components/blog/icu-strings/links';
 import Venn from '@/components/blog/icu-strings/Venn';
 
@@ -58,6 +59,7 @@ export default function IntlMapVenn() {
           links={[{ href: ICU_GUIDE, text: gt('ICU message format') }]}
         />
       }
+      palette={ICU_PALETTE}
       testId='intl-map-venn'
     >
       <Venn

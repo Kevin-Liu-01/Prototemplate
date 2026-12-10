@@ -5,6 +5,7 @@ import { useGT, useLocale } from '@/components/plate/shims/gt-next';
 
 import { DITHER_MUTED } from '@/components/blog/figure/dither';
 import { Ground, Source } from '@/components/blog/figure/figure';
+import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
 import Picker from '@/components/blog/figure/Picker';
 import { BENCH } from '@/components/blog/icu-strings/bench';
 import { BENCH_LINK } from '@/components/blog/icu-strings/links';
@@ -121,6 +122,7 @@ export default function IcuBenchmarks() {
           links={[{ href: BENCH_LINK, text: gt('message format benchmark') }]}
         />
       }
+      palette={ICU_PALETTE}
       testId='icu-benchmarks'
     >
       <Picker
