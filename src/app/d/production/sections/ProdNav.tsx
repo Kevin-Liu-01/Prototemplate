@@ -28,7 +28,7 @@ import {
   SiStoryblok,
   SiVuedotjs,
 } from '@icons-pack/react-simple-icons';
-import { ChevronDown, Search } from 'lucide-react';
+import { ChevronDown, ChevronRight, Search } from 'lucide-react';
 
 import { useMountEffect } from '@/lib/use-mount-effect';
 
@@ -38,16 +38,19 @@ import { holdTab } from './focus-trap';
 import LanguageSelector from './LanguageSelector';
 import ProdThemeToggle, { ProdSheetThemeToggle } from './ProdThemeToggle';
 
+import './glow.css';
 import './prod-nav.css';
 
 /**
  * The shipped header of generaltranslation.com, rebuilt for /d/production.
  *
- * The source is NewHeader.tsx and DashboardButton.tsx in gt-cloud's
- * packages/ui/src/components/frame (origin/main, PRs #4932, #4712, #4557,
- * #4855 and #5007): the GT mark, the Resources and Docs menus, Pricing and
- * Enterprise, then Search with its key chips, the theme switch and Sign In.
- * There is no Product menu and no Get a Demo button. Below 1024px the
+ * The source is NewHeader.tsx and HeaderActions.tsx in gt-cloud's
+ * packages/ui/src/components/frame (origin/main 27e2f03e16, PRs #4932,
+ * #4712, #4557, #4855, #5007, #6540 and #6563): the GT mark, the Resources
+ * and Docs menus, Pricing and Enterprise, then Search with its key chips,
+ * the theme switch, Sign In as a ghost button and Talk to Sales as the
+ * primary button, which opens the enterprise contact page. There is no
+ * Product menu. Below 340px Sign In leaves the bar. Below 1024px the
  * Search control leaves and a menu toggle opens a full-height sheet, and
  * below 768px the links leave the bar too, as the live header does.
  *
@@ -225,6 +228,38 @@ const PLAIN_LINKS: readonly { label: string; href: string }[] = [
 ];
 
 const SIGN_IN = `${BASE}/signin`;
+const TALK_TO_SALES = `${BASE}/enterprise/contact`;
+
+/**
+ * Live's HeaderActions: in the bar, Sign In (ghost) then Talk to Sales
+ * (primary, with a trailing chevron); in the sheet, Talk to Sales first,
+ * then Sign In as an outline button, both full width.
+ */
+function HeaderActions({ inMenu = false, onNavigate }: { inMenu?: boolean; onNavigate?: () => void }) {
+  const block = inMenu ? ' is-block' : '';
+  const talkToSales = (
+    <a className={`pn-sales${block}`} href={TALK_TO_SALES} onClick={onNavigate}>
+      Talk to Sales
+      <ChevronRight aria-hidden className='pn-sales-icon' strokeWidth={2} />
+    </a>
+  );
+  const signIn = (
+    <a className={`pn-signin${block}`} href={SIGN_IN} onClick={onNavigate}>
+      Sign In
+    </a>
+  );
+  return inMenu ? (
+    <>
+      {talkToSales}
+      {signIn}
+    </>
+  ) : (
+    <>
+      {signIn}
+      {talkToSales}
+    </>
+  );
+}
 
 /** The Docs menu opens the live documentation, so every one of its rows opens a new tab. */
 function isExternal(link: NavLink): boolean {
@@ -349,7 +384,7 @@ function SheetMenu({ menu, onNavigate }: { menu: NavMenu; onNavigate: () => void
 /**
  * The phone and tablet sheet, mounted only while open: a full-height panel
  * under the bar with the two menus as disclosures, the two plain links, then
- * Sign In and the labeled theme switch. It locks the page's scroll and
+ * Talk to Sales, Sign In and the labeled theme switch. It locks the page's scroll and
  * closes on Escape, as the live MobileMenuPanel does. It seats on the bar's
  * rule wherever the bar sits: the viewer's corner bar pushes the page down
  * on a phone, so a fixed 56px would cover the header.
@@ -412,9 +447,7 @@ function Sheet({ onClose, top, toggle }: { onClose: () => void; top: number; tog
           ))}
         </div>
         <div className='pn-sheet-foot'>
-          <a className='pn-signin is-block' href={SIGN_IN} onClick={onClose}>
-            Sign In
-          </a>
+          <HeaderActions inMenu onNavigate={onClose} />
           <div className='pn-sheet-tools'>
             <LanguageSelector />
             <ProdSheetThemeToggle className='pn-sheet-theme' />
@@ -496,9 +529,7 @@ export default function ProdNav() {
               </span>
             </button>
             <ProdThemeToggle className='pn-theme' />
-            <a className='pn-signin' href={SIGN_IN}>
-              Sign In
-            </a>
+            <HeaderActions />
             <button
               aria-controls='pn-sheet'
               aria-expanded={sheetTop !== null}

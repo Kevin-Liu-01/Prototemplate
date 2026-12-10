@@ -1,0 +1,36 @@
+/* ============================================================
+   THE GLOW · the blur behind a primary action
+   gt-cloud #5826 (2026-11-10) replaced the engine's rainbow ring
+   (.tc-cta-ring, a pink, blue, purple and green gradient) with one
+   blue glow (shared/Glow.tsx, engine.css .tc-glow): the accent,
+   blurred 4px at 0.6 opacity, lifting to 0.9 on hover or focus.
+   The mirror's ring is .tch-cta (_v0/v0-pages.css), shared with the
+   Dossier direction, so the production mirror re-keys it here and
+   the direction keeps its rainbow. --tc-glow-radius matches a child
+   that is not an 8px button, as live's does. The doubled root outranks
+   v0-pages.css's :is(.sgdh-root, ...) ring rule.
+   ============================================================ */
+
+.toolchain-root.toolchain-root.prod-root :is(.tch-cta, .tc-glow)::before {
+  border-radius: var(--tc-glow-radius, 8px);
+  background: var(--tc-accent);
+}
+
+.toolchain-root.prod-root .tc-glow {
+  position: relative;
+  display: inline-flex;
+}
+
+.toolchain-root.prod-root .tc-glow::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  filter: blur(4px);
+  opacity: 0.6;
+  transition: opacity 0.3s ease;
+}
+
+.toolchain-root.prod-root .tc-glow:hover::before,
+.toolchain-root.prod-root .tc-glow:focus-within::before {
+  opacity: 0.9;
+}

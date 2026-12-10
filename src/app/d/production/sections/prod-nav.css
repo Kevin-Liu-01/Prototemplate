@@ -398,29 +398,62 @@
   background: color-mix(in srgb, var(--pn-fg) 10%, transparent);
 }
 
-.toolchain-root .pn-signin {
+/* The bar's two actions are live's HeaderActions (gt-cloud #6540, #6563):
+   Sign In is buttonVariants ghost, Talk to Sales is the default (primary)
+   button with a trailing chevron, both at size default: h-9, px-2.5, and
+   pr-2 where an inline-end icon follows the label. */
+.toolchain-root :is(.pn-signin, .pn-sales) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   height: 36px;
-  /* buttonVariants size default: h-9 px-2.5 */
   padding: 0 10px;
-  border: 1px solid var(--pn-primary);
+  border: 1px solid transparent;
   border-radius: var(--pt-radius-control);
-  background: var(--pn-primary);
+  background: transparent;
   background-clip: padding-box;
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
-  color: var(--pn-primary-ink);
+  color: var(--pn-fg);
   white-space: nowrap;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+/* ghost: hover:bg-muted, dark:hover:bg-muted/50 */
+.toolchain-root .pn-signin:hover {
+  background: var(--pn-muted);
+}
+
+[data-theme='dark'] .toolchain-root .pn-signin:hover {
+  background: color-mix(in srgb, var(--pn-muted) 50%, transparent);
+}
+
+.toolchain-root .pn-sales {
+  padding-right: 8px;
+  border-color: var(--pn-primary);
+  background: var(--pn-primary);
+  color: var(--pn-primary-ink);
 }
 
 /* hover:bg-primary/80 hover:border-primary/80 */
-.toolchain-root .pn-signin:hover {
+.toolchain-root .pn-sales:hover {
   border-color: color-mix(in srgb, var(--pn-primary) 80%, transparent);
   background: color-mix(in srgb, var(--pn-primary) 80%, transparent);
+}
+
+.toolchain-root .pn-sales-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Live hides Sign In below 340px, so Talk to Sales and the toggle fit. */
+@media (max-width: 339px) {
+  .toolchain-root .pn-right .pn-signin {
+    display: none;
+  }
 }
 
 .toolchain-root .pn-toggle {
@@ -515,9 +548,8 @@
     display: none;
   }
 
-  .toolchain-root .pn-right .pn-signin {
+  .toolchain-root .pn-right :is(.pn-signin, .pn-sales) {
     height: 40px;
-    padding: 0 14px;
     font-size: 15px;
   }
 
@@ -709,11 +741,28 @@
   padding-top: 20px;
 }
 
-.toolchain-root .pn-signin.is-block {
+/* In the sheet: Talk to Sales, then Sign In as the outline button, both
+   h-12, full width, text-base and semibold. */
+.toolchain-root :is(.pn-signin, .pn-sales).is-block {
   width: 100%;
   height: 48px;
-  padding: 0 20px;
   font-size: 16px;
+  font-weight: 600;
+}
+
+/* outline: border-border bg-background, dark:border-input dark:bg-input/30,
+   hover:bg-accent */
+.toolchain-root .pn-signin.is-block {
+  border-color: var(--pn-search-rule);
+  background: var(--tc-paper);
+}
+
+[data-theme='dark'] .toolchain-root .pn-signin.is-block {
+  background: color-mix(in srgb, var(--pn-search-rule) 30%, transparent);
+}
+
+.toolchain-root .pn-signin.is-block:hover {
+  background: var(--pn-muted);
 }
 
 .toolchain-root .pn-sheet-tools {
@@ -758,13 +807,13 @@
 @media (pointer: coarse) {
   .toolchain-root .pn-theme,
   .toolchain-root .pn-toggle,
-  .toolchain-root .pn-right .pn-signin {
+  .toolchain-root .pn-right :is(.pn-signin, .pn-sales) {
     position: relative;
   }
 
   .toolchain-root .pn-theme::after,
   .toolchain-root .pn-toggle::after,
-  .toolchain-root .pn-right .pn-signin::after {
+  .toolchain-root .pn-right :is(.pn-signin, .pn-sales)::after {
     content: '';
     position: absolute;
     top: 50%;
@@ -774,9 +823,9 @@
     transform: translate(-50%, -50%);
   }
 
-  /* Sign In is already wider than 44px; it grows only in height, so its
-     square never takes taps from the theme switch 8px to its left */
-  .toolchain-root .pn-right .pn-signin::after {
+  /* Sign In and Talk to Sales are already wider than 44px; they grow only
+     in height, so a square never takes taps from its 8px neighbours */
+  .toolchain-root .pn-right :is(.pn-signin, .pn-sales)::after {
     width: 100%;
   }
 
