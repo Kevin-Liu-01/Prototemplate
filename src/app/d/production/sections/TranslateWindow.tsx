@@ -2110,7 +2110,7 @@ export default function TranslateWindow({
               <span className='sgdh-app-mark'>
                 <Image
                   src='/brand/no-bg-gt-globe-logo-light.png'
-                  alt='GT'
+                  alt='General Translation'
                   width={21}
                   height={21}
                 />

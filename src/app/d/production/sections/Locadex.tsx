@@ -40,7 +40,6 @@ import {
   type IsoBox,
   type Pt,
 } from '@/app/d/toolchain/diagrams/iso';
-import GtLogoText from './GtLogoText';
 import { BentoCell } from '@/components/shell/Bento';
 import { prefersReducedMotion } from '@/lib/reduced-motion';
 
@@ -973,8 +972,8 @@ export default function V0Locadex() {
           your full product suite
         </h2>
         <p data-reveal>
-          Connect agents and integrate any content source or tool with{' '}
-          <GtLogoText />
+          Connect agents and integrate any content source or tool with General
+          Translation
         </p>
       </div>
 
@@ -988,8 +987,8 @@ export default function V0Locadex() {
           title='Connect Locadex'
           sub={
             <>
-              Locadex is a cloud AI agent which connects <GtLogoText /> to your
-              code, content, and context sources
+              Locadex is a cloud AI agent which connects General Translation to
+              your code, content, and context sources
             </>
           }
         >

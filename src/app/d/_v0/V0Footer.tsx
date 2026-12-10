@@ -97,7 +97,8 @@ function LinkedInMark({ className, color, ...rest }: MarkProps) {
  *
  * The production concept follows the live footer-links.tsx (gt-cloud
  * apps/landing/src/components/landing/shell, origin/main): Supported Locales
- * at /supported-locales, the Report Card label, the Guides and Documentation
+ * at /supported-locales, the Report Card label, the Knowledge Base row,
+ * the Guides and Documentation
  * rows on their docs pages, and the live social addresses. The other
  * concepts keep the addresses they were drawn with. */
 const PRODUCTION = "/d/production";
@@ -156,6 +157,11 @@ const columns = (
         href:
           isProduction ? `${base}/report-card` : "/d/singularity-dossier/try",
       },
+      /* live's /kb (gt-cloud footer-links.tsx); the mirror copies no
+         knowledge base, so the row leaves for the live one, as Docs does */
+      ...(isProduction
+        ? [{ label: "Knowledge Base", href: "https://generaltranslation.com/kb", external: true }]
+        : []),
     ],
   },
   {

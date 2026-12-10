@@ -689,7 +689,7 @@ export default function ReviewWorkspace({
               // the workspace IS the dashboard, so the frame links there —
               // a full-cover overlay; everything beneath is decorative
               <a
-                aria-label='Open the GT dashboard'
+                aria-label='Open the General Translation dashboard'
                 className='tcr-ws-link'
                 href='https://dash.generaltranslation.com'
                 rel='noreferrer'

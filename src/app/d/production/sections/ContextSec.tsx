@@ -19,7 +19,6 @@ import ContextResolve from '@/app/d/toolchain/diagrams/lang/ContextResolve';
 import { target } from '@/app/d/toolchain/diagrams/lang/lang';
 import { prefersReducedMotion } from '@/lib/reduced-motion';
 
-import GtLogoText from './GtLogoText';
 
 import ReviewWorkspace from './ReviewWorkspace';
 
@@ -380,7 +379,7 @@ export default function V0Context() {
               shared everywhere
             </h2>
             <p data-reveal>
-              <GtLogoText /> understands your codebase and your product, so every translation
+              General Translation understands your codebase and your product, so every translation
               carries context
             </p>
           </div>

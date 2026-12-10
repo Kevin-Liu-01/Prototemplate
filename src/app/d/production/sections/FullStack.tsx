@@ -1326,7 +1326,7 @@ export default function V0FullStack() {
                 <StackTower
                   hot={HOT_SLABS[0] ?? []}
                   locadexMark='/brand/locadex-mark.svg'
-                  title='The GT stack, built bottom-up: code, context, translations, and the Locadex agents layer'
+                  title='The General Translation stack, built bottom-up: code, context, translations, and the Locadex agents layer'
                 />
               </div>
             </div>

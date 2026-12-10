@@ -26,7 +26,6 @@ import SentenceWidth, { SENTENCE_SAMPLES } from '@/app/d/toolchain/diagrams/lang
 import { BentoCell } from '@/components/shell/Bento';
 import { prefersReducedMotion } from '@/lib/reduced-motion';
 
-import GtLogoText from './GtLogoText';
 
 import './developer.css';
 
@@ -496,7 +495,7 @@ export default function V0Developer({ heading }: V0DeveloperProps) {
           )}
         </h2>
         <p data-reveal>
-          <GtLogoText /> handles all the localization infrastructure, so you can
+          General Translation handles all the localization infrastructure, so you can
           focus on shipping a product the world loves
         </p>
       </div>

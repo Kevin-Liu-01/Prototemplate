@@ -3,7 +3,6 @@
 import { ArrowRight } from 'lucide-react';
 import { useRef } from 'react';
 
-import GtLogoText from './GtLogoText';
 import EverySentence, {
   type EverySentenceHandle,
   type EveryWord,
@@ -115,7 +114,7 @@ export default function HomeHero({ agentPrompt }: HomeHeroProps) {
         </h1>
 
         <p className='tc-hero-sub' data-hero-in>
-          <GtLogoText /> builds full-stack localization for apps, docs, and
+          General Translation builds full-stack localization for apps, docs, and
           websites
         </p>
 
