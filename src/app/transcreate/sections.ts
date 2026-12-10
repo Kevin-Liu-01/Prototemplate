@@ -2,15 +2,17 @@ import type { PageId } from '@/lib/page-names';
 import type { ShellItem, ShellSection } from '@/lib/shell-data';
 import { pad2 } from '@/lib/shell-data';
 
-import { CANVA, DATABRICKS, FILM, GENIE, PROFOUND, RAMP, RAMP_VERSIONS, STRIPE, VIDEOS, VISUAL } from './videos';
+import type { Lab } from './videos';
+import { ANTHROPIC, CANVA, DATABRICKS, FILM, GENIE, labTranslations, OPENAI, PROFOUND, RAMP, RAMP_VERSIONS, STRIPE, VIDEOS, VISUAL } from './videos';
 
 /**
- * The five Transcreate pages and the shell's section they share, so every
+ * The seven Transcreate pages and the shell's section they share, so every
  * route lists the same rows in the same order. The section opens under
  * Knowledge > Transcreate in the sidebar (`under`) as the row's run: the
  * overview, the five featured films on it, the videos page with its eight videos after it, the Databricks
  * page with its four videos after it, the Ramp page with its three versions
- * after it, and the credits with the author after them. Each page's own row
+ * after it, the OpenAI and Anthropic pages with their translations after
+ * each, and the credits with the author after them. Each page's own row
  * carries the page's path, so the sidebar marks it as the page the reader
  * is on. A video is selected in place on its own page and is a link to its
  * row there from the other pages,
@@ -18,13 +20,15 @@ import { CANVA, DATABRICKS, FILM, GENIE, PROFOUND, RAMP, RAMP_VERSIONS, STRIPE, 
  * prefix so it never matches a site map group.
  */
 
-export type TranscreateRoute = 'overview' | 'videos' | 'databricks' | 'ramp' | 'credits';
+export type TranscreateRoute = 'overview' | 'videos' | 'databricks' | 'ramp' | 'openai' | 'anthropic' | 'credits';
 
 export const ROUTE_PATH: Readonly<Record<TranscreateRoute, string>> = {
   overview: '/transcreate',
   videos: '/transcreate/videos',
   databricks: '/transcreate/databricks',
   ramp: '/transcreate/ramp',
+  openai: '/transcreate/openai',
+  anthropic: '/transcreate/anthropic',
   credits: '/transcreate/credits',
 };
 
@@ -34,6 +38,8 @@ export const ROUTE_PAGE: Readonly<Record<TranscreateRoute, PageId>> = {
   videos: 'transcreateVideos',
   databricks: 'transcreateDatabricks',
   ramp: 'transcreateRamp',
+  openai: 'transcreateOpenai',
+  anthropic: 'transcreateAnthropic',
   credits: 'transcreateCredits',
 };
 
@@ -48,6 +54,8 @@ export const GRID_ROW = 'all-eight';
 export const VIDEOS_ROW = 'videos';
 export const DATABRICKS_ROW = 'databricks';
 export const RAMP_ROW = 'ramp';
+export const OPENAI_ROW = 'openai';
+export const ANTHROPIC_ROW = 'anthropic';
 export const CREDITS_ROW = 'credits';
 export const AUTHOR_ROW = 'author';
 
@@ -58,8 +66,19 @@ export function videoRow(slug: string): string {
 
 /** The section for one route: the pages' rows by their paths, and each video in place on its own page. */
 export function transcreateSections(route: TranscreateRoute): readonly ShellSection[] {
-  const on = (page: 'videos' | 'databricks' | 'ramp', slug: string): Pick<ShellItem, 'href' | 'inPlace'> =>
+  const on = (page: 'videos' | 'databricks' | 'ramp' | Lab['route'], slug: string): Pick<ShellItem, 'href' | 'inPlace'> =>
     route === page ? { inPlace: true } : { href: `${ROUTE_PATH[page]}#${videoRow(slug)}` };
+  /* a lab's page row, then each of its translations in place on its page */
+  const labRows = (lab: Lab, row: string, desc: string): ShellItem[] => [
+    { id: row, title: lab.owner, href: ROUTE_PATH[lab.route], desc },
+    ...labTranslations(lab).map((t, i) => ({
+      id: videoRow(t.slug),
+      n: pad2(i + 1),
+      title: `${t.video.name}, ${t.language}`,
+      desc: `${lab.owner}, English to ${t.language}`,
+      ...on(lab.route, t.slug),
+    })),
+  ];
   return [
     {
       id: 'transcreate-pages',
@@ -127,6 +146,8 @@ export function transcreateSections(route: TranscreateRoute): readonly ShellSect
           desc: version.translation ? `Ramp, English to ${version.language}` : 'Ramp, the original',
           ...on('ramp', `${RAMP.slug}-${version.key}`),
         })),
+        ...labRows(OPENAI, OPENAI_ROW, 'Two OpenAI videos, English to Japanese and Spanish'),
+        ...labRows(ANTHROPIC, ANTHROPIC_ROW, 'Two Anthropic videos, English to Japanese'),
         { id: CREDITS_ROW, title: 'Credits', href: ROUTE_PATH.credits, desc: 'Each original video and the company it belongs to' },
         {
           id: AUTHOR_ROW,

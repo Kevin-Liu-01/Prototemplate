@@ -23,25 +23,32 @@ import { pad2 } from '@/lib/shell-data';
 import PairViewer from './PairViewer';
 import type { TranscreateRoute } from './sections';
 import {
+  ANTHROPIC_ROW,
   AUTHOR_ROW,
   CREDITS_ROW,
   DATABRICKS_ROW,
   FILM_ROW,
   GRID_ROW,
+  OPENAI_ROW,
   RAMP_ROW,
   ROUTE_PAGE,
   ROUTE_PATH,
   transcreateSections,
   videoRow,
 } from './sections';
+import type { Lab } from './videos';
 import {
+  ANTHROPIC,
   DATABRICKS,
   DATABRICKS_GRID,
   DATABRICKS_OWNER,
   FEATURED,
   FILM,
   GRID,
+  LABS,
+  labTranslations,
   MEDIA,
+  OPENAI,
   OWNERS,
   PANEL_WIDTH,
   pairPath,
@@ -216,6 +223,36 @@ const RAMP_ENTRIES: readonly Entry[] = RAMP_VERSIONS.map((version, i) => {
   };
 });
 
+/** A lab's translations: each under the original or alone, with the original's sound. */
+function labEntries(lab: Lab): readonly Entry[] {
+  return labTranslations(lab).map((t, i) => ({
+    id: videoRow(t.slug),
+    n: pad2(i + 1),
+    title: `${t.video.name}, ${t.language}`,
+    line: `${lab.owner}, English to ${t.language}`,
+    name: `the ${lab.owner} ${t.video.name} video in ${t.language}`,
+    views: [
+      { key: 'stacked', label: 'Stacked', file: `${t.slug}-stacked`, width: PANEL_WIDTH, height: 1440, layout: `English on top, ${t.language} below`, narrow: true },
+      { key: t.key, label: t.language, file: t.slug, width: PANEL_WIDTH, height: 720, layout: t.language },
+    ],
+    seconds: t.video.seconds,
+    sound: true,
+    pair: t.slug,
+  }));
+}
+
+const OPENAI_ENTRIES = labEntries(OPENAI);
+const ANTHROPIC_ENTRIES = labEntries(ANTHROPIC);
+
+/** The shortest and longest video of a lab, as a head's length fact. */
+function labLength(lab: Lab): string {
+  const seconds = lab.videos.map((video) => video.seconds);
+  return `${Math.min(...seconds)} to ${Math.max(...seconds)} s each`;
+}
+
+/** The originals whose title and address are recorded: the eight's linked ones and every OpenAI and Anthropic video. */
+const LINKED_ORIGINALS = VIDEOS.filter((video) => video.source).length + LABS.reduce((sum, lab) => sum + lab.videos.length, 0);
+
 /** What each page's head says: its lead and its three facts. */
 const HEAD: Readonly<Record<TranscreateRoute, { lead: string; facts: readonly [BookFact, BookFact, BookFact] }>> = {
   overview: {
@@ -250,12 +287,28 @@ const HEAD: Readonly<Record<TranscreateRoute, { lead: string; facts: readonly [B
       { icon: 'duration', key: 'Length', value: `${RAMP.seconds} s` },
     ],
   },
+  openai: {
+    lead: 'Two OpenAI launch videos play from English to Japanese and Spanish with their original sound.',
+    facts: [
+      { icon: 'film', key: 'Translations', value: OPENAI_ENTRIES.length },
+      { icon: 'language', key: 'Languages', value: 'Japanese, Spanish' },
+      { icon: 'duration', key: 'Length', value: labLength(OPENAI) },
+    ],
+  },
+  anthropic: {
+    lead: 'Two Anthropic launch videos play from English to Japanese with their original sound.',
+    facts: [
+      { icon: 'film', key: 'Translations', value: ANTHROPIC_ENTRIES.length },
+      { icon: 'language', key: 'Languages', value: 'Japanese' },
+      { icon: 'duration', key: 'Length', value: labLength(ANTHROPIC) },
+    ],
+  },
   credits: {
     lead: 'Each original video belongs to its company. The eight product videos show 29 to 30 seconds of their originals.',
     facts: [
       { icon: 'film', key: 'Videos', value: VIDEO_COUNT },
       { icon: 'people', key: 'Companies', value: OWNERS.length },
-      { icon: 'link', key: 'Linked originals', value: VIDEOS.filter((video) => video.source).length },
+      { icon: 'link', key: 'Linked originals', value: LINKED_ORIGINALS },
     ],
   },
 };
@@ -375,6 +428,20 @@ function Credits() {
         <dt>{RAMP.name}</dt>
         <dd>The original video belongs to {RAMP.owner}.</dd>
       </div>
+      {LABS.flatMap((lab) =>
+        lab.videos.map((video) => (
+          <div key={video.slug}>
+            <dt>{video.name}</dt>
+            <dd>
+              The original is &ldquo;
+              <a href={video.source.url} rel='noreferrer' target='_blank'>
+                {video.source.title}
+              </a>
+              &rdquo; by {lab.owner}.
+            </dd>
+          </div>
+        ))
+      )}
     </dl>
   );
 }
@@ -492,9 +559,9 @@ type TranscreateBookProps = {
  * One Transcreate page read top to bottom inside the flow sheet, in the
  * graphics book's row grammar: the head, then the page's sections under
  * their dividers. The overview holds the film, the five featured films (PairViewer), the grid of all eight and a contents
- * list of the five pages, the videos page each video, the Databricks page
+ * list of the seven pages, the videos page each video, the Databricks page
  * its grid and each of its videos, the Ramp page its grid and each of its
- * versions, and the credits page the originals and the author's methods. The reading state is the shared read line
+ * versions, the OpenAI and Anthropic pages each translation, and the credits page the originals and the author's methods. The reading state is the shared read line
  * (useReadLine), with /motion's instant jumps: the row under the line is
  * selected through the shell, and a selection from anywhere else jumps the
  * sheet to its row.
@@ -556,6 +623,14 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
               <Link href={ROUTE_PATH.ramp}>
                 <span>Ramp</span>
                 <small>{`${RAMP_VERSIONS.length} versions`}</small>
+              </Link>
+              <Link href={ROUTE_PATH.openai}>
+                <span>OpenAI</span>
+                <small>{`${OPENAI_ENTRIES.length} translations`}</small>
+              </Link>
+              <Link href={ROUTE_PATH.anthropic}>
+                <span>Anthropic</span>
+                <small>{`${ANTHROPIC_ENTRIES.length} translations`}</small>
               </Link>
               <Link href={ROUTE_PATH.credits}>
                 <span>Credits</span>
@@ -634,6 +709,34 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
         </>
       ) : null}
 
+      {route === 'openai' ? (
+        <Part
+          index={1}
+          id='transcreate-openai-each'
+          label='Each translation'
+          fact={`${OPENAI_ENTRIES.length} translations`}
+          lead='Each translation plays under the original or alone, starts muted, and its controls turn the sound on.'
+        >
+          {OPENAI_ENTRIES.map((entry) => (
+            <VideoRow key={entry.id} entry={entry} active={active} />
+          ))}
+        </Part>
+      ) : null}
+
+      {route === 'anthropic' ? (
+        <Part
+          index={1}
+          id='transcreate-anthropic-each'
+          label='Each translation'
+          fact={`${ANTHROPIC_ENTRIES.length} translations`}
+          lead='Each translation plays under the original or alone, starts muted, and its controls turn the sound on.'
+        >
+          {ANTHROPIC_ENTRIES.map((entry) => (
+            <VideoRow key={entry.id} entry={entry} active={active} />
+          ))}
+        </Part>
+      ) : null}
+
       {route === 'credits' ? (
         <>
           <Part
@@ -641,7 +744,7 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
             id='transcreate-originals'
             label='Original videos'
             fact={`${VIDEO_COUNT} originals`}
-            lead='Four originals have a recorded title and address, and each title links to it.'
+            lead={`${LINKED_ORIGINALS} originals have a recorded title and address, and each title links to it.`}
           >
             <Row id={CREDITS_ROW} n='' active={active}>
               <h3>Sources</h3>
@@ -678,6 +781,8 @@ const SECTIONS: Readonly<Record<TranscreateRoute, ReturnType<typeof transcreateS
   videos: transcreateSections('videos'),
   databricks: transcreateSections('databricks'),
   ramp: transcreateSections('ramp'),
+  openai: transcreateSections('openai'),
+  anthropic: transcreateSections('anthropic'),
   credits: transcreateSections('credits'),
 };
 
@@ -687,6 +792,8 @@ const FIRST_ROW: Readonly<Record<TranscreateRoute, string>> = {
   videos: videoRow(VIDEOS[0]?.slug ?? ''),
   databricks: DATABRICKS_ROW,
   ramp: RAMP_ROW,
+  openai: OPENAI_ENTRIES[0]?.id ?? OPENAI_ROW,
+  anthropic: ANTHROPIC_ENTRIES[0]?.id ?? ANTHROPIC_ROW,
   credits: CREDITS_ROW,
 };
 

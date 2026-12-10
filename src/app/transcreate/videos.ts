@@ -6,6 +6,7 @@
  * columns, and each video side by side and stacked; then the four Databricks
  * videos, with their grid and each video in Japanese and stacked; then Ramp
  * Procurement in English, Spanish and Japanese, with its grid and each
+ * translation alone and stacked; then the OpenAI and Anthropic videos, each
  * translation alone and stacked. Every copy has a .jpg poster of the same
  * name. Pure data, shared by the server pages, the viewer and the sidebar's
  * sections.
@@ -269,18 +270,117 @@ export const RAMP_VERSIONS: readonly RampVersion[] = [
   { key: 'ja', language: 'Japanese', translation: true },
 ];
 
+/** A translation's key, the stem suffix of its copies, and its language's name. */
+export const LAB_LANGUAGES = { ja: 'Japanese', es: 'Spanish' } as const;
+
+export type LabKey = keyof typeof LAB_LANGUAGES;
+
+export type LabVideo = {
+  /** the file stem: `<slug>-<key>` alone, `<slug>-<key>-stacked` under the original */
+  slug: string;
+  name: string;
+  /** the running time in whole seconds */
+  seconds: number;
+  /** the copies' frame count and frame rate, which the compare viewer steps by */
+  frames: number;
+  fps: number;
+  /** the translations, each a pair of copies at 1280 by 720 alone and 1280 by 1440 stacked */
+  keys: readonly LabKey[];
+  /** the original video's title and address */
+  source: { title: string; url: string };
+};
+
+/** A lab's page: its company and its videos in page order. */
+export type Lab = { route: 'openai' | 'anthropic'; owner: string; videos: readonly LabVideo[] };
+
+/**
+ * Two OpenAI launch videos, each in Japanese and in Spain's Spanish, with the original's sound. Both come from
+ * gt-cloud's video translation API on 2026-12-10.
+ */
+export const OPENAI: Lab = {
+  route: 'openai',
+  owner: 'OpenAI',
+  videos: [
+    {
+      slug: 'openai-images-2-6',
+      name: 'ChatGPT Images 2.6',
+      seconds: 35,
+      frames: 1050,
+      fps: 30,
+      keys: ['ja', 'es'],
+      source: { title: 'Introducing ChatGPT Images 2.6', url: 'https://www.youtube.com/watch?v=bJldMYfRvMQ' },
+    },
+    {
+      slug: 'openai-terra',
+      name: 'GPT-6.1 Terra',
+      seconds: 31,
+      frames: 755,
+      fps: 24,
+      keys: ['ja', 'es'],
+      source: { title: 'GPT-6.1 Terra is now in orbit', url: 'https://www.youtube.com/watch?v=tTuk4pGnT0A' },
+    },
+  ],
+};
+
+/**
+ * Two Anthropic launch videos in Japanese with the original's sound. Claude Opus 4.6 comes from gt-cloud's video
+ * translation API on 2026-12-10, and Claude Code in Slack from the free agent's run of the same day.
+ */
+export const ANTHROPIC: Lab = {
+  route: 'anthropic',
+  owner: 'Anthropic',
+  videos: [
+    {
+      slug: 'anthropic-opus-4-6',
+      name: 'Claude Opus 4.6',
+      seconds: 39,
+      frames: 946,
+      fps: 24,
+      keys: ['ja'],
+      source: { title: 'Introducing Claude Opus 4.6', url: 'https://www.youtube.com/watch?v=dPn3GBI8lII' },
+    },
+    {
+      slug: 'anthropic-claude-code-slack',
+      name: 'Claude Code in Slack',
+      seconds: 41,
+      frames: 1231,
+      fps: 30,
+      keys: ['ja'],
+      source: { title: 'Claude Code in Slack', url: 'https://www.youtube.com/watch?v=XpXImenrSPI' },
+    },
+  ],
+};
+
+/** The two labs in page order. */
+export const LABS: readonly Lab[] = [OPENAI, ANTHROPIC];
+
+/** One translation of a lab's video: its row and compare slug `<slug>-<key>`. */
+export type LabTranslation = { video: LabVideo; key: LabKey; language: (typeof LAB_LANGUAGES)[LabKey]; slug: string };
+
+/** A lab's translations in page order: each video's translations in its key order. */
+export function labTranslations(lab: Lab): readonly LabTranslation[] {
+  return lab.videos.flatMap((video) => video.keys.map((key) => ({ video, key, language: LAB_LANGUAGES[key], slug: `${video.slug}-${key}` })));
+}
+
 /** The companies the originals belong to, each once, in page order. */
 export const OWNERS: readonly string[] = [
-  ...new Set([...FEATURED_ORIGINALS.map((film) => film.owner), ...VIDEOS.map((video) => video.owner), DATABRICKS_OWNER, RAMP.owner]),
+  ...new Set([
+    ...FEATURED_ORIGINALS.map((film) => film.owner),
+    ...VIDEOS.map((video) => video.owner),
+    DATABRICKS_OWNER,
+    RAMP.owner,
+    ...LABS.map((lab) => lab.owner),
+  ]),
 ];
 
 /**
  * Every original on the pages: the four featured films with originals of their own, the eight, the four Databricks
- * videos and Ramp Procurement. Stripe Sessions' Spanish film shows the eight's original and is not counted again.
+ * videos, Ramp Procurement and the OpenAI and Anthropic videos. Stripe Sessions' Spanish film shows the eight's
+ * original and is not counted again.
  */
-export const VIDEO_COUNT = FEATURED_ORIGINALS.length + VIDEOS.length + DATABRICKS.length + 1;
+export const VIDEO_COUNT = FEATURED_ORIGINALS.length + VIDEOS.length + DATABRICKS.length + 1 + LABS.reduce((sum, lab) => sum + lab.videos.length, 0);
 
-/** Every film the compare viewer opens, by its slug: the five featured films, the eight, the four Databricks videos and the two Ramp translations. */
+/** Every film the compare viewer opens, by its slug: the five featured films, the eight, the four Databricks videos, the two Ramp translations and each OpenAI and Anthropic translation. */
 export const PAIR_FILMS: readonly PairFilm[] = [
   ...FEATURED,
   ...VIDEOS.map((video) => ({
@@ -316,6 +416,19 @@ export const PAIR_FILMS: readonly PairFilm[] = [
     sound: 'none' as const,
     back: `/transcreate/ramp#video-${RAMP.slug}-${version.key}`,
   })),
+  ...LABS.flatMap((lab) =>
+    labTranslations(lab).map((t) => ({
+      slug: t.slug,
+      name: t.video.name,
+      file: `${t.slug}-stacked`,
+      language: t.language,
+      panel: { width: PANEL_WIDTH, height: 720 },
+      frames: t.video.frames,
+      fps: t.video.fps,
+      sound: 'original' as const,
+      back: `/transcreate/${lab.route}#video-${t.slug}`,
+    }))
+  ),
 ];
 
 export function pairFilm(slug: string): PairFilm | undefined {

@@ -35,6 +35,8 @@ export type PageId =
   | 'transcreateVideos'
   | 'transcreateDatabricks'
   | 'transcreateRamp'
+  | 'transcreateOpenai'
+  | 'transcreateAnthropic'
   | 'transcreateCredits'
   | 'signIn';
 
@@ -69,6 +71,8 @@ export const PAGE_NAMES: Readonly<Record<PageId, PageName>> = {
   transcreateVideos: { name: 'Transcreate videos', short: 'Videos' },
   transcreateDatabricks: { name: 'Transcreate Databricks', short: 'Databricks' },
   transcreateRamp: { name: 'Transcreate Ramp', short: 'Ramp' },
+  transcreateOpenai: { name: 'Transcreate OpenAI', short: 'OpenAI' },
+  transcreateAnthropic: { name: 'Transcreate Anthropic', short: 'Anthropic' },
   transcreateCredits: { name: 'Transcreate credits', short: 'Credits' },
   signIn: { name: 'Sign in' },
 };

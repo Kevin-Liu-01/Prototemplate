@@ -364,8 +364,8 @@ function pages() {
         'src/app/motion/records.tsx',
       ],
     })),
-    // the five Transcreate pages share their viewer and the web copies they play
-    ...['/transcreate', '/transcreate/videos', '/transcreate/databricks', '/transcreate/ramp', '/transcreate/credits'].map((id) => ({
+    // the seven Transcreate pages share their viewer and the web copies they play
+    ...['/transcreate', '/transcreate/videos', '/transcreate/databricks', '/transcreate/ramp', '/transcreate/openai', '/transcreate/anthropic', '/transcreate/credits'].map((id) => ({
       id,
       paths: ['src/app/transcreate', 'public/media/transcreate'],
     })),
