@@ -1,0 +1,6 @@
+# capture:pages writes every page here for build:thumbs to cut into
+# ../thumb; only the captures the site shows whole are committed: the home
+# rows (src/app/home/places.ts), /ideas (src/lib/ideas.ts), the raise cover
+# (src/app/blog/model.ts) and the logo pixel test's live-home-light.jpg.
+# Add a new one with git add -f.
+*.jpg

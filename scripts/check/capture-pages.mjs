@@ -2,7 +2,9 @@
 // preview (directive 8.6) against the running dev server, in both themes,
 // into public/shots/pages/<id>-light.jpg and <id>-dark.jpg, where <id> is
 // the surface id in src/lib/surfaces.ts. scripts/build/thumbs.mjs cuts the
-// 640x360 thumbnails the preview layer reads from these.
+// 640x360 thumbnails the preview layer reads from these. The captures are
+// git-ignored there: commit the thumbnails, and only the few captures the
+// site shows whole (public/shots/pages/.gitignore lists them).
 //
 // What is captured, from the shared route list (scripts/lib/site-pages.mjs,
 // the rows tagged `capture`), the docs site's page list and the handbook

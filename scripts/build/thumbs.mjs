@@ -13,7 +13,8 @@
 //
 // The pages folder holds what scripts/check/capture-pages.mjs shoots: every
 // static page of the shipped direction and the routes of the Pages group,
-// under their surface ids. It is cut last, so a stem captured both as an
+// under their surface ids. Git ignores them there, and a thumbnail stays
+// when its capture is gone, so a run re-cuts only the captures on disk. It is cut last, so a stem captured both as an
 // exhibit and as a page (production, production-enterprise) takes the page
 // capture, the fresher one.
 //
