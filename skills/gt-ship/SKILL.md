@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Branches, PRs and landing
   areas: workflow, lints
-  updated: 2026-12-02
+  updated: 2026-12-08
   origin: prototemplate
   owner: P
 ---
@@ -53,10 +53,9 @@ carries the same files in its own `scripts/` folder.
   session started that page while its owner was already changing it.
 - **Prototemplate ownership, as of 2026-10-05.** `motion/` belongs to the
   Videos session and is untracked in the shared checkout: never stage, edit
-  or delete it. The onboarding and dashboard session works in `deck/`,
-  `src/components/plate`, `src/app/craft` and `public/brand/mood`, and pushes
-  main from its own worktree. The `prototemplate` skill (section 8) keeps
-  the lane map of 2026-10-05, and `gt-orchestration`
+  or delete it. The `prototemplate` skill (section 8) keeps the lane map
+  of 2026-10-05 with the onboarding and dashboard session's folders, and
+  `gt-orchestration`
   `references/session-lanes.md` dates the changes since.
 - **One worktree per branch.** Start gt-cloud work with
   `git -C $GT_CLOUD fetch origin`, then
@@ -99,11 +98,13 @@ carries the same files in its own `scripts/` folder.
 
 - **Identity.** Kevin's git default is his GitHub noreply address, and
   Prototemplate and every other repository outside General Translation commit with it.
-  gt-cloud and General Translation's content repository set his General Translation work
-  address in their own config, which covers every worktree. Never set the
-  work address with `--global`. The content submodule inside gt-cloud
+  gt-cloud and General Translation's content repository set the address in
+  their own local config, which covers every worktree: gt-cloud's is the
+  noreply address (read 2026-12-04) and content's is his work address.
+  Commit with what the local config sets, and never set an address with
+  `--global`. The content submodule inside gt-cloud
   (`apps/landing/content`) has its own config with neither his name nor
-  that address, so commit there with
+  the work address, so commit there with
   `git -c user.name="Kevin Liu" -c user.email=<work address> commit`.
   gt-cloud's Vercel deployments refuse Kevin's commits made under his
   personal address; on 2026-08-26 seven PR commits had to be rewritten. His
@@ -111,15 +112,15 @@ carries the same files in its own `scripts/` folder.
   stay as they are (Kevin, 2026-10-30). Check with
   `git log -1 --format='%an <%ae>'` against `git config user.email`, and fix
   a wrong author with `git commit --amend --reset-author` before pushing.
-- **The Claude trailer.** Both rulesets on gt-cloud main set
-  `require_extra_approval_for_unattributed_changes` (read 2026-10-05). A
-  `Co-Authored-By` trailer for Claude adds an author GitHub cannot attribute,
-  and the PR then needs a second human approval. The October 2026 branches
-  carry the trailer. When Kevin wants a PR merged on one approval, reword
-  the commits without it and push with a lease; standing approvals survive
-  because `dismiss_stale_reviews_on_push` is off (Kevin, #4795, 2026-09-11).
-  The squash commit on main is the PR title with its number, plus a
-  `Co-authored-by` line for each co-author on the branch's commits.
+- **No Claude attribution in gt-cloud** (Kevin, 2026-11-27: "no claude co
+  authors"). A new commit carries no Claude `Co-Authored-By` trailer, a PR
+  body no generated-with line and a review reply no Claude footer. This
+  outranks the session's attribution reminder in gt-cloud only;
+  Prototemplate and the translation pipeline repositories keep the trailer.
+  Both rulesets on main set `require_extra_approval_for_unattributed_changes`,
+  so the trailer costs a second human approval, and the squash commit copies
+  each `Co-authored-by` line onto main. Pushed commits are not rewritten;
+  their Claude lines come out of the squash message at merge.
 - **Stage explicit paths and commit with a pathspec.** Other sessions stage
   into a shared index, and a bare `git commit` publishes all of it (their
   half-done deletions rode into a landing commit on 2026-08-07):
@@ -137,10 +138,9 @@ carries the same files in its own `scripts/` folder.
   live session may be editing.
 - **Prove a file is new before writing it.** Run
   `git ls-tree origin/main -- <path>` and `test -f <path>`, and never cut the
-  listing with `head`. On #4703 a write to
-  `apps/landing/__tests__/proxy.test.ts` replaced seven attribution tests
-  because a truncated listing hid the file; Greptile caught it. Extend an
-  existing file.
+  listing with `head`. On #4703 a truncated listing hid
+  `apps/landing/__tests__/proxy.test.ts`, and a write replaced its seven
+  attribution tests. Extend an existing file.
 - **Messages.** A conventional subject with a plain sentence after the
   scope: `style(landing): hero buttons side by side on phones`,
   `perf(docs): turn off sidebar prefetch and warm rows on intent`. Write the
@@ -203,7 +203,9 @@ there dashboard css additions in 5063? and why is it so many lines?"
   are `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`,
   `revert`, `style` and `test`. A `feat` PR needs a linked Linear issue;
   the other types pass without one. The title becomes the squash commit's
-  subject on main.
+  subject on main. It has 72 characters or fewer, one idea and a plain verb
+  first, and no internal names, round numbers or review codes (Kevin,
+  2026-11-28).
 - **Kevin decides the grouping,** and an unready dashboard feature ships
   behind a feature flag or not at all (`references/beyond-the-pr.md`).
 
@@ -212,9 +214,11 @@ there dashboard css additions in 5063? and why is it so many lines?"
 Full rules, an example and the upload commands are in
 [references/pr-body.md](references/pr-body.md).
 
-- A two-sentence summary, then **What to look at** grouped by surface with
-  that surface's crops, then short sections for lints, parity, dependencies
-  and **Checks** with counts. Under about 500 words, written to `gt-voice`.
+- **Summary** (two to four sentences), **Changes** (six bullets at most),
+  **Review order** (only past 1,000 lines), **Testing** (commands and counts)
+  and **Notes** (four bullets at most), in about 40 lines and 2,500
+  characters without the bot blocks (Kevin, 2026-11-28: "not verbose and
+  super super digestible"). A visible change adds its crops after Changes.
 - Screenshots go in from the first push and are refreshed after every
   visible change: "add the screenshots of this to the pr the whole time"
   (Kevin, 2026-09-25).
@@ -235,6 +239,9 @@ Full rules, an example and the upload commands are in
   `<!-- greptile_comment -->`), through `gh pr view <n> --json body` and
   `gh pr edit <n> --body-file`. A body can hold markers of its own above
   them, such as `<!-- screenshots-begin -->`.
+- **Bugbot rewrites the whole body** from the copy it read when it writes
+  its summary, so an edit made meanwhile is lost. After a push, read a body
+  edit back only after Bugbot's next summary edit.
 - Check every claim against the code and the images before publishing.
 
 ## 5. Review bots and checks
@@ -242,10 +249,15 @@ Full rules, an example and the upload commands are in
 Commands and the full check list are in
 [references/review-loop.md](references/review-loop.md).
 
-- **Greptile** writes its score into the body and does not rerun on every
-  push here. Re-trigger with `@greptile review` the first time and
-  `@greptile review again` after; it takes about five minutes. The target
-  is 5/5 on the head commit with every Greptile thread resolved.
+- **Review before every push.** Run `gt-code-review` itself on the diff
+  before each push to gt-cloud, not only a built-in review, and fix every
+  finding. A stack also gets a review by an agent that did not write it
+  (Kevin, 2026-11-27).
+- **Greptile** writes its score into the body and reviews on open, not on
+  later pushes. After every push, comment `@greptile` from Kevin's account,
+  fix what it finds and comment again, until a pass on the head commit
+  finds nothing new (Kevin, 2026-12-02). A pass takes about five minutes.
+  The target is 5/5 on the head with every Greptile thread resolved.
 - **Cursor Bugbot** reruns on every push; `bugbot run` re-triggers it.
   Devin and the Cursor Approval Agent comment on open; the Approval Agent's
   risk label needs no reply.
@@ -291,28 +303,18 @@ Stack PRs that share files, so the same conflicts are resolved once: the
   branch below it. Every PR above the bottom opens its body with
   `Stacked on #<n>. Merge that first.`
 - **Native stacks.** "i meant use the actual pr stack feature" (Kevin,
-  2026-10-05). Link a chain with the `github/gh-stack` extension from any
-  checkout whose origin is gt-cloud:
-
-  ```sh
-  gh stack link --base main <bottom> <next> <top>    # PR numbers, bottom first
-  gh stack link <stack-number> <pr>                  # adds a PR to the top of a stack
-  gh stack merge <stack-number | pr-number>          # merges every PR up to that one, all or nothing
-  ```
-
-  Pass PR numbers for PRs that exist: a branch argument is pushed first and
-  gets a new PR if it has none. A native stack merges atomically, so it
-  needs no restack between merges. `gh stack merge` asks for confirmation
-  only in an interactive terminal; from an agent's shell it merges at once,
-  so run it only when Kevin says to merge (section 5).
+  2026-10-05). Link a chain with the `github/gh-stack` extension
+  (`gh stack link`, `gh stack merge`; the commands are in
+  [references/stacks.md](references/stacks.md)). A native stack merges
+  atomically and needs no restack between merges. From an agent's shell
+  `gh stack merge` merges at once, so run it only when Kevin says to merge
+  (section 5).
 - **Manual chains** (no native stack): one worktree for the whole stack,
   `git rebase --onto` per PR bottom first, conflicts resolved toward the
   lower PR and recorded, `git range-diff` and `gh pr diff --name-only`
   checked, then a lease push and `gh pr edit --base`. After a squash merge
   of the bottom, rebase the next branch onto `origin/main` past the old
   bottom head. The full recipe is in [references/stacks.md](references/stacks.md).
-- **Body edits race Bugbot.** An edit right after a force push can restore
-  Bugbot's stale summary; read the body again and comment `bugbot run`.
 
 ## 7. The parity gate
 
@@ -374,20 +376,24 @@ Commands, incidents and the deploy checks are in
       were touched (`motion/` in Prototemplate).
 - [ ] `git branch --show-current` equals the PR's `headRefName`, and after
       the push `headRefOid` equals HEAD.
-- [ ] gt-cloud commits carry the repository's work identity; the Claude
-      trailer matches the approvals Kevin wants.
+- [ ] gt-cloud commits carry the identity its local config sets, and no
+      commit, body or reply there carries Claude attribution.
+- [ ] `gt-code-review` ran on the diff before the push.
 - [ ] Explicit paths staged, pathspec commit, `git status` read before and
       after.
 - [ ] Every file written as new was proven absent on `origin/main`.
 - [ ] `pr-size.mjs` read and every large group justified; no fixtures,
       harnesses, galleries or planning Markdown in the diff.
 - [ ] Comments are one or two lines; each behaviour is tested once.
-- [ ] Conventional title; a `feat` PR is linked to a Linear issue.
-- [ ] Body: two-sentence summary, What to look at with crops on
-      `pr-assets`, Checks with counts, bot blocks byte for byte.
-- [ ] `pr-bots.mjs` exits 0 (Greptile 5/5 on the head, no open bot
-      thread, no conflict, required checks green) and lists no unanswered
-      bot thread; the cancelled CI runs on the branch were read.
+- [ ] Conventional title of 72 characters or fewer with one idea; a `feat`
+      PR is linked to a Linear issue.
+- [ ] Body: Summary, Changes, Testing with counts and Notes in about 40
+      lines, crops on `pr-assets` for a visible change, bot blocks byte for
+      byte, read back after Bugbot's summary edit.
+- [ ] `@greptile` was asked after every push; `pr-bots.mjs` exits 0
+      (Greptile 5/5 on the head, no open bot thread, no conflict, required
+      checks green) and lists no unanswered bot thread; the cancelled CI
+      runs on the branch were read.
 - [ ] Reviewers requested on GitHub, only those Kevin chose.
 - [ ] In a stack: the base is the branch below, the first body line names
       it, and the range-diff shows each commit preserved.

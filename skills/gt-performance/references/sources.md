@@ -63,3 +63,7 @@ budget; `SKILL.md` keeps a `## Sources` section that points here.
   (no run outside authoring; kept for frame-rate checks in performance
   rounds). The LCP probe of the docs performance round stays out of this
   skill (plan item C6: one run).
+
+## Added 2026-12-08
+
+- Section 7, static, cached or shell per piece, and the layout shift and navigation timing measure: Kevin's web guidance of 2026-10-22 (section 7 of the wiki's `less-is-more-web` skill) and Claude memory (gt-cloud project) `web-static-dynamic-rules`, from the weekly harvest of his rules, which he approved on 2026-12-08.

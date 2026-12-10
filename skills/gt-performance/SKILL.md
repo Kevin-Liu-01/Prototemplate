@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Performance without visual loss
   areas: website, landing, motion
-  updated: 2026-12-02
+  updated: 2026-12-08
   origin: prototemplate
   owner: P
 ---
@@ -305,6 +305,13 @@ server side". The pattern on gt-cloud main (#4380):
 
 Any count, status or price that changes after the build uses the same
 shape.
+
+For every surface, choose static, cached or shell piece by piece: static
+where it can be, a cache for dynamic content that users share, a rendered
+shell for personal content, and static chrome in the layout, so navigation
+never blocks and nothing pops in. Measure layout shift and navigation
+timing before calling it done (Kevin, 2026-10-22; the wiki's
+`less-is-more-web` skill, section 7, holds his full guidance).
 
 ## 8. Budgets are gates
 

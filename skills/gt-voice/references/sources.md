@@ -63,3 +63,9 @@ Provenance for `gt-voice`. The first list is the skill's sources as written on 2
 | Change | Where | Source |
 | --- | --- | --- |
 | The naming line says running text writes General Translation in full, with no letters GT as the name and no logo inline; the examples and the checklist follow it | SKILL.md "Headings and casing" and "Review checklist", `references/ai-patterns.md`, `references/before-after.md` | Kevin's request of 2026-11-08 to change the inline GT logos in text to "General Translation" (decisions log, 2026-11-08) |
+
+## Changed on 2026-12-08
+
+| Change | Where | Source |
+| --- | --- | --- |
+| Docs and comments in a product repository state what the system does now, with no dates, approvals, decision rows, build markers, session process or "to confirm" labels; session records stay off main | SKILL.md "Code comments, commits and PR descriptions" | Kevin, 2026-10-28 ("this is a full proper production repo"); the translation pipeline's memory note `production-repo-standard`; collected in the weekly harvest of his rules, which he approved on 2026-12-08 |

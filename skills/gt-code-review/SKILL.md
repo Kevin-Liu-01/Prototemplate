@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Code review
   areas: lints, workflow
-  updated: 2026-12-02
+  updated: 2026-12-08
   origin: prototemplate
   owner: P
 ---
@@ -38,6 +38,10 @@ log row, a memory note, a pull request, a commit or a published page.
 
 ## 1. How to run a review
 
+Run the review before every push to a gt-cloud or translation pipeline pull
+request, in addition to any built-in review, and put the written answers of
+step 2 in the report (Kevin, 2026-11-27).
+
 1. **Check the stack's shape.** Run `scripts/stack-shape.mjs` over the
    stack's pull requests (section 4) and read each line against the rules
    of `references/stack.md`. A stack of the wrong shape is restacked before
@@ -48,6 +52,9 @@ log row, a memory note, a pull request, a commit or a published page.
    which simpler mechanism would do, which concept already exists for it,
    and what a reviewer would ask first. Answer the same question again of
    each fix that the review proposes. Every answer that holds is a finding.
+   A caveat a user can hit is fixed before the report and is never left as
+   a note: on the captions stack, the bots opened most of the later threads
+   on caveats the agents had written down one push before (2026-11-27).
 3. **Fix the scope.** Name the base and the head by hash, for example
    `git diff <base>...<head>`. Read the pull request's body and the commits
    in order. A stacked pull request is reviewed against its parent branch,
@@ -108,6 +115,45 @@ flag that defaults to off is graded by what happens on the first org that
 turns the flag on. The report ends with the "checked and not a finding"
 list and with what the review did not read or run.
 
+### The clean-code bar
+
+Kevin, 2026-11-28: "dont leave behind regexes! use strong typed methods and
+well written handling". In the code this work owns (the image, video and
+captions stacks in gt-cloud, the shared agent-core pull requests and the
+translation pipelines), each kind below goes to zero in production and in
+test code, and a stack is ready for review only at zero. Code another team
+owns is out of scope; a finding there becomes a note for its owner.
+
+| Kind | Rules |
+| --- | --- |
+| Regular expressions | M1, M16 |
+| Monkeypatches and runtime patching | T7, P3 |
+| A sleep or timer that waits for a state | T3 |
+| A catch-all that drops an error, or a match on an error's message | M5, M14, Q5 |
+| An environment read deep in logic | P3 |
+| `type: ignore`, `as any`, `as unknown as`, `@ts-ignore` | TS2 |
+| A retry with no cause class | M14 |
+| A special case for one clip, customer, test or string | M2 |
+| A TODO, FIXME or HACK, commented-out code, dead code | Q3, C4 |
+| A loose `dict` or `Record<string, unknown>` passed through logic, or a string that stands for an enum | TS4, TS11, P2 |
+
+- Changed Python modules pass `mypy --strict`, or the strictest mode the
+  repository holds. TypeScript takes no `any`, and every outside input
+  passes a schema (TS1).
+- Each failure is a typed error with its cause, a failure a user sees has a
+  named problem code that the interface words, and logs carry structured
+  fields (Q12).
+- Under the bar a TODO, FIXME or HACK is done now or becomes a task row,
+  even with a link.
+- A keeper, which is only a regex over a format a third party owns (M16),
+  has a one-line reason in an allowlist that Kevin sees. The goal is an
+  empty list.
+- The owner inventories each kind with file and line, production and tests
+  apart, fixes them by folder in pull requests within K4's bound, proves
+  the behaviour unchanged with the stack's own tests, adds a machine check
+  for each kind to the stack's own check (Q20), and reports the counts
+  before and after with the keepers left.
+
 ## 3. The rules
 
 Each ID links to the group's reference, where the rule is stated with its
@@ -145,6 +191,7 @@ example and source.
 | M13 | Every connection, retry and timer is bounded |
 | M14 | A failure is classified by its cause |
 | M15 | Writes that must hold together commit in one transaction |
+| M16 | No regex in the code this work owns, except over a format a third party owns |
 
 **Cutover, not compatibility:** [references/cutover.md](references/cutover.md)
 
@@ -201,6 +248,7 @@ example and source.
 | T4 | A reader is tested on a real answer's shape, and stand-ins keep the real signature |
 | T5 | Tests run with every key unset |
 | T6 | A change runs the tests that read its file by path |
+| T7 | A test passes a stand-in through a seam and never patches the code's own internals |
 
 **TypeScript:** [references/typescript.md](references/typescript.md), with
 the adoption table for gt-cloud
@@ -311,6 +359,8 @@ skills/gt-code-review/scripts/stack-shape.test.mjs` runs its tests.
 - [ ] Text logic was read against Japanese, German and Arabic sources, not only English (M11).
 - [ ] Every new helper was searched for in the repository and its dependencies first (Q15).
 - [ ] Every bot thread on the pull request is fixed or answered.
+- [ ] In code this work owns, the kinds of the clean-code bar are at zero, or each keeper has its reason.
+- [ ] No caveat a user can hit is left in the notes.
 - [ ] Each finding names a file and line, an input, what goes wrong and a fix.
 - [ ] Each finding was checked against the whole stack before it was written.
 - [ ] Findings that did not hold up are listed with the reason.

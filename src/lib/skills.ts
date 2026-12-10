@@ -61,7 +61,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Voice and the humanizer',
     description: 'Kevin\'s plain technical English. Use when writing any text he will ship, publish or read.',
     areas: ['voice'],
-    updated: '2026-12-02',
+    updated: '2026-12-08',
     files: ['references/ai-patterns.md', 'references/before-after.md', 'references/launch-posts.md', 'references/messages.md', 'references/sources.md'],
   },
   {
@@ -88,7 +88,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Performance without visual loss',
     description: 'Fast surfaces with no visual change. Use when a page lags or before shipping a shader or canvas.',
     areas: ['website', 'landing', 'motion'],
-    updated: '2026-12-02',
+    updated: '2026-12-08',
     files: ['references/recipes.md', 'references/sources.md', 'references/webgl-lifecycles.md', 'scripts/frame-probe.mjs', 'scripts/pixel-diff.mjs'],
   },
   {
@@ -115,7 +115,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Brand and Katagami Text',
     description: 'The brand\'s name, colors, Katagami Text, marks and avoid list. Use before making anything branded.',
     areas: ['aesthetic'],
-    updated: '2026-12-02',
+    updated: '2026-12-08',
     files: ['references/color.md', 'references/language.md', 'references/marks.md', 'references/sources.md', 'references/third-party.md', 'references/type.md'],
   },
   {
@@ -151,7 +151,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Code review',
     description: 'Code review for gt-cloud and its pipelines. Use when reviewing a diff or PR, or before a push.',
     areas: ['lints', 'workflow'],
-    updated: '2026-12-02',
+    updated: '2026-12-08',
     files: ['references/cutover.md', 'references/mechanism.md', 'references/naming-writing.md', 'references/python.md', 'references/quality.md', 'references/security.md', 'references/sources.md', 'references/stack.md', 'references/tests.md', 'references/typescript.md', 'scripts/scan-diff.mjs', 'scripts/scan-diff.test.mjs', 'scripts/stack-shape.mjs', 'scripts/stack-shape.test.mjs'],
   },
   {
@@ -169,7 +169,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Blog and brand graphics',
     description: 'Blog and brand graphics from graphics/. Use when illustrating a post, launch or store listing.',
     areas: ['graphics'],
-    updated: '2026-12-02',
+    updated: '2026-12-08',
     files: ['references/capture.md', 'references/docs-tokens.md', 'references/glyphfield-export.md', 'references/social-media.md', 'references/sources.md', 'references/still-artwork.md', 'references/stop-motion.md', 'references/traps.md'],
   },
   {
@@ -196,7 +196,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Making a film',
     description: 'Films made with HyperFrames in motion/. Use when scripting, critiquing or rendering a film.',
     areas: ['videos', 'motion'],
-    updated: '2026-12-02',
+    updated: '2026-12-08',
     files: ['references/critic.md', 'references/kit.md', 'references/look.md', 'references/pipeline.md', 'references/short-media.md', 'references/sound.md', 'references/sources.md', 'references/traps.md', 'references/workflows.md', 'scripts/measure-render.mjs', 'scripts/scan.mjs'],
   },
   {
@@ -214,7 +214,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Components to reuse',
     description: 'Components to reuse in gt-cloud and Prototemplate. Use when building UI or adding a component.',
     areas: ['components', 'landing', 'website'],
-    updated: '2026-12-02',
+    updated: '2026-12-08',
     files: ['references/behavior.md', 'references/icons.md', 'references/instruments.md', 'references/react.md', 'references/shared-ui.md', 'references/sources.md', 'references/viewer-shell.md'],
   },
   {
@@ -241,7 +241,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Proving work is done',
     description: 'Proving work is done before saying so. Use before reporting a fix or a feature as done.',
     areas: ['workflow', 'lints', 'website', 'aesthetic', 'motion'],
-    updated: '2026-12-02',
+    updated: '2026-12-08',
     files: ['references/cases.md', 'references/parity-review.md', 'references/recipes.md', 'references/sources.md', 'scripts/compare-signatures.py', 'scripts/page-signature.py', 'scripts/page-signature.test.py', 'scripts/probe.mjs', 'scripts/row-diff.py', 'scripts/row-diff.test.py', 'scripts/stress.mjs'],
   },
   {
@@ -250,7 +250,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Branches, PRs and landing',
     description: 'Worktrees, commits, PRs, review bots and deploys. Use when committing, opening or landing a PR.',
     areas: ['workflow', 'lints'],
-    updated: '2026-12-02',
+    updated: '2026-12-08',
     files: ['references/beyond-the-pr.md', 'references/pr-body.md', 'references/prototemplate.md', 'references/review-loop.md', 'references/sources.md', 'references/stacks.md', 'scripts/contact-sheet.py', 'scripts/contact-sheet.test.py', 'scripts/patch-body.py', 'scripts/patch-body.test.py', 'scripts/pr-assets.sh', 'scripts/pr-assets.test.sh', 'scripts/pr-bots.mjs', 'scripts/pr-size.mjs'],
   },
   {
@@ -259,7 +259,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Reporting to Kevin',
     description: 'Reporting results and decisions to Kevin. Use when ending a turn that changed something.',
     areas: ['workflow', 'voice'],
-    updated: '2026-12-02',
+    updated: '2026-12-08',
     files: ['references/examples.md', 'references/sources.md', 'scripts/pr-slate.mjs'],
   },
   {
@@ -268,7 +268,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Running agent fleets and long autonomous runs',
     description: 'Agent fleets and long runs. Use when fanning out agents, writing a brief or resuming a run.',
     areas: ['workflow'],
-    updated: '2026-12-02',
+    updated: '2026-12-08',
     files: ['references/briefs.md', 'references/campaigns.md', 'references/convergence.md', 'references/examples/critic-loop.js', 'references/examples/probe.js', 'references/examples/research.js', 'references/examples/write.js', 'references/handoffs.md', 'references/harness-traps.md', 'references/session-lanes.md', 'references/sources.md', 'references/workflow-shapes.md', 'scripts/replay-edits.py', 'scripts/replay-edits.test.py'],
   },
 ];

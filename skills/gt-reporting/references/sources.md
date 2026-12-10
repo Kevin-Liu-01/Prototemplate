@@ -19,3 +19,12 @@ Provenance for `gt-reporting`. The first list is the skill's sources as written 
 | The hub links only design-system Artifacts, from the owning skill, and never a confidential page | SKILL.md section 1 | inventory artifacts item 19 (every General Translation Artifact is organization-only; the site renders skills publicly); plan row N-23 |
 | `metadata.owner: P` | frontmatter | system v2 plan section 2.2 (2026-10-10) |
 | `scripts/pr-slate.mjs` header: `Requires:` and `Last real run:` | the script | inventory skills item 20 (seven runs, all 2026-10-06); plan section 2.2 bundled-script table |
+
+## Added on 2026-12-08
+
+From the weekly harvest of Kevin's rules, which he approved on 2026-12-08.
+
+- Section 1, the picture label (builder or agent, with or without the fixes he has seen, a baseline from before a fix): Kevin, 2026-11-18, after a frame from an older head was sent as progress; the translation pipeline's memory note `agent-does-it-not-builders`.
+- Section 4, the goals and the timeline first: Kevin asked for them three times between 2026-11-19 and 2026-11-23 in the translation pipeline's sessions; recorded by the 2026-11-23 harvest with no memory note.
+- Section 4, the two products and the agent's own run first: Kevin, 2026-11-12 ("theres two things: our agent and buildigin/research agent, and then the final package we deploy"), and 2026-11-18 (the work "has to be for building an agent that will just properly do this irl"); the memory notes `two-products` and `agent-does-it-not-builders`.
+- Section 6, search before listing a question, and the newer words win: Kevin, 2026-10-31; Claude memory (gt-cloud project) `decisions-already-made`.

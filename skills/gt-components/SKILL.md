@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Components to reuse
   areas: components, landing, website
-  updated: 2026-12-02
+  updated: 2026-12-08
   origin: prototemplate
   owner: P
 ---
@@ -157,7 +157,7 @@ The components above say what to build with. Kevin's behavior rules, set across 
 
 - **Honesty.** No offer or capability shows before the backend delivers it ("we only show it if we actually do it", 2026-09-29), and a failed or expired resource offers a way back.
 - **One interaction.** Hover reveals, click pins, leaving hides, Escape closes. A highlight turns blue and never scales or shifts layout.
-- **Selectors.** Custom dropdowns with real icons or flags, flags only through `LocaleFlag` or `LocaleTag`, locale selectors with flags and short codes.
+- **Selectors.** Custom dropdowns with real icons or flags, flags only through `LocaleFlag` or `LocaleTag`, the language selector as the landing's full dropdown (the translate glyph and the language name), never the compact flag and code.
 - **Copy to clipboard.** The icon shows the state (the check turns blue) and the label never changes; the state is announced and holds about 1.6 s.
 - **Forms.** Inputs are 16px or larger under `md` so iOS does not zoom, a third-party form takes the house field look through its appearance API, and a third-party widget (Turnstile) takes the site's resolved theme, keyed so it remounts on a flip.
 - **No shift.** Reserve the largest state, fix row heights and line counts, and fade heavy visuals in.

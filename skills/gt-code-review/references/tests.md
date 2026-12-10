@@ -102,3 +102,31 @@ which to run.
 
 **Sources:** Memory notes `tests-that-read-source` and
 `prompt-headings-are-keys`.
+
+## T7. A test passes a stand-in through a seam and never patches the code's own internals
+
+**Look for:** `mock.patch`, `monkeypatch.setattr`, `monkeypatch.setenv`,
+`vi.mock`, `vi.doMock`, `vi.stubEnv`, or `vi.spyOn` on the repository's own
+modules; and production code that assigns to another module's attributes,
+globals, prototypes, `sys.modules` or `os.environ`.
+
+**Why:** a patch ties the test to a name inside the code, so a rename can
+pass the test and break the product, and a patched global can leak into the
+next test. Where a test needs to replace something, the code needs a seam:
+a parameter, a constructor argument or a small injected dependency with a
+typed interface. The test passes its stand-in there and the patch goes. The
+boundaries (the network, the clock, a paid model, another tool's files, a
+subprocess) come in the same way, as a typed client or clock passed in, and
+an environment variable becomes a field of the config object read once at
+the entry point (rule P3). Stand-ins keep the real signature (rule T4).
+
+```python
+# Bad: the test reaches into the module and swaps its model call.
+monkeypatch.setattr(render, "call_model", fake_model)
+# Good: the model is an argument with a typed interface.
+render.run(job, model=FakeModel())
+```
+
+**Source:** Kevin, 2026-11-28, the clean-code bar (rule M16 gives his
+words): monkeypatches and runtime patching go to zero in production and in
+tests, by injection.

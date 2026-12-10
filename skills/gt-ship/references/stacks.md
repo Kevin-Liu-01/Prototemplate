@@ -1,9 +1,29 @@
-# Stacks built by hand
+# Stacks
 
-Detail for section 6 of `gt-ship`, moved out of `SKILL.md` on 2026-10-10 to
-keep the skill under its size budget. A native stack (`gh stack`, section
-6) needs none of this; these steps are for a chain of PRs linked only by
-their base branches.
+Detail for section 6 of `gt-ship`, moved out of `SKILL.md` on 2026-10-10 and
+2026-12-08 to keep the skill under its size budget.
+
+## Native stacks
+
+Link a chain with the `github/gh-stack` extension from any checkout whose
+origin is gt-cloud:
+
+```sh
+gh stack link --base main <bottom> <next> <top>    # PR numbers, bottom first
+gh stack link <stack-number> <pr>                  # adds a PR to the top of a stack
+gh stack merge <stack-number | pr-number>          # merges every PR up to that one, all or nothing
+```
+
+Pass PR numbers for PRs that exist: a branch argument is pushed first and
+gets a new PR if it has none. A native stack merges atomically, so it needs
+no restack between merges. `gh stack merge` asks for confirmation only in an
+interactive terminal; from an agent's shell it merges at once, so run it
+only when Kevin says to merge (section 5 of the skill).
+
+## Stacks built by hand
+
+A native stack needs none of this; these steps are for a chain of PRs
+linked only by their base branches.
 
 - **Building a chain by hand.** One worktree for the whole stack. For each
   PR, bottom first: list its own commits (`git log --oneline <old base>..<branch>`),

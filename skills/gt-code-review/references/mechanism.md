@@ -527,3 +527,44 @@ await db.$transaction(async (tx) => {
 [#5091](https://github.com/generaltranslation/gt-cloud/pull/5091#pullrequestreview-5397925272)
 review: "do all of the metronome ingest alias stuff in the same transaction".
 
+
+## M16. No regex in the code this work owns, except over a format a third party owns
+
+**Look for:** any regular expression in production or test code of the
+stacks this work owns (the image, video and captions stacks, the shared
+agent-core pull requests and the translation pipelines). Rule M1 covers a
+pattern that makes a decision from prose; this rule covers every other one.
+
+**Why:** a pattern has no grammar for its input, so it fails quietly on the
+case nobody wrote, and the next reader cannot tell which inputs it was
+meant to take. Each job a regex does has a typed method:
+
+| A regex that | becomes |
+| --- | --- |
+| reads model output | a field of a strict response schema (zod or pydantic, rule P1) |
+| reads prose, a language, words or scripts | ICU or `Intl.Segmenter`, Unicode properties through `unicodedata`, or the repository's locale module (rule M11) |
+| parses JSON, a URL, a path, a date, a number or shell words | `json`, `URL` or `urllib.parse`, `pathlib`, the `datetime` or `Temporal` API, `int()` or `Number()` with a check, `shlex` |
+| validates an id or a key | a typed constructor that checks length and allowed characters and raises a typed error (rule TS6) |
+| reads a line that our own tool writes | a structured record, such as a JSON line, written by the tool and parsed by the reader |
+| reads source text in a test | an AST read (`ast`, the TypeScript compiler API or oxlint) or a behaviour test |
+| asserts a message in a test | the typed error's class and fields |
+
+Only a regex that reads a format a third party owns and no maintained parser
+covers, such as a tool's log line that cannot change, may stay. It sits in
+one module with a test of its inputs, and its reason is a line in the
+keepers list of the clean-code bar (`SKILL.md` section 2).
+
+```ts
+// Bad: the language subtag is cut out with a pattern.
+const language = locale.match(/^[a-z]{2,3}/)?.[0];
+// Good
+const language = new Intl.Locale(locale).language;
+```
+
+**Sources:** Kevin, 2026-11-28: "make sure they're cleaned up and that the
+code is sane / makes sense and doesnt rely on thinfs like regexes or
+monkeypatches / hacky workarounds ... so dont leave behind regexes! use
+strong typed methods and well written handling". The coordinator wrote the
+bar up that day with this table (CLEAN-1128, which replaced the earlier
+sanity bar); the translation pipeline's memory note `pr-style-1128`
+records it.

@@ -94,3 +94,38 @@ out of `SKILL.md` on 2026-10-10 to keep the skill under its size budget;
   2026-10-05 (Claude memory `session-lanes-prototemplate`, 2026-11-02).
 - The paths paragraph, the sentence on Kevin's wiki: the form
   `gt-explorations` uses (2026-11-02).
+
+## Added 2026-12-08
+
+From the weekly harvest of Kevin's rules, approved by Kevin on 2026-12-08.
+
+- Section 2, "Identity": Claude memory (gt-cloud project) `gt-commit-identity`,
+  updated 2026-12-04 after reading gt-cloud's local config (the GitHub
+  noreply address; older captions commits carry the work address, and
+  both are allowed).
+- Section 2, "No Claude attribution in gt-cloud": Kevin, 2026-11-27, asked
+  whether to keep the Claude co-author line in gt-cloud: "no claude co
+  authors". The translation pipeline's memory notes
+  `gtcloud-no-claude-coauthor` and `gtcloud-no-claude-coauthors` (commits,
+  PR bodies and review replies; the trailer stays in Prototemplate and the
+  pipeline repositories; no force push; the squash message drops the
+  lines). The rulesets fact was read on 2026-10-05, and #4795
+  (2026-09-11) is where Kevin first stripped the trailer.
+- Section 3, the title limits, and section 4, the body: Kevin, 2026-11-28
+  ("make sure our pr templates and titles are not verbose and super super
+  digestible and use standard simple technical english"), and the PR style
+  written from it that day (`references/pr-body.md`).
+- Section 4, "Bugbot rewrites the whole body", which replaces section 6's
+  shorter line: the memory note `bugbot-body-race` (#6298, 2026-11-29).
+- Section 5, "Review before every push": Kevin, 2026-11-27 ("are you
+  running our code review skills on all our prs and stacks ... you better
+  be"); the memory notes `production-grade-before-push` and
+  `question-the-approach`.
+- Section 5, "Greptile" after every push: Kevin, 2026-12-02 ("it helps to
+  ping @greptile from me on the prs after you make pushes on the prs and
+  keep going until there are no more"); the memory note
+  `greptile-after-push`.
+- Section 6, "Native stacks": the commands moved to `references/stacks.md`
+  to keep the skill under its byte budget.
+- `references/beyond-the-pr.md` section 2, deploy before testing: Kevin,
+  2026-10-16, and the memory note `deploy-before-testing`.

@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Running agent fleets and long autonomous runs
   areas: workflow
-  updated: 2026-12-02
+  updated: 2026-12-08
   origin: prototemplate
   owner: P
 ---
@@ -24,6 +24,7 @@ Paths are relative to a Prototemplate checkout (`$PROTOTEMPLATE`) unless they na
 - **One exemplar before a full set.** On 2026-08-04 seven landing sections fanned out on an unconfirmed reading of the Figma mocks, and Kevin kept one of them (memory redesign-v0-verdict). Build one item, get his sign-off on its grammar, then replicate it (`gt-aesthetic`, "Rules of the loop").
 - **Kevin controls the fan-out.** "No new spawns" means the agents in flight finish, their work is committed and pushed, and nothing new starts. Kevin, 2026-08-06: "let them finish, but onc etheyre done, theyre done, commit and push, and no new spawns". "Make a new subagent for X" opens one more lane for that ownership area beside the lanes already running.
 - **A spec comes before a build fan-out.** Kevin wants the strongest available model "for the planning and writing out full specs" (2026-07-21). In gt-cloud the spec comes out of a Map, Design, Judge, Spec workflow. Readers map the code with measured facts, three designers take different angles, a taste judge and an engineering judge score the designs, and one agent writes `SPEC.md` from the winner with the grafts. The spec holds the decisions with numbers, a file plan that gives each lane its files and the exact public API between lanes, the acceptance criteria as captures and measurements, and a cut list, in about 1,800 words or fewer (`references/workflow-shapes.md`).
+- **The lead plans first.** Its first act is a plan in words: what each part does, what it must become and how it will be done. It splits the work and picks the tools from that plan, and every reader (builder, reviewer, fixer, judge) gets the plan (Kevin, 2026-11-20). `references/campaigns.md` holds the rules for an agent built to run alone.
 - **Scale to the ask.** A quick check gets a few agents and one verifier per finding. Kevin's "fully", "every single" and "literally all" get more finders, three refuters per finding and a synthesis stage (`docs/handbook/operating-principles.md` section 15). A workflow that bounds its coverage (top N, a sample, no retries) logs what it left out. The harness's `workflow-authoring` skill holds the general patterns.
 
 ## 2. Lanes and ownership
@@ -51,6 +52,8 @@ A brief stands alone, because its receiver has none of the conversation. The rul
 8. Scope fences (files another session owns), the commit identity, the PR title type, the screenshot branch (`pr-assets`), whether to commit at all, and the dependency order ("after #N merges").
 
 `references/briefs.md` has the template, a worked gt-cloud chip and the lane prompt.
+
+- **Kevin's standing answers.** A project keeps one ledger of his words with a checklist. Every brief starts from it, and every result is checked against each line (2026-10-31).
 
 - **Task chips.** Spawn a chip for a real out-of-scope problem seen in passing. Its summary says what was noticed and where, and its prompt is a full brief. On 2026-10-02 a chip came from one Temporal integration test failing intermittently on four branches in one day.
 - **"Do this task here".** When Kevin answers a chip with "Do this task here: “<title>”", do it in the current session as its own small PR with its own gates (2026-10-02). When the task builds on code that exists only on an open PR's branch, stack the new branch on that branch and retarget it to main once that PR lands.

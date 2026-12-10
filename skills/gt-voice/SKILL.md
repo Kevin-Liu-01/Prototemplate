@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Voice and the humanizer
   areas: voice
-  updated: 2026-12-02
+  updated: 2026-12-08
   origin: prototemplate
   owner: P
 ---
@@ -283,6 +283,14 @@ Code comments follow gt-cloud's code-comments skill.
 - Match the density of the surrounding file. Kevin reads comment lines as
   part of a PR's size; on 2026-10-02 he sent back a PR whose product
   comments were 20 percent of its added lines.
+- Docs and comments in a product repository (gt-cloud, the translation
+  pipelines) state what the system does now: no dates or clock times, no
+  "Kevin asked" or "approved", no decision rows or commits cited as
+  authority, no build markers, no session process outside `AGENTS.md`, and
+  no "proposed" or "to confirm" labels. Session records stay off main; only
+  dated research and benchmark pages keep dates (Kevin, 2026-10-28: "this
+  is a full proper production repo"). Prototemplate's skills and handbook
+  are the record of the rules, so they keep their dates and sources.
 
 Commit messages follow each repository's own form.
 
