@@ -848,7 +848,7 @@ const TRANSCREATE_ROWS: readonly SearchEntry[] = [
     group: 'Headings',
     meta: 'In Transcreate',
     icon: 'film',
-    keywords: 'openai chatgpt images terra gpt english japanese spanish stacked',
+    keywords: 'openai chatgpt images terra dots plus gpt english japanese spanish stacked',
     surface: 'transcreate',
   },
   {

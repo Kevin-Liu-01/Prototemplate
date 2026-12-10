@@ -9,7 +9,7 @@ const route = seoRoute({
   path: '/transcreate/openai',
   title: PAGE_NAMES.transcreateOpenai.name,
   kind: 'page',
-  description: 'Two OpenAI launch videos from English to Japanese and Spanish: each translation with the original above it or alone.',
+  description: 'Three OpenAI launch videos from English to Japanese and Spanish: each translation with the original above it or alone.',
   crumbs: [{ name: PAGE_NAMES.transcreate.name, path: '/transcreate' }],
   updated: requireUpdated('/transcreate/openai'),
 });

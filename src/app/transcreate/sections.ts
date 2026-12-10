@@ -146,7 +146,7 @@ export function transcreateSections(route: TranscreateRoute): readonly ShellSect
           desc: version.translation ? `Ramp, English to ${version.language}` : 'Ramp, the original',
           ...on('ramp', `${RAMP.slug}-${version.key}`),
         })),
-        ...labRows(OPENAI, OPENAI_ROW, 'Two OpenAI videos, English to Japanese and Spanish'),
+        ...labRows(OPENAI, OPENAI_ROW, 'Three OpenAI videos, English to Japanese and Spanish'),
         ...labRows(ANTHROPIC, ANTHROPIC_ROW, 'Two Anthropic videos, English to Japanese'),
         { id: CREDITS_ROW, title: 'Credits', href: ROUTE_PATH.credits, desc: 'Each original video and the company it belongs to' },
         {

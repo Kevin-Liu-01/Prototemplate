@@ -150,3 +150,6 @@ deck/tmp
 !/motion/stills/partnership-globe/sheet.mjs
 !/motion/stills/partnership-globe/sweep.mjs
 .vercel
+
+# the standalone Transcreate sites that scripts/build/transcreate-sites.mjs writes and vercel deploys
+.sites/

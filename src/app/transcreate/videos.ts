@@ -294,8 +294,9 @@ export type LabVideo = {
 export type Lab = { route: 'openai' | 'anthropic'; owner: string; videos: readonly LabVideo[] };
 
 /**
- * Two OpenAI launch videos, each in Japanese and in Spain's Spanish, with the original's sound. Both come from
- * gt-cloud's video translation API on 2026-12-10.
+ * Three OpenAI launch videos with the original's sound. ChatGPT Images 2.6 and GPT-6.1 Terra are each in Japanese
+ * and in Spain's Spanish, from gt-cloud's video translation API on 2026-12-10. Dots for Plus is in Japanese, from a
+ * run of 2026-12-10 that Kevin supplied.
  */
 export const OPENAI: Lab = {
   route: 'openai',
@@ -318,6 +319,15 @@ export const OPENAI: Lab = {
       fps: 24,
       keys: ['ja', 'es'],
       source: { title: 'GPT-6.1 Terra is now in orbit', url: 'https://www.youtube.com/watch?v=tTuk4pGnT0A' },
+    },
+    {
+      slug: 'openai-dots',
+      name: 'Dots for Plus',
+      seconds: 35,
+      frames: 1061,
+      fps: 30,
+      keys: ['ja'],
+      source: { title: 'Dots are now available to Plus users worldwide.', url: 'https://www.youtube.com/watch?v=p-44TsNnK6A' },
     },
   ],
 };
