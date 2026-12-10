@@ -40,6 +40,7 @@ export const ContextVennPlate = dynamic(() => import('./icu-strings').then((m) =
 export const NombreCheckPlate = dynamic(() => import('./icu-strings').then((m) => m.NombreCheckPlate), { loading: slot(1700) });
 export const IntlMapVennPlate = dynamic(() => import('./icu-strings').then((m) => m.IntlMapVennPlate), { loading: slot(640) });
 export const IcuBenchmarksPlate = dynamic(() => import('./icu-strings').then((m) => m.IcuBenchmarksPlate), { loading: slot(1100) });
+export const IcuBenchmarksColumnsPlate = dynamic(() => import('./icu-strings').then((m) => m.IcuBenchmarksColumnsPlate), { loading: slot(1100) });
 export const SyntaxCatchesPlate = dynamic(() => import('./icu-strings').then((m) => m.SyntaxCatchesPlate), { loading: slot(1000) });
 export const TranslatorSeesPlate = dynamic(() => import('./icu-strings').then((m) => m.TranslatorSeesPlate), { loading: slot(640) });
 export const RoundTripPlate = dynamic(() => import('./icu-strings').then((m) => m.RoundTripPlate), { loading: slot(620) });

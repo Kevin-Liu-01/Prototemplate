@@ -54,6 +54,14 @@ export function IcuBenchmarksPlate() {
   );
 }
 
+export function IcuBenchmarksColumnsPlate() {
+  return (
+    <FigurePlate tag="<IcuBenchmarks layout='columns' />" label='Formatting code size, first page load and server render for eight message formats'>
+      <IcuBenchmarks layout='columns' />
+    </FigurePlate>
+  );
+}
+
 export function SyntaxCatchesPlate() {
   return (
     <FigurePlate tag='<SyntaxCatches />' label='Five mistakes as an ICU string and as a tagged template'>

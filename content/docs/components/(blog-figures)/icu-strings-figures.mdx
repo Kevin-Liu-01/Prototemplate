@@ -9,7 +9,7 @@ sources:
   - public/static/blogs/rethinking-icu-strings-in-typescript/grounds
 ---
 
-import { ContextVennPlate, IcuBenchmarksPlate, IntlFormattersPlate, IntlMapVennPlate, MessageFlowPlate, NombreCheckPlate, PluralTracePlate, RoundTripPlate, SyntaxCatchesPlate, TranslatorSeesPlate } from '@/components/docs/demos/posts/lazy';
+import { ContextVennPlate, IcuBenchmarksColumnsPlate, IcuBenchmarksPlate, IntlFormattersPlate, IntlMapVennPlate, MessageFlowPlate, NombreCheckPlate, PluralTracePlate, RoundTripPlate, SyntaxCatchesPlate, TranslatorSeesPlate } from '@/components/docs/demos/posts/lazy';
 
 The post "Rethinking ICU strings in TypeScript" draws its figures on the [figure shell](/docs/components/figure-shell). They are copied from gt-cloud's `apps/landing/src/components/blog/icu-strings` at `0d98ccef2c`, with `gt-next` swapped for the plate's shim. Nothing in them is typed by hand: `bench.ts` is written from the benchmark results of generaltranslation/gt#2896, `examples.ts` holds the exact outputs of `@generaltranslation/icu` 1.0.0-samsara.8 on the post's examples, and the Intl figures call `Intl` when they render. Every figure mounts with no props, steps through its states on its own while it is on screen, and holds on hover, focus, reduced motion and a reader's pick. A state change only changes text and colour, so nothing moves. Code sits in titled plates; where the same token appears in two forms it is boxed on each plate and joined by one rose thread, as on the post's cover. The accent is rose, and errors are orange so they never read as the accent.
 
@@ -42,6 +42,10 @@ What ICU can say against what JavaScript's `Intl` can format. The overlap is a m
 The post's three benchmark claims, one at a time: 74% less formatting code, 3.5× faster server render (9.9× Intlayer) and 45% less time to first page load (2.7× FormatJS). Formatting code is a bar chart, since its size does not change with the catalog. Server render and first page load are line graphs from 10 to 10,000 messages, with one line for every library the message tree beats by at least 5% at every size, and the post's numbers marked at 1,000. The numbers come from the app-like mix.
 
 <IcuBenchmarksPlate />
+
+The same three side by side, with `layout='columns'`: each column keeps its number and chart, and the line charts name their lines in a legend under the axis.
+
+<IcuBenchmarksColumnsPlate />
 
 ## Five mistakes
 
