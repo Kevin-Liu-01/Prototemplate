@@ -106,13 +106,15 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/landing/public/static/avatars",
-        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e"
+        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e",
+        "exclude": ["logo.png"]
       },
       "transform": {
         "resize": 96
       },
-      "reason": "the author photos, scaled to fit 96 px: /blog shows them at 32 px",
-      "sha256": "69f37c09c1b29e80d5a4091f19df29fa6004255aa330ea35afeed9d4ab3f3bb6"
+      "reason": "the author photos, scaled to fit 96 px: /blog shows them at 32 px; logo.png is the hub mark build:logo writes",
+      "sha256": "9422516377bef01039d3a016f62b91a872a7c98ef1841781c72177e55cfe37f9",
+      "keep": ["logo.png"]
     },
     {
       "path": "public/static/blogs",
