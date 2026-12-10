@@ -35,3 +35,13 @@ export const CuelumeRepeatsPlate = dynamic(() => import('./cuelume').then((m) =>
 export const CuelumeThemesPlate = dynamic(() => import('./cuelume').then((m) => m.CuelumeThemesPlate), { loading: slot(520) });
 export const TweetDemo = dynamic(() => import('./TweetDemo'), { loading: slot(560) });
 export const FigureShellDemo = dynamic(() => import('./FigureShellDemo'), { loading: slot(460) });
+export const IntlFormattersPlate = dynamic(() => import('./icu-strings').then((m) => m.IntlFormattersPlate), { loading: slot(900) });
+export const ContextVennPlate = dynamic(() => import('./icu-strings').then((m) => m.ContextVennPlate), { loading: slot(760) });
+export const NombreCheckPlate = dynamic(() => import('./icu-strings').then((m) => m.NombreCheckPlate), { loading: slot(1700) });
+export const IntlMapVennPlate = dynamic(() => import('./icu-strings').then((m) => m.IntlMapVennPlate), { loading: slot(640) });
+export const IcuBenchmarksPlate = dynamic(() => import('./icu-strings').then((m) => m.IcuBenchmarksPlate), { loading: slot(1100) });
+export const SyntaxCatchesPlate = dynamic(() => import('./icu-strings').then((m) => m.SyntaxCatchesPlate), { loading: slot(1000) });
+export const TranslatorSeesPlate = dynamic(() => import('./icu-strings').then((m) => m.TranslatorSeesPlate), { loading: slot(640) });
+export const RoundTripPlate = dynamic(() => import('./icu-strings').then((m) => m.RoundTripPlate), { loading: slot(620) });
+export const PluralTracePlate = dynamic(() => import('./icu-strings').then((m) => m.PluralTracePlate), { loading: slot(900) });
+export const MessageFlowPlate = dynamic(() => import('./icu-strings').then((m) => m.MessageFlowPlate), { loading: slot(620) });

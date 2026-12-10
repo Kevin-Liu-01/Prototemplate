@@ -1,0 +1,82 @@
+---
+title: ICU strings figures
+description: "The ten figures of the ICU strings post: Intl formatters, two Venns, the translation check, benchmarks, five mistakes, what the translator sees, the round trip, the plural trace and the message flow."
+icon: Photo
+sources:
+  - src/components/docs/demos/posts
+  - src/components/blog/icu-strings
+  - src/components/blog/figure
+  - public/static/blogs/rethinking-icu-strings-in-typescript/grounds
+---
+
+import { ContextVennPlate, IcuBenchmarksPlate, IntlFormattersPlate, IntlMapVennPlate, MessageFlowPlate, NombreCheckPlate, PluralTracePlate, RoundTripPlate, SyntaxCatchesPlate, TranslatorSeesPlate } from '@/components/docs/demos/posts/lazy';
+
+The post "Rethinking ICU strings in TypeScript" draws its figures on the [figure shell](/docs/components/figure-shell). They are copied from gt-cloud's `apps/landing/src/components/blog/icu-strings` at `ddc8eb10e4`, with `gt-next` swapped for the plate's shim. Nothing in them is typed by hand: `bench.ts` is written from the benchmark results of generaltranslation/gt#2896, `examples.ts` holds the exact outputs of `@generaltranslation/icu` 1.0.0-samsara.8 on the post's examples, and the Intl figures call `Intl` when they render. Every figure mounts with no props.
+
+## Intl formatters
+
+The five `Intl` formatters a message library calls, each with the question it answers and its output in three locales.
+
+<IntlFormattersPlate />
+
+## Formatting context and translation context
+
+What a translator needs to know about a price, against what only the app knows, around one `num()` call split in two.
+
+<ContextVennPlate />
+
+## The translation check
+
+Eight translations that break their source, the check's sentence for each, and a translation that passes, with what each prints. The renamed `{nombre}` comes first.
+
+<NombreCheckPlate />
+
+## What maps to Intl
+
+What ICU can say against what JavaScript's `Intl` can format. The overlap is a message: its tree above the line, its formats below.
+
+<IntlMapVennPlate />
+
+## Benchmarks
+
+Formatting code, first page load and server render for eight message formats, each chart ranked from the highest number. The picker switches the message mix, and the bars reorder.
+
+<IcuBenchmarksPlate />
+
+## Five mistakes
+
+Five mistakes as an ICU string, which TypeScript passes, and as a tagged template, which it reports. The ICU side shows what the library does with each at runtime.
+
+<SyntaxCatchesPlate />
+
+## What the translator sees
+
+The same price as an ICU string and as a tagged template: what the developer writes, what the translator gets, and one translation in three currencies.
+
+<TranslatorSeesPlate />
+
+## Plain text and the round trip
+
+Two messages from tagged template to tree and back to a standard ICU string, braces included.
+
+<RoundTripPlate />
+
+## The plural trace
+
+One plural message rendered by hand: pick the locale, the count, the total and the currency, and read the three `Intl` calls that build the sentence.
+
+<PluralTracePlate />
+
+## The message flow
+
+A message, its tree and its formats, between the source file and the catalog, the translator and the runtime.
+
+<MessageFlowPlate />
+
+### Import
+
+```tsx
+import IcuBenchmarks from '@/components/blog/icu-strings/IcuBenchmarks';
+
+<IcuBenchmarks />;
+```

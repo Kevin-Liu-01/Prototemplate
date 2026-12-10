@@ -4,6 +4,7 @@
   "pages": [
     "figure-shell",
     "fluidvoice-figures",
+    "icu-strings-figures",
     "paraglide-figures",
     "cuelume-figures",
     "post-parts"

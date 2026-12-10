@@ -295,6 +295,13 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
       'The six live figures of the FluidVoice post: star history, the Open ASR Leaderboard rank, accuracy against size, FLEURS, cleanup and a community note.',
   },
   {
+    slug: 'components/icu-strings-figures',
+    href: '/docs/components/icu-strings-figures',
+    title: 'ICU strings figures',
+    description:
+      'The ten figures of the ICU strings post: Intl formatters, two Venns, the translation check, benchmarks, five mistakes, what the translator sees, the round trip, the plural trace and the message flow.',
+  },
+  {
     slug: 'components/paraglide-figures',
     href: '/docs/components/paraglide-figures',
     title: 'Paraglide JS figures',
