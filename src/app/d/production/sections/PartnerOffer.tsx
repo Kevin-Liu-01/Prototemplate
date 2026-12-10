@@ -10,7 +10,9 @@ import GtMark from '@/components/plate/icons/GtMark';
 import ProdFooter from './ProdFooter';
 
 import ProdNav from './ProdNav';
+import YcClaimForm from './YcClaimForm';
 import type { PartnerOffer as Offer } from './partner-offers';
+import { PROD_PRIVACY_URL, PROD_TERMS_URL } from './site-links';
 
 import '@/components/plate/plate.css';
 import '../../toolchain/sections/logos-icons.css';
@@ -52,9 +54,14 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
  * button and the fine print. The live page sits in the (home) route group,
  * so it wears the site header and footer; here that is ProdNav and ProdFooter,
  * the pair every /d/production page mounts. gt-cloud gives PlateRoot an
- * `inset` prop for this; the mirror's plate fork is frozen, so main's
+ * `inset` prop for this; the mirror's plate fork has none, so main's
  * .prpo-plate class (partner-offer.css) sets the same inset rules on the
  * plate root from outside, reading the nav's height from --plate-inset-top.
+ *
+ * An offer with no code (YC since gt-cloud #6114) takes the claim variant:
+ * the lede adds "Contact us with the form below to apply." and the claim
+ * form follows it, the terms list and the button leave, and the fine print
+ * ends with the terms line the form itself does not show.
  */
 export default function PartnerOffer({ offer }: { offer: Offer }) {
   const validFor = `${offer.term.charAt(0).toUpperCase()}${offer.term.slice(1)} after activation`;
@@ -73,7 +80,7 @@ export default function PartnerOffer({ offer }: { offer: Offer }) {
                   aria-label={offer.partnershipLabel}
                   className='text-foreground flex h-4 w-fit items-center gap-2.5'
                 >
-                  <GtMark className='h-4 w-[25px]' />
+                  <GtMark className='size-4' />
                   <span
                     aria-hidden='true'
                     className='text-[13px] leading-none text-(--titanium)'
@@ -92,34 +99,62 @@ export default function PartnerOffer({ offer }: { offer: Offer }) {
                 <div className='flex flex-col gap-9'>
                   <div className='flex flex-col gap-4'>
                     <h1 className='typo-page-heading'>{offer.heading}</h1>
-                    <p className='typo-lede'>
-                      General Translation translates your app, documentation
-                      and website into other languages, and the credits pay
-                      for that usage.
-                    </p>
+                    {offer.code === null ? (
+                      <>
+                        <p className='typo-lede'>
+                          General Translation translates your app,
+                          documentation and website into other languages, and
+                          the credits pay for that usage. Contact us with the
+                          form below to apply.
+                        </p>
+                        <YcClaimForm />
+                      </>
+                    ) : (
+                      <p className='typo-lede'>
+                        General Translation translates your app, documentation
+                        and website into other languages, and the credits pay
+                        for that usage.
+                      </p>
+                    )}
                   </div>
-                  <div className='flex flex-col gap-7'>
-                    <dl className='ruled'>
-                      <Row label='Credits'>{USD.format(offer.amount)}</Row>
-                      <Row label='Valid for'>{validFor}</Row>
-                      <Row label='How to apply'>
-                        Sign in and add a payment method, then open Billing,
-                        choose Redeem Code and enter {offer.code}.
-                      </Row>
-                    </dl>
-                    <a
-                      className='tc-btn tc-btn-solid tc-btn-lg w-full'
-                      href={BILLING_HREF}
-                    >
-                      Apply for Credits
-                    </a>
-                  </div>
+                  {offer.code === null ? null : (
+                    <div className='flex flex-col gap-7'>
+                      <dl className='ruled'>
+                        <Row label='Credits'>{USD.format(offer.amount)}</Row>
+                        <Row label='Valid for'>{validFor}</Row>
+                        <Row label='How to apply'>
+                          Sign in and add a payment method, then open Billing,
+                          choose Redeem Code and enter {offer.code}.
+                        </Row>
+                      </dl>
+                      <a
+                        className='tc-btn tc-btn-solid tc-btn-lg w-full'
+                        href={BILLING_HREF}
+                      >
+                        Apply for Credits
+                      </a>
+                    </div>
+                  )}
                   <p className='text-xs leading-normal tracking-[0.01em] text-(--titanium)/85 dark:text-(--titanium)/80'>
                     Credits expire {offer.term} after activation and cannot be
-                    combined with another GT partner credit offer. Standard
-                    usage charges apply after promotional credits are depleted
-                    or expire. Limited to one grant per company and subject to
-                    review.
+                    combined with another General Translation partner credit
+                    offer. Standard usage charges apply after promotional
+                    credits are depleted or expire. Limited to one grant per
+                    company and subject to review.
+                    {offer.code === null ? (
+                      <>
+                        {' '}
+                        By submitting you agree to the{' '}
+                        <a className='underline underline-offset-4' href={PROD_TERMS_URL}>
+                          Terms of Service
+                        </a>{' '}
+                        and acknowledge the{' '}
+                        <a className='underline underline-offset-4' href={PROD_PRIVACY_URL}>
+                          Privacy Policy
+                        </a>
+                        .
+                      </>
+                    ) : null}
                   </p>
                 </div>
               </div>

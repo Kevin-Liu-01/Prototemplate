@@ -5,7 +5,10 @@
  * <Partner>Page.tsx on origin/main (#4618 to #5273), and the description
  * is each route's metadata in
  * apps/landing/src/app/[locale]/(home)/enterprise/contact/<partner>/page.tsx.
- * The head comes from seoRoute with partnerSeo's fields.
+ * The head comes from seoRoute with partnerSeo's fields. Since gt-cloud
+ * #6114 and #6132 (2026-11-19 and 2026-11-20) the YC offer is $10,000 for
+ * 24 months and is claimed through its own contact form (YcPage.tsx,
+ * YcContactForm.tsx) in place of a redemption code.
  * The redemption codes live on the server and no page shows them, so none
  * is recorded here.
  */
@@ -31,9 +34,13 @@ export type PartnerOffer = {
   /** The grant in whole US dollars. */
   amount: number;
   /** How long the credits last after activation, as the fine print words it. */
-  term: '12 months' | 'six months';
-  /** Whose code the visitor enters, the end of the How to apply sentence. */
-  code: string;
+  term: '24 months' | '12 months' | 'six months';
+  /**
+   * Whose code the visitor enters, the end of the How to apply sentence;
+   * null where the offer is claimed through a form, which the page then
+   * shows in place of the terms list and the Apply for Credits button.
+   */
+  code: string | null;
   /** The page's name in the mirror, as SHIPPED_PAGES (src/lib/surfaces.ts) lists it. */
   name: string;
   /** The live route's meta description. */
@@ -46,12 +53,12 @@ export const PARTNER_OFFERS: Readonly<Record<PartnerSlug, PartnerOffer>> = {
     name: 'YC credits',
     partnershipLabel: 'General Translation and Y Combinator',
     logo: { src: '/logos/yc-logo-orange.svg', width: 16, inverts: false },
-    heading: '$5,000 in credits for YC startups',
-    amount: 5000,
-    term: '12 months',
-    code: 'the code from YC',
+    heading: '$10,000 in credits for YC startups',
+    amount: 10000,
+    term: '24 months',
+    code: null,
     description:
-      'Eligible Y Combinator founders can apply for $5,000 in General Translation credits, valid for 12 months.',
+      'Eligible Y Combinator founders can apply for $10,000 in General Translation credits, valid for 24 months.',
   },
   mercury: {
     slug: 'mercury',
