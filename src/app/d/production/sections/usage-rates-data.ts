@@ -2,18 +2,21 @@
  * The public rates generaltranslation.com/pricing/usage renders, as text.
  *
  * Live computes them from @generaltranslation/settings (credits.ts,
- * services.ts and translation.ts) in packages/ui/src/components/pricing/
- * UsagePricing.tsx and formats them with gt-next's Currency: whole dollars
- * of $1 or more drop the cents (dollar-format.ts), the rest keep two
- * decimals, and the worked example's per-token rates keep four and eight.
- * The values below are what gt-cloud origin/main renders after #5726 (rates
- * by service type and file format: $0.50 per 1,000 input tokens for files,
- * $0.20 for live requests), #5774 (data storage at $10 per GB-month after
- * the first GB) and #5977 (the page reordered, the Visual Content workflow,
- * SVG and Lottie rates), read from those files on 2026-11-18. The format
- * rows follow live's order: the FileFormat enum without the media formats,
- * with MDX and Markdown, TypeScript and JavaScript, and PO and POT merged
- * into one row each, then the three Google formats.
+ * services.ts and translation.ts) through packages/ui/src/components/
+ * pricing/usage-pricing-data.ts and formats them with gt-next's Currency:
+ * whole dollars of $1 or more drop the cents (dollar-format.ts), the rest
+ * keep two decimals, and the worked example's per-token rates keep four
+ * and eight. The values below are what gt-cloud origin/main renders after
+ * #5726 (rates by service type and file format: $0.50 per 1,000 input
+ * tokens for files, $0.20 for live requests), #5774 (data storage at $10
+ * per GB-month after the first GB), #5977 (the page reordered, the Visual
+ * Content workflow, SVG and Lottie rates), #6527 (LOTTIE stored as media,
+ * so its format row leaves the base table) and #6550 (the Lottie layout
+ * rate removed, and the image and Lottie formats billed in LCUs under
+ * Agent workflows), read from those files on 2026-12-09. The format rows
+ * follow live's order: the FileFormat enum without the media formats, with
+ * MDX and Markdown, TypeScript and JavaScript, and PO and POT merged into
+ * one row each, then the three Google formats.
  */
 
 export const TOKENS_HELP_HREF =
@@ -26,12 +29,20 @@ export const RATE_TEXT = {
   context: '$0.20',
   slide: '$0.50',
   svg: '$3.00',
-  lottie: '$0.20',
   lcu: '$5',
   cdn: '$0.00',
   storage: '$10',
   storageIncludedGb: '1',
 } as const;
+
+/**
+ * The Agent workflows note on the visual formats the translation agent
+ * bills in LCUs: live's MEDIA_TRANSLATION_DESCRIPTION, which lists the
+ * labels of the image media formats in MEDIA_FILE_FORMATS order, then the
+ * .lottie extension. It renders with no feature flag.
+ */
+export const MEDIA_TRANSLATION_TEXT =
+  'The following visual file formats are also billed in LCUs: PNG, JPEG, WebP, TIFF, BMP, AVIF, HEIC, GIF, .lottie.';
 
 /** The worked example: 1,000 input tokens, 3,000 context tokens and four slides. */
 export const EXAMPLE = {
@@ -63,7 +74,6 @@ export const BASE_RATES: readonly Rate[] = [
   base('Plain Text'),
   base('PO / POT'),
   base('Twilio Content JSON'),
-  base('Lottie (.lottie)'),
   base('SVG'),
   base('iOS String Catalogs (.xcstrings)'),
   base('iOS Strings (.strings)'),

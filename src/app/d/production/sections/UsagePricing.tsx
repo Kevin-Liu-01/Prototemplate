@@ -20,6 +20,7 @@ import {
   BASE_RATES,
   EXAMPLE,
   LIVE_RATES,
+  MEDIA_TRANSLATION_TEXT,
   PREVIEW,
   RATE_TEXT,
   TOKENS_HELP_HREF,
@@ -28,7 +29,7 @@ import {
 
 /**
  * The shipped usage rates body: gt-cloud packages/ui/src/components/
- * pricing/UsagePricing.tsx, which /pricing/usage mounts, as of #5977. The
+ * pricing/UsagePricing.tsx, which /pricing/usage mounts, as of #6550. The
  * DOM keeps its order and grouping (Base and Additional rates, then the
  * Formula card, then the Live translation rates, Agent workflows and Data
  * rates sections between rail-wide separators; the long tables show their
@@ -181,8 +182,8 @@ export default function UsagePricing() {
             <PerTokens />
           </div>
           <p className='up-lead'>
-            Translations produced for uploaded files of any filetype. Charges only apply for new content. Previously
-            translated content is free.
+            Translations produced for uploaded files. Charges only apply for new content. Previously translated content
+            is free.
           </p>
           <RateTable
             head='Format'
@@ -218,15 +219,6 @@ export default function UsagePricing() {
                 },
                 { key: 'slides', label: 'Google Slides', cost: `+ ${RATE_TEXT.slide} / slide` },
                 { key: 'svg', label: 'SVG', cost: `+ ${RATE_TEXT.svg} / graphic` },
-                {
-                  key: 'lottie',
-                  label: rateLabel({
-                    label: 'Lottie',
-                    cost: '',
-                    help: 'Layout processing is charged per animated property (transition), in addition to token and context charges.',
-                  }),
-                  cost: `+ ${RATE_TEXT.lottie} / transition`,
-                },
               ]}
             />
           </div>
@@ -432,11 +424,12 @@ export default function UsagePricing() {
 
       <section className='up-section'>
         <div className='up-section-head'>
-          <h2>Agent workflows</h2>
+          <h2 id='agent-workflows'>Agent workflows</h2>
           <p>
             Locadex is a localization cloud agent. It connects your GitHub, CMS, and other systems with General
             Translation APIs to automate localization from end-to-end.
           </p>
+          <p>{MEDIA_TRANSLATION_TEXT}</p>
         </div>
         <RateTable
           head='Format'

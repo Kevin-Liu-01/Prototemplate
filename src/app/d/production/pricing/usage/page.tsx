@@ -21,7 +21,7 @@ const route = seoRoute({
   section: 'Shipped',
   kind: 'mirror',
   description:
-    'Usage rates for translation workflows, Google Slides, context, and the Locadex agent.',
+    'Usage rates for translation workflows, Google Slides, context, image and Lottie translation, and the Locadex agent.',
 });
 
 export const metadata = route.metadata;
