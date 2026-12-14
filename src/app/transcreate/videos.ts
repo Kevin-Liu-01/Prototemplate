@@ -1,8 +1,9 @@
 /**
  * The videos the /transcreate pages show, in page order, and the web copies
- * under public/media/transcreate: the five featured films, Introducing Profound, Introducing Canva Offline,
+ * under public/media/transcreate: the six featured films, Introducing Profound, Introducing Canva Offline,
  * Introducing the Visual Worksuite and Genie Migrate for Lakehouse, each as one file that packs its original and its Japanese version,
- * and Stripe Sessions, one file that packs its original and its Spanish version; the grid of all eight, side by side and as
+ * and Stripe Sessions, one file that packs its original and its Spanish version, and Theo's Everything got hacked, one vertical
+ * file that packs its original and its Japanese version; the grid of all eight, side by side and as
  * columns, and each video side by side and stacked; then the four Databricks
  * videos, with their grid and each video in Japanese and stacked; then Ramp
  * Procurement in English, Spanish and Japanese, with its grid and each
@@ -139,8 +140,27 @@ export const STRIPE: PairFilm & { owner: string; seconds: number; clip: string }
   clip: 'stripe-sessions',
 };
 
+/**
+ * The sixth featured film: Theo's short Everything got hacked and its Japanese version, a vertical film of 720 by 1280
+ * a picture. The Japanese picture is the free agent's run of 2026-12-14, the dub is Theo's own voice cloned through
+ * ElevenLabs, and fal Sync 3 moves his lips to the dub. The poster is frame 60 of the packed picture.
+ */
+export const THEO: PairFilm & { owner: string; seconds: number } = {
+  slug: 'theo-hacked',
+  name: 'Everything got hacked',
+  owner: 'Theo',
+  file: 'theo-hacked-pair',
+  language: 'Japanese',
+  panel: { width: 720, height: 1280 },
+  frames: 1301,
+  fps: 30000 / 1001,
+  seconds: 43,
+  sound: 'dub',
+  back: '/transcreate#theo-hacked',
+};
+
 /** The featured films in page order. */
-export const FEATURED: readonly (PairFilm & { owner: string; seconds: number; clip?: string })[] = [PROFOUND, CANVA, VISUAL, GENIE, STRIPE];
+export const FEATURED: readonly (PairFilm & { owner: string; seconds: number; clip?: string })[] = [PROFOUND, CANVA, VISUAL, GENIE, STRIPE, THEO];
 
 /** The featured films whose original is not one of the eight's, each an original of its own. */
 const FEATURED_ORIGINALS = FEATURED.filter((film) => !film.clip);
@@ -420,7 +440,7 @@ export const OWNERS: readonly string[] = [
  */
 export const VIDEO_COUNT = FEATURED_ORIGINALS.length + VIDEOS.length + DATABRICKS.length + 1 + LABS.reduce((sum, lab) => sum + lab.videos.length, 0);
 
-/** Every film the compare viewer opens, by its slug: the five featured films, the eight, the five Databricks translations, the two Ramp translations and each OpenAI and Anthropic translation. */
+/** Every film the compare viewer opens, by its slug: the six featured films, the eight, the five Databricks translations, the two Ramp translations and each OpenAI and Anthropic translation. */
 export const PAIR_FILMS: readonly PairFilm[] = [
   ...FEATURED,
   ...VIDEOS.map((video) => ({

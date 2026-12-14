@@ -3,13 +3,13 @@ import type { ShellItem, ShellSection } from '@/lib/shell-data';
 import { pad2 } from '@/lib/shell-data';
 
 import type { Lab } from './videos';
-import { ANTHROPIC, CANVA, DATABRICKS_TRANSLATIONS, FILM, GENIE, labTranslations, OPENAI, PROFOUND, RAMP, RAMP_VERSIONS, STRIPE, VIDEOS, VISUAL } from './videos';
+import { ANTHROPIC, CANVA, DATABRICKS_TRANSLATIONS, FILM, GENIE, labTranslations, OPENAI, PROFOUND, RAMP, RAMP_VERSIONS, STRIPE, THEO, VIDEOS, VISUAL } from './videos';
 
 /**
  * The seven Transcreate pages and the shell's section they share, so every
  * route lists the same rows in the same order. The section opens under
  * Knowledge > Transcreate in the sidebar (`under`) as the row's run: the
- * overview, the five featured films on it, the videos page with its eight videos after it, the Databricks
+ * overview, the six featured films on it, the videos page with its eight videos after it, the Databricks
  * page with its four videos after it, the Ramp page with its three versions
  * after it, the OpenAI and Anthropic pages with their translations after
  * each, and the credits with the author after them. Each page's own row
@@ -43,13 +43,14 @@ export const ROUTE_PAGE: Readonly<Record<TranscreateRoute, PageId>> = {
   credits: 'transcreateCredits',
 };
 
-/** The row ids of the overview's film, its five featured films and its grid, of the videos page's head, of the Databricks and Ramp pages' grids, and of the credits page's originals and author. */
+/** The row ids of the overview's film, its six featured films and its grid, of the videos page's head, of the Databricks and Ramp pages' grids, and of the credits page's originals and author. */
 export const FILM_ROW = FILM.slug;
 export const PROFOUND_ROW = PROFOUND.slug;
 export const CANVA_ROW = CANVA.slug;
 export const VISUAL_ROW = VISUAL.slug;
 export const GENIE_ROW = GENIE.slug;
 export const STRIPE_ROW = STRIPE.slug;
+export const THEO_ROW = THEO.slug;
 export const GRID_ROW = 'all-eight';
 export const VIDEOS_ROW = 'videos';
 export const DATABRICKS_ROW = 'databricks';
@@ -121,6 +122,12 @@ export function transcreateSections(route: TranscreateRoute): readonly ShellSect
           title: STRIPE.name,
           desc: 'The fifth featured film in English and Spanish, with a Spanish dub',
           ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${STRIPE_ROW}` }),
+        },
+        {
+          id: THEO_ROW,
+          title: THEO.name,
+          desc: 'The sixth featured film in English and Japanese, with a Japanese dub in the speaker\'s cloned voice',
+          ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${THEO_ROW}` }),
         },
         { id: VIDEOS_ROW, title: 'Videos', href: ROUTE_PATH.videos, desc: 'Each video side by side or stacked' },
         ...VIDEOS.map((entry, i) => ({
