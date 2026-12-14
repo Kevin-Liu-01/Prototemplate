@@ -561,7 +561,7 @@ type TranscreateBookProps = {
 /**
  * One Transcreate page read top to bottom inside the flow sheet, in the
  * graphics book's row grammar: the head, then the page's sections under
- * their dividers. The overview holds the six featured films (PairViewer) newest first, the film, the grid of all eight and a contents
+ * their dividers. The overview holds the film, the six featured films (PairViewer) newest first, the grid of all eight and a contents
  * list of the seven pages, the videos page each video, the Databricks page
  * its grid and each of its videos, the Ramp page its grid and each of its
  * versions, the OpenAI and Anthropic pages each translation, and the credits page the originals and the author's methods. The reading state is the shared read line
@@ -601,16 +601,16 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
         contents={
           route === 'overview' ? (
             <nav className='gx-toc pt-book-toc' aria-label='Contents'>
+              <a href={`#${FILM_ROW}`} onClick={(e) => onContents(e, FILM_ROW)}>
+                <span>{FILM.name}</span>
+                <small>{`${FILM.seconds} s`}</small>
+              </a>
               {FEATURED.map((film) => (
                 <a key={film.slug} href={`#${film.slug}`} onClick={(e) => onContents(e, film.slug)}>
                   <span>{film.name}</span>
                   <small>{`${film.seconds} s`}</small>
                 </a>
               ))}
-              <a href={`#${FILM_ROW}`} onClick={(e) => onContents(e, FILM_ROW)}>
-                <span>{FILM.name}</span>
-                <small>{`${FILM.seconds} s`}</small>
-              </a>
               <a href={`#${GRID_ROW}`} onClick={(e) => onContents(e, GRID_ROW)}>
                 <span>All eight videos</span>
                 <small>8 videos</small>
@@ -646,8 +646,11 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
 
       {route === 'overview' ? (
         <>
+          <Part index={1} id='transcreate-film' label='The film' fact='Draft' lead='The film shows Transcreate on the launch films, one clip after another.'>
+            <VideoRow entry={FILM_ENTRY} active={active} />
+          </Part>
           <Part
-            index={1}
+            index={2}
             id='transcreate-featured'
             label='Featured films'
             fact={`${FEATURED.length} films`}
@@ -656,9 +659,6 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
             {FEATURED.map((film, i) => (
               <FeatureRow key={film.slug} film={film} n={i + 1} active={active} />
             ))}
-          </Part>
-          <Part index={2} id='transcreate-film' label='The film' fact='Draft' lead='The film shows Transcreate on the launch films, one clip after another.'>
-            <VideoRow entry={FILM_ENTRY} active={active} />
           </Part>
           <Part index={3} id='transcreate-all' label='All eight videos' fact='8 videos' lead='The eight videos play at once in one frame.'>
             <VideoRow entry={GRID_ENTRY} active={active} />
@@ -791,7 +791,7 @@ const SECTIONS: Readonly<Record<TranscreateRoute, ReturnType<typeof transcreateS
 
 /** The row each page opens on when the hash names none. */
 const FIRST_ROW: Readonly<Record<TranscreateRoute, string>> = {
-  overview: FEATURED[0]?.slug ?? FILM_ROW,
+  overview: FILM_ROW,
   videos: videoRow(VIDEOS[0]?.slug ?? ''),
   databricks: DATABRICKS_ROW,
   ramp: RAMP_ROW,

@@ -9,7 +9,7 @@ import { ANTHROPIC, DATABRICKS_TRANSLATIONS, FEATURED, FILM, labTranslations, OP
  * The seven Transcreate pages and the shell's section they share, so every
  * route lists the same rows in the same order. The section opens under
  * Knowledge > Transcreate in the sidebar (`under`) as the row's run, newest
- * first: the overview with its featured films and the Transcreate film, then
+ * first: the overview with the Transcreate film and its featured films, then
  * the Databricks, OpenAI, Anthropic and Ramp pages with their videos after
  * each, then the videos page with the eight videos of October, and the
  * credits with the author after them. Each page's own row carries the page's
@@ -79,7 +79,13 @@ export function transcreateSections(route: TranscreateRoute): readonly ShellSect
       label: 'Transcreate',
       under: 'transcreate',
       items: [
-        { id: GRID_ROW, title: 'Overview', href: ROUTE_PATH.overview, desc: 'The newest featured films, the Transcreate film and the eight videos in one frame' },
+        { id: GRID_ROW, title: 'Overview', href: ROUTE_PATH.overview, desc: 'The Transcreate film, the newest featured films and the eight videos in one frame' },
+        {
+          id: FILM_ROW,
+          title: FILM.name,
+          desc: 'A draft: each launch clip turns from English to Japanese',
+          ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${FILM_ROW}` }),
+        },
         ...FEATURED.map((film, i) => ({
           id: film.slug,
           n: pad2(i + 1),
@@ -87,12 +93,6 @@ export function transcreateSections(route: TranscreateRoute): readonly ShellSect
           desc: `${film.owner}, English to ${film.language}, ${film.sound === 'dub' ? `with a ${film.language} dub` : 'with the original music'}`,
           ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${film.slug}` }),
         })),
-        {
-          id: FILM_ROW,
-          title: FILM.name,
-          desc: 'A draft: each launch clip turns from English to Japanese',
-          ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${FILM_ROW}` }),
-        },
         { id: DATABRICKS_ROW, title: 'Databricks', href: ROUTE_PATH.databricks, desc: 'Four Databricks videos, English to Japanese and Chinese' },
         ...DATABRICKS_TRANSLATIONS.map((t, i) => ({
           id: videoRow(t.slug),
