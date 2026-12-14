@@ -172,6 +172,11 @@ gh pr view N --json body --jq .body > <scratch>/body-N.md
 gh pr edit N --body-file <scratch>/body-N.md
 ```
 
+Run the read, the edit and the post as one `&&` chain, into a file named for
+this round (`body-N-r3.md`), and stop when the read comes back empty. On
+2026-12-10 a TLS timeout skipped the edit, and the next line posted the last
+round's body file with its stale bot block.
+
 When the section has its own markers, `scripts/patch-body.py` replaces only
 the text between them (or puts the marked block above `## Verification` or
 the first bot block when the body has none) and writes the body back:

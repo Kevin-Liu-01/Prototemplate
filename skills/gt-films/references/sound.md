@@ -82,6 +82,12 @@ node lib/make-mix.mjs --flatten-carve-level
 - Gaps under a second never let a ducked bed reach its full level. Measure the bed alone in the open and on the end card, and under speech inside the line windows.
 - The final check is `ffmpeg -i out.mp4 -af ebur128=peak=true -f null -` (`../scripts/measure-render.mjs` wraps it with the stream checks).
 
+## Dub voices
+
+- A dub speaks in the original speaker's own voice, cloned through ElevenLabs (Kevin, 2026-12-13). Never offer a stock voice or a local clone route for a dub.
+- Cloning needs a workspace admin key: a Basic seat gets 403 from `/v1/voices/add`. A scoped key can fail `/v1/user` with 401 and still work on voices, so test a key on the endpoint the job uses. When no key clones, prepare the stems, lines, text and reference clips, and ask Kevin for a key.
+- Synthesize Japanese with `eleven_multilingual_v2`, which honours `speed` (Model facts 1 and 2: `eleven_v4` overran 7 of 11 slots on the first dub). Back-read each line with Scribe before muxing.
+
 ## Model facts
 
 Measured on 2026-10-06 (licences read on 2026-10-05) by the video localization research and approved for public use on 2026-10-10. They matter when a film is re-voiced in another language or a script is written to a time budget. The films still never speed up or time-stretch a take.
