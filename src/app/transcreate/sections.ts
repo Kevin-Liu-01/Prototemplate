@@ -3,21 +3,20 @@ import type { ShellItem, ShellSection } from '@/lib/shell-data';
 import { pad2 } from '@/lib/shell-data';
 
 import type { Lab } from './videos';
-import { ANTHROPIC, CANVA, DATABRICKS_TRANSLATIONS, FILM, GENIE, labTranslations, OPENAI, PROFOUND, RAMP, RAMP_VERSIONS, STRIPE, THEO, VIDEOS, VISUAL } from './videos';
+import { ANTHROPIC, DATABRICKS_TRANSLATIONS, FEATURED, FILM, labTranslations, OPENAI, RAMP, RAMP_VERSIONS, VIDEOS } from './videos';
 
 /**
  * The seven Transcreate pages and the shell's section they share, so every
  * route lists the same rows in the same order. The section opens under
- * Knowledge > Transcreate in the sidebar (`under`) as the row's run: the
- * overview, the six featured films on it, the videos page with its eight videos after it, the Databricks
- * page with its four videos after it, the Ramp page with its three versions
- * after it, the OpenAI and Anthropic pages with their translations after
- * each, and the credits with the author after them. Each page's own row
- * carries the page's path, so the sidebar marks it as the page the reader
- * is on. A video is selected in place on its own page and is a link to its
- * row there from the other pages,
- * whose shell reads the hash on mount. The id carries a `transcreate-`
- * prefix so it never matches a site map group.
+ * Knowledge > Transcreate in the sidebar (`under`) as the row's run, newest
+ * first: the overview with its featured films and the Transcreate film, then
+ * the Databricks, OpenAI, Anthropic and Ramp pages with their videos after
+ * each, then the videos page with the eight videos of October, and the
+ * credits with the author after them. Each page's own row carries the page's
+ * path, so the sidebar marks it as the page the reader is on. A video is
+ * selected in place on its own page and is a link to its row there from the
+ * other pages, whose shell reads the hash on mount. The id carries a
+ * `transcreate-` prefix so it never matches a site map group.
  */
 
 export type TranscreateRoute = 'overview' | 'videos' | 'databricks' | 'ramp' | 'openai' | 'anthropic' | 'credits';
@@ -43,14 +42,8 @@ export const ROUTE_PAGE: Readonly<Record<TranscreateRoute, PageId>> = {
   credits: 'transcreateCredits',
 };
 
-/** The row ids of the overview's film, its six featured films and its grid, of the videos page's head, of the Databricks and Ramp pages' grids, and of the credits page's originals and author. */
+/** The row ids of the overview's film and its grid, of the videos page's head, of the Databricks and Ramp pages' grids, and of the credits page's originals and author. */
 export const FILM_ROW = FILM.slug;
-export const PROFOUND_ROW = PROFOUND.slug;
-export const CANVA_ROW = CANVA.slug;
-export const VISUAL_ROW = VISUAL.slug;
-export const GENIE_ROW = GENIE.slug;
-export const STRIPE_ROW = STRIPE.slug;
-export const THEO_ROW = THEO.slug;
 export const GRID_ROW = 'all-eight';
 export const VIDEOS_ROW = 'videos';
 export const DATABRICKS_ROW = 'databricks';
@@ -86,57 +79,20 @@ export function transcreateSections(route: TranscreateRoute): readonly ShellSect
       label: 'Transcreate',
       under: 'transcreate',
       items: [
-        { id: GRID_ROW, title: 'Overview', href: ROUTE_PATH.overview, desc: 'The eight videos in one frame, English and Japanese' },
+        { id: GRID_ROW, title: 'Overview', href: ROUTE_PATH.overview, desc: 'The newest featured films, the Transcreate film and the eight videos in one frame' },
+        ...FEATURED.map((film, i) => ({
+          id: film.slug,
+          n: pad2(i + 1),
+          title: film.name,
+          desc: `${film.owner}, English to ${film.language}, ${film.sound === 'dub' ? `with a ${film.language} dub` : 'with the original music'}`,
+          ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${film.slug}` }),
+        })),
         {
           id: FILM_ROW,
           title: FILM.name,
           desc: 'A draft: each launch clip turns from English to Japanese',
           ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${FILM_ROW}` }),
         },
-        {
-          id: PROFOUND_ROW,
-          title: PROFOUND.name,
-          desc: 'The featured film in English and Japanese, with a Japanese dub',
-          ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${PROFOUND_ROW}` }),
-        },
-        {
-          id: CANVA_ROW,
-          title: CANVA.name,
-          desc: 'The second featured film in English and Japanese, with a Japanese dub',
-          ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${CANVA_ROW}` }),
-        },
-        {
-          id: VISUAL_ROW,
-          title: VISUAL.name,
-          desc: 'The third featured film in English and Japanese, with its original music',
-          ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${VISUAL_ROW}` }),
-        },
-        {
-          id: GENIE_ROW,
-          title: GENIE.name,
-          desc: 'The fourth featured film in English and Japanese, with a Japanese dub',
-          ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${GENIE_ROW}` }),
-        },
-        {
-          id: STRIPE_ROW,
-          title: STRIPE.name,
-          desc: 'The fifth featured film in English and Spanish, with a Spanish dub',
-          ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${STRIPE_ROW}` }),
-        },
-        {
-          id: THEO_ROW,
-          title: THEO.name,
-          desc: 'The sixth featured film in English and Japanese, with a Japanese dub in the speaker\'s cloned voice',
-          ...(route === 'overview' ? { inPlace: true as const } : { href: `${ROUTE_PATH.overview}#${THEO_ROW}` }),
-        },
-        { id: VIDEOS_ROW, title: 'Videos', href: ROUTE_PATH.videos, desc: 'Each video side by side or stacked' },
-        ...VIDEOS.map((entry, i) => ({
-          id: videoRow(entry.slug),
-          n: pad2(i + 1),
-          title: entry.name,
-          desc: 'English to Japanese',
-          ...on('videos', entry.slug),
-        })),
         { id: DATABRICKS_ROW, title: 'Databricks', href: ROUTE_PATH.databricks, desc: 'Four Databricks videos, English to Japanese and Chinese' },
         ...DATABRICKS_TRANSLATIONS.map((t, i) => ({
           id: videoRow(t.slug),
@@ -145,6 +101,8 @@ export function transcreateSections(route: TranscreateRoute): readonly ShellSect
           desc: `Databricks, English to ${t.language}`,
           ...on('databricks', t.slug),
         })),
+        ...labRows(OPENAI, OPENAI_ROW, 'Three OpenAI videos, English to Japanese and Spanish'),
+        ...labRows(ANTHROPIC, ANTHROPIC_ROW, 'Two Anthropic videos, English to Japanese'),
         { id: RAMP_ROW, title: 'Ramp', href: ROUTE_PATH.ramp, desc: 'Ramp Procurement in English, Spanish and Japanese' },
         ...RAMP_VERSIONS.map((version, i) => ({
           id: videoRow(`${RAMP.slug}-${version.key}`),
@@ -153,8 +111,14 @@ export function transcreateSections(route: TranscreateRoute): readonly ShellSect
           desc: version.translation ? `Ramp, English to ${version.language}` : 'Ramp, the original',
           ...on('ramp', `${RAMP.slug}-${version.key}`),
         })),
-        ...labRows(OPENAI, OPENAI_ROW, 'Three OpenAI videos, English to Japanese and Spanish'),
-        ...labRows(ANTHROPIC, ANTHROPIC_ROW, 'Two Anthropic videos, English to Japanese'),
+        { id: VIDEOS_ROW, title: 'October videos', href: ROUTE_PATH.videos, desc: 'The first eight videos, each side by side or stacked' },
+        ...VIDEOS.map((entry, i) => ({
+          id: videoRow(entry.slug),
+          n: pad2(i + 1),
+          title: entry.name,
+          desc: 'English to Japanese',
+          ...on('videos', entry.slug),
+        })),
         { id: CREDITS_ROW, title: 'Credits', href: ROUTE_PATH.credits, desc: 'Each original video and the company it belongs to' },
         {
           id: AUTHOR_ROW,

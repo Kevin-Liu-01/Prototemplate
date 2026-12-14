@@ -403,6 +403,30 @@ function Credits() {
           <dd>The original video belongs to {film.owner}.</dd>
         </div>
       ))}
+      {DATABRICKS.map((video) => (
+        <div key={video.slug}>
+          <dt>{video.name}</dt>
+          <dd>The original video belongs to {DATABRICKS_OWNER}.</dd>
+        </div>
+      ))}
+      {LABS.flatMap((lab) =>
+        lab.videos.map((video) => (
+          <div key={video.slug}>
+            <dt>{video.name}</dt>
+            <dd>
+              The original is &ldquo;
+              <a href={video.source.url} rel='noreferrer' target='_blank'>
+                {video.source.title}
+              </a>
+              &rdquo; by {lab.owner}.
+            </dd>
+          </div>
+        ))
+      )}
+      <div key={RAMP.slug}>
+        <dt>{RAMP.name}</dt>
+        <dd>The original video belongs to {RAMP.owner}.</dd>
+      </div>
       {VIDEOS.map((video) => (
         <div key={video.slug}>
           <dt>{video.name}</dt>
@@ -421,30 +445,6 @@ function Credits() {
           </dd>
         </div>
       ))}
-      {DATABRICKS.map((video) => (
-        <div key={video.slug}>
-          <dt>{video.name}</dt>
-          <dd>The original video belongs to {DATABRICKS_OWNER}.</dd>
-        </div>
-      ))}
-      <div key={RAMP.slug}>
-        <dt>{RAMP.name}</dt>
-        <dd>The original video belongs to {RAMP.owner}.</dd>
-      </div>
-      {LABS.flatMap((lab) =>
-        lab.videos.map((video) => (
-          <div key={video.slug}>
-            <dt>{video.name}</dt>
-            <dd>
-              The original is &ldquo;
-              <a href={video.source.url} rel='noreferrer' target='_blank'>
-                {video.source.title}
-              </a>
-              &rdquo; by {lab.owner}.
-            </dd>
-          </div>
-        ))
-      )}
     </dl>
   );
 }
@@ -561,7 +561,7 @@ type TranscreateBookProps = {
 /**
  * One Transcreate page read top to bottom inside the flow sheet, in the
  * graphics book's row grammar: the head, then the page's sections under
- * their dividers. The overview holds the film, the six featured films (PairViewer), the grid of all eight and a contents
+ * their dividers. The overview holds the six featured films (PairViewer) newest first, the film, the grid of all eight and a contents
  * list of the seven pages, the videos page each video, the Databricks page
  * its grid and each of its videos, the Ramp page its grid and each of its
  * versions, the OpenAI and Anthropic pages each translation, and the credits page the originals and the author's methods. The reading state is the shared read line
@@ -601,31 +601,23 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
         contents={
           route === 'overview' ? (
             <nav className='gx-toc pt-book-toc' aria-label='Contents'>
-              <a href={`#${FILM_ROW}`} onClick={(e) => onContents(e, FILM_ROW)}>
-                <span>{FILM.name}</span>
-                <small>{`${FILM.seconds} s`}</small>
-              </a>
               {FEATURED.map((film) => (
                 <a key={film.slug} href={`#${film.slug}`} onClick={(e) => onContents(e, film.slug)}>
                   <span>{film.name}</span>
                   <small>{`${film.seconds} s`}</small>
                 </a>
               ))}
+              <a href={`#${FILM_ROW}`} onClick={(e) => onContents(e, FILM_ROW)}>
+                <span>{FILM.name}</span>
+                <small>{`${FILM.seconds} s`}</small>
+              </a>
               <a href={`#${GRID_ROW}`} onClick={(e) => onContents(e, GRID_ROW)}>
                 <span>All eight videos</span>
                 <small>8 videos</small>
               </a>
-              <Link href={ROUTE_PATH.videos}>
-                <span>Each video</span>
-                <small>{RANGE}</small>
-              </Link>
               <Link href={ROUTE_PATH.databricks}>
                 <span>Databricks</span>
                 <small>{`${DATABRICKS.length} videos`}</small>
-              </Link>
-              <Link href={ROUTE_PATH.ramp}>
-                <span>Ramp</span>
-                <small>{`${RAMP_VERSIONS.length} versions`}</small>
               </Link>
               <Link href={ROUTE_PATH.openai}>
                 <span>OpenAI</span>
@@ -634,6 +626,14 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
               <Link href={ROUTE_PATH.anthropic}>
                 <span>Anthropic</span>
                 <small>{`${ANTHROPIC_ENTRIES.length} translations`}</small>
+              </Link>
+              <Link href={ROUTE_PATH.ramp}>
+                <span>Ramp</span>
+                <small>{`${RAMP_VERSIONS.length} versions`}</small>
+              </Link>
+              <Link href={ROUTE_PATH.videos}>
+                <span>The October videos</span>
+                <small>{RANGE}</small>
               </Link>
               <Link href={ROUTE_PATH.credits}>
                 <span>Credits</span>
@@ -646,11 +646,8 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
 
       {route === 'overview' ? (
         <>
-          <Part index={1} id='transcreate-film' label='The film' fact='Draft' lead='The film shows Transcreate on the launch films, one clip after another.'>
-            <VideoRow entry={FILM_ENTRY} active={active} />
-          </Part>
           <Part
-            index={2}
+            index={1}
             id='transcreate-featured'
             label='Featured films'
             fact={`${FEATURED.length} films`}
@@ -659,6 +656,9 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
             {FEATURED.map((film, i) => (
               <FeatureRow key={film.slug} film={film} n={i + 1} active={active} />
             ))}
+          </Part>
+          <Part index={2} id='transcreate-film' label='The film' fact='Draft' lead='The film shows Transcreate on the launch films, one clip after another.'>
+            <VideoRow entry={FILM_ENTRY} active={active} />
           </Part>
           <Part index={3} id='transcreate-all' label='All eight videos' fact='8 videos' lead='The eight videos play at once in one frame.'>
             <VideoRow entry={GRID_ENTRY} active={active} />
@@ -791,7 +791,7 @@ const SECTIONS: Readonly<Record<TranscreateRoute, ReturnType<typeof transcreateS
 
 /** The row each page opens on when the hash names none. */
 const FIRST_ROW: Readonly<Record<TranscreateRoute, string>> = {
-  overview: FILM_ROW,
+  overview: FEATURED[0]?.slug ?? FILM_ROW,
   videos: videoRow(VIDEOS[0]?.slug ?? ''),
   databricks: DATABRICKS_ROW,
   ramp: RAMP_ROW,

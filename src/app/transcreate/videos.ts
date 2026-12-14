@@ -1,16 +1,13 @@
 /**
- * The videos the /transcreate pages show, in page order, and the web copies
- * under public/media/transcreate: the six featured films, Introducing Profound, Introducing Canva Offline,
- * Introducing the Visual Worksuite and Genie Migrate for Lakehouse, each as one file that packs its original and its Japanese version,
- * and Stripe Sessions, one file that packs its original and its Spanish version, and Theo's Everything got hacked, one vertical
- * file that packs its original and its Japanese version; the grid of all eight, side by side and as
- * columns, and each video side by side and stacked; then the four Databricks
- * videos, with their grid and each video in Japanese and stacked; then Ramp
- * Procurement in English, Spanish and Japanese, with its grid and each
- * translation alone and stacked; then the OpenAI and Anthropic videos, each
- * translation alone and stacked. Every copy has a .jpg poster of the same
- * name. Pure data, shared by the server pages, the viewer and the sidebar's
- * sections.
+ * The videos the /transcreate pages show, newest first, and the web copies
+ * under public/media/transcreate: the six featured films, each one file that
+ * packs its original and its translation; the Transcreate film and the grid of
+ * the eight; the four Databricks videos with their grid and each translation
+ * alone and stacked; the OpenAI and Anthropic videos, each translation alone
+ * and stacked; Ramp Procurement in English, Spanish and Japanese with its grid;
+ * and the eight videos of October, each side by side and stacked. Every copy
+ * has a .jpg poster of the same name. Pure data, shared by the server pages,
+ * the viewer and the sidebar's sections.
  */
 
 export const MEDIA = '/media/transcreate';
@@ -43,7 +40,7 @@ export type PairFilm = {
 };
 
 /**
- * The first featured film: Profound's launch film and its Japanese version. The
+ * A featured film: Profound's launch film and its Japanese version. The
  * Japanese picture is the free agent's run of 2026-11-21, with frames 9 to 160
  * and 385 to 426 taken from its rerun of 2026-11-24, and the dub its
  * ElevenLabs pass. The poster is frame 552 of the packed picture.
@@ -63,7 +60,7 @@ export const PROFOUND: PairFilm & { owner: string; seconds: number } = {
 };
 
 /**
- * The second featured film: Canva's Introducing Canva Offline and its Japanese version. The Japanese picture is
+ * A featured film: Canva's Introducing Canva Offline and its Japanese version. The Japanese picture is
  * the free agent's run of 2026-11-25 with its reruns of 2026-11-26, and the dub is its ElevenLabs pass. The
  * poster is frame 3780 of the packed picture.
  */
@@ -82,7 +79,7 @@ export const CANVA: PairFilm & { owner: string; seconds: number } = {
 };
 
 /**
- * The third featured film: Canva's Introducing the Visual Worksuite and its Japanese version. The Japanese picture
+ * A featured film: Canva's Introducing the Visual Worksuite and its Japanese version. The Japanese picture
  * is the free agent's run of 2026-11-26 with its reruns of the same day. The film has music and no speech, so the
  * file holds the original's stereo and the film has no dub. The poster is frame 40 of the packed picture.
  */
@@ -101,7 +98,7 @@ export const VISUAL: PairFilm & { owner: string; seconds: number } = {
 };
 
 /**
- * The fourth featured film: Databricks' Automate Data Warehouse Migration with AI, Genie Migrate for Lakehouse, and
+ * A featured film: Databricks' Automate Data Warehouse Migration with AI, Genie Migrate for Lakehouse, and
  * its Japanese version. The Japanese picture is the free agent's run of 2026-11-27, and the dub is its ElevenLabs
  * pass. The poster is frame 90 of the packed picture.
  */
@@ -120,7 +117,7 @@ export const GENIE: PairFilm & { owner: string; seconds: number } = {
 };
 
 /**
- * The fifth featured film: the Stripe Sessions clip of the eight and its Spanish version. The Spanish picture is the
+ * A featured film: the Stripe Sessions clip of the eight and its Spanish version. The Spanish picture is the
  * free agent's run of 2026-11-21 and the dub its ElevenLabs pass. The eight keep the clip's Japanese version of
  * October, so the film's original is the eight's Stripe Sessions (`clip`). The poster is frame 240 of the packed
  * picture.
@@ -141,7 +138,7 @@ export const STRIPE: PairFilm & { owner: string; seconds: number; clip: string }
 };
 
 /**
- * The sixth featured film: Theo's short Everything got hacked and its Japanese version, a vertical film of 720 by 1280
+ * A featured film: Theo's short Everything got hacked and its Japanese version, a vertical film of 720 by 1280
  * a picture. The Japanese picture is the free agent's run of 2026-12-14, the dub is Theo's own voice cloned through
  * ElevenLabs, and fal Sync 3 moves his lips to the dub. The poster is frame 60 of the packed picture.
  */
@@ -159,8 +156,8 @@ export const THEO: PairFilm & { owner: string; seconds: number } = {
   back: '/transcreate#theo-hacked',
 };
 
-/** The featured films in page order. */
-export const FEATURED: readonly (PairFilm & { owner: string; seconds: number; clip?: string })[] = [PROFOUND, CANVA, VISUAL, GENIE, STRIPE, THEO];
+/** The featured films in page order, newest run first. */
+export const FEATURED: readonly (PairFilm & { owner: string; seconds: number; clip?: string })[] = [THEO, GENIE, VISUAL, CANVA, PROFOUND, STRIPE];
 
 /** The featured films whose original is not one of the eight's, each an original of its own. */
 const FEATURED_ORIGINALS = FEATURED.filter((film) => !film.clip);
@@ -259,16 +256,16 @@ export type DatabricksVideo = {
 export const DATABRICKS_OWNER = 'Databricks';
 
 /**
- * The four Databricks videos in the grid's column order, each translation 1280 by 720 alone and 1280 by 1440 stacked,
+ * The four Databricks videos, newest first (the grid keeps the order it was rendered in), each translation 1280 by 720 alone and 1280 by 1440 stacked,
  * with the original's sound. How Do You Genie, Agent Memory and Teach AI are in Japanese from the transcreate runs'
  * whole-video checkpoints of 2026-10-27: g27, g16 (its final) and g13 (its final). Databricks is in Japanese and in
  * Chinese from the final delivery of 2026-12-13.
  */
 export const DATABRICKS: readonly DatabricksVideo[] = [
+  { slug: 'databricks-full', frames: 2403, fps: 30, name: 'Databricks', seconds: 80, keys: ['ja', 'zh'] },
   { slug: 'databricks-how-do-you-genie', frames: 4781, fps: 60000 / 1001, name: 'How Do You Genie', seconds: 80, keys: ['ja'] },
   { slug: 'databricks-agent-memory', frames: 2401, fps: 30, name: 'Agent Memory', seconds: 80, keys: ['ja'] },
   { slug: 'databricks-teach-ai', frames: 3134, fps: 25, name: 'Teach AI', seconds: 125, keys: ['ja'] },
-  { slug: 'databricks-full', frames: 2403, fps: 30, name: 'Databricks', seconds: 80, keys: ['ja', 'zh'] },
 ];
 
 /** One Databricks translation: its row and compare-viewer slug and its two files. */
@@ -426,10 +423,10 @@ export function labTranslations(lab: Lab): readonly LabTranslation[] {
 export const OWNERS: readonly string[] = [
   ...new Set([
     ...FEATURED_ORIGINALS.map((film) => film.owner),
-    ...VIDEOS.map((video) => video.owner),
     DATABRICKS_OWNER,
-    RAMP.owner,
     ...LABS.map((lab) => lab.owner),
+    RAMP.owner,
+    ...VIDEOS.map((video) => video.owner),
   ]),
 ];
 
