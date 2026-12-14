@@ -155,6 +155,8 @@ kept here as proof of what the identity does off the page.
 | `transcreate/databricks-grid.mp4` | the four Databricks videos as columns, each with the English original on top and the Japanese version below, 2560x720, 125.4 s at 30 fps, H.264 with no sound and the moov atom at the front. A shorter video holds its last frame. |
 | `transcreate/databricks-<slug>-stacked.mp4` | one Databricks video with the English original on top and the Japanese version below, 1280x1440, 80 to 125 s at the original's frame rate, H.264 and AAC with the original's sound and the moov atom at the front. The slugs are `how-do-you-genie`, `agent-memory`, `teach-ai` and `full`. |
 | `transcreate/databricks-<slug>-ja.mp4` | the same video in Japanese alone, 1280x720. |
+| `transcreate/databricks-full-zh-stacked.mp4` | the Databricks video with the English original on top and the Chinese version below, 1280x1440, 80.1 s at 30 fps, H.264 and AAC with the original's sound and the moov atom at the front. |
+| `transcreate/databricks-full-zh.mp4` | the same video in Chinese alone, 1280x720. |
 | `transcreate/ramp-procurement-grid.mp4` | Ramp Procurement as three columns, the English original, the Spanish version and the Japanese version from left to right, 2556x852, 15.4 s at 60 fps (923 frames), H.264 with no sound and the moov atom at the front (2.3 MB). |
 | `transcreate/ramp-procurement-<lang>.mp4` | one version of Ramp Procurement alone, 1280x1280, 15.4 s at 60 fps, H.264 with no sound and the moov atom at the front. The versions are `en` (the original), `es` (Spanish, Spain) and `ja` (Japanese). |
 | `transcreate/ramp-procurement-<lang>-stacked.mp4` | the English original on top and the Spanish (`es`) or Japanese (`ja`) version below, 1280x2560. |
@@ -165,7 +167,7 @@ kept here as proof of what the identity does off the page.
 The Transcreate videos play on `/transcreate`, which holds the five featured
 films and the grid of all eight, on `/transcreate/videos`, which holds each video side by side or
 stacked, on `/transcreate/databricks`, which holds the four Databricks
-videos at once and each one stacked or in Japanese, and on
+videos at once and each translation stacked or alone, and on
 `/transcreate/ramp`, which holds Ramp Procurement's three versions at once,
 the original alone and each translation stacked or alone. Each original
 video belongs to its company: Profound, Canva, Notion, Linear, Ramp, Asana,
@@ -175,10 +177,11 @@ seconds of its original, the Databricks videos run 80 to 125 seconds, and
 Ramp Procurement runs 15 seconds. Ramp Procurement's frames are the frames
 of the transcreate runs `kevin-asset-1` (Japanese) and `kevin-es-asset-1`
 (Spanish), paired with the original by frame index. Since 2026-10-27 the
-Databricks copies show the transcreate runs' whole-video checkpoints How Do
-You Genie g27, Agent Memory g16 (its final), Teach AI g13 (its final) and
-Databricks g25, the newest of a run still in progress, each paired with its
-original by frame index.
+Databricks copies of How Do You Genie, Agent Memory and Teach AI show the
+transcreate runs' whole-video checkpoints g27, g16 (its final) and g13 (its
+final). Since 2026-12-13 the Databricks video's Japanese and Chinese copies
+are the final delivery of 2026-12-13, and the grid's fourth column shows that
+Japanese version. Each copy is paired with its original by frame index.
 
 The reel, the blog films and the globes are shown live in `/brand` under
 Made with the system. The profile banners are shown in `/brand` under

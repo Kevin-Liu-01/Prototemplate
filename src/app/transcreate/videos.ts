@@ -27,7 +27,7 @@ export type PairFilm = {
   /** the file stem under MEDIA */
   file: string;
   /** the translation's language, as the divider and the sound switch name it */
-  language: 'Japanese' | 'Spanish';
+  language: 'Japanese' | 'Spanish' | 'Chinese';
   /** one picture of the pair */
   panel: { width: number; height: number };
   frames: number;
@@ -216,8 +216,13 @@ export const VIDEOS: readonly TranscreateVideo[] = [
   },
 ];
 
+/** The languages a Databricks video is translated into, by key. */
+export const DATABRICKS_LANGUAGES = { ja: 'Japanese', zh: 'Chinese' } as const;
+
+export type DatabricksKey = keyof typeof DATABRICKS_LANGUAGES;
+
 export type DatabricksVideo = {
-  /** the file stem: `<slug>-ja`, `<slug>-stacked` */
+  /** the file stem: Japanese is `<slug>-ja` alone and `<slug>-stacked` under the original; another key is `<slug>-<key>` and `<slug>-<key>-stacked` */
   slug: string;
   name: string;
   /** the running time in whole seconds */
@@ -225,27 +230,51 @@ export type DatabricksVideo = {
   /** the stacked copy's frame count and frame rate, which the compare viewer steps by */
   frames: number;
   fps: number;
-  /** true while the video's transcreate run still fixes it: its copies show the newest checkpoint, not a final */
-  inProgress?: true;
+  /** the translations in page order, each a pair of copies at 1280 by 720 alone and 1280 by 1440 stacked */
+  keys: readonly DatabricksKey[];
 };
 
 /** The company the Databricks originals belong to. */
 export const DATABRICKS_OWNER = 'Databricks';
 
 /**
- * The four Databricks videos in the grid's column order, each 1280 by 720 in Japanese and 1280 by 1440 stacked, with
- * the original's sound. The Japanese comes from the transcreate runs' whole-video checkpoints of 2026-10-27: How Do
- * You Genie g27, Agent Memory g16 (its final), Teach AI g13 (its final) and Databricks g25, the newest of a run still
- * in progress.
+ * The four Databricks videos in the grid's column order, each translation 1280 by 720 alone and 1280 by 1440 stacked,
+ * with the original's sound. How Do You Genie, Agent Memory and Teach AI are in Japanese from the transcreate runs'
+ * whole-video checkpoints of 2026-10-27: g27, g16 (its final) and g13 (its final). Databricks is in Japanese and in
+ * Chinese from the final delivery of 2026-12-13.
  */
 export const DATABRICKS: readonly DatabricksVideo[] = [
-  { slug: 'databricks-how-do-you-genie', frames: 4781, fps: 60000 / 1001, name: 'How Do You Genie', seconds: 80 },
-  { slug: 'databricks-agent-memory', frames: 2401, fps: 30, name: 'Agent Memory', seconds: 80 },
-  { slug: 'databricks-teach-ai', frames: 3134, fps: 25, name: 'Teach AI', seconds: 125 },
-  { slug: 'databricks-full', frames: 2403, fps: 30, name: 'Databricks', seconds: 80, inProgress: true },
+  { slug: 'databricks-how-do-you-genie', frames: 4781, fps: 60000 / 1001, name: 'How Do You Genie', seconds: 80, keys: ['ja'] },
+  { slug: 'databricks-agent-memory', frames: 2401, fps: 30, name: 'Agent Memory', seconds: 80, keys: ['ja'] },
+  { slug: 'databricks-teach-ai', frames: 3134, fps: 25, name: 'Teach AI', seconds: 125, keys: ['ja'] },
+  { slug: 'databricks-full', frames: 2403, fps: 30, name: 'Databricks', seconds: 80, keys: ['ja', 'zh'] },
 ];
 
-/** The grid of the four Databricks videos as columns, English on top: 2560 by 720, 125 seconds, no sound. A shorter video holds its last frame. */
+/** One Databricks translation: its row and compare-viewer slug and its two files. */
+export type DatabricksTranslation = {
+  video: DatabricksVideo;
+  key: DatabricksKey;
+  language: (typeof DATABRICKS_LANGUAGES)[DatabricksKey];
+  slug: string;
+  /** the row's title: the video's name, with the language when the video has more than one translation */
+  title: string;
+  /** the translation alone */
+  file: string;
+  /** the original on top, the translation below */
+  stacked: string;
+};
+
+/** The Databricks translations in page order. Japanese keeps the video's own slug and its first file names. */
+export const DATABRICKS_TRANSLATIONS: readonly DatabricksTranslation[] = DATABRICKS.flatMap((video) =>
+  video.keys.map((key) => {
+    const slug = key === 'ja' ? video.slug : `${video.slug}-${key}`;
+    const language = DATABRICKS_LANGUAGES[key];
+    const title = video.keys.length > 1 ? `${video.name}, ${language}` : video.name;
+    return { video, key, language, slug, title, file: `${video.slug}-${key}`, stacked: `${slug}-stacked` };
+  })
+);
+
+/** The grid of the four Databricks videos as columns, English on top and Japanese below: 2560 by 720, 125 seconds, no sound. A shorter video holds its last frame. */
 export const DATABRICKS_GRID = { file: 'databricks-grid', width: 2560, height: 720, seconds: 125 } as const;
 
 /** Ramp Procurement: one Ramp video with no sound, each version 1280 by 1280, 15 seconds at 60 fps. */
@@ -390,7 +419,7 @@ export const OWNERS: readonly string[] = [
  */
 export const VIDEO_COUNT = FEATURED_ORIGINALS.length + VIDEOS.length + DATABRICKS.length + 1 + LABS.reduce((sum, lab) => sum + lab.videos.length, 0);
 
-/** Every film the compare viewer opens, by its slug: the five featured films, the eight, the four Databricks videos, the two Ramp translations and each OpenAI and Anthropic translation. */
+/** Every film the compare viewer opens, by its slug: the five featured films, the eight, the five Databricks translations, the two Ramp translations and each OpenAI and Anthropic translation. */
 export const PAIR_FILMS: readonly PairFilm[] = [
   ...FEATURED,
   ...VIDEOS.map((video) => ({
@@ -404,22 +433,22 @@ export const PAIR_FILMS: readonly PairFilm[] = [
     sound: 'original' as const,
     back: `/transcreate/videos#video-${video.slug}`,
   })),
-  ...DATABRICKS.map((video) => ({
-    slug: video.slug,
-    name: video.name,
-    file: `${video.slug}-stacked`,
-    language: 'Japanese' as const,
+  ...DATABRICKS_TRANSLATIONS.map((t) => ({
+    slug: t.slug,
+    name: t.video.name,
+    file: t.stacked,
+    language: t.language,
     panel: { width: PANEL_WIDTH, height: 720 },
-    frames: video.frames,
-    fps: video.fps,
+    frames: t.video.frames,
+    fps: t.video.fps,
     sound: 'original' as const,
-    back: `/transcreate/databricks#video-${video.slug}`,
+    back: `/transcreate/databricks#video-${t.slug}`,
   })),
   ...RAMP_VERSIONS.filter((version) => version.translation).map((version) => ({
     slug: `${RAMP.slug}-${version.key}`,
     name: RAMP.name,
     file: `${RAMP.slug}-${version.key}-stacked`,
-    language: version.language as 'Japanese' | 'Spanish',
+    language: version.language as PairFilm['language'],
     panel: { width: RAMP.panel, height: RAMP.panel },
     frames: RAMP.frames,
     fps: RAMP.fps,

@@ -3,7 +3,7 @@ import type { ShellItem, ShellSection } from '@/lib/shell-data';
 import { pad2 } from '@/lib/shell-data';
 
 import type { Lab } from './videos';
-import { ANTHROPIC, CANVA, DATABRICKS, FILM, GENIE, labTranslations, OPENAI, PROFOUND, RAMP, RAMP_VERSIONS, STRIPE, VIDEOS, VISUAL } from './videos';
+import { ANTHROPIC, CANVA, DATABRICKS_TRANSLATIONS, FILM, GENIE, labTranslations, OPENAI, PROFOUND, RAMP, RAMP_VERSIONS, STRIPE, VIDEOS, VISUAL } from './videos';
 
 /**
  * The seven Transcreate pages and the shell's section they share, so every
@@ -130,13 +130,13 @@ export function transcreateSections(route: TranscreateRoute): readonly ShellSect
           desc: 'English to Japanese',
           ...on('videos', entry.slug),
         })),
-        { id: DATABRICKS_ROW, title: 'Databricks', href: ROUTE_PATH.databricks, desc: 'Four Databricks videos, English to Japanese' },
-        ...DATABRICKS.map((entry, i) => ({
-          id: videoRow(entry.slug),
+        { id: DATABRICKS_ROW, title: 'Databricks', href: ROUTE_PATH.databricks, desc: 'Four Databricks videos, English to Japanese and Chinese' },
+        ...DATABRICKS_TRANSLATIONS.map((t, i) => ({
+          id: videoRow(t.slug),
           n: pad2(i + 1),
-          title: entry.name,
-          desc: entry.inProgress ? 'Databricks, English to Japanese, in progress' : 'Databricks, English to Japanese',
-          ...on('databricks', entry.slug),
+          title: t.title,
+          desc: `Databricks, English to ${t.language}`,
+          ...on('databricks', t.slug),
         })),
         { id: RAMP_ROW, title: 'Ramp', href: ROUTE_PATH.ramp, desc: 'Ramp Procurement in English, Spanish and Japanese' },
         ...RAMP_VERSIONS.map((version, i) => ({

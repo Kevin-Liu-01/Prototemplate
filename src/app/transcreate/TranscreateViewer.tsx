@@ -42,6 +42,7 @@ import {
   DATABRICKS,
   DATABRICKS_GRID,
   DATABRICKS_OWNER,
+  DATABRICKS_TRANSLATIONS,
   FEATURED,
   FILM,
   GRID,
@@ -95,7 +96,6 @@ type Entry = {
 };
 
 const RANGE = `Videos 01 to ${pad2(VIDEOS.length)}`;
-const DATABRICKS_RANGE = `Videos 01 to ${pad2(DATABRICKS.length)}`;
 const RAMP_RANGE = `Versions 01 to ${pad2(RAMP_VERSIONS.length)}`;
 
 const FILM_ENTRY: Entry = {
@@ -158,20 +158,23 @@ const DATABRICKS_GRID_ENTRY: Entry = {
   sound: false,
 };
 
-const DATABRICKS_ENTRIES: readonly Entry[] = DATABRICKS.map((video, i) => ({
-  id: videoRow(video.slug),
+/** Each Databricks translation under the original or alone, with the original's sound. */
+const DATABRICKS_ENTRIES: readonly Entry[] = DATABRICKS_TRANSLATIONS.map((t, i) => ({
+  id: videoRow(t.slug),
   n: pad2(i + 1),
-  title: video.name,
-  line: video.inProgress ? 'Databricks, English to Japanese, in progress' : 'Databricks, English to Japanese',
-  name: `the Databricks ${video.name} video`,
+  title: t.title,
+  line: `Databricks, English to ${t.language}`,
+  name: `the Databricks ${t.video.name} video in ${t.language}`,
   views: [
-    { key: 'stacked', label: 'Stacked', file: `${video.slug}-stacked`, width: PANEL_WIDTH, height: 1440, layout: 'English on top, Japanese below', narrow: true },
-    { key: 'ja', label: 'Japanese', file: `${video.slug}-ja`, width: PANEL_WIDTH, height: 720, layout: 'Japanese' },
+    { key: 'stacked', label: 'Stacked', file: t.stacked, width: PANEL_WIDTH, height: 1440, layout: `English on top, ${t.language} below`, narrow: true },
+    { key: t.key, label: t.language, file: t.file, width: PANEL_WIDTH, height: 720, layout: t.language },
   ],
-  seconds: video.seconds,
+  seconds: t.video.seconds,
   sound: true,
-  pair: video.slug,
+  pair: t.slug,
 }));
+
+const DATABRICKS_RANGE = `Translations 01 to ${pad2(DATABRICKS_ENTRIES.length)}`;
 
 const RAMP_GRID_ENTRY: Entry = {
   id: RAMP_ROW,
@@ -259,7 +262,7 @@ const HEAD: Readonly<Record<TranscreateRoute, { lead: string; facts: readonly [B
     lead: 'Transcreate replaces the on-screen text of a product video with its translation. The new text follows every cut, animation and effect of the original.',
     facts: [
       { icon: 'film', key: 'Videos', value: VIDEO_COUNT },
-      { icon: 'language', key: 'Languages', value: 'English, Japanese, Spanish' },
+      { icon: 'language', key: 'Languages', value: 'English, Japanese, Spanish, Chinese' },
       { icon: 'duration', key: 'Length', value: '15 to 125 s' },
     ],
   },
@@ -272,10 +275,10 @@ const HEAD: Readonly<Record<TranscreateRoute, { lead: string; facts: readonly [B
     ],
   },
   databricks: {
-    lead: 'Four Databricks videos play from English to Japanese with their original sound.',
+    lead: 'Four Databricks videos play from English to Japanese with their original sound, and the Databricks video also plays in Chinese.',
     facts: [
       { icon: 'film', key: 'Videos', value: DATABRICKS.length },
-      { icon: 'columns', key: 'Layouts', value: 'Stacked or Japanese' },
+      { icon: 'columns', key: 'Layouts', value: 'Stacked or alone' },
       { icon: 'duration', key: 'Length', value: '80 to 125 s each' },
     ],
   },
@@ -676,7 +679,7 @@ function TranscreateBook({ route, sheetRef, jumpRef, activeOut, updated }: Trans
           <Part index={1} id='transcreate-databricks-all' label='All four videos' fact={`${DATABRICKS.length} videos`} lead='The four videos play at once in one frame.'>
             <VideoRow entry={DATABRICKS_GRID_ENTRY} active={active} />
           </Part>
-          <Part index={2} id='transcreate-databricks-each' label='Each video' fact={DATABRICKS_RANGE} lead='Each video starts muted, and its controls turn the sound on.'>
+          <Part index={2} id='transcreate-databricks-each' label='Each translation' fact={DATABRICKS_RANGE} lead='Each translation plays under the original or alone, starts muted, and its controls turn the sound on.'>
             {DATABRICKS_ENTRIES.map((entry) => (
               <VideoRow key={entry.id} entry={entry} active={active} />
             ))}

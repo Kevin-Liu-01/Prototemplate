@@ -10,14 +10,14 @@ const route = seoRoute({
   title: PAGE_NAMES.transcreateDatabricks.name,
   kind: 'page',
   description:
-    'Four Databricks videos from English to Japanese: all four at once, then each with the original above the Japanese version or the Japanese version alone.',
+    'Four Databricks videos from English to Japanese, one also to Chinese: all four at once, then each translation with the original above it or alone.',
   crumbs: [{ name: PAGE_NAMES.transcreate.name, path: '/transcreate' }],
   updated: requireUpdated('/transcreate/databricks'),
 });
 
 export const metadata = route.metadata;
 
-/** /transcreate/databricks: the grid of the four Databricks videos, then each video stacked or in Japanese (TranscreateViewer). */
+/** /transcreate/databricks: the grid of the four Databricks videos, then each translation stacked or alone (TranscreateViewer). */
 export default function TranscreateDatabricksPage() {
   return (
     <>

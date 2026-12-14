@@ -828,7 +828,7 @@ const TRANSCREATE_ROWS: readonly SearchEntry[] = [
     group: 'Headings',
     meta: 'In Transcreate',
     icon: 'film',
-    keywords: 'databricks four videos english japanese stacked genie agent memory teach ai',
+    keywords: 'databricks four videos english japanese chinese stacked genie agent memory teach ai',
     surface: 'transcreate',
   },
   {

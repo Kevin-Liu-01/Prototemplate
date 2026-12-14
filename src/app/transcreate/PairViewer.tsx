@@ -73,11 +73,14 @@ const VIEWS: readonly SegOption<PairView>[] = [
   { value: 'overlay', label: 'Overlay', title: 'Overlay (3)' },
 ];
 
+/** Each translation language's code, as the dub's switch names it. */
+const LANGUAGE_CODES: Readonly<Record<PairFilm['language'], string>> = { Japanese: 'JA', Spanish: 'ES', Chinese: 'ZH' };
+
 /** The dub's switch: the original's English, then the translation's dub, by language code. */
 function soundOptions(language: PairFilm['language']): readonly SegOption<Sound>[] {
   return [
     { value: 'en', label: 'EN', title: 'English sound (L)' },
-    { value: 'ja', label: language === 'Spanish' ? 'ES' : 'JA', title: `${language} dub (L)` },
+    { value: 'ja', label: LANGUAGE_CODES[language], title: `${language} dub (L)` },
   ];
 }
 
