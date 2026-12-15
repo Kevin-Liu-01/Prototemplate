@@ -89,15 +89,15 @@ export type View =
   | { kind: 'enterprise' }
   | { kind: 'projects' }
   | { kind: 'overview' }
-  | { kind: 'locadex'; tab: 'skills' | 'automations' | 'runs' }
-  | { kind: 'project-locadex'; tab: 'automations' | 'runs' }
+  | { kind: 'locadex'; tab: 'skills' | 'runs' }
+  | { kind: 'project-locadex'; tab: 'skills' | 'runs' }
   | { kind: 'context' }
   | { kind: 'connections' }
   | { kind: 'stub'; title: string };
 
 export type Match = { scope: Scope; activeKey: string | null; view: View };
 
-const LOCADEX_TABS = ['skills', 'automations', 'runs'] as const;
+const LOCADEX_TABS = ['skills', 'runs'] as const;
 
 function stubOf(pages: Page[], key: string): Match['view'] {
   return { kind: 'stub', title: pages.find((page) => page.key === key)?.label ?? '' };
@@ -145,7 +145,7 @@ function matchProject(id: string, rest: string[], workspace: Workspace): Match |
     return {
       scope,
       activeKey: 'automations',
-      view: { kind: 'project-locadex', tab: tab === 'runs' ? 'runs' : 'automations' },
+      view: { kind: 'project-locadex', tab: tab === 'runs' ? 'runs' : 'skills' },
     };
   }
   if (tab !== undefined) return null;

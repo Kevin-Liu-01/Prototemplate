@@ -151,3 +151,11 @@ export function localeName(locale: string): string {
     return locale;
   }
 }
+
+/** Project names for a list of ids, joined with commas. */
+export function projectNames(ids: readonly string[]): string {
+  return ids
+    .map((id) => WORKSPACE.projects.find((project) => project.id === id)?.name)
+    .filter(Boolean)
+    .join(', ');
+}

@@ -1,19 +1,18 @@
 'use client';
 
 import { Play } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 
-import AutomationRows from '../_components/AutomationRows';
 import { GROUP, PRIMARY, SECONDARY, SECTION_LABEL } from '../_components/controls';
 import EmptyState from '../_components/EmptyState';
 import PageHead from '../_components/PageHead';
+import Pill from '../_components/Pill';
 import RunTable from '../_components/RunTable';
 import ScopeToggle from '../_components/ScopeToggle';
 import SearchField from '../_components/SearchField';
 import SkillMark from '../_components/SkillMark';
-import TemplateRows from '../_components/TemplateRows';
 import ViewNav from '../_components/ViewNav';
-import { AUTOMATIONS, LOCADEX_SKILLS, RUNS, RUN_TYPE_NAMES, type RunRow } from '../_lib/fixtures';
+import { AUTOMATIONS, LOCADEX_SKILLS, RUNS, RUN_TYPE_NAMES, type RunRow, type TemplateKind } from '../_lib/fixtures';
 import { BASE } from '../_lib/routes';
 
 function focusAskBar() {
@@ -30,8 +29,8 @@ function NewJobButton() {
   );
 }
 
-/** Every Locadex skill as a template with a goal: start one now, or make it run on every change. */
-function Skills() {
+/** Locadex's skills as cards: what each does, a button that starts it, and whether it already runs on every change. */
+function SkillList({ configured = [] }: { configured?: readonly TemplateKind[] }) {
   return (
     <ul className='grid gap-3 sm:grid-cols-2 xl:grid-cols-3'>
       {LOCADEX_SKILLS.map((skill) => (
@@ -50,7 +49,7 @@ function Skills() {
               <Play aria-hidden className='size-3 fill-current' />
               Start
             </button>
-            {skill.template ? <span className='text-(--ink-2) text-[13px]'>Runs on every change</span> : null}
+            {skill.template && configured.includes(skill.template) ? <Pill tone='good'>On every change</Pill> : null}
           </div>
         </li>
       ))}
@@ -58,46 +57,13 @@ function Skills() {
   );
 }
 
-function matchesQuery(needle: string, ...fields: (string | null)[]): boolean {
-  return !needle || fields.some((field) => field?.toLowerCase().includes(needle));
-}
-
-/** The configured automations with a search, then the templates to start one from. */
-export function Automations({ projectId }: { projectId?: string }) {
-  const [search, setSearch] = useState('');
-  const needle = search.trim().toLowerCase();
-  const scoped = AUTOMATIONS.filter(
-    (automation) => automation.orgId === 'org_a' && (!projectId || automation.projectIds.includes(projectId))
-  );
-  const shown = scoped.filter((automation) => matchesQuery(needle, automation.name, automation.locator));
-  let list: ReactNode;
-  if (shown.length > 0) list = <AutomationRows automations={shown} />;
-  else if (needle) list = <EmptyState>No automations match this search.</EmptyState>;
-  else list = <EmptyState>No automations yet. Choose a template below to set one up.</EmptyState>;
-  const configured = scoped.map((automation) => automation.template);
-
-  return (
-    <div className='flex flex-col gap-10'>
-      <section className='flex flex-col gap-3'>
-        <div className='flex flex-wrap items-center justify-between gap-2'>
-          <h2 className={SECTION_LABEL}>Configured</h2>
-          <SearchField value={search} onChange={setSearch} label='Search automations or projects' />
-        </div>
-        {list}
-      </section>
-      <section className='flex flex-col gap-3'>
-        <h2 className={SECTION_LABEL}>Start with a template</h2>
-        <TemplateRows configured={projectId ? configured : []} />
-      </section>
-    </div>
-  );
-}
-
 /** Run history, newest first, with a search by automation, branch or run ID. */
-export function Runs({ runs, showsProjects }: { runs: RunRow[]; showsProjects: boolean }) {
+function Runs({ runs, showsProjects }: { runs: RunRow[]; showsProjects: boolean }) {
   const [search, setSearch] = useState('');
   const needle = search.trim().toLowerCase();
-  const shown = runs.filter((run) => matchesQuery(needle, run.name ?? RUN_TYPE_NAMES[run.type], run.branch, run.id));
+  const shown = runs.filter(
+    (run) => !needle || [run.name ?? RUN_TYPE_NAMES[run.type], run.branch, run.id].some((field) => field?.toLowerCase().includes(needle))
+  );
   return (
     <div className='flex flex-col gap-4'>
       <div className='flex flex-wrap items-center gap-2'>
@@ -112,41 +78,42 @@ export function Runs({ runs, showsProjects }: { runs: RunRow[]; showsProjects: b
   );
 }
 
-function orgRuns(orgId: string): RunRow[] {
-  return RUNS.filter((run) => run.orgId === orgId);
-}
-
-/** An org's Locadex: its skills, its automations and their runs. */
-export function OrgLocadexView({ orgId, tab }: { orgId: string; tab: 'skills' | 'automations' | 'runs' }) {
-  const base = `${BASE}/org/${orgId}/locadex`;
-  const tabs = [
-    { key: 'skills', label: 'Skills', href: `${base}/skills` },
-    { key: 'automations', label: 'Automations', href: `${base}/automations` },
-    { key: 'runs', label: 'Runs', href: `${base}/runs` },
-  ];
-  return (
-    <div className='flex flex-col gap-8'>
-      <PageHead title='Locadex' actions={<NewJobButton />} nav={<ViewNav tabs={tabs} activeKey={tab} />} />
-      {tab === 'skills' ? <Skills /> : null}
-      {tab === 'automations' ? orgId === 'org_a' ? <Automations /> : <EmptyAutomations /> : null}
-      {tab === 'runs' ? <Runs runs={orgRuns(orgId)} showsProjects /> : null}
-    </div>
+/** The skills with the ones this project runs on every change marked, then its five latest runs. */
+function ProjectSkills({ projectId, runs }: { projectId: string; runs: RunRow[] }) {
+  const configured = AUTOMATIONS.filter((automation) => automation.projectId === projectId).map(
+    (automation) => automation.template
   );
-}
-
-function EmptyAutomations() {
   return (
     <div className='flex flex-col gap-10'>
-      <EmptyState>No automations yet. Choose a template below to set one up.</EmptyState>
+      <SkillList configured={configured} />
       <section className='flex flex-col gap-3'>
-        <h2 className={SECTION_LABEL}>Start with a template</h2>
-        <TemplateRows />
+        <h2 className={SECTION_LABEL}>Recent runs</h2>
+        {runs.length > 0 ? <RunTable runs={runs.slice(0, 5)} showsProjects={false} /> : <EmptyState>No runs yet.</EmptyState>}
       </section>
     </div>
   );
 }
 
-/** A project's Locadex: the automations that touch it and their runs, or the whole org's in place. */
+function orgRuns(orgId: string): RunRow[] {
+  return RUNS.filter((run) => run.orgId === orgId);
+}
+
+/** An org's Locadex: its skills and its runs. */
+export function OrgLocadexView({ orgId, tab }: { orgId: string; tab: 'skills' | 'runs' }) {
+  const base = `${BASE}/org/${orgId}/locadex`;
+  const tabs = [
+    { key: 'skills', label: 'Skills', href: `${base}/skills` },
+    { key: 'runs', label: 'Runs', href: `${base}/runs` },
+  ];
+  return (
+    <div className='flex flex-col gap-8'>
+      <PageHead title='Locadex' actions={<NewJobButton />} nav={<ViewNav tabs={tabs} activeKey={tab} />} />
+      {tab === 'skills' ? <SkillList /> : <Runs runs={orgRuns(orgId)} showsProjects />}
+    </div>
+  );
+}
+
+/** A project's Locadex: the skills it runs and its runs, or the whole org's in place. */
 export function ProjectLocadexView({
   orgId,
   projectId,
@@ -155,16 +122,20 @@ export function ProjectLocadexView({
 }: {
   orgId: string;
   projectId: string;
-  tab: 'automations' | 'runs';
+  tab: 'skills' | 'runs';
   orgView: boolean;
 }) {
   const base = `${BASE}/project/${projectId}/automations`;
   const query = orgView ? '?scope=org' : '';
   const tabs = [
-    { key: 'automations', label: 'Automations', href: `${base}${query}` },
+    { key: 'skills', label: 'Skills', href: `${base}${query}` },
     { key: 'runs', label: 'Runs', href: `${base}/runs${query}` },
   ];
   const runs = orgView ? orgRuns(orgId) : orgRuns(orgId).filter((run) => run.projectIds.includes(projectId));
+  let body;
+  if (tab === 'runs') body = <Runs key={String(orgView)} runs={runs} showsProjects={orgView} />;
+  else if (orgView) body = <SkillList />;
+  else body = <ProjectSkills projectId={projectId} runs={runs} />;
   return (
     <div className='flex flex-col gap-8'>
       <PageHead
@@ -173,15 +144,7 @@ export function ProjectLocadexView({
         actions={<NewJobButton />}
         nav={<ViewNav tabs={tabs} activeKey={tab} />}
       />
-      {tab === 'automations' ? (
-        orgId === 'org_a' ? (
-          <Automations key={String(orgView)} projectId={orgView ? undefined : projectId} />
-        ) : (
-          <EmptyAutomations />
-        )
-      ) : (
-        <Runs key={String(orgView)} runs={runs} showsProjects={orgView} />
-      )}
+      {body}
     </div>
   );
 }

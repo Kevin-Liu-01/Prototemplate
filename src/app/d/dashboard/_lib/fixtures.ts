@@ -5,28 +5,12 @@
  * are empty, so their pages show the empty states. Every name is invented.
  */
 
-export type AutomationState = 'ACTIVE' | 'PAUSED' | 'DISCONNECTED' | 'NEEDS_ATTENTION';
 export type TriggerType = 'PULL_REQUEST' | 'COMMIT' | 'WEBHOOK' | 'MANUAL';
 export type RunStatus = 'COMPLETED' | 'BLOCKED' | 'FAILED' | 'RUNNING' | 'PENDING' | 'CANCELLED';
 export type RunType = 'I18N_SETUP' | 'I18N_CONTINUOUS' | 'T9N_CONTINUOUS' | 'T9N_MANUAL' | 'UPDATE_LOCALES';
 export type Provider = 'GITHUB' | 'FIGMA' | 'GOOGLE_DRIVE' | 'STORYBLOK' | 'WEBFLOW';
 export type TemplateKind = 'I18N' | 'T9N' | 'UPDATE_LOCALES';
 export type ConnectionState = 'PENDING' | 'ACTIVE' | 'REVOKED' | 'ERROR' | 'DISCONNECTED';
-
-export type AutomationRow = {
-  id: string;
-  orgId: string;
-  name: string;
-  shared: boolean;
-  provider: Provider | null;
-  locator: string | null;
-  triggerType: TriggerType | null;
-  projectIds: string[];
-  lastRunAt: string | null;
-  state: AutomationState;
-  /** The template it was set up from, which marks that template Configured. */
-  template: TemplateKind;
-};
 
 export type RunRow = {
   id: string;
@@ -80,59 +64,12 @@ export type IntegrationRow = {
   missingConnection: boolean;
 };
 
-export const AUTOMATIONS: AutomationRow[] = [
-  {
-    id: 'aut_web_i18n',
-    orgId: 'org_a',
-    name: 'Website pull requests',
-    shared: false,
-    provider: 'GITHUB',
-    locator: 'acme/website',
-    triggerType: 'PULL_REQUEST',
-    projectIds: ['prj_web'],
-    lastRunAt: '2026-12-15T16:42:00Z',
-    state: 'ACTIVE',
-    template: 'I18N',
-  },
-  {
-    id: 'aut_web_t9n',
-    orgId: 'org_a',
-    name: 'Translate on merge',
-    shared: true,
-    provider: 'GITHUB',
-    locator: '.',
-    triggerType: 'COMMIT',
-    projectIds: ['prj_web', 'prj_help'],
-    lastRunAt: '2026-12-15T14:05:00Z',
-    state: 'ACTIVE',
-    template: 'T9N',
-  },
-  {
-    id: 'aut_app_locales',
-    orgId: 'org_a',
-    name: 'Keep app locales in sync',
-    shared: false,
-    provider: 'GITHUB',
-    locator: 'acme/mobile',
-    triggerType: 'MANUAL',
-    projectIds: ['prj_app'],
-    lastRunAt: '2026-12-11T09:30:00Z',
-    state: 'PAUSED',
-    template: 'UPDATE_LOCALES',
-  },
-  {
-    id: 'aut_help_drive',
-    orgId: 'org_a',
-    name: 'Help articles from Drive',
-    shared: false,
-    provider: 'GOOGLE_DRIVE',
-    locator: 'Help center',
-    triggerType: null,
-    projectIds: ['prj_help'],
-    lastRunAt: null,
-    state: 'NEEDS_ATTENTION',
-    template: 'T9N',
-  },
+/** What each project runs on every change, by the template the automation was set up from. */
+export const AUTOMATIONS: readonly { projectId: string; template: TemplateKind }[] = [
+  { projectId: 'prj_web', template: 'I18N' },
+  { projectId: 'prj_web', template: 'T9N' },
+  { projectId: 'prj_help', template: 'T9N' },
+  { projectId: 'prj_app', template: 'UPDATE_LOCALES' },
 ];
 
 export const RUNS: RunRow[] = [
@@ -352,13 +289,6 @@ export const RUN_STATUS_NAMES: Record<RunStatus, string> = {
   CANCELLED: 'Cancelled',
 };
 
-export const AUTOMATION_STATE_NAMES: Record<AutomationState, string> = {
-  ACTIVE: 'Active',
-  PAUSED: 'Paused',
-  DISCONNECTED: 'Disconnected',
-  NEEDS_ATTENTION: 'Needs attention',
-};
-
 export const TRIGGER_NAMES: Record<TriggerType, string> = {
   PULL_REQUEST: 'On pull requests',
   COMMIT: 'On commits',
@@ -374,24 +304,6 @@ export const RUN_TYPE_NAMES: Record<RunType, string> = {
   UPDATE_LOCALES: 'Update Locales',
 };
 
-export const AUTOMATION_TEMPLATES: readonly { kind: TemplateKind; title: string; preset: string }[] = [
-  {
-    kind: 'I18N',
-    title: 'Generate code',
-    preset: 'Pull request changes → detect untranslated UI → open a review PR',
-  },
-  {
-    kind: 'T9N',
-    title: 'Generate translations and push',
-    preset: 'Source changes → generate locale files → push an update',
-  },
-  {
-    kind: 'UPDATE_LOCALES',
-    title: 'Keep locales in sync',
-    preset: 'Locale list changes → update project config → open a pull request',
-  },
-];
-
 export type SkillLetter = 'sigma' | 'delta' | 'omega' | 'phi' | 'gamma' | 'theta';
 
 /** The skills Locadex starts from a template (apps/dashboard-start/src/lib/locadexSkills.ts). */
@@ -401,7 +313,7 @@ export const LOCADEX_SKILLS: readonly {
   name: string;
   job: string;
   goal: string;
-  template?: boolean;
+  template?: TemplateKind;
 }[] = [
   {
     key: 'sync',
@@ -409,7 +321,7 @@ export const LOCADEX_SKILLS: readonly {
     name: 'Sync',
     job: 'Sync my translations',
     goal: 'Finds changed source strings and updates every locale.',
-    template: true,
+    template: 'T9N',
   },
   {
     key: 'lint',
@@ -424,7 +336,7 @@ export const LOCADEX_SKILLS: readonly {
     name: 'Watch',
     job: 'Find untranslated UI in my open pull requests',
     goal: 'Reads each pull request and opens a review with fixes.',
-    template: true,
+    template: 'I18N',
   },
   {
     key: 'locales',
@@ -432,7 +344,7 @@ export const LOCADEX_SKILLS: readonly {
     name: 'Locales',
     job: 'Open a pull request with new locales',
     goal: 'Adds the locales you choose to the project and the code.',
-    template: true,
+    template: 'UPDATE_LOCALES',
   },
   {
     key: 'glossary',

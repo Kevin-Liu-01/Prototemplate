@@ -1,5 +1,5 @@
 import type { ContextGroupRow } from '../_lib/fixtures';
-import { projectNames } from './AutomationRows';
+import { projectNames } from '../_lib/workspace';
 import { ROW_LINK, stay } from './controls';
 import Monogram from './Monogram';
 import { plural } from './OrgRow';

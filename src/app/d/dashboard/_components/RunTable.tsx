@@ -7,8 +7,8 @@ import {
   type RunRow,
   type RunStatus,
 } from '../_lib/fixtures';
-import { projectNames } from './AutomationRows';
-import { GROUP, stay } from './controls';
+import { projectNames } from '../_lib/workspace';
+import { GROUP } from './controls';
 import StatusDot, { type StatusTone } from './StatusDot';
 
 const STATUS_TONE: Record<RunStatus, StatusTone> = {
@@ -43,12 +43,7 @@ export default function RunTable({ runs, showsProjects }: { runs: RunRow[]; show
           {runs.map((run) => (
             <tr key={run.id} className='border-t border-(--hair-soft)'>
               <td className='py-3.5 pr-3'>
-                <a
-                  href='#' onClick={stay}
-                  className='focus-visible:ring-ring block max-w-40 truncate sm:max-w-52 rounded-md outline-none hover:underline focus-visible:ring-2'
-                >
-                  {run.name ?? RUN_TYPE_NAMES[run.type]}
-                </a>
+                <span className='block max-w-40 truncate sm:max-w-52'>{run.name ?? RUN_TYPE_NAMES[run.type]}</span>
               </td>
               <td className='py-3.5 pr-3'>
                 <StatusDot tone={STATUS_TONE[run.status]}>{RUN_STATUS_NAMES[run.status]}</StatusDot>
