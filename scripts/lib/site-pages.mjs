@@ -289,6 +289,7 @@ export function siteRoutes() {
     { id: 'docs-components-gimbal', path: '/docs/components/gimbal', tools: 'check live', source: [...components, 'src/components/brand', 'src/lib/gimbal', 'public/ascii'] },
     { id: 'docs-components-armillary', path: '/docs/components/armillary', tools: 'check live', source: [...components, 'src/components/brand', 'public/marks/armillary'] },
     { id: 'compare', path: '/compare', tools: 'check live lines capture', source: ['src/app/compare'] },
+    { id: 'dashboard', path: '/d/dashboard', tools: 'check capture', source: ['src/app/d/dashboard'] },
     { id: 'press', path: '/atlas', tools: 'check capture', source: ['src/app/atlas/(magazine)'] },
     { id: 'atlas', path: '/atlas/notes', tools: 'check live lines capture', source: ['src/app/atlas/notes'] },
     { id: 'present', path: '/present', tools: 'check capture', source: ['src/app/present'] },

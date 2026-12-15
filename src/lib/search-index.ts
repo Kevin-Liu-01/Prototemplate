@@ -108,6 +108,7 @@ const PAGE_ICON: Readonly<Record<string, IconName>> = {
   gallery: 'gallery',
   present: 'present',
   compare: 'compare',
+  dashboard: 'columns',
   deck: 'deck',
   press: 'book',
   turboslide: 'deck',
@@ -145,6 +146,7 @@ const PAGE_KEYWORDS: Readonly<Record<string, string>> = {
   turboslide: 'turboslide slides editor deck agents pptx export presentation',
   elo: 'vote voting ballot 1v1 pairs ranking decisions',
   compare: 'side by side synced frames',
+  dashboard: 'dashboard redesign app product workspaces organizations projects locadex automations runs context connections switcher',
   skills:
     'agent skills SKILL.md install voice humanizer website landing brand Inter aesthetic deck lints gates PR motion films video graphics dither diagrams isometric components Prototemplate',
   components:

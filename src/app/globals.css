@@ -50,7 +50,8 @@
  * including the margin utilities (mt-*, space-y-*); the directions set
  * their spacing in their own sheets and do not rely on those. The sign-in
  * and onboarding gallery (src/components/plate) is the dashboard's code
- * and does rely on them, so the reset stops at .plate-root: inside it
+ * and does rely on them, as does the dashboard prototype under
+ * src/app/d/dashboard (.dash-root), so the reset stops at both roots: inside them
  * Tailwind's preflight (base layer) zeroes the margins and the utilities
  * win, as they do in the dashboard. The docs site (fumadocs' notebook
  * layout, #nd-notebook-layout) relies on them the same way, and its prose
@@ -59,7 +60,7 @@
  * the same as the bare * it replaces, so no direction sheet's element rule
  * changes rank against it.
  */
-:where(*:not(.plate-root, .plate-root *, #nd-notebook-layout, #nd-notebook-layout *)) {
+:where(*:not(.plate-root, .plate-root *, .dash-root, .dash-root *, #nd-notebook-layout, #nd-notebook-layout *)) {
   margin: 0;
   box-sizing: border-box;
 }

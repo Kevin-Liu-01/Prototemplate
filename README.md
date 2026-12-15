@@ -53,6 +53,7 @@ path on www, from the host redirects in `next.config.ts`.
 - `/ideas`: what each General Translation surface took its ideas from, grouped by surface: the readiness pages with Reflex's readiness score and the three artwork versions, Atlas with Stripe Press and the magazine's captures, the brand with its visual references, the site redesign and the docs; read from `src/lib/ideas.ts`
 - `/motion`: every film on the motion roster with its length and status, the research package of each film in the translation series (`/motion/<slug>`), and the contact sheet and script of each published cut; generated from `motion/` by `pnpm build:motion`, which publishes a film's credits, sheet and script only for the cut `public/motion/published.json` pins and lists a newer cut as in review
 - `/compare`: two directions side by side in scroll-synced frames
+- `/d/dashboard`: Dashboard v1, a clickable prototype of the dashboard redesign on invented data: the enterprise, organization and project switcher, Workspaces, Projects, Overview, Locadex, Context, Connections and the 404
 - `/atlas`: Atlas, the magazine; each story is an issue with its own cover, and `/atlas/<slug>` sets it as a magazine feature with its own art and colors. `/atlas/shelf` keeps the direction before it, each story a book read in its own look
 - `/atlas/notes`: Magazine, in the Knowledge group: the notes on Atlas, why we publish long writing as a magazine, and the looks a story is set in so far
 - `/present`: the presenter, a full-screen walkthrough of the redesign with the first 16 prototypes live

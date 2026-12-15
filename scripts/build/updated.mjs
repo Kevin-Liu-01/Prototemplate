@@ -286,6 +286,7 @@ function pages() {
     { id: '/deck', paths: ['deck', 'scripts/build/deck.mjs'] },
     { id: '/present', paths: ['src/app/present'] },
     { id: '/compare', paths: ['src/app/compare', 'src/app/SiteCompare.tsx'] },
+    { id: '/d/dashboard', paths: ['src/app/d/dashboard'] },
     { id: '/atlas', paths: ['src/app/atlas/(magazine)', 'public/atlas'] },
     { id: '/atlas/notes', paths: ['src/app/atlas/notes', 'public/shots/atlas'] },
     ...docsPages().map((rel) => ({

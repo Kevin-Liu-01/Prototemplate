@@ -121,6 +121,7 @@ const PAGE_ICON: Readonly<Record<string, IconName>> = {
   elo: 'compare',
   present: 'present',
   compare: 'compare',
+  dashboard: 'columns',
   skills: 'skill',
   components: 'cube',
   handbook: 'book',

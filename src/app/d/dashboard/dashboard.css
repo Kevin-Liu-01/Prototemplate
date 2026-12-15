@@ -1,0 +1,301 @@
+/*
+ * The dashboard prototype's tokens: apps/dashboard-start/src/styles.css in
+ * gt-cloud, rescoped. Its :root block sits on .dash-root (the shell's root
+ * and every portaled menu, which carries the class), its :root.dark block on
+ * :root[data-theme='dark'] .dash-root, the theme the root layout stamps.
+ * Tailwind's utilities for the shadcn names come from
+ * src/components/plate/plate-theme.css; the two names that file and
+ * globals.css do not bind as the dashboard does, ink-2 and titanium, are
+ * written as text-(--ink-2) and text-(--titanium) in the components.
+ */
+
+.dash-root {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 2.7%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 2.7%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 2.7%;
+  --primary: 0 0% 2.7%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 96.5%;
+  --secondary-foreground: 0 0% 2.7%;
+  --muted: 0 0% 96.5%;
+  --muted-foreground: 222 8% 25%;
+  --accent: 0 0% 96.5%;
+  --accent-foreground: 0 0% 2.7%;
+  --border: 0 0% 2.7% / 0.18;
+  --border-strong: 0 0% 2.7% / 0.38;
+  --input: 0 0% 2.7% / 0.18;
+  --ring: 224 74% 53%;
+  --emphasis: 224 74% 53%;
+  --emphasis-foreground: 0 0% 100%;
+  --destructive: 358 75% 59%;
+  --destructive-foreground: 0 0% 100%;
+  --status-success: 162 80% 35%;
+  --status-warning: 38 87% 53%;
+  --status-error: 358 75% 59%;
+  --status-in-progress: 38 87% 53%;
+
+  --ink-2: #3a3d44;
+  --titanium: #6e737c;
+  --hair: rgb(7 7 7 / 0.18);
+  --hair-soft: rgb(7 7 7 / 0.09);
+  --plate: rgb(7 7 7 / 0.035);
+  --plate-hover: rgb(7 7 7 / 0.045);
+  --plate-active: rgb(7 7 7 / 0.07);
+
+  --canvas: #f2f2f1;
+  --group: rgb(7 7 7 / 0.03);
+  --group-ring: rgb(7 7 7 / 0.07);
+  --chip: #ffffff;
+  --chip-hover: #fafafa;
+  --chip-shadow:
+    0 0 0 1px rgb(7 7 7 / 0.07), 0 1px 2px rgb(7 7 7 / 0.07),
+    0 3px 8px -3px rgb(7 7 7 / 0.08);
+  --accent-ink: #2f5ce0;
+  --accent-soft: rgb(47 92 224 / 0.1);
+  --on-accent: #ffffff;
+
+  --glass-ground: rgb(255 255 255 / 0.78);
+  --glass-filter: blur(24px) saturate(2);
+  --glass-edge:
+    inset 0 1px 0 #ffffff, inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    inset 0 -1px 0 rgb(7 7 7 / 0.05);
+  --glass-lift:
+    0 1px 2px rgb(7 7 7 / 0.08), 0 8px 24px -6px rgb(7 7 7 / 0.24),
+    0 24px 48px -16px rgb(7 7 7 / 0.2);
+  --glass-line: rgb(7 7 7 / 0.1);
+
+  --ease-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-pop-in: 150ms;
+  --dur-pop-out: 100ms;
+
+  color: hsl(var(--foreground));
+  font-family: var(--pt-text);
+  font-feature-settings: var(--pt-ff-text);
+}
+
+:root[data-theme='dark'] .dash-root {
+  --background: 0 0% 8.2%;
+  --foreground: 60 7% 95%;
+  --card: 0 0% 8.2%;
+  --card-foreground: 60 7% 95%;
+  --popover: 0 0% 6.3%;
+  --popover-foreground: 60 7% 95%;
+  --primary: 60 7% 95%;
+  --primary-foreground: 0 0% 2.7%;
+  --secondary: 0 0% 8%;
+  --secondary-foreground: 60 7% 95%;
+  --muted: 0 0% 8%;
+  --muted-foreground: 222 8% 75%;
+  --accent: 0 0% 8%;
+  --accent-foreground: 60 7% 95%;
+  --border: 60 7% 95% / 0.22;
+  --border-strong: 60 7% 95% / 0.4;
+  --input: 60 7% 95% / 0.22;
+  --ring: 224 100% 76%;
+  --emphasis: 224 100% 76%;
+  --emphasis-foreground: 0 0% 2.7%;
+
+  --ink-2: #b9bcc3;
+  --titanium: #8a8f98;
+  --hair: rgb(242 242 240 / 0.22);
+  --hair-soft: rgb(242 242 240 / 0.1);
+  --plate: rgb(242 242 240 / 0.05);
+  --plate-hover: rgb(242 242 240 / 0.06);
+  --plate-active: rgb(242 242 240 / 0.1);
+
+  --canvas: #070707;
+  --group: rgb(242 242 240 / 0.04);
+  --group-ring: rgb(242 242 240 / 0.07);
+  --chip: rgb(242 242 240 / 0.09);
+  --chip-hover: rgb(242 242 240 / 0.12);
+  --chip-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --accent-ink: #8fadff;
+  --accent-soft: rgb(143 173 255 / 0.14);
+
+  --glass-ground: rgb(22 22 22 / 0.78);
+  --glass-edge:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  --glass-lift:
+    0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -6px rgb(0 0 0 / 0.6),
+    0 24px 48px -16px rgb(0 0 0 / 0.5);
+  --glass-line: rgb(242 242 240 / 0.1);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .dash-root {
+    --glass-ground: #ffffff;
+    --glass-filter: none;
+  }
+
+  :root[data-theme='dark'] .dash-root {
+    --glass-ground: #161616;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-root {
+    --dur-pop-in: 0ms;
+    --dur-pop-out: 0ms;
+  }
+}
+
+/* The shell's ground: the canvas behind the sidebar, the page flat beside it. */
+.dash-shell {
+  background: var(--canvas);
+}
+
+.dash-root *,
+.dash-root ::before,
+.dash-root ::after {
+  border-color: hsl(var(--border));
+}
+
+.dash-root :is(h1, h2, h3, b, strong) {
+  font-weight: 500;
+}
+
+.dash-root :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+.dash-root p {
+  text-wrap: pretty;
+}
+
+/* A skill's Greek capital, in Palatino as the source sets it. */
+.dash-root .dash-classic {
+  font-family: Palatino, 'Palatino Linotype', 'Book Antiqua', 'TeX Gyre Pagella', serif;
+}
+
+/* A surface that floats over the page takes Captions' glass. */
+.dash-root.glass,
+.dash-root .glass {
+  border-radius: 6px;
+  background: var(--glass-ground);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-edge), var(--glass-lift);
+}
+
+/* Menus grow out of their trigger: scale 0.9 and 4 px toward it, 150 ms in, 100 ms out to 0.95. */
+[data-radix-popper-content-wrapper] > .dash-root[data-state] {
+  transform-origin: var(--radix-popper-transform-origin);
+  --pop-from: 0 0;
+}
+
+[data-radix-popper-content-wrapper] > .dash-root[data-side='bottom'] {
+  --pop-from: 0 -4px;
+}
+
+[data-radix-popper-content-wrapper] > .dash-root[data-side='top'] {
+  --pop-from: 0 4px;
+}
+
+[data-radix-popper-content-wrapper] > .dash-root[data-state='open'] {
+  animation: dash-grow-in var(--dur-pop-in) var(--ease-quint);
+}
+
+[data-radix-popper-content-wrapper] > .dash-root[data-state='closed'] {
+  animation: dash-grow-out var(--dur-pop-out) ease forwards;
+}
+
+@keyframes dash-grow-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+    translate: var(--pop-from);
+  }
+}
+
+@keyframes dash-grow-out {
+  to {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+@supports (corner-shape: squircle) {
+  .dash-root :where(.rounded-md) {
+    corner-shape: squircle;
+  }
+}
+
+.dash-root .no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* The active row's fill is drawn by CSS so it is right at first paint; the sliding plate hides it while it travels. */
+.dash-root [data-plate-group] [aria-current='page'],
+.dash-root [data-plate-group] [aria-selected='true'] {
+  background: var(--plate-active);
+}
+
+.dash-root [data-plate-group][data-tone='raised'] {
+  --plate-active: var(--chip);
+}
+
+.dash-root [data-plate-group][data-tone='raised'] [aria-current='page'] {
+  box-shadow: var(--chip-shadow);
+}
+
+.dash-root [data-plate-group][data-sliding] [aria-current='page'],
+.dash-root [data-plate-group][data-sliding] [aria-selected='true'] {
+  background: transparent;
+  box-shadow: none;
+}
+
+.dash-root [data-plate-group][data-tone='group'] {
+  --plate-hover: var(--chip);
+}
+
+/* The landing hero's composite: 0.55 opacity, the light theme inverted to pale blue on paper. */
+.dash-root .brand-field-host {
+  isolation: isolate;
+}
+
+.dash-root .brand-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.55;
+}
+
+:root:not([data-theme='dark']) .dash-root .brand-field {
+  filter: invert(1) hue-rotate(180deg) brightness(1.07) saturate(1.15);
+}
+
+/* The foot field fades up out of the sidebar's bottom edge, quiet until Locadex works. */
+.dash-root .sidebar-field {
+  opacity: 0.38;
+  mask-image: linear-gradient(0deg, #000 0 12%, transparent 100%);
+  transition: opacity var(--dur-move) var(--ease-quint);
+}
+
+.dash-root [data-working] > .sidebar-field {
+  opacity: 0.75;
+}
+
+/* The mobile sheet slides in from the left edge. */
+.dash-sheet[data-state='open'] {
+  animation: dash-sheet-in var(--dur-move) var(--ease-quint);
+}
+
+.dash-scrim[data-state='open'] {
+  animation: dash-fade-in var(--dur-move) ease;
+}
+
+@keyframes dash-sheet-in {
+  from {
+    translate: -100% 0;
+  }
+}
+
+@keyframes dash-fade-in {
+  from {
+    opacity: 0;
+  }
+}

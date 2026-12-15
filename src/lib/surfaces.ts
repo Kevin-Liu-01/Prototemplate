@@ -151,6 +151,7 @@ const PAGES: readonly Surface[] = [
   },
   internal('present', pageLabel('present'), '/present', 'The separate presentation of the redesign.', 'Pages', thumb('present')),
   internal('compare', pageLabel('compare'), '/compare', 'Two directions side by side in synced frames.', 'Pages', thumb('compare')),
+  internal('dashboard', 'Dashboard v1', '/d/dashboard', 'The dashboard redesign, version 1: workspaces, projects, Locadex, context and connections, clickable on invented data.', 'Pages', thumb('dashboard')),
 ];
 
 /**
