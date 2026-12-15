@@ -46,7 +46,7 @@ function LevelTrigger({
         <span className='text-(--titanium) flex items-center gap-1.5 text-[11px] leading-4'>
           {kind}
           {tag ? (
-            <span className='text-(--ink-2) rounded-md bg-(--plate-active) px-1 text-[10px] leading-[14px]'>{tag}</span>
+            <span className='rounded-md bg-(--accent-soft) px-1 text-[10px] leading-[14px] font-medium text-(--accent-ink)'>{tag}</span>
           ) : null}
         </span>
         <span className='text-foreground truncate text-[14px] leading-5 font-medium'>
