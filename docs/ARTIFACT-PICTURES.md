@@ -32,16 +32,13 @@ pages are out, glossed manuscripts and dictionaries included (Kevin,
 2026-12-15). New additions come from scripts and places the set does not yet
 show.
 
-The same pictures fill the quiet places of a product, where a page has room
-and nothing to say:
+The same pictures fill the empty space of a product's quiet pages, and only
+those: the 404 page and the sign-in and auth pages. Empty states, lists and
+content pages never carry one (Kevin, 2026-12-15).
 
-- A 404 page sets one artifact beside its copy at full panel height.
-- An empty state carries a band of a written page above its sentence and its
-  action. A short band crops a photographed object to a strip of texture, so
-  bands draw only from flat pages (scroll, kana, hangul, papyrus, tibetan,
-  codex, calligraphy).
-- A page shows the same artifact on every visit, chosen from its path, so
-  different pages show different scripts.
+- A 404 page sets one artifact beside its copy at full panel height, the same
+  artifact on every visit to a path, so different paths show different
+  scripts.
 - The picture is screened in the page's text colour at 0.7 on light and 0.62
   on dark, cut hard at its edges, with its title and an italic credit set
   beneath it in small type.
