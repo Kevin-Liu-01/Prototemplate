@@ -9,7 +9,7 @@
  *
  * - `deck` (the default) cuts the brand deck's ten mood pictures into
  *   deck/shots/tone at 1600 by 900, measured over the full sheet.
- * - `plate` cuts the plate port's five field pictures into public/brand/mood,
+ * - `plate` cuts the plate port's ten field pictures into public/brand/mood,
  *   measured over the part of each picture the field shows at 1440 by 900.
  *   These recipes are gt-cloud's (apps/dashboard/scripts/mood-tone), so the
  *   two repos hold the same files.
@@ -65,10 +65,6 @@ export const SOURCES = {
     url: 'https://images.metmuseum.org/CRDImages/an/original/DP293245.jpg',
     sha256: 'fa975c43b50532786b5f7c57edb1b6e105496f8a1e9a92465d7fa896fa183aec',
   },
-  'alexandreis-p69.jpg': {
-    url: 'https://commons.wikimedia.org/wiki/File:Alexandreis_with_gloss_-_in_Latin_-_DPLA_-_98b56ea1ebec780d88ec0bdfa6750159_%28page_69%29.jpg',
-    sha256: '9b84d0a5a2c53d90c3014fe9f71619d864f960645a3e232a42b481496f446ae3',
-  },
   'lighthouse.jpg': {
     url: 'https://commons.wikimedia.org/wiki/File:Louisbourg_Lighthouse,_waves_breaking_in_a_fall_storm_1.jpg',
     sha256: '1dfb1e670e2de3fb09723f52e2aa6fe8bb29d26f7b4fac556d46aac84fe83361',
@@ -88,6 +84,30 @@ export const SOURCES = {
   'compass.jpg': {
     url: "https://commons.wikimedia.org/wiki/File:1748_Bowen_Mariner%27s_Compass_and_Armillary_Sphere_-_Geographicus_-_CircleofWinds-bowen-1747.jpg",
     sha256: '9b656f50affeec8cf569548aaf79ac9fa6531c07a3e4f407ef2e0730d6d6077f',
+  },
+  'met-39919-DP118649.jpg': {
+    url: 'https://www.metmuseum.org/art/collection/search/39919',
+    sha256: 'b098659b721c84fb9248e926080b2cb6f8d6b601a1ce9d3cd635177063a59e56',
+  },
+  'met-670938-DP-12232-291.jpg': {
+    url: 'https://www.metmuseum.org/art/collection/search/670938',
+    sha256: 'ec80467232aecaf9d693e5f1fd9e06231bd0006b5675cec1c676f1cd2ce73325',
+  },
+  'Hunminjeongeum_Haerye_03.jpg': {
+    url: 'https://commons.wikimedia.org/wiki/File:Hunminjeongeum_Haerye_03.jpg',
+    sha256: 'b2ad7943d3caa44cef6c22beeda2ef48ac195e6fc033ad0fb5b38604e138f35f',
+  },
+  'met-548344-DT11633.jpg': {
+    url: 'https://www.metmuseum.org/art/collection/search/548344',
+    sha256: 'ef0fe300bf35aab230a49017c5ec3d7403de8a96ebfd2796a41dea3b4e777972',
+  },
+  'met-838011-DP-22235-001.jpg': {
+    url: 'https://www.metmuseum.org/art/collection/search/838011',
+    sha256: 'f0509b26d6e509e3984cb822915ff225071054226451e9e29bc70499fcbb7e63',
+  },
+  'Dresden_Codex_p09.jpg': {
+    url: 'https://commons.wikimedia.org/wiki/File:Dresden_Codex_p09.jpg',
+    sha256: 'c4507562c05eb0ab9fc274e2c589f8604ac6a9a86c903cac3eaab134d3a972e0',
   },
 };
 
@@ -199,12 +219,12 @@ const DECK = [
     placement: centred,
   },
   {
-    // Fol. 31r of the Boston Public Library's glossed Alexandreis (MS f Med. 23,
-    // France, about 1250), page 69 of the library's scan at 6696 by 10057, public domain.
-    name: 'gloss',
-    source: 'alexandreis-p69.jpg',
+    // The Hunminjeongeum Haerye, 1446, Kansong Art Museum: the book that
+    // published Hangul, each new letter over the sound it writes; public domain.
+    name: 'hangul',
+    source: 'Hunminjeongeum_Haerye_03.jpg',
     ...COVER,
-    crop: { kind: 'box', onLongSide: 10057, box: [1300, 3471, 5081, 5598] },
+    crop: { kind: 'box', onLongSide: 1920, box: [300, 160, 1640, 914] },
     channel: 'gray',
     invert: true,
     kind: 'marks',
@@ -302,15 +322,70 @@ const PLATE = [
     placement: { kind: 'cover', focusX: 0.5, focusY: 0.5 },
   },
   {
-    name: 'gloss',
-    source: 'alexandreis-p69.jpg',
+    name: 'scroll',
+    source: 'met-39919-DP118649.jpg',
     ...COVER,
-    crop: { kind: 'box', onLongSide: 10057, box: [2063, 5433, 5081, 7131] },
+    crop: { kind: 'box', onLongSide: 1941, box: [0, 0, 1493, 840] },
+    channel: 'gray',
+    invert: true,
+    kind: 'marks',
+    writing: 'artistic',
+    placement: { kind: 'cover', focusX: 0.4, focusY: 0.5 },
+  },
+  {
+    name: 'kana',
+    source: 'met-670938-DP-12232-291.jpg',
+    ...COVER,
+    crop: { kind: 'box', onLongSide: 4000, box: [760, 1200, 2600, 2235] },
+    channel: 'gray',
+    invert: true,
+    kind: 'marks',
+    writing: 'artistic',
+    placement: { kind: 'cover', focusX: 0.5, focusY: 0.5 },
+  },
+  {
+    name: 'hangul',
+    source: 'Hunminjeongeum_Haerye_03.jpg',
+    ...COVER,
+    crop: { kind: 'box', onLongSide: 1920, box: [300, 160, 1640, 914] },
+    channel: 'gray',
+    invert: true,
+    kind: 'marks',
+    writing: 'artistic',
+    placement: { kind: 'cover', focusX: 0.5, focusY: 0.5 },
+  },
+  {
+    name: 'papyrus',
+    source: 'met-548344-DT11633.jpg',
+    ...COVER,
+    crop: { kind: 'box', onLongSide: 3811, box: [0, 340, 3811, 2484] },
     channel: 'gray',
     invert: true,
     kind: 'marks',
     writing: 'artistic',
     placement: { kind: 'cover', focusX: 1, focusY: 0.5 },
+  },
+  {
+    name: 'tibetan',
+    source: 'met-838011-DP-22235-001.jpg',
+    ...COVER,
+    crop: { kind: 'box', onLongSide: 3352, box: [0, 200, 3352, 2085] },
+    channel: 'gray',
+    invert: true,
+    kind: 'marks',
+    writing: 'artistic',
+    placement: { kind: 'cover', focusX: 1, focusY: 0.5 },
+  },
+  {
+    name: 'codex',
+    source: 'Dresden_Codex_p09.jpg',
+    ...COVER,
+    crop: { kind: 'box', onLongSide: 3332, box: [0, 2100, 1552, 2973] },
+    channel: 'gray',
+    invert: true,
+    kind: 'marks',
+    writing: 'artistic',
+    placement: { kind: 'cover', focusX: 0.5, focusY: 0.5 },
   },
 ];
 

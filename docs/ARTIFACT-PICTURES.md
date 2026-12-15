@@ -6,14 +6,13 @@ places:
 
 | Surface                                   | Pictures                                                                                   |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------ |
-| The plate port's field (`src/components/plate`) | earth, rosetta, calligraphy, tablet, gloss                                           |
-| The brand deck's mood slides (`deck/`)    | earth, rosetta, tablet, calligraphy, lighthouse, devanagari, gloss, cable, wave, compass   |
+| The plate port's field (`src/components/plate`) | earth, rosetta, calligraphy, tablet, scroll, kana, hangul, papyrus, tibetan, codex |
+| The brand deck's mood slides (`deck/`)    | earth, rosetta, tablet, calligraphy, lighthouse, devanagari, hangul, cable, wave, compass   |
 | The transition demo on /docs/handbook/libraries (`src/app/craft`) | earth and rosetta, the deck's grids                                                 |
 
 On the plate port, the onboarding steps show earth, rosetta, calligraphy and
 tablet, the OAuth consent states show rosetta, the device flow shows
-calligraphy, and the CLI wizard shows gloss (`gallery/devStates.ts`), as on
-the dashboard.
+calligraphy, and the CLI wizard shows hangul (`gallery/devStates.ts`).
 
 Procedural fields (the sign-in globe, the ramp), marks, glyph fields, the
 deck's shader openers and blog covers are not artifact pictures, and these
@@ -22,6 +21,33 @@ rules do not apply to them.
 The same standard covers gt-cloud's dashboard sign-in and onboarding field
 (`.agents/skills/artifact-pictures` there). `standard.json` and
 `mood_tone.py` are the same files in both repositories.
+
+## Philology
+
+The pictures are a library of the history of writing outside the Latin
+alphabet: the Rosetta Stone, a proto-cuneiform tablet, the Book of the Dead,
+Mi Fu's running script, Heian kana, the Hunminjeongeum Haerye, a Tibetan
+sutra leaf, the Dresden Codex and Karahisari's calligraphy. Latin and English
+pages are out, glossed manuscripts and dictionaries included (Kevin,
+2026-12-15). New additions come from scripts and places the set does not yet
+show.
+
+The same pictures fill the quiet places of a product, where a page has room
+and nothing to say:
+
+- A 404 page sets one artifact beside its copy at full panel height.
+- An empty state carries a band of a written page above its sentence and its
+  action. A short band crops a photographed object to a strip of texture, so
+  bands draw only from flat pages (scroll, kana, hangul, papyrus, tibetan,
+  codex, calligraphy).
+- A page shows the same artifact on every visit, chosen from its path, so
+  different pages show different scripts.
+- The picture is screened in the page's text colour at 0.7 on light and 0.62
+  on dark, cut hard at its edges, with its title and an italic credit set
+  beneath it in small type.
+
+gt-cloud's `apps/dashboard-start` draws them with `PictureField`
+(`packages/ui/src/components/brand/PictureField.tsx`) from the same grids.
 
 ## Files
 
@@ -51,7 +77,7 @@ from the form beside it.
 
 Writing is welcome when it is the artistic or design subject of the object:
 carved inscriptions (the Rosetta Stone), calligraphy, manuscripts in other
-scripts or old hands (Devanagari, the gloss), signs pressed in clay (the
+scripts (Devanagari, Hangul, kana, Tibetan, Maya glyphs), signs pressed in clay (the
 tablet), and the lettering engraved on a historical chart or instrument (the
 cable chart, the compass rose).
 
