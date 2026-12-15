@@ -45,6 +45,13 @@ the stack's shape is checked before its lines are reviewed, the approach is
 questioned before a line is read, and the base and the head are named by hash
 before the diff is read. The other steps run in any order.
 
+A built-in review such as `/code-review high` alone is not enough. Every
+gt-cloud PR gets this skill in its own order plus an adversarial round:
+reviewers, a refuter for each P1 and P2, a checker for each P3, fail-first
+tests for each fix, then the gate (Kevin, 2026-12-12). A pipeline head that
+runs a real job gets the same bar first, from two independent reviews: one
+of its diff and one against the repository's code and writing rules.
+
 - **Check the stack's shape.** Run `scripts/stack-shape.mjs` over the
   stack's pull requests (section 4) and read each line against the rules
   of `references/stack.md`. A stack of the wrong shape is restacked before

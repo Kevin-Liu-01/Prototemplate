@@ -20,6 +20,21 @@ no restack between merges. `gh stack merge` asks for confirmation only in an
 interactive terminal; from an agent's shell it merges at once, so run it
 only when Kevin says to merge (section 5 of the skill).
 
+- **The base is fixed.** A stacked PR's base cannot change, and `link` only
+  appends at the top. To insert a PR lower down, run
+  `gh stack unstack <stack-number>`, set the bases with `gh pr edit --base`,
+  then link the whole chain again; the stack gets a new number. The warning
+  `unstack` prints about merged PRs left in the old stack is harmless.
+- **Every upper PR reads BLOCKED.** Each PR in a stack shows main's required
+  review and CodeQL, so an unreviewed upper PR is BLOCKED with green checks.
+- **Name test results by commit.** A stack PR body writes a result as
+  "at `<sha>`", never "at this head": every cascade merge moves the head,
+  and on 2026-10-30 each push left 5 to 10 bodies stale.
+- **Wait for the bot summary.** After a push, edit a body only once its
+  `CURSOR_SUMMARY` block names the new head; a body read earlier and written
+  back restores the stale summary (#5116, #4707, #5054). If it happens,
+  comment `bugbot run`.
+
 ## Stacks built by hand
 
 A native stack needs none of this; these steps are for a chain of PRs
