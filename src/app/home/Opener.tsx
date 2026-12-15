@@ -11,7 +11,9 @@ export function Opener() {
     <section className='pt-sec pt-post-sec pt-opener' data-gv-top=''>
       <div className='pt-opener-copy'>
         <h1>Designing General Translation</h1>
-        <p className='pt-post-byline'>Kevin Liu · since August 2026</p>
+        <p className='pt-post-byline'>
+          <a href='https://www.kevinliu.studio' target='_blank' rel='noreferrer'>Kevin Liu</a> · since August 2026
+        </p>
         <p>
           This site is the working file of General Translation&rsquo;s design: the logo and the brand, the marks, the
           deck, the films and graphics, and the skills and docs that record how each was made. Every page here is live.

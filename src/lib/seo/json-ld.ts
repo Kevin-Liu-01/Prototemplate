@@ -25,6 +25,7 @@ export function webSite(): JsonLdNode {
     description: SITE_DESCRIPTION,
     inLanguage: 'en',
     publisher: GT_ORGANIZATION,
+    author: KEVIN,
     creator: KEVIN,
   };
 }

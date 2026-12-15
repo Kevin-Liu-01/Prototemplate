@@ -27,11 +27,13 @@ export const GT_ORGANIZATION = {
   url: GT_URL,
 } as const;
 
-/** The site's author. */
+/** The site's author: the one Person node Kevin's sites share, by its id on www.kevinliu.studio. */
 export const KEVIN = {
   '@type': 'Person',
+  '@id': 'https://www.kevinliu.studio/#kevin',
   name: 'Kevin Liu',
-  url: 'https://github.com/Kevin-Liu-01',
+  url: 'https://www.kevinliu.studio',
+  sameAs: ['https://github.com/Kevin-Liu-01', 'https://x.com/kevskgs', 'https://www.linkedin.com/in/kevin-liu-princeton'],
 } as const;
 
 /** X accounts on every card (Kevin, 2026-10-14): General Translation's account as the site, Kevin's as the creator. */
