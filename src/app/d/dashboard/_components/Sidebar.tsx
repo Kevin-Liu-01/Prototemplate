@@ -2,7 +2,7 @@
 
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import { Fragment, useRef } from 'react';
+import { Fragment, useRef, type ReactNode } from 'react';
 
 import GtLogoMotion from '@/components/brand/GtLogoMotion';
 import PlateGroup from '@/components/motion/PlateGroup';
@@ -45,30 +45,57 @@ function NavRow({ page, active, onNavigate }: { page: Page; active: boolean; onN
 function ProjectRows({ orgId, onNavigate }: { orgId: string; onNavigate?: () => void }) {
   const projects = WORKSPACE.projects.filter((project) => project.orgId === orgId);
   if (projects.length === 0) return null;
+  const shown = projects.slice(0, MAX_SHORTCUTS);
+  const more = projects.length > MAX_SHORTCUTS;
+  const last = more ? shown.length : shown.length - 1;
   return (
-    <div className='ml-[19px] flex flex-col gap-px border-l border-(--hair-soft) pl-2'>
-      {projects.slice(0, MAX_SHORTCUTS).map((project) => (
-        <Link
-          key={project.id}
-          href={levelHref({ kind: 'project', id: project.id })}
-          data-plate-key={`project:${project.id}`}
-          className={`${ROW} h-8 gap-2 px-2 text-[13px]`}
-          onClick={onNavigate}
-        >
-          <Monogram id={project.id} name={project.name} size={20} />
-          <span className='min-w-0 flex-1 truncate'>{project.name}</span>
-        </Link>
+    <ul className='flex flex-col gap-px'>
+      {shown.map((project, index) => (
+        <TreeItem key={project.id} first={index === 0} last={index === last}>
+          <Link
+            href={levelHref({ kind: 'project', id: project.id })}
+            data-plate-key={`project:${project.id}`}
+            className={`${ROW} h-8 gap-2 px-2 text-[13px]`}
+            onClick={onNavigate}
+          >
+            <Monogram id={project.id} name={project.name} size={20} />
+            <span className='min-w-0 flex-1 truncate'>{project.name}</span>
+          </Link>
+        </TreeItem>
       ))}
-      {projects.length > MAX_SHORTCUTS ? (
-        <Link
-          href={levelHref({ kind: 'org', id: orgId })}
-          className={`${ROW} text-(--titanium) h-8 px-2 text-[13px]`}
-          onClick={onNavigate}
-        >
-          All {projects.length} projects
-        </Link>
+      {more ? (
+        <TreeItem first={false} last>
+          <Link
+            href={levelHref({ kind: 'org', id: orgId })}
+            className={`${ROW} text-(--titanium) h-8 px-2 text-[13px]`}
+            onClick={onNavigate}
+          >
+            All {projects.length} projects
+          </Link>
+        </TreeItem>
       ) : null}
-    </div>
+    </ul>
+  );
+}
+
+/** A row hung from the parent row's icon: a stem that runs on to the next row, and a curve into the last. */
+function TreeItem({ first, last, children }: { first: boolean; last: boolean; children: ReactNode }) {
+  const top = first ? '-top-[7px]' : '-top-px';
+  return (
+    <li className='relative pl-[30px]'>
+      {last ? (
+        <span
+          aria-hidden
+          className={`absolute bottom-1/2 left-[19px] w-3.5 rounded-bl-md border-b border-l border-(--hair) ${top}`}
+        />
+      ) : (
+        <>
+          <span aria-hidden className={`absolute -bottom-px left-[19px] border-l border-(--hair) ${top}`} />
+          <span aria-hidden className='absolute top-1/2 left-5 w-[13px] border-b border-(--hair)' />
+        </>
+      )}
+      {children}
+    </li>
   );
 }
 
