@@ -28,12 +28,27 @@ const KIND_LABEL: Record<Level['kind'], string> = {
   project: 'Project',
 };
 
-function LevelTrigger({ kind, entry, size }: { kind: string; entry: Level | null; size: 20 | 24 }) {
+function LevelTrigger({
+  kind,
+  tag,
+  entry,
+  size,
+}: {
+  kind: string;
+  tag?: string;
+  entry: Level | null;
+  size: 20 | 24;
+}) {
   return (
     <DropdownMenu.Trigger className={TRIGGER}>
       {entry ? <Monogram id={entry.id} name={entry.name} size={size} /> : null}
       <span className='flex min-w-0 flex-1 flex-col'>
-        <span className='text-(--titanium) text-[11px] leading-4'>{kind}</span>
+        <span className='text-(--titanium) flex items-center gap-1.5 text-[11px] leading-4'>
+          {kind}
+          {tag ? (
+            <span className='text-(--ink-2) rounded-md bg-(--plate-active) px-1 text-[10px] leading-[14px]'>{tag}</span>
+          ) : null}
+        </span>
         <span className='text-foreground truncate text-[14px] leading-5 font-medium'>
           {entry ? entry.name : 'Choose one'}
         </span>
@@ -151,11 +166,13 @@ function ProjectMenu({ org, current, onNavigate }: { org: Level; current: string
 
 const CARD = 'flex flex-col rounded-md bg-(--chip) p-1 shadow-(--chip-shadow)';
 
-/** Where the reader is, outermost first: the enterprise, the org inside it, the project inside that. Each row opens a menu of its level. */
+/** Where the reader is: the enterprise on its own pages, otherwise the org and the project inside it, with the org tagged when an enterprise holds it. Each row opens a menu of its level. */
 export default function ScopeSwitcher({ onNavigate }: { onNavigate?: () => void }) {
   const { scope } = useMatch();
   const chain = scopeChain(scope);
   const org = chain.find((level) => level.kind === 'org');
+  const inEnterprise = chain.some((level) => level.kind === 'enterprise');
+  const levels = scope.kind === 'enterprise' ? chain : chain.filter((level) => level.kind !== 'enterprise');
 
   if (chain.length === 0) {
     return (
@@ -170,7 +187,7 @@ export default function ScopeSwitcher({ onNavigate }: { onNavigate?: () => void 
 
   return (
     <div className={CARD}>
-      {chain.map((level, depth) => {
+      {levels.map((level, depth) => {
         const indent = DEPTH[depth] ?? DEPTH[2];
         return (
           <div key={level.kind} className={`relative ${indent.pad}`}>
@@ -181,7 +198,12 @@ export default function ScopeSwitcher({ onNavigate }: { onNavigate?: () => void 
               />
             ) : null}
             <DropdownMenu.Root modal={false}>
-              <LevelTrigger kind={KIND_LABEL[level.kind]} entry={level} size={depth === 0 ? 24 : 20} />
+              <LevelTrigger
+                kind={KIND_LABEL[level.kind]}
+                tag={level.kind === 'org' && inEnterprise ? 'Enterprise' : undefined}
+                entry={level}
+                size={depth === 0 ? 24 : 20}
+              />
               {level.kind === 'enterprise' ? (
                 <EnterpriseMenu current={level.id} onNavigate={onNavigate} />
               ) : level.kind === 'project' && org ? (
