@@ -91,8 +91,8 @@ function Runs({ runs, showsProjects }: { runs: RunRow[]; showsProjects: boolean 
   );
 }
 
-/** The skills with the ones this project runs on every change marked, then its five latest runs. */
-function ProjectSkills({ orgId, projectId, runs }: { orgId: string; projectId: string; runs: RunRow[] }) {
+/** The agents with the ones this project runs on every change marked, then its five latest runs. */
+function ProjectAgents({ orgId, projectId, runs }: { orgId: string; projectId: string; runs: RunRow[] }) {
   const configured = AUTOMATIONS.filter((automation) => automation.projectId === projectId).map(
     (automation) => automation.template
   );
@@ -173,13 +173,17 @@ export function OrgLocadexView({ orgId, tab, message }: { orgId: string; tab: 'a
   else body = <EmptyState>Secrets are not part of the v1 prototype yet.</EmptyState>;
   return (
     <div className='flex flex-col gap-8'>
-      <PageHead title='Locadex' nav={<ViewNav tabs={tabs} activeKey={tab} />} />
+      <PageHead
+        title='Locadex'
+        scope={<ScopeToggle orgView projectPage={tab === 'runs' ? 'automations/runs' : 'automations'} />}
+        nav={<ViewNav tabs={tabs} activeKey={tab} />}
+      />
       {body}
     </div>
   );
 }
 
-/** A project's Locadex: the skills it runs and its runs, or the whole org's in place. */
+/** A project's Locadex: the agents it runs and its runs, or the whole org's in place. */
 export function ProjectLocadexView({
   orgId,
   projectId,
@@ -188,25 +192,25 @@ export function ProjectLocadexView({
 }: {
   orgId: string;
   projectId: string;
-  tab: 'skills' | 'runs';
+  tab: 'agents' | 'runs';
   orgView: boolean;
 }) {
   const base = `${BASE}/project/${projectId}/automations`;
   const query = orgView ? '?scope=org' : '';
   const tabs = [
-    { key: 'skills', label: 'Skills', href: `${base}${query}` },
+    { key: 'agents', label: 'Agents', href: `${base}${query}` },
     { key: 'runs', label: 'Runs', href: `${base}/runs${query}` },
   ];
   const runs = orgView ? orgRuns(orgId) : orgRuns(orgId).filter((run) => run.projectIds.includes(projectId));
   let body;
   if (tab === 'runs') body = <Runs key={String(orgView)} runs={runs} showsProjects={orgView} />;
   else if (orgView) body = <SkillList orgId={orgId} />;
-  else body = <ProjectSkills orgId={orgId} projectId={projectId} runs={runs} />;
+  else body = <ProjectAgents orgId={orgId} projectId={projectId} runs={runs} />;
   return (
     <div className='flex flex-col gap-8'>
       <PageHead
         title='Locadex'
-        scope={<ScopeToggle orgView={orgView} />}
+        scope={<ScopeToggle orgView={orgView} projectPage={tab === 'runs' ? 'automations/runs' : 'automations'} />}
         actions={<NewJobButton />}
         nav={<ViewNav tabs={tabs} activeKey={tab} />}
       />

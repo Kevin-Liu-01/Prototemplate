@@ -90,7 +90,8 @@ export type View =
   | { kind: 'projects' }
   | { kind: 'overview' }
   | { kind: 'locadex'; tab: 'agents' | 'runs' | 'secrets' }
-  | { kind: 'project-locadex'; tab: 'skills' | 'runs' }
+  | { kind: 'project-locadex'; tab: 'agents' | 'runs' }
+  | { kind: 'translations'; tab: 'files' | 'delivery' }
   | { kind: 'context' }
   | { kind: 'connections' }
   | { kind: 'stub'; title: string };
@@ -145,13 +146,16 @@ function matchProject(id: string, rest: string[], workspace: Workspace): Match |
     return {
       scope,
       activeKey: 'automations',
-      view: { kind: 'project-locadex', tab: tab === 'runs' ? 'runs' : 'skills' },
+      view: { kind: 'project-locadex', tab: tab === 'runs' ? 'runs' : 'agents' },
     };
+  }
+  if (head === 'translations' && more.length === 0 && (tab === undefined || tab === 'delivery')) {
+    return { scope, activeKey: 'translations', view: { kind: 'translations', tab: tab ?? 'files' } };
   }
   if (tab !== undefined) return null;
   if (head === 'context') return { scope, activeKey: 'context', view: { kind: 'context' } };
   if (head === 'integrations') return { scope, activeKey: 'integrations', view: { kind: 'connections' } };
-  if (['translate', 'translations', 'reviews', 'settings'].includes(head)) {
+  if (['translate', 'reviews', 'settings'].includes(head)) {
     return { scope, activeKey: head, view: stubOf(projectPages(id), head) };
   }
   return null;
@@ -201,8 +205,8 @@ export function everyPath(workspace: Workspace = WORKSPACE): string[][] {
   for (const project of workspace.projects) {
     const base = ['project', project.id];
     paths.push(base, [...base, 'automations'], [...base, 'automations', 'runs'], [...base, 'context']);
-    paths.push([...base, 'integrations']);
-    for (const page of ['translate', 'translations', 'reviews', 'settings']) paths.push([...base, page]);
+    paths.push([...base, 'integrations'], [...base, 'translations'], [...base, 'translations', 'delivery']);
+    for (const page of ['translate', 'reviews', 'settings']) paths.push([...base, page]);
   }
   return paths;
 }

@@ -1,8 +1,9 @@
 /**
  * What the prototype's Locadex, Context and Connections pages list, in the
  * row shapes of apps/dashboard-start's server functions (locadex.server.ts,
- * context.server.ts, integrations.server.ts). Acme has rows; the other orgs
- * are empty, so their pages show the empty states. Every name is invented.
+ * context.server.ts, integrations.server.ts, projectFiles.server.ts). Acme
+ * has rows in every state; the other orgs are empty, so their pages show the
+ * empty states. Every name is invented.
  */
 
 export type TriggerType = 'PULL_REQUEST' | 'COMMIT' | 'WEBHOOK' | 'MANUAL';
@@ -151,16 +152,32 @@ export const RUNS: RunRow[] = [
     startedAt: '2026-12-10T22:17:00Z',
     durationMs: 4_380_000,
   },
+  {
+    id: 'run_2',
+    orgId: 'org_a',
+    name: 'Website pull requests',
+    type: 'I18N_CONTINUOUS',
+    status: 'CANCELLED',
+    projectIds: ['prj_web'],
+    triggerType: 'PULL_REQUEST',
+    branch: 'feat/old-nav',
+    prNumber: 398,
+    startedAt: '2026-12-09T13:26:00Z',
+    durationMs: 12_000,
+  },
 ];
 
 export type ChatStatus = 'working' | 'idle' | 'failed' | 'stopped';
 
 /** Conversations with Locadex, newest first; only Acme has any. */
 export const CONVERSATIONS: readonly { id: string; orgId: string; title: string; createdAt: string; status: ChatStatus }[] = [
-  { id: 'chat_1', orgId: 'org_a', title: 'Find untranslated UI in the checkout flow', createdAt: '2026-12-15T17:20:00Z', status: 'working' },
-  { id: 'chat_2', orgId: 'org_a', title: 'Add Korean to the mobile app', createdAt: '2026-12-14T09:05:00Z', status: 'idle' },
+  { id: 'chat_7', orgId: 'org_a', title: 'Find untranslated UI in the checkout flow', createdAt: '2026-12-15T17:20:00Z', status: 'working' },
+  { id: 'chat_6', orgId: 'org_a', title: 'Translate the 2.0 release notes into Japanese', createdAt: '2026-12-15T15:02:00Z', status: 'working' },
+  { id: 'chat_5', orgId: 'org_a', title: 'Add Korean to the mobile app', createdAt: '2026-12-14T09:05:00Z', status: 'idle' },
+  { id: 'chat_4', orgId: 'org_a', title: 'Why did the Storyblok sync stop?', createdAt: '2026-12-13T10:31:00Z', status: 'idle' },
   { id: 'chat_3', orgId: 'org_a', title: 'Review this week’s help center translations for tone', createdAt: '2026-12-11T15:42:00Z', status: 'idle' },
-  { id: 'chat_4', orgId: 'org_a', title: 'Build a glossary from the pricing page', createdAt: '2026-12-08T11:10:00Z', status: 'failed' },
+  { id: 'chat_2', orgId: 'org_a', title: 'Add Brazilian Portuguese to the help center', createdAt: '2026-12-10T08:47:00Z', status: 'stopped' },
+  { id: 'chat_1', orgId: 'org_a', title: 'Build a glossary from the pricing page', createdAt: '2026-12-08T11:10:00Z', status: 'failed' },
 ];
 
 export const CONTEXT_GROUPS: ContextGroupRow[] = [
@@ -200,6 +217,42 @@ export const CONTEXT_GROUPS: ContextGroupRow[] = [
     glossaryCount: 0,
     promptCount: 1,
   },
+  {
+    id: 'cg_marketing',
+    orgId: 'org_a',
+    name: 'Marketing glossary',
+    autoUpdate: true,
+    projectIds: ['prj_web'],
+    glossaryCount: 73,
+    promptCount: 2,
+  },
+  {
+    id: 'cg_store',
+    orgId: 'org_a',
+    name: 'App store copy',
+    autoUpdate: true,
+    projectIds: ['prj_app'],
+    glossaryCount: 22,
+    promptCount: 4,
+  },
+  {
+    id: 'cg_help',
+    orgId: 'org_a',
+    name: 'Help articles',
+    autoUpdate: true,
+    projectIds: ['prj_help'],
+    glossaryCount: 35,
+    promptCount: 1,
+  },
+  {
+    id: 'cg_japanese',
+    orgId: 'org_a',
+    name: 'Japanese style',
+    autoUpdate: true,
+    projectIds: ['prj_app', 'prj_web'],
+    glossaryCount: 12,
+    promptCount: 3,
+  },
 ];
 
 export const CONNECTIONS: ConnectionRow[] = [
@@ -213,30 +266,30 @@ export const CONNECTIONS: ConnectionRow[] = [
     workflowTargetCount: 3,
   },
   {
-    id: 'con_drive',
-    orgId: 'org_a',
-    provider: 'GOOGLE_DRIVE',
-    name: 'Shared Drives service account',
-    status: 'ACTIVE',
-    projectIntegrationCount: 1,
-    workflowTargetCount: 1,
-  },
-  {
-    id: 'con_figma',
-    orgId: 'org_a',
-    provider: 'FIGMA',
-    name: 'Figma',
-    status: 'PENDING',
-    projectIntegrationCount: 0,
-    workflowTargetCount: 0,
-  },
-  {
     id: 'con_storyblok',
     orgId: 'org_a',
     provider: 'STORYBLOK',
     name: 'Space 284113',
     status: 'ERROR',
     projectIntegrationCount: 1,
+    workflowTargetCount: 0,
+  },
+  {
+    id: 'con_webflow',
+    orgId: 'org_a',
+    provider: 'WEBFLOW',
+    name: 'Acme help site',
+    status: 'REVOKED',
+    projectIntegrationCount: 1,
+    workflowTargetCount: 0,
+  },
+  {
+    id: 'con_github_old',
+    orgId: 'org_a',
+    provider: 'GITHUB',
+    name: 'acme-archive',
+    status: 'DISCONNECTED',
+    projectIntegrationCount: 0,
     workflowTargetCount: 0,
   },
 ];
@@ -273,14 +326,66 @@ export const INTEGRATIONS: IntegrationRow[] = [
     missingConnection: false,
   },
   {
-    id: 'int_help_drive',
+    id: 'int_help_webflow',
     projectId: 'prj_help',
-    provider: 'GOOGLE_DRIVE',
-    name: 'Help articles',
-    resource: 'Folder',
+    provider: 'WEBFLOW',
+    name: 'Acme help site',
+    resource: 'Site',
     missingConnection: false,
   },
 ];
+
+export type FileLocaleState = 'approved' | 'translated' | 'in_progress' | 'missing';
+export type FileFormat = 'JSON' | 'MD' | 'MDX' | 'SVG' | 'YAML' | 'XCSTRINGS' | 'ANDROID_STRINGS' | 'SRT';
+
+export type ProjectFileRow = {
+  fileId: string;
+  name: string;
+  format: FileFormat;
+  updatedAt: string;
+  locales: { locale: string; state: FileLocaleState }[];
+};
+
+/** Each project's branches, the default first. */
+export const BRANCHES: Record<string, readonly string[]> = {
+  prj_web: ['main', 'release/2.0'],
+  prj_app: ['main'],
+  prj_help: ['main'],
+};
+
+const STATE_CODES: Record<string, FileLocaleState> = { A: 'approved', T: 'translated', P: 'in_progress', M: 'missing' };
+
+/** Files at each branch head; `states` gives one letter per target locale, in the project's order: Approved, Translated, in Progress, Missing. */
+const FILES: readonly (Omit<ProjectFileRow, 'locales'> & { projectId: string; branch: string; states: string })[] = [
+  { fileId: 'f_web_1', projectId: 'prj_web', branch: 'main', name: 'messages/en.json', format: 'JSON', updatedAt: '2026-12-15T16:10:00Z', states: 'AAAATT' },
+  { fileId: 'f_web_2', projectId: 'prj_web', branch: 'main', name: 'content/pricing.mdx', format: 'MDX', updatedAt: '2026-12-14T12:30:00Z', states: 'AATPPM' },
+  { fileId: 'f_web_3', projectId: 'prj_web', branch: 'main', name: 'content/blog/launch-week.mdx', format: 'MDX', updatedAt: '2026-12-12T09:00:00Z', states: 'TTTMMM' },
+  { fileId: 'f_web_4', projectId: 'prj_web', branch: 'main', name: 'content/legal/terms.md', format: 'MD', updatedAt: '2026-12-02T18:45:00Z', states: 'AMMMMM' },
+  { fileId: 'f_web_5', projectId: 'prj_web', branch: 'main', name: 'public/hero.svg', format: 'SVG', updatedAt: '2026-11-28T14:20:00Z', states: 'AATTPP' },
+  { fileId: 'f_web_6', projectId: 'prj_web', branch: 'release/2.0', name: 'messages/en.json', format: 'JSON', updatedAt: '2026-12-15T17:05:00Z', states: 'TTPPMM' },
+  { fileId: 'f_web_7', projectId: 'prj_web', branch: 'release/2.0', name: 'content/pricing.mdx', format: 'MDX', updatedAt: '2026-12-15T11:40:00Z', states: 'PPMMMM' },
+  { fileId: 'f_web_8', projectId: 'prj_web', branch: 'release/2.0', name: 'content/checkout.mdx', format: 'MDX', updatedAt: '2026-12-15T10:15:00Z', states: 'MMMMMM' },
+  { fileId: 'f_app_1', projectId: 'prj_app', branch: 'main', name: 'ios/Localizable.xcstrings', format: 'XCSTRINGS', updatedAt: '2026-12-14T08:00:00Z', states: 'AAP' },
+  { fileId: 'f_app_2', projectId: 'prj_app', branch: 'main', name: 'android/res/values/strings.xml', format: 'ANDROID_STRINGS', updatedAt: '2026-12-13T16:30:00Z', states: 'ATM' },
+  { fileId: 'f_app_3', projectId: 'prj_app', branch: 'main', name: 'store/listing.yaml', format: 'YAML', updatedAt: '2026-12-09T10:00:00Z', states: 'TTM' },
+  { fileId: 'f_help_1', projectId: 'prj_help', branch: 'main', name: 'articles/getting-started.md', format: 'MD', updatedAt: '2026-12-11T13:00:00Z', states: 'AA' },
+  { fileId: 'f_help_2', projectId: 'prj_help', branch: 'main', name: 'articles/billing.md', format: 'MD', updatedAt: '2026-12-10T15:20:00Z', states: 'TP' },
+  { fileId: 'f_help_3', projectId: 'prj_help', branch: 'main', name: 'articles/api-keys.md', format: 'MD', updatedAt: '2026-12-08T09:40:00Z', states: 'MM' },
+  { fileId: 'f_help_4', projectId: 'prj_help', branch: 'main', name: 'videos/onboarding.srt', format: 'SRT', updatedAt: '2026-12-04T11:00:00Z', states: 'AT' },
+];
+
+/** A project's files at a branch head, each with its target locales' states. */
+export function projectFiles(projectId: string, branch: string, locales: readonly string[]): ProjectFileRow[] {
+  return FILES.filter((file) => file.projectId === projectId && file.branch === branch).map(
+    ({ fileId, name, format, updatedAt, states }) => ({
+      fileId,
+      name,
+      format,
+      updatedAt,
+      locales: locales.map((locale, index) => ({ locale, state: STATE_CODES[states[index] ?? 'M'] ?? 'missing' })),
+    })
+  );
+}
 
 export const PROVIDER_NAMES: Record<Provider, string> = {
   GITHUB: 'GitHub',

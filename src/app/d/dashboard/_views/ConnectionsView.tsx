@@ -59,7 +59,7 @@ function Repositories({ orgId }: { orgId: string }) {
 }
 
 /** An org's connected accounts and the GitHub repositories its projects use; on a project's page, the same in place. */
-export function OrgConnectionsView({ orgId, inProject = false }: { orgId: string; inProject?: boolean }) {
+export function OrgConnectionsView({ orgId }: { orgId: string }) {
   const connections = CONNECTIONS.filter((connection) => connection.orgId === orgId);
   const add = (
     <button type='button' className={SECONDARY}>
@@ -69,7 +69,7 @@ export function OrgConnectionsView({ orgId, inProject = false }: { orgId: string
   );
   return (
     <div className='flex flex-col gap-6'>
-      <PageHead title='Connections' scope={inProject ? <ScopeToggle orgView /> : undefined} actions={add} />
+      <PageHead title='Connections' scope={<ScopeToggle orgView projectPage='integrations' />} actions={add} />
       <section className='flex flex-col gap-3'>
         <h2 className={SECTION_LABEL}>Accounts</h2>
         {connections.length === 0 ? (
@@ -110,7 +110,7 @@ export function ProjectConnectionsView({ projectId }: { projectId: string }) {
     <div className='flex flex-col gap-8'>
       <PageHead
         title='Connections'
-        scope={<ScopeToggle orgView={false} />}
+        scope={<ScopeToggle orgView={false} projectPage='integrations' />}
         actions={
           <button type='button' className={SECONDARY}>
             Browse the catalog

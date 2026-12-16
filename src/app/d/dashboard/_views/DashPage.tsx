@@ -12,8 +12,11 @@ import { OrgLocadexView, ProjectLocadexView } from './LocadexView';
 import OverviewView from './OverviewView';
 import ProjectsView from './ProjectsView';
 import StubView from './StubView';
+import TranslationsView from './TranslationsView';
 
-function View({ match, orgView, message }: { match: Match; orgView: boolean; message: string }) {
+type Search = { orgView: boolean; message: string; branch: string | null };
+
+function View({ match, search: { orgView, message, branch } }: { match: Match; search: Search }) {
   const { scope, view } = match;
   if (view.kind === 'home') return <HomeView />;
   if (view.kind === 'stub') return <StubView title={view.title} />;
@@ -29,24 +32,30 @@ function View({ match, orgView, message }: { match: Match; orgView: boolean; mes
   if (view.kind === 'project-locadex') {
     return <ProjectLocadexView orgId={orgId} projectId={projectId} tab={view.tab} orgView={orgView} />;
   }
+  if (view.kind === 'translations') return <TranslationsView projectId={projectId} tab={view.tab} branch={branch} />;
   if (view.kind === 'context') {
-    return orgView ? <OrgContextView orgId={orgId} inProject /> : <ProjectContextView orgId={orgId} projectId={projectId} />;
+    return orgView ? <OrgContextView orgId={orgId} /> : <ProjectContextView orgId={orgId} projectId={projectId} />;
   }
   if (view.kind === 'connections') {
-    return orgView ? <OrgConnectionsView orgId={orgId} inProject /> : <ProjectConnectionsView projectId={projectId} />;
+    return orgView ? <OrgConnectionsView orgId={orgId} /> : <ProjectConnectionsView projectId={projectId} />;
   }
   return <OverviewView projectId={projectId} />;
 }
 
 function WithSearch({ match }: { match: Match }) {
   const params = useSearchParams();
-  return <View match={match} orgView={params.get('scope') === 'org'} message={params.get('message') ?? ''} />;
+  return (
+    <View
+      match={match}
+      search={{ orgView: params.get('scope') === 'org', message: params.get('message') ?? '', branch: params.get('branch') }}
+    />
+  );
 }
 
-/** The page for one address. `?scope=org` and `?message=` are read on the client, so the prerendered page is the project's own view with an empty composer. */
+/** The page for one address. `?scope=org`, `?message=` and `?branch=` are read on the client, so the prerendered page is the project's own view, an empty composer and the default branch. */
 export default function DashPage({ match }: { match: Match }) {
   return (
-    <Suspense fallback={<View match={match} orgView={false} message='' />}>
+    <Suspense fallback={<View match={match} search={{ orgView: false, message: '', branch: null }} />}>
       <WithSearch match={match} />
     </Suspense>
   );
