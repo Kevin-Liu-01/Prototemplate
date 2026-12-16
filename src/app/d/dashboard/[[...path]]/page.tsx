@@ -12,7 +12,7 @@ const DESCRIPTIONS: Record<View['kind'], string> = {
   enterprise: 'An enterprise and the organizations it holds, in version 1 of the General Translation dashboard redesign.',
   projects: "An organization's projects, in version 1 of the General Translation dashboard redesign.",
   overview: "A project's locales, delivery and review settings, in version 1 of the General Translation dashboard redesign.",
-  locadex: "Locadex's skills and an organization's runs, in version 1 of the General Translation dashboard redesign.",
+  locadex: "Locadex for an organization: what to ask it, its agents, conversations and runs, in the dashboard redesign.",
   'project-locadex': "Locadex's skills, the ones a project runs on every change, and its runs, in the dashboard redesign.",
   context: 'Context groups, the glossaries and prompts an organization shares with its projects, in the dashboard redesign.',
   connections: 'The accounts and repositories an organization connects for its projects, in the dashboard redesign.',

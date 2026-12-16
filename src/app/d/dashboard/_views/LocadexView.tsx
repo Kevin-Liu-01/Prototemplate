@@ -1,19 +1,32 @@
 'use client';
 
-import { Play } from 'lucide-react';
-import { useState } from 'react';
+import { Ban, Check, CircleX, LoaderCircle, MessageSquare, Play } from 'lucide-react';
+import Link from 'next/link';
+import { useState, type ReactNode } from 'react';
 
-import { GROUP, PRIMARY, SECONDARY, SECTION_LABEL } from '../_components/controls';
+import ChatStart from '../_components/ChatStart';
+import { GROUP, PRIMARY, ROW_LINK, SECONDARY, SECTION_LABEL, stay } from '../_components/controls';
 import EmptyState from '../_components/EmptyState';
 import PageHead from '../_components/PageHead';
 import Pill from '../_components/Pill';
+import RowList from '../_components/RowList';
 import RunTable from '../_components/RunTable';
 import ScopeToggle from '../_components/ScopeToggle';
 import SearchField from '../_components/SearchField';
 import SkillMark from '../_components/SkillMark';
 import ViewNav from '../_components/ViewNav';
-import { AUTOMATIONS, LOCADEX_SKILLS, RUNS, RUN_TYPE_NAMES, type RunRow, type TemplateKind } from '../_lib/fixtures';
-import { BASE } from '../_lib/routes';
+import {
+  AUTOMATIONS,
+  CONVERSATIONS,
+  LOCADEX_SKILLS,
+  RUNS,
+  RUN_TYPE_NAMES,
+  formatDay,
+  type ChatStatus,
+  type RunRow,
+  type TemplateKind,
+} from '../_lib/fixtures';
+import { BASE, locadexHref } from '../_lib/routes';
 
 function focusAskBar() {
   document.querySelector<HTMLInputElement>('[data-ask-launcher] input')?.focus();
@@ -29,8 +42,8 @@ function NewJobButton() {
   );
 }
 
-/** Locadex's skills as cards: what each does, a button that starts it, and whether it already runs on every change. */
-function SkillList({ configured = [] }: { configured?: readonly TemplateKind[] }) {
+/** Locadex's agents as cards: what each does, a button that opens a conversation with it, and whether it already runs on every change. */
+function SkillList({ orgId, configured = [] }: { orgId: string; configured?: readonly TemplateKind[] }) {
   return (
     <ul className='grid gap-3 sm:grid-cols-2 xl:grid-cols-3'>
       {LOCADEX_SKILLS.map((skill) => (
@@ -45,10 +58,10 @@ function SkillList({ configured = [] }: { configured?: readonly TemplateKind[] }
             </div>
           </div>
           <div className='mt-auto flex flex-wrap items-center gap-2'>
-            <button type='button' className={`${SECONDARY} h-8 px-3 text-[13px]`} onClick={focusAskBar}>
-              <Play aria-hidden className='size-3 fill-current' />
-              Start
-            </button>
+            <Link href={locadexHref(orgId, skill.job)} className={`${SECONDARY} h-8 px-3 text-[13px]`}>
+              <MessageSquare aria-hidden className='size-3.5' />
+              Talk
+            </Link>
             {skill.template && configured.includes(skill.template) ? <Pill tone='good'>On every change</Pill> : null}
           </div>
         </li>
@@ -79,13 +92,13 @@ function Runs({ runs, showsProjects }: { runs: RunRow[]; showsProjects: boolean 
 }
 
 /** The skills with the ones this project runs on every change marked, then its five latest runs. */
-function ProjectSkills({ projectId, runs }: { projectId: string; runs: RunRow[] }) {
+function ProjectSkills({ orgId, projectId, runs }: { orgId: string; projectId: string; runs: RunRow[] }) {
   const configured = AUTOMATIONS.filter((automation) => automation.projectId === projectId).map(
     (automation) => automation.template
   );
   return (
     <div className='flex flex-col gap-10'>
-      <SkillList configured={configured} />
+      <SkillList orgId={orgId} configured={configured} />
       <section className='flex flex-col gap-3'>
         <h2 className={SECTION_LABEL}>Recent runs</h2>
         {runs.length > 0 ? <RunTable runs={runs.slice(0, 5)} showsProjects={false} /> : <EmptyState>No runs yet.</EmptyState>}
@@ -98,17 +111,70 @@ function orgRuns(orgId: string): RunRow[] {
   return RUNS.filter((run) => run.orgId === orgId);
 }
 
-/** An org's Locadex: its skills and its runs. */
-export function OrgLocadexView({ orgId, tab }: { orgId: string; tab: 'skills' | 'runs' }) {
+const CHAT_STATUS: Record<ChatStatus, { label: string; tone: string; icon: ReactNode }> = {
+  working: { label: 'Working', tone: 'text-status-in-progress', icon: <LoaderCircle aria-hidden className='size-3.5 animate-spin' /> },
+  idle: { label: 'Ready', tone: 'text-status-success', icon: <Check aria-hidden className='size-3.5' /> },
+  failed: { label: 'Failed', tone: 'text-status-error', icon: <CircleX aria-hidden className='size-3.5' /> },
+  stopped: { label: 'Stopped', tone: 'text-(--titanium)', icon: <Ban aria-hidden className='size-3.5' /> },
+};
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className='flex flex-col gap-2.5'>
+      <h2 className={SECTION_LABEL}>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** Locadex in one place: what to ask it, the agents that run on their own and take questions, and the conversations so far. */
+function Agents({ orgId, message }: { orgId: string; message: string }) {
+  const conversations = CONVERSATIONS.filter((chat) => chat.orgId === orgId);
+  return (
+    <div className='flex flex-col gap-10'>
+      <ChatStart key={message} orgId={orgId} initialMessage={message} />
+      <Section title='Agents'>
+        <SkillList orgId={orgId} />
+      </Section>
+      {conversations.length > 0 ? (
+        <Section title='Conversations'>
+          <RowList>
+            {conversations.map((chat) => {
+              const status = CHAT_STATUS[chat.status];
+              return (
+                <a key={chat.id} href='#' onClick={stay} data-plate-key={chat.id} className={ROW_LINK}>
+                  <span className='min-w-0 flex-1 truncate'>{chat.title}</span>
+                  <span className='text-(--titanium) hidden text-[14px] tabular-nums sm:inline'>{formatDay(chat.createdAt)}</span>
+                  <span className={`flex w-24 items-center gap-1.5 text-[14px] ${status.tone}`}>
+                    {status.icon}
+                    {status.label}
+                  </span>
+                </a>
+              );
+            })}
+          </RowList>
+        </Section>
+      ) : null}
+    </div>
+  );
+}
+
+/** An org's Locadex: the composer, its agents and conversations, its runs, and its secrets. */
+export function OrgLocadexView({ orgId, tab, message }: { orgId: string; tab: 'agents' | 'runs' | 'secrets'; message: string }) {
   const base = `${BASE}/org/${orgId}/locadex`;
   const tabs = [
-    { key: 'skills', label: 'Skills', href: `${base}/skills` },
+    { key: 'agents', label: 'Agents', href: base },
     { key: 'runs', label: 'Runs', href: `${base}/runs` },
+    { key: 'secrets', label: 'Secrets', href: `${base}/secrets` },
   ];
+  let body;
+  if (tab === 'agents') body = <Agents orgId={orgId} message={message} />;
+  else if (tab === 'runs') body = <Runs runs={orgRuns(orgId)} showsProjects />;
+  else body = <EmptyState>Secrets are not part of the v1 prototype yet.</EmptyState>;
   return (
     <div className='flex flex-col gap-8'>
-      <PageHead title='Locadex' actions={<NewJobButton />} nav={<ViewNav tabs={tabs} activeKey={tab} />} />
-      {tab === 'skills' ? <SkillList /> : <Runs runs={orgRuns(orgId)} showsProjects />}
+      <PageHead title='Locadex' nav={<ViewNav tabs={tabs} activeKey={tab} />} />
+      {body}
     </div>
   );
 }
@@ -134,8 +200,8 @@ export function ProjectLocadexView({
   const runs = orgView ? orgRuns(orgId) : orgRuns(orgId).filter((run) => run.projectIds.includes(projectId));
   let body;
   if (tab === 'runs') body = <Runs key={String(orgView)} runs={runs} showsProjects={orgView} />;
-  else if (orgView) body = <SkillList />;
-  else body = <ProjectSkills projectId={projectId} runs={runs} />;
+  else if (orgView) body = <SkillList orgId={orgId} />;
+  else body = <ProjectSkills orgId={orgId} projectId={projectId} runs={runs} />;
   return (
     <div className='flex flex-col gap-8'>
       <PageHead

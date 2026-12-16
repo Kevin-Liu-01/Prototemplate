@@ -153,6 +153,16 @@ export const RUNS: RunRow[] = [
   },
 ];
 
+export type ChatStatus = 'working' | 'idle' | 'failed' | 'stopped';
+
+/** Conversations with Locadex, newest first; only Acme has any. */
+export const CONVERSATIONS: readonly { id: string; orgId: string; title: string; createdAt: string; status: ChatStatus }[] = [
+  { id: 'chat_1', orgId: 'org_a', title: 'Find untranslated UI in the checkout flow', createdAt: '2026-12-15T17:20:00Z', status: 'working' },
+  { id: 'chat_2', orgId: 'org_a', title: 'Add Korean to the mobile app', createdAt: '2026-12-14T09:05:00Z', status: 'idle' },
+  { id: 'chat_3', orgId: 'org_a', title: 'Review this week’s help center translations for tone', createdAt: '2026-12-11T15:42:00Z', status: 'idle' },
+  { id: 'chat_4', orgId: 'org_a', title: 'Build a glossary from the pricing page', createdAt: '2026-12-08T11:10:00Z', status: 'failed' },
+];
+
 export const CONTEXT_GROUPS: ContextGroupRow[] = [
   {
     id: 'cg_brand',
@@ -382,4 +392,11 @@ const STAMP = new Intl.DateTimeFormat('en-US', {
 /** A fixture time, the same on the server and the client. */
 export function formatStamp(iso: string): string {
   return STAMP.format(new Date(iso));
+}
+
+const DAY = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+
+/** A date the way the conversations list writes it: Dec 15, 2026. */
+export function formatDay(iso: string): string {
+  return DAY.format(new Date(iso));
 }

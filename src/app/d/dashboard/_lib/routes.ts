@@ -52,7 +52,7 @@ export function orgPages(orgId: string): Page[] {
   const base = `${BASE}/org/${orgId}`;
   return [
     { key: 'projects', label: 'Projects', icon: 'projects', href: base },
-    { key: 'locadex', label: 'Locadex', icon: 'locadex', href: `${base}/locadex/skills`, group: 'shared' },
+    { key: 'locadex', label: 'Locadex', icon: 'locadex', href: `${base}/locadex`, group: 'shared' },
     { key: 'context', label: 'Context', icon: 'context', href: `${base}/context`, group: 'shared' },
     { key: 'connections', label: 'Connections', icon: 'connections', href: `${base}/connections`, group: 'shared' },
     { key: 'developers', label: 'Developers', icon: 'developers', href: `${base}/api-keys`, group: 'manage' },
@@ -89,7 +89,7 @@ export type View =
   | { kind: 'enterprise' }
   | { kind: 'projects' }
   | { kind: 'overview' }
-  | { kind: 'locadex'; tab: 'skills' | 'runs' }
+  | { kind: 'locadex'; tab: 'agents' | 'runs' | 'secrets' }
   | { kind: 'project-locadex'; tab: 'skills' | 'runs' }
   | { kind: 'context' }
   | { kind: 'connections' }
@@ -97,7 +97,7 @@ export type View =
 
 export type Match = { scope: Scope; activeKey: string | null; view: View };
 
-const LOCADEX_TABS = ['skills', 'runs'] as const;
+const LOCADEX_TABS = ['runs', 'secrets'] as const;
 
 function stubOf(pages: Page[], key: string): Match['view'] {
   return { kind: 'stub', title: pages.find((page) => page.key === key)?.label ?? '' };
@@ -125,7 +125,7 @@ function matchOrg(id: string, rest: string[], workspace: Workspace): Match | nul
   const [head, tab, ...more] = rest;
   if (head === undefined) return { scope, activeKey: 'projects', view: { kind: 'projects' } };
   if (head === 'locadex' && more.length === 0) {
-    const chosen = tab === undefined ? 'skills' : LOCADEX_TABS.find((candidate) => candidate === tab);
+    const chosen = tab === undefined ? 'agents' : LOCADEX_TABS.find((candidate) => candidate === tab);
     return chosen ? { scope, activeKey: 'locadex', view: { kind: 'locadex', tab: chosen } } : null;
   }
   if (tab !== undefined) return null;
@@ -194,6 +194,7 @@ export function everyPath(workspace: Workspace = WORKSPACE): string[][] {
   }
   for (const org of workspace.orgs) {
     paths.push(['org', org.id], ['org', org.id, 'context'], ['org', org.id, 'connections']);
+    paths.push(['org', org.id, 'locadex']);
     for (const tab of LOCADEX_TABS) paths.push(['org', org.id, 'locadex', tab]);
     for (const page of Object.keys(ORG_STUBS)) paths.push(['org', org.id, page]);
   }
@@ -244,4 +245,45 @@ export function groupOrgs(workspace: Workspace = WORKSPACE): OrgGroup[] {
   const held = new Set(groups.flatMap((group) => group.orgs.map((org) => org.id)));
   const standalone = workspace.orgs.filter((org) => !held.has(org.id));
   return standalone.length > 0 ? [...groups, { enterprise: null, orgs: standalone }] : groups;
+}
+
+/** The org's Locadex page, with `message` written into its composer. */
+export function locadexHref(orgId: string, message = ''): string {
+  const text = message.trim();
+  return `${BASE}/org/${orgId}/locadex${text ? `?message=${encodeURIComponent(text)}` : ''}`;
+}
+
+/** The org Locadex answers for in this scope: the scope's own org, or the first. */
+export function locadexOrgOf(scope: Scope, workspace: Workspace = WORKSPACE): string {
+  if (scope.kind === 'org' || scope.kind === 'project') return scope.orgId;
+  return workspace.orgs[0]?.id ?? '';
+}
+
+export type DockEntry = { key: string; title: string; href: string };
+
+const MAX_PER_GROUP = 6;
+
+/** What the ask bar finds for the typed words: the scope's pages, then projects, orgs and enterprises. */
+export function dockEntries(scope: Scope, query: string, workspace: Workspace = WORKSPACE): DockEntry[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const orgNames = new Map(workspace.orgs.map((org) => [org.id, org.name]));
+  const matches = (haystack: string) => words.every((word) => haystack.toLowerCase().includes(word));
+  const groups: { entry: DockEntry; terms: string }[][] = [
+    scopePages(scope).map((page) => ({ entry: { key: `page:${page.key}`, title: page.label, href: page.href }, terms: '' })),
+    workspace.projects.map((project) => ({
+      entry: { key: `project:${project.id}`, title: project.name, href: levelHref({ kind: 'project', id: project.id }) },
+      terms: orgNames.get(project.orgId) ?? '',
+    })),
+    workspace.orgs.map((org) => ({ entry: { key: `org:${org.id}`, title: org.name, href: levelHref({ kind: 'org', id: org.id }) }, terms: '' })),
+    workspace.enterprises.map((enterprise) => ({
+      entry: { key: `enterprise:${enterprise.id}`, title: enterprise.name, href: levelHref({ kind: 'enterprise', id: enterprise.id }) },
+      terms: '',
+    })),
+  ];
+  return groups.flatMap((group) =>
+    group
+      .filter(({ entry, terms }) => matches(`${entry.title} ${terms}`))
+      .slice(0, MAX_PER_GROUP)
+      .map(({ entry }) => entry)
+  );
 }
