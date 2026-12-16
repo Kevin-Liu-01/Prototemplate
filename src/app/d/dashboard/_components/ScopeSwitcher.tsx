@@ -11,9 +11,11 @@ import { WORKSPACE } from '../_lib/workspace';
 import { MENU, MENU_ITEM, MENU_LABEL, MENU_SEPARATOR } from './controls';
 import Monogram from './Monogram';
 
-const TRIGGER =
-  'gt-press group/trigger flex w-full min-w-0 items-center gap-2.5 rounded-md px-2 py-1.5 text-left outline-none transition-colors duration-(--dur-fast) ease-out hover:bg-(--plate-hover) focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-(--plate-active)';
-const CONTENT = `${MENU} max-h-[min(var(--radix-dropdown-menu-content-available-height),440px)] w-(--radix-dropdown-menu-trigger-width) min-w-64`;
+const PRESS =
+  'gt-press rounded-md outline-none transition-colors duration-(--dur-fast) ease-out hover:bg-(--plate-hover) focus-visible:ring-2 focus-visible:ring-ring';
+const ROW = `${PRESS} flex min-w-0 items-center gap-2.5 px-2 py-1.5 text-left`;
+const ARROWS = `${PRESS} text-(--titanium) hover:text-foreground grid w-7 shrink-0 place-items-center self-stretch data-[state=open]:bg-(--plate-active) data-[state=open]:text-foreground`;
+const CONTENT = `${MENU} max-h-[min(var(--radix-dropdown-menu-content-available-height),440px)] w-56`;
 
 /** Each nested level's indent, and the elbow from its parent's monogram to its own. */
 const DEPTH = [
@@ -28,19 +30,11 @@ const KIND_LABEL: Record<Level['kind'], string> = {
   project: 'Project',
 };
 
-function LevelTrigger({
-  kind,
-  tag,
-  entry,
-  size,
-}: {
-  kind: string;
-  tag?: string;
-  entry: Level | null;
-  size: 20 | 24;
-}) {
+type LevelProps = { kind: string; tag?: string; entry: Level | null; size: 20 | 24 };
+
+function LevelLabel({ kind, tag, entry, size }: LevelProps) {
   return (
-    <DropdownMenu.Trigger className={TRIGGER}>
+    <>
       {entry ? <Monogram id={entry.id} name={entry.name} size={size} /> : null}
       <span className='flex min-w-0 flex-1 flex-col'>
         <span className='text-(--titanium) flex items-center gap-1.5 text-[11px] leading-4'>
@@ -53,8 +47,30 @@ function LevelTrigger({
           {entry ? entry.name : 'Choose one'}
         </span>
       </span>
-      <ChevronsUpDown aria-hidden className='text-(--titanium) group-hover/trigger:text-foreground size-3.5 shrink-0' />
-    </DropdownMenu.Trigger>
+    </>
+  );
+}
+
+/** One level: its name opens its home page, and the arrows beside it open the menu that switches it. With nothing chosen yet, the whole row opens the menu. */
+function LevelRow({ menuLabel, onNavigate, ...label }: LevelProps & { menuLabel: string; onNavigate?: () => void }) {
+  const arrows = <ChevronsUpDown aria-hidden className='size-3.5' />;
+  if (!label.entry) {
+    return (
+      <DropdownMenu.Trigger className={`${ROW} w-full data-[state=open]:bg-(--plate-active)`}>
+        <LevelLabel {...label} />
+        <span className='text-(--titanium)'>{arrows}</span>
+      </DropdownMenu.Trigger>
+    );
+  }
+  return (
+    <div className='flex items-stretch gap-0.5'>
+      <Link href={levelHref(label.entry)} onClick={onNavigate} className={`${ROW} flex-1`}>
+        <LevelLabel {...label} />
+      </Link>
+      <DropdownMenu.Trigger aria-label={menuLabel} className={ARROWS}>
+        {arrows}
+      </DropdownMenu.Trigger>
+    </div>
   );
 }
 
@@ -94,7 +110,7 @@ function AllWorkspaces({ onNavigate }: { onNavigate?: () => void }) {
 function Menu({ label, children }: { label: string; children: ReactNode }) {
   return (
     <DropdownMenu.Portal>
-      <DropdownMenu.Content align='start' sideOffset={4} className={CONTENT} aria-label={label}>
+      <DropdownMenu.Content align='end' alignOffset={-4} sideOffset={4} className={CONTENT} aria-label={label}>
         {children}
       </DropdownMenu.Content>
     </DropdownMenu.Portal>
@@ -166,7 +182,7 @@ function ProjectMenu({ org, current, onNavigate }: { org: Level; current: string
 
 const CARD = 'flex flex-col rounded-md bg-(--chip) p-1 shadow-(--chip-shadow)';
 
-/** Where the reader is: the enterprise on its own pages, otherwise the org and the project inside it, with the org tagged when an enterprise holds it. Each row opens a menu of its level. */
+/** Where the reader is: the enterprise on its own pages, otherwise the org and the project inside it, with the org tagged when an enterprise holds it. Each name opens its level's home page; the arrows beside it switch the level. */
 export default function ScopeSwitcher({ onNavigate }: { onNavigate?: () => void }) {
   const { scope } = useMatch();
   const chain = scopeChain(scope);
@@ -178,7 +194,7 @@ export default function ScopeSwitcher({ onNavigate }: { onNavigate?: () => void 
     return (
       <div className={CARD}>
         <DropdownMenu.Root modal={false}>
-          <LevelTrigger kind='Workspace' entry={null} size={24} />
+          <LevelRow kind='Workspace' entry={null} size={24} menuLabel='Choose a workspace' />
           <OrgMenu current={undefined} onNavigate={onNavigate} />
         </DropdownMenu.Root>
       </div>
@@ -198,11 +214,13 @@ export default function ScopeSwitcher({ onNavigate }: { onNavigate?: () => void 
               />
             ) : null}
             <DropdownMenu.Root modal={false}>
-              <LevelTrigger
+              <LevelRow
                 kind={KIND_LABEL[level.kind]}
                 tag={level.kind === 'org' && inEnterprise ? 'Enterprise' : undefined}
                 entry={level}
                 size={depth === 0 ? 24 : 20}
+                menuLabel={`Switch ${KIND_LABEL[level.kind].toLowerCase()}`}
+                onNavigate={onNavigate}
               />
               {level.kind === 'enterprise' ? (
                 <EnterpriseMenu current={level.id} onNavigate={onNavigate} />
