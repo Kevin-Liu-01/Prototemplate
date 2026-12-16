@@ -14,8 +14,8 @@ import Monogram from './Monogram';
 const PRESS =
   'gt-press rounded-md outline-none transition-colors duration-(--dur-fast) ease-out hover:bg-(--plate-hover) focus-visible:ring-2 focus-visible:ring-ring';
 const ROW = `${PRESS} flex min-w-0 items-center gap-2.5 px-2 py-1.5 text-left`;
-const ARROWS = `${PRESS} text-(--titanium) hover:text-foreground grid w-7 shrink-0 place-items-center self-stretch data-[state=open]:bg-(--plate-active) data-[state=open]:text-foreground`;
-const CONTENT = `${MENU} max-h-[min(var(--radix-dropdown-menu-content-available-height),440px)] w-56`;
+const ARROWS = `${PRESS} text-(--titanium) hover:text-foreground grid size-8 shrink-0 place-items-center data-[state=open]:bg-(--plate-active) data-[state=open]:text-foreground`;
+const CONTENT = `${MENU} max-h-[min(var(--radix-dropdown-menu-content-available-height),440px)] w-64`;
 
 /** Each nested level's indent, and the elbow from its parent's monogram to its own. */
 const DEPTH = [
@@ -52,7 +52,7 @@ function LevelLabel({ kind, tag, entry, size }: LevelProps) {
 }
 
 /** One level: its name opens its home page, and the arrows beside it open the menu that switches it. With nothing chosen yet, the whole row opens the menu. */
-function LevelRow({ menuLabel, onNavigate, ...label }: LevelProps & { menuLabel: string; onNavigate?: () => void }) {
+function LevelRow({ onNavigate, ...label }: LevelProps & { onNavigate?: () => void }) {
   const arrows = <ChevronsUpDown aria-hidden className='size-3.5' />;
   if (!label.entry) {
     return (
@@ -63,11 +63,20 @@ function LevelRow({ menuLabel, onNavigate, ...label }: LevelProps & { menuLabel:
     );
   }
   return (
-    <div className='flex items-stretch gap-0.5'>
-      <Link href={levelHref(label.entry)} onClick={onNavigate} className={`${ROW} flex-1`}>
+    <div className='flex items-center gap-0.5'>
+      <Link
+        href={levelHref(label.entry)}
+        onClick={onNavigate}
+        data-testid={`scope-home-${label.entry.kind}`}
+        className={`${ROW} flex-1`}
+      >
         <LevelLabel {...label} />
       </Link>
-      <DropdownMenu.Trigger aria-label={menuLabel} className={ARROWS}>
+      <DropdownMenu.Trigger
+        aria-label={`Switch ${label.entry.name}`}
+        data-testid={`scope-switch-${label.entry.kind}`}
+        className={ARROWS}
+      >
         {arrows}
       </DropdownMenu.Trigger>
     </div>
@@ -110,7 +119,7 @@ function AllWorkspaces({ onNavigate }: { onNavigate?: () => void }) {
 function Menu({ label, children }: { label: string; children: ReactNode }) {
   return (
     <DropdownMenu.Portal>
-      <DropdownMenu.Content align='end' alignOffset={-4} sideOffset={4} className={CONTENT} aria-label={label}>
+      <DropdownMenu.Content align='end' sideOffset={4} className={CONTENT} aria-label={label}>
         {children}
       </DropdownMenu.Content>
     </DropdownMenu.Portal>
@@ -194,7 +203,7 @@ export default function ScopeSwitcher({ onNavigate }: { onNavigate?: () => void 
     return (
       <div className={CARD}>
         <DropdownMenu.Root modal={false}>
-          <LevelRow kind='Workspace' entry={null} size={24} menuLabel='Choose a workspace' />
+          <LevelRow kind='Workspace' entry={null} size={24} />
           <OrgMenu current={undefined} onNavigate={onNavigate} />
         </DropdownMenu.Root>
       </div>
@@ -219,7 +228,6 @@ export default function ScopeSwitcher({ onNavigate }: { onNavigate?: () => void 
                 tag={level.kind === 'org' && inEnterprise ? 'Enterprise' : undefined}
                 entry={level}
                 size={depth === 0 ? 24 : 20}
-                menuLabel={`Switch ${KIND_LABEL[level.kind].toLowerCase()}`}
                 onNavigate={onNavigate}
               />
               {level.kind === 'enterprise' ? (
