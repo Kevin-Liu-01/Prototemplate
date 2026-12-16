@@ -8,8 +8,16 @@ import { WORKSPACE } from '../_lib/workspace';
 import { GROUP, PRIMARY, SECTION_LABEL } from './controls';
 import SkillMark from './SkillMark';
 
-/** Hands Locadex a job: what to do, on which repositories. The prototype has no Locadex behind it, so Start sends nothing. */
-export default function ChatStart({ orgId, initialMessage }: { orgId: string; initialMessage: string }) {
+/** Hands Locadex a job: what to do, on which repositories; `suggestions` puts the agents' jobs under the message as chips. The prototype has no Locadex behind it, so Start sends nothing. */
+export default function ChatStart({
+  orgId,
+  initialMessage,
+  suggestions = true,
+}: {
+  orgId: string;
+  initialMessage: string;
+  suggestions?: boolean;
+}) {
   const projects = WORKSPACE.projects.filter((project) => project.orgId === orgId);
   const repositories = REPOSITORIES.filter((repository) => projects.some((project) => project.id === repository.projectId));
   const [message, setMessage] = useState(initialMessage);
@@ -31,7 +39,7 @@ export default function ChatStart({ orgId, initialMessage }: { orgId: string; in
           className='placeholder:text-(--titanium) min-h-24 w-full resize-none bg-transparent px-1 text-[15px] leading-relaxed outline-none'
         />
         <div className='flex flex-wrap items-center gap-1.5'>
-          {LOCADEX_SKILLS.map((skill) => (
+          {(suggestions ? LOCADEX_SKILLS : []).map((skill) => (
             <button
               key={skill.key}
               type='button'

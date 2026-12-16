@@ -180,6 +180,84 @@ export const CONVERSATIONS: readonly { id: string; orgId: string; title: string;
   { id: 'chat_1', orgId: 'org_a', title: 'Build a glossary from the pricing page', createdAt: '2026-12-08T11:10:00Z', status: 'failed' },
 ];
 
+export type ToolStatus = 'completed' | 'running' | 'failed' | 'interrupted';
+
+export type ChatMessage =
+  | { id: string; role: 'user'; text: string }
+  | { id: string; role: 'assistant'; text: string; tools: { name: string; status: ToolStatus }[] }
+  | { id: string; role: 'error'; text: string }
+  | { id: string; role: 'cancelled' };
+
+const done = (...names: string[]) => names.map((name) => ({ name, status: 'completed' as const }));
+
+/** Each conversation's messages, oldest first. */
+export const TRANSCRIPTS: Record<string, ChatMessage[]> = {
+  chat_7: [
+    { id: 'm1', role: 'user', text: 'Find untranslated UI in the checkout flow across acme/website and acme/mobile.' },
+    { id: 'm2', role: 'assistant', text: '', tools: [...done('search_code', 'read_file', 'read_file', 'read_file'), { name: 'read_file', status: 'running' }] },
+  ],
+  chat_6: [{ id: 'm1', role: 'user', text: 'Translate the 2.0 release notes into Japanese and open a pull request against release/2.0.' }],
+  chat_5: [
+    { id: 'm1', role: 'user', text: 'Add Korean to the mobile app.' },
+    {
+      id: 'm2',
+      role: 'assistant',
+      tools: done('read_file', 'edit_file', 'edit_file', 'open_pull_request'),
+      text: 'I added ko to the project’s locales and to the app’s locale list, then translated the 214 strings in Localizable.xcstrings and strings.xml. The pull request is acme/mobile#81.',
+    },
+    { id: 'm3', role: 'user', text: 'Keep the store listing in English for now.' },
+    { id: 'm4', role: 'assistant', tools: done('edit_file'), text: 'Done: store/listing.yaml now skips ko, and the pull request is updated.' },
+  ],
+  chat_4: [
+    { id: 'm1', role: 'user', text: 'Why did the Storyblok sync stop?' },
+    {
+      id: 'm2',
+      role: 'assistant',
+      tools: done('get_connection', 'list_runs'),
+      text: 'Space 284113 answers 401: its access token stopped working on Dec 12, so every sync since has failed before reading a story. Reconnect it from Connections, and the next sync picks up the 38 stories changed since.',
+    },
+  ],
+  chat_3: [
+    { id: 'm1', role: 'user', text: 'Review this week’s help center translations for tone.' },
+    {
+      id: 'm2',
+      role: 'assistant',
+      tools: done('list_files', 'read_file', 'read_file', 'read_context'),
+      text: 'Three articles changed this week. The German billing article uses the formal Sie, as Help articles asks; the French getting-started article switches between tu and vous twice. I left suggestions on both lines in Reviews.',
+    },
+  ],
+  chat_2: [
+    { id: 'm1', role: 'user', text: 'Add Brazilian Portuguese to the help center.' },
+    { id: 'm2', role: 'assistant', text: '', tools: [...done('read_file'), { name: 'edit_file', status: 'interrupted' }] },
+    { id: 'm3', role: 'cancelled' },
+  ],
+  chat_1: [
+    { id: 'm1', role: 'user', text: 'Build a glossary from the pricing page.' },
+    { id: 'm2', role: 'assistant', text: '', tools: [{ name: 'read_file', status: 'failed' }] },
+    { id: 'm3', role: 'error', text: 'Locadex could not read content/pricing.mdx: the file moved in the last commit on main.' },
+  ],
+};
+
+export type RoutineRow = {
+  id: string;
+  orgId: string;
+  name: string;
+  enabled: boolean;
+  triggerType: TriggerType | null;
+  projectIds: string[];
+};
+
+/** The workflows Locadex runs without a person; each one's last run is its newest row in RUNS. */
+export const ROUTINES: RoutineRow[] = [
+  { id: 'wf_prs', orgId: 'org_a', name: 'Website pull requests', enabled: true, triggerType: 'PULL_REQUEST', projectIds: ['prj_web'] },
+  { id: 'wf_merge', orgId: 'org_a', name: 'Translate on merge', enabled: true, triggerType: 'COMMIT', projectIds: ['prj_web', 'prj_help'] },
+  { id: 'wf_locales', orgId: 'org_a', name: 'Keep app locales in sync', enabled: false, triggerType: 'MANUAL', projectIds: ['prj_app'] },
+];
+
+export function lastRunOf(routine: RoutineRow): RunRow | null {
+  return RUNS.find((run) => run.orgId === routine.orgId && run.name === routine.name) ?? null;
+}
+
 export const CONTEXT_GROUPS: ContextGroupRow[] = [
   {
     id: 'cg_brand',
@@ -500,6 +578,12 @@ export function formatStamp(iso: string): string {
 }
 
 const DAY = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const SHORT_DAY = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+/** A date the way the desk writes it: Dec 15. */
+export function formatShortDay(iso: string): string {
+  return SHORT_DAY.format(new Date(iso));
+}
 
 /** A date the way the conversations list writes it: Dec 15, 2026. */
 export function formatDay(iso: string): string {

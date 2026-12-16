@@ -11,7 +11,7 @@ import { projectNames } from '../_lib/workspace';
 import { GROUP } from './controls';
 import StatusDot, { type StatusTone } from './StatusDot';
 
-const STATUS_TONE: Record<RunStatus, StatusTone> = {
+export const RUN_STATUS_TONE: Record<RunStatus, StatusTone> = {
   COMPLETED: 'success',
   BLOCKED: 'warning',
   FAILED: 'error',
@@ -46,7 +46,7 @@ export default function RunTable({ runs, showsProjects }: { runs: RunRow[]; show
                 <span className='block max-w-40 truncate sm:max-w-52'>{run.name ?? RUN_TYPE_NAMES[run.type]}</span>
               </td>
               <td className='py-3.5 pr-3'>
-                <StatusDot tone={STATUS_TONE[run.status]}>{RUN_STATUS_NAMES[run.status]}</StatusDot>
+                <StatusDot tone={RUN_STATUS_TONE[run.status]}>{RUN_STATUS_NAMES[run.status]}</StatusDot>
               </td>
               {showsProjects ? (
                 <td className='text-(--ink-2) hidden py-3.5 pr-3 text-[14px] lg:table-cell'>
