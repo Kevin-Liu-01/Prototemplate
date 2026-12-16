@@ -1,4 +1,4 @@
-import { CONVERSATIONS, LOCADEX_SKILLS } from './fixtures';
+import { CONVERSATIONS, LOCADEX_AGENTS, RUNS } from './fixtures';
 import { WORKSPACE, type Workspace, type WorkspaceOrg } from './workspace';
 
 /**
@@ -39,6 +39,36 @@ export type Page = {
   group?: 'shared' | 'manage';
 };
 
+/** The query a page reads on the client: Locadex's org and project, `?scope=org`, `?message=` and `?branch=`. */
+export type SearchLike = { get(name: string): string | null };
+
+export const NO_SEARCH: SearchLike = { get: () => null };
+
+/** The org Locadex shows and the project it was opened from, which every Locadex link carries. */
+export type LocadexKeep = { org?: string; project?: string };
+
+/** A Locadex page (`''`, `agents/<key>`, `runs/<id>`, `conversations/<id>`, `secrets`), keeping its org and project, with `message` written into its composer. */
+export function locadexHref(path: string, keep: LocadexKeep, message = ''): string {
+  const query = new URLSearchParams();
+  if (keep.org) query.set('org', keep.org);
+  if (keep.project) query.set('project', keep.project);
+  if (message.trim()) query.set('message', message.trim());
+  const text = query.toString();
+  return `${BASE}/locadex${path ? `/${path}` : ''}${text ? `?${text}` : ''}`;
+}
+
+/** What a Locadex link keeps from the scope it is opened in: the org, and the project when there is one. */
+export function locadexKeep(scope: Scope): LocadexKeep {
+  if (scope.kind === 'project') return { org: scope.orgId, project: scope.projectId };
+  if (scope.kind === 'org') return { org: scope.orgId };
+  return {};
+}
+
+/** The workspace's own pages, before any org is chosen. */
+export function homePages(): Page[] {
+  return [{ key: 'locadex', label: 'Locadex', icon: 'locadex', href: locadexHref('', {}) }];
+}
+
 export function enterprisePages(enterpriseId: string): Page[] {
   const base = `${BASE}/enterprise/${enterpriseId}`;
   return [
@@ -53,7 +83,7 @@ export function orgPages(orgId: string): Page[] {
   const base = `${BASE}/org/${orgId}`;
   return [
     { key: 'projects', label: 'Projects', icon: 'projects', href: base },
-    { key: 'locadex', label: 'Locadex', icon: 'locadex', href: `${base}/locadex`, group: 'shared' },
+    { key: 'locadex', label: 'Locadex', icon: 'locadex', href: locadexHref('', { org: orgId }), group: 'shared' },
     { key: 'context', label: 'Context', icon: 'context', href: `${base}/context`, group: 'shared' },
     { key: 'connections', label: 'Connections', icon: 'connections', href: `${base}/connections`, group: 'shared' },
     { key: 'developers', label: 'Developers', icon: 'developers', href: `${base}/api-keys`, group: 'manage' },
@@ -71,7 +101,7 @@ export function projectPages(projectId: string): Page[] {
     { key: 'translations', label: 'Translations', icon: 'translations', href: `${base}/translations` },
     { key: 'reviews', label: 'Reviews', icon: 'reviews', href: `${base}/reviews` },
     { key: 'settings', label: 'Settings', icon: 'settings', href: `${base}/settings` },
-    { key: 'automations', label: 'Locadex', icon: 'locadex', href: `${base}/automations`, group: 'shared' },
+    { key: 'locadex', label: 'Locadex', icon: 'locadex', href: locadexHref('', { project: projectId }), group: 'shared' },
     { key: 'context', label: 'Context', icon: 'context', href: `${base}/context`, group: 'shared' },
     { key: 'integrations', label: 'Connections', icon: 'connections', href: `${base}/integrations`, group: 'shared' },
   ];
@@ -81,7 +111,7 @@ export function scopePages(scope: Scope): Page[] {
   if (scope.kind === 'org') return orgPages(scope.orgId);
   if (scope.kind === 'project') return projectPages(scope.projectId);
   if (scope.kind === 'enterprise') return enterprisePages(scope.enterpriseId);
-  return [];
+  return homePages();
 }
 
 /** What one address shows: the scope it sits in, the sidebar row it lights, and the view the page renders. */
@@ -90,16 +120,13 @@ export type View =
   | { kind: 'enterprise' }
   | { kind: 'projects' }
   | { kind: 'overview' }
-  | { kind: 'locadex'; tab: 'chat' | 'runs' | 'secrets'; sessionId: string | null; agentKey: string | null }
-  | { kind: 'project-locadex'; tab: 'agents' | 'runs' }
+  | { kind: 'locadex'; page: 'home' | 'agent' | 'run' | 'conversation' | 'secrets'; id: string | null }
   | { kind: 'translations'; tab: 'files' | 'delivery' }
   | { kind: 'context' }
   | { kind: 'connections' }
   | { kind: 'stub'; title: string };
 
 export type Match = { scope: Scope; activeKey: string | null; view: View };
-
-const LOCADEX_TABS = ['runs', 'secrets'] as const;
 
 function stubOf(pages: Page[], key: string): Match['view'] {
   return { kind: 'stub', title: pages.find((page) => page.key === key)?.label ?? '' };
@@ -126,22 +153,6 @@ function matchOrg(id: string, rest: string[], workspace: Workspace): Match | nul
   const scope: Scope = { kind: 'org', orgId: id };
   const [head, tab, ...more] = rest;
   if (head === undefined) return { scope, activeKey: 'projects', view: { kind: 'projects' } };
-  if (head === 'locadex' && (tab === 'sessions' || tab === 'agents')) {
-    const [key, ...after] = more;
-    const known =
-      tab === 'sessions'
-        ? CONVERSATIONS.some((chat) => chat.id === key && chat.orgId === id)
-        : LOCADEX_SKILLS.some((skill) => skill.key === key);
-    if (!known || !key || after.length > 0) return null;
-    const view: View = { kind: 'locadex', tab: 'chat', sessionId: null, agentKey: null };
-    return { scope, activeKey: 'locadex', view: tab === 'sessions' ? { ...view, sessionId: key } : { ...view, agentKey: key } };
-  }
-  if (head === 'locadex' && more.length === 0) {
-    const chosen = tab === undefined ? 'chat' : LOCADEX_TABS.find((candidate) => candidate === tab);
-    return chosen
-      ? { scope, activeKey: 'locadex', view: { kind: 'locadex', tab: chosen, sessionId: null, agentKey: null } }
-      : null;
-  }
   if (tab !== undefined) return null;
   if (head === 'context') return { scope, activeKey: 'context', view: { kind: 'context' } };
   if (head === 'connections') return { scope, activeKey: 'connections', view: { kind: 'connections' } };
@@ -155,13 +166,6 @@ function matchProject(id: string, rest: string[], workspace: Workspace): Match |
   const scope: Scope = { kind: 'project', orgId: project.orgId, projectId: id };
   const [head, tab, ...more] = rest;
   if (head === undefined) return { scope, activeKey: 'overview', view: { kind: 'overview' } };
-  if (head === 'automations' && more.length === 0 && (tab === undefined || tab === 'runs')) {
-    return {
-      scope,
-      activeKey: 'automations',
-      view: { kind: 'project-locadex', tab: tab === 'runs' ? 'runs' : 'agents' },
-    };
-  }
   if (head === 'translations' && more.length === 0 && (tab === undefined || tab === 'delivery')) {
     return { scope, activeKey: 'translations', view: { kind: 'translations', tab: tab ?? 'files' } };
   }
@@ -174,10 +178,46 @@ function matchProject(id: string, rest: string[], workspace: Workspace): Match |
   return null;
 }
 
+type LocadexView = Extract<View, { kind: 'locadex' }>;
+
+/** The Locadex page a path names, and the org a run or conversation belongs to. */
+function locadexView(rest: readonly string[]): { view: LocadexView; owner: string | null } | null {
+  const [head, id, ...more] = rest;
+  if (head === undefined) return { view: { kind: 'locadex', page: 'home', id: null }, owner: null };
+  if (head === 'secrets' && id === undefined) return { view: { kind: 'locadex', page: 'secrets', id: null }, owner: null };
+  if (id === undefined || more.length > 0) return null;
+  if (head === 'agents' && LOCADEX_AGENTS.some((agent) => agent.key === id)) {
+    return { view: { kind: 'locadex', page: 'agent', id }, owner: null };
+  }
+  const run = head === 'runs' ? RUNS.find((candidate) => candidate.id === id) : undefined;
+  if (run) return { view: { kind: 'locadex', page: 'run', id }, owner: run.orgId };
+  const chat = head === 'conversations' ? CONVERSATIONS.find((candidate) => candidate.id === id) : undefined;
+  if (chat) return { view: { kind: 'locadex', page: 'conversation', id }, owner: chat.orgId };
+  return null;
+}
+
+/** Locadex sits outside any org's path: a run or conversation answers for its own org, `?project=` keeps that project as the sidebar's scope, and `?org=` names the org. */
+function matchLocadex(rest: readonly string[], search: SearchLike, workspace: Workspace): Match | null {
+  const found = locadexView(rest);
+  if (!found) return null;
+  const named = workspace.projects.find((candidate) => candidate.id === search.get('project'));
+  const project = found.owner === null || named?.orgId === found.owner ? named : undefined;
+  const org = workspace.orgs.find((candidate) => candidate.id === search.get('org'))?.id;
+  const orgId = found.owner ?? project?.orgId ?? org ?? workspace.orgs[0]?.id;
+  if (!orgId) return null;
+  const scope: Scope = project ? { kind: 'project', orgId, projectId: project.id } : { kind: 'org', orgId };
+  return { scope, activeKey: 'locadex', view: found.view };
+}
+
 /** The match for the segments after BASE, or null for an address that names nothing: the 404. */
-export function matchRoute(segments: readonly string[], workspace: Workspace = WORKSPACE): Match | null {
+export function matchRoute(
+  segments: readonly string[],
+  search: SearchLike = NO_SEARCH,
+  workspace: Workspace = WORKSPACE
+): Match | null {
   const [kind, id, ...rest] = segments;
   if (kind === undefined) return { scope: { kind: 'home' }, activeKey: null, view: { kind: 'home' } };
+  if (kind === 'locadex') return matchLocadex(segments.slice(1), search, workspace);
   if (id === undefined) return null;
   if (kind === 'enterprise') return matchEnterprise(id, rest, workspace);
   if (kind === 'org') return matchOrg(id, rest, workspace);
@@ -186,12 +226,12 @@ export function matchRoute(segments: readonly string[], workspace: Workspace = W
 }
 
 /** The scope a pathname sits in, for the shell: a 404 inside an org keeps that org's sidebar. */
-export function scopeOf(pathname: string, workspace: Workspace = WORKSPACE): Match {
+export function scopeOf(pathname: string, search: SearchLike = NO_SEARCH, workspace: Workspace = WORKSPACE): Match {
   const segments = segmentsOf(pathname);
-  const match = matchRoute(segments, workspace);
+  const match = matchRoute(segments, search, workspace);
   if (match) return match;
-  for (let length = segments.length - 1; length >= 2; length -= 1) {
-    const parent = matchRoute(segments.slice(0, length), workspace);
+  for (let length = segments.length - 1; length >= 1; length -= 1) {
+    const parent = matchRoute(segments.slice(0, length), search, workspace);
     if (parent) return { scope: parent.scope, activeKey: null, view: parent.view };
   }
   return { scope: { kind: 'home' }, activeKey: null, view: { kind: 'home' } };
@@ -204,22 +244,21 @@ export function segmentsOf(pathname: string): string[] {
 
 /** Every address the prototype answers, as segments after BASE, for generateStaticParams. */
 export function everyPath(workspace: Workspace = WORKSPACE): string[][] {
-  const paths: string[][] = [[]];
+  const paths: string[][] = [[], ['locadex'], ['locadex', 'secrets']];
+  for (const agent of LOCADEX_AGENTS) paths.push(['locadex', 'agents', agent.key]);
+  for (const run of RUNS) paths.push(['locadex', 'runs', run.id]);
+  for (const chat of CONVERSATIONS) paths.push(['locadex', 'conversations', chat.id]);
   for (const enterprise of workspace.enterprises) {
     paths.push(['enterprise', enterprise.id]);
     for (const page of ['members', 'billing', 'settings']) paths.push(['enterprise', enterprise.id, page]);
   }
   for (const org of workspace.orgs) {
     paths.push(['org', org.id], ['org', org.id, 'context'], ['org', org.id, 'connections']);
-    paths.push(['org', org.id, 'locadex']);
-    for (const tab of LOCADEX_TABS) paths.push(['org', org.id, 'locadex', tab]);
-    for (const chat of CONVERSATIONS) if (chat.orgId === org.id) paths.push(['org', org.id, 'locadex', 'sessions', chat.id]);
-    for (const skill of LOCADEX_SKILLS) paths.push(['org', org.id, 'locadex', 'agents', skill.key]);
     for (const page of Object.keys(ORG_STUBS)) paths.push(['org', org.id, page]);
   }
   for (const project of workspace.projects) {
     const base = ['project', project.id];
-    paths.push(base, [...base, 'automations'], [...base, 'automations', 'runs'], [...base, 'context']);
+    paths.push(base, [...base, 'context']);
     paths.push([...base, 'integrations'], [...base, 'translations'], [...base, 'translations', 'delivery']);
     for (const page of ['translate', 'reviews', 'settings']) paths.push([...base, page]);
   }
@@ -266,31 +305,9 @@ export function groupOrgs(workspace: Workspace = WORKSPACE): OrgGroup[] {
   return standalone.length > 0 ? [...groups, { enterprise: null, orgs: standalone }] : groups;
 }
 
-/** Locadex's chat, its conversations and its agents' pages, where the composer is on the page and the ask bar is hidden. */
-export function isChat(view: View): boolean {
-  return view.kind === 'locadex' && view.tab === 'chat';
-}
-
-/** A Locadex agent's page. */
-export function agentHref(orgId: string, key: string): string {
-  return `${BASE}/org/${orgId}/locadex/agents/${key}`;
-}
-
-/** A Locadex conversation's page. */
-export function sessionHref(orgId: string, sessionId: string): string {
-  return `${BASE}/org/${orgId}/locadex/sessions/${sessionId}`;
-}
-
-/** The org's Locadex page, with `message` written into its composer. */
-export function locadexHref(orgId: string, message = ''): string {
-  const text = message.trim();
-  return `${BASE}/org/${orgId}/locadex${text ? `?message=${encodeURIComponent(text)}` : ''}`;
-}
-
-/** The org Locadex answers for in this scope: the scope's own org, or the first. */
-export function locadexOrgOf(scope: Scope, workspace: Workspace = WORKSPACE): string {
-  if (scope.kind === 'org' || scope.kind === 'project') return scope.orgId;
-  return workspace.orgs[0]?.id ?? '';
+/** Locadex's own pages, which hold their own composer, so the ask bar is hidden there. */
+export function isLocadex(view: View): boolean {
+  return view.kind === 'locadex';
 }
 
 export type DockEntry = { key: string; title: string; href: string };

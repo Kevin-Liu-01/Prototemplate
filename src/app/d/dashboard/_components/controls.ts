@@ -8,6 +8,10 @@ export const PRIMARY = `${PILL} bg-primary text-primary-foreground hover:bg-prim
 /** Every other button: a white chip raised off the panel. */
 export const SECONDARY = `${PILL} bg-(--chip) text-foreground shadow-(--chip-shadow) hover:bg-(--chip-hover)`;
 
+/** A text button with no ground until hover, for a page's secondary links. */
+export const QUIET =
+  'gt-press inline-flex h-8 shrink-0 items-center gap-1 rounded-md px-3 text-[14px] text-(--ink-2) outline-none transition-colors duration-(--dur-fast) ease-out hover:bg-(--plate-hover) hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring';
+
 export const ICON_BUTTON =
   'gt-press grid size-8 shrink-0 place-items-center rounded-md text-(--titanium) outline-none transition-colors duration-(--dur-fast) ease-out hover:bg-(--plate-hover) hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-30';
 

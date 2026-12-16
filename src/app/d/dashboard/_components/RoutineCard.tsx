@@ -4,20 +4,20 @@ import { Switch } from 'radix-ui';
 import { useState } from 'react';
 
 import { RUN_STATUS_NAMES, TRIGGER_NAMES, formatShortDay, type RoutineRow } from '../_lib/fixtures';
+import { RUN_STATUS_TONE } from '../_lib/runLabels';
 import { projectNames } from '../_lib/workspace';
 import { GROUP } from './controls';
-import { RUN_STATUS_TONE } from './RunTable';
 import StatusDot, { STATUS_FILL } from './StatusDot';
 
-/** One automation: what starts it, where it runs, its switch, and its latest runs as a strip of bars, oldest first. The switch only flips in the page. */
-export default function AutomationCard({ routine }: { routine: RoutineRow }) {
+/** One routine: what starts it, where it runs, its switch, and its latest runs as a strip of bars, oldest first. The switch only flips in the page. */
+export default function RoutineCard({ routine }: { routine: RoutineRow }) {
   const [active, setActive] = useState(routine.active);
   const latest = routine.recentRuns[0];
   const where = [routine.triggerType ? TRIGGER_NAMES[routine.triggerType] : null, projectNames(routine.projectIds) || null]
     .filter(Boolean)
     .join(' · ');
   return (
-    <li data-testid='locadex-automation' className={`${GROUP} flex flex-col gap-4 p-4 ${active ? '' : 'text-(--ink-2)'}`}>
+    <li data-testid='locadex-routine' className={`${GROUP} flex flex-col gap-4 p-4 ${active ? '' : 'text-(--ink-2)'}`}>
       <div className='flex items-start gap-4'>
         <div className='flex min-w-0 flex-1 flex-col gap-0.5'>
           <h4 className='truncate text-[15px] font-medium'>{routine.name}</h4>

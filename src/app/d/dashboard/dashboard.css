@@ -166,7 +166,7 @@
   text-wrap: pretty;
 }
 
-/* A skill's Greek capital, in Palatino as the source sets it. */
+/* An agent's Greek capital, in Palatino as the source sets it. */
 .dash-root .dash-classic {
   font-family: Palatino, 'Palatino Linotype', 'Book Antiqua', 'TeX Gyre Pagella', serif;
 }

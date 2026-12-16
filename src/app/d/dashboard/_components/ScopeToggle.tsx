@@ -17,7 +17,7 @@ const SEGMENT =
   'gt-press text-(--ink-2) hover:text-foreground aria-[current=true]:text-foreground aria-[current=true]:bg-(--chip) aria-[current=true]:shadow-(--chip-shadow) focus-visible:ring-ring flex h-7 min-w-0 items-center rounded-md px-2.5 text-[13px] outline-none transition-colors duration-(--dur-fast) ease-out focus-visible:ring-2';
 
 /** The project page that matches an org page an org shares with its projects. */
-export type ProjectPage = 'context' | 'integrations' | 'automations' | 'automations/runs';
+export type ProjectPage = 'context' | 'integrations';
 
 /** On an org's page: the org's view, on, and a menu of its projects that opens the same page for one of them. */
 function OrgScopeToggle({ orgId, projectPage }: { orgId: string; projectPage: ProjectPage }) {

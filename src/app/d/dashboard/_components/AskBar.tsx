@@ -7,11 +7,11 @@ import { useRef, useState, type CSSProperties } from 'react';
 import PlateGroup from '@/components/motion/PlateGroup';
 import { useMountEffect } from '@/lib/use-mount-effect';
 
-import { LOCADEX_SKILLS } from '../_lib/fixtures';
-import { dockEntries, locadexHref, locadexOrgOf } from '../_lib/routes';
+import { LOCADEX_AGENTS } from '../_lib/fixtures';
+import { dockEntries, locadexHref, locadexKeep } from '../_lib/routes';
 import { useMatch } from '../_lib/useMatch';
 import LocadexMark from './LocadexMark';
-import SkillMark from './SkillMark';
+import AgentMark from './AgentMark';
 
 const MAX_ENTRIES = 6;
 const POP = '[animation:dash-grow-in_var(--dur-pop-in)_var(--ease-quint)]';
@@ -98,7 +98,7 @@ export default function AskBar({ sideWidth, onSend }: { sideWidth: number; onSen
   const askLocadex = (words: string) => {
     reset();
     onSend();
-    router.push(locadexHref(locadexOrgOf(scope), words));
+    router.push(locadexHref('', locadexKeep(scope), words));
   };
   const open = (row: Row) => {
     if (row.kind === 'ask') {
@@ -157,17 +157,17 @@ export default function AskBar({ sideWidth, onSend }: { sideWidth: number; onSen
         ) : null}
         {focused && text.length === 0 ? (
           <div className='absolute inset-x-0 bottom-full flex flex-wrap justify-center gap-1.5 pb-2.5'>
-            {LOCADEX_SKILLS.slice(0, 4).map((skill, index) => (
+            {LOCADEX_AGENTS.slice(0, 4).map((agent, index) => (
               <button
-                key={skill.key}
+                key={agent.key}
                 type='button'
                 onPointerDown={(event) => event.preventDefault()}
-                onClick={() => askLocadex(skill.job)}
+                onClick={() => askLocadex(agent.job)}
                 style={{ animationDelay: `${index * 30}ms` }}
                 className={`glass gt-press text-(--ink-2) hover:text-foreground flex h-8 items-center gap-1.5 px-3 text-[13px] ${POP} [animation-fill-mode:both] [--pop-from:0_6px]`}
               >
-                <SkillMark letter={skill.letter} className='size-3.5' />
-                {skill.job}
+                <AgentMark letter={agent.letter} className='size-3.5' />
+                {agent.job}
               </button>
             ))}
           </div>

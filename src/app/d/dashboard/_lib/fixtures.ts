@@ -25,6 +25,8 @@ export type RunRow = {
   prNumber: number | null;
   startedAt: string | null;
   durationMs: number | null;
+  /** What stopped it or what it needs, for a failed or blocked run. */
+  error: string | null;
 };
 
 export type ContextGroupRow = {
@@ -65,14 +67,6 @@ export type IntegrationRow = {
   missingConnection: boolean;
 };
 
-/** What each project runs on every change, by the template the automation was set up from. */
-export const AUTOMATIONS: readonly { projectId: string; template: TemplateKind }[] = [
-  { projectId: 'prj_web', template: 'I18N' },
-  { projectId: 'prj_web', template: 'T9N' },
-  { projectId: 'prj_help', template: 'T9N' },
-  { projectId: 'prj_app', template: 'UPDATE_LOCALES' },
-];
-
 export const RUNS: RunRow[] = [
   {
     id: 'run_8',
@@ -86,6 +80,7 @@ export const RUNS: RunRow[] = [
     prNumber: 412,
     startedAt: '2026-12-15T16:42:00Z',
     durationMs: null,
+    error: null,
   },
   {
     id: 'run_7',
@@ -99,6 +94,7 @@ export const RUNS: RunRow[] = [
     prNumber: null,
     startedAt: '2026-12-15T14:05:00Z',
     durationMs: 184_000,
+    error: null,
   },
   {
     id: 'run_6',
@@ -112,6 +108,21 @@ export const RUNS: RunRow[] = [
     prNumber: 409,
     startedAt: '2026-12-14T19:12:00Z',
     durationMs: 96_000,
+    error: 'Two new checkout strings need a context note before they can ship.',
+  },
+  {
+    id: 'run_9',
+    orgId: 'org_a',
+    name: 'Translate on merge',
+    type: 'T9N_CONTINUOUS',
+    status: 'FAILED',
+    projectIds: ['prj_web'],
+    triggerType: 'COMMIT',
+    branch: 'main',
+    prNumber: null,
+    startedAt: '2026-12-13T16:12:00Z',
+    durationMs: 1_260_000,
+    error: 'The Japanese pricing page timed out three times, so the run stopped.',
   },
   {
     id: 'run_5',
@@ -125,6 +136,7 @@ export const RUNS: RunRow[] = [
     prNumber: null,
     startedAt: '2026-12-13T11:48:00Z',
     durationMs: 342_000,
+    error: null,
   },
   {
     id: 'run_4',
@@ -138,6 +150,7 @@ export const RUNS: RunRow[] = [
     prNumber: 77,
     startedAt: '2026-12-11T09:30:00Z',
     durationMs: 41_000,
+    error: 'The Korean locale file has a merge conflict with main.',
   },
   {
     id: 'run_3',
@@ -151,6 +164,7 @@ export const RUNS: RunRow[] = [
     prNumber: null,
     startedAt: '2026-12-10T22:17:00Z',
     durationMs: 4_380_000,
+    error: null,
   },
   {
     id: 'run_2',
@@ -164,6 +178,7 @@ export const RUNS: RunRow[] = [
     prNumber: 398,
     startedAt: '2026-12-09T13:26:00Z',
     durationMs: 12_000,
+    error: null,
   },
 ];
 
@@ -245,7 +260,7 @@ export type RoutineRow = {
   orgId: string;
   kind: WorkflowKind;
   name: string;
-  /** Whether its trigger fires: the automation's switch. */
+  /** Whether its trigger fires: the routine's switch. */
   active: boolean;
   /** Whether Ada may flip `active`: only a project's own workflow can be switched here. */
   canToggle: boolean;
@@ -566,12 +581,12 @@ export const RUN_TYPE_NAMES: Record<RunType, string> = {
   UPDATE_LOCALES: 'Update Locales',
 };
 
-export type SkillLetter = 'sigma' | 'delta' | 'omega' | 'phi' | 'gamma' | 'theta';
+export type AgentLetter = 'sigma' | 'delta' | 'omega' | 'phi' | 'gamma' | 'theta';
 
-/** The skills Locadex starts from a template (apps/dashboard-start/src/lib/locadexSkills.ts). */
-export const LOCADEX_SKILLS: readonly {
+/** The agents Locadex starts from a template (apps/dashboard-start/src/lib/locadexAgents.ts). */
+export const LOCADEX_AGENTS: readonly {
   key: string;
-  letter: SkillLetter;
+  letter: AgentLetter;
   name: string;
   job: string;
   goal: string;
@@ -632,6 +647,132 @@ export const LOCADEX_SKILLS: readonly {
 /** The org's workflows that are an agent running on its own. */
 export function agentRoutines(agent: { workflows?: readonly WorkflowKind[] }, orgId: string): RoutineRow[] {
   return ROUTINES.filter((routine) => routine.orgId === orgId && agent.workflows?.includes(routine.kind));
+}
+
+export type LocadexAgent = (typeof LOCADEX_AGENTS)[number];
+
+const RUN_KIND: Record<RunType, WorkflowKind> = {
+  I18N_SETUP: 'I18N',
+  I18N_CONTINUOUS: 'I18N',
+  T9N_CONTINUOUS: 'T9N',
+  T9N_MANUAL: 'T9N',
+  UPDATE_LOCALES: 'UPDATE_LOCALES',
+};
+
+/** The agent whose routines run workflows of this run's kind. */
+export function runAgent(run: Pick<RunRow, 'type'>): LocadexAgent | undefined {
+  return LOCADEX_AGENTS.find((agent) => agent.workflows?.includes(RUN_KIND[run.type]));
+}
+
+export function runTitle(run: Pick<RunRow, 'name' | 'type'>): string {
+  return run.name ?? RUN_TYPE_NAMES[run.type];
+}
+
+/** The fixtures' present moment, so "the last three days" reads the same everywhere. */
+export const NOW = '2026-12-15T18:00:00Z';
+const FAILED_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+const NEEDS_YOU_LIMIT = 5;
+
+/** One line of Locadex's activity: a routine run or a conversation. */
+export type ActivityItem =
+  | {
+      kind: 'run';
+      id: string;
+      title: string;
+      agentKey: string | null;
+      status: RunStatus;
+      projectIds: string[];
+      prNumber: number | null;
+      at: string;
+    }
+  | { kind: 'conversation'; id: string; title: string; status: ChatStatus; at: string };
+
+function runActivity(run: RunRow): ActivityItem {
+  return {
+    kind: 'run',
+    id: run.id,
+    title: runTitle(run),
+    agentKey: runAgent(run)?.key ?? null,
+    status: run.status,
+    projectIds: run.projectIds,
+    prNumber: run.prNumber,
+    at: run.startedAt ?? NOW,
+  };
+}
+
+const newestFirst = (a: { at: string }, b: { at: string }) => b.at.localeCompare(a.at);
+
+/** Conversations and routine runs in one list, newest first, or one agent's runs. */
+export function locadexActivity(orgId: string, agentKey?: string): ActivityItem[] {
+  const runs = RUNS.filter((run) => run.orgId === orgId).map(runActivity);
+  if (agentKey) return runs.filter((item) => item.kind === 'run' && item.agentKey === agentKey).sort(newestFirst);
+  const chats: ActivityItem[] = CONVERSATIONS.filter((chat) => chat.orgId === orgId).map((chat) => ({
+    kind: 'conversation',
+    id: chat.id,
+    title: chat.title,
+    status: chat.status,
+    at: chat.createdAt,
+  }));
+  return [...runs, ...chats].sort(newestFirst);
+}
+
+/** The runs waiting on a person: every blocked run, and the ones that failed in the last three days. */
+export function locadexNeedsYou(orgId: string): ActivityItem[] {
+  const since = Date.parse(NOW) - FAILED_WINDOW_MS;
+  return RUNS.filter(
+    (run) =>
+      run.orgId === orgId &&
+      (run.status === 'BLOCKED' || (run.status === 'FAILED' && Date.parse(run.startedAt ?? NOW) >= since))
+  )
+    .map(runActivity)
+    .sort(newestFirst)
+    .slice(0, NEEDS_YOU_LIMIT);
+}
+
+export type StepStatus = 'COMPLETED' | 'COMPLETED_WITH_WARNINGS' | 'FAILED' | 'RUNNING' | 'PENDING' | 'SKIPPED' | 'CANCELLED';
+
+export type RunStep = { id: string; name: string; status: StepStatus; durationMs: number | null; error: string | null };
+
+const MAIN_STEP: Record<RunType, string> = {
+  I18N_SETUP: 'Set up i18n',
+  I18N_CONTINUOUS: 'Update i18n',
+  T9N_CONTINUOUS: 'Translate',
+  T9N_MANUAL: 'Translate',
+  UPDATE_LOCALES: 'Update locales',
+};
+
+/** Each step's share of a run's time, in the order the workflow takes them. */
+const STEP_WEIGHTS = [1, 6, 10, 4, 60, 4, 1, 2];
+const MAIN = 4;
+
+function stepStatuses(status: RunStatus): StepStatus[] {
+  const before: StepStatus[] = ['COMPLETED', 'COMPLETED', 'COMPLETED', 'COMPLETED'];
+  if (status === 'COMPLETED') return STEP_WEIGHTS.map(() => 'COMPLETED');
+  if (status === 'RUNNING') return [...before, 'RUNNING', 'PENDING', 'PENDING', 'PENDING'];
+  if (status === 'FAILED') return [...before, 'FAILED', 'SKIPPED', 'SKIPPED', 'COMPLETED'];
+  if (status === 'BLOCKED') return [...before, 'COMPLETED_WITH_WARNINGS', 'SKIPPED', 'COMPLETED', 'COMPLETED'];
+  if (status === 'CANCELLED') return ['COMPLETED', 'COMPLETED', 'COMPLETED', 'CANCELLED', 'SKIPPED', 'SKIPPED', 'SKIPPED', 'SKIPPED'];
+  return STEP_WEIGHTS.map(() => 'PENDING');
+}
+
+const TIMED: readonly StepStatus[] = ['COMPLETED', 'COMPLETED_WITH_WARNINGS', 'FAILED', 'CANCELLED'];
+
+/** The steps a run took, drawn from its status: the workflow's fixed order, its time shared out by weight. */
+export function runSteps(run: RunRow): RunStep[] {
+  const names = ['Check whether to run', 'Create sandbox', 'Set up sandbox', 'Prepare', MAIN_STEP[run.type], 'Commit', 'Notify', 'Clean up'];
+  const statuses = stepStatuses(run.status);
+  const total = STEP_WEIGHTS.reduce((sum, weight, index) => sum + (TIMED.includes(statuses[index]) ? weight : 0), 0);
+  return names.map((name, index) => {
+    const status = statuses[index];
+    const timed = run.durationMs !== null && total > 0 && TIMED.includes(status);
+    return {
+      id: `${run.id}_step_${index}`,
+      name,
+      status,
+      durationMs: timed ? Math.round(((run.durationMs ?? 0) * STEP_WEIGHTS[index]) / total) : null,
+      error: index === MAIN && status === 'FAILED' ? run.error : null,
+    };
+  });
 }
 
 /** A run's length as the current dashboard writes it: 42s, 3m 5s, 1h 12m. */

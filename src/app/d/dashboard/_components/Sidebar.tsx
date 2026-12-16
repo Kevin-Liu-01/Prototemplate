@@ -147,6 +147,7 @@ function groupHeading(scope: Scope, group: PageGroup): string {
   }
   if (scope.kind === 'project') return 'Project';
   if (scope.kind === 'enterprise') return 'Enterprise';
+  if (scope.kind === 'home') return 'Workspace';
   return 'Organization';
 }
 
