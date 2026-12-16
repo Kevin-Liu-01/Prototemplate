@@ -19,13 +19,14 @@ import StatusDot from './StatusDot';
 const PAGE_SIZE = 8;
 const GLYPH = 'bg-background text-foreground grid size-8 shrink-0 place-items-center rounded-md shadow-(--chip-shadow)';
 
-/** One line of Locadex's activity: who did it, what it was, where, how it went, and when; it opens the conversation or the run. */
-function ActivityRow({ item, keep }: { item: ActivityItem; keep: LocadexKeep }) {
+/** One line of Locadex's activity: who did it, what it was, which projects (on the org's list), how it went, and when; it opens the conversation or the run. */
+function ActivityRow({ item, keep, showsProjects }: { item: ActivityItem; keep: LocadexKeep; showsProjects: boolean }) {
   const agent = item.kind === 'run' ? LOCADEX_AGENTS.find((candidate) => candidate.key === item.agentKey) : undefined;
+  const projects = showsProjects ? projectNames(item.projectIds) || null : null;
   const meta =
     item.kind === 'run'
-      ? [agent?.name, projectNames(item.projectIds) || null, item.prNumber === null ? null : `PR #${item.prNumber}`]
-      : ['Conversation'];
+      ? [agent?.name, projects, item.prNumber === null ? null : `PR #${item.prNumber}`]
+      : ['Conversation', projects];
   const run = item.kind === 'run';
   return (
     <Link
@@ -56,15 +57,17 @@ function ActivityRow({ item, keep }: { item: ActivityItem; keep: LocadexKeep }) 
   );
 }
 
-/** Activity lines on one list; with `paged`, a page at a time behind Show more. */
+/** Activity lines on one list; with `paged`, a page at a time behind Show more. An org's list names each line's projects. */
 export default function ActivityFeed({
   items,
   keep,
+  showsProjects,
   empty,
   paged = true,
 }: {
   items: ActivityItem[];
   keep: LocadexKeep;
+  showsProjects: boolean;
   empty?: ReactNode;
   paged?: boolean;
 }) {
@@ -75,7 +78,7 @@ export default function ActivityFeed({
     <div className='flex flex-col gap-3'>
       <RowList>
         {visible.map((item) => (
-          <ActivityRow key={`${item.kind}:${item.id}`} item={item} keep={keep} />
+          <ActivityRow key={`${item.kind}:${item.id}`} item={item} keep={keep} showsProjects={showsProjects} />
         ))}
       </RowList>
       {visible.length < items.length ? (

@@ -22,7 +22,17 @@ function View({ match, search: { orgView, message, branch } }: { match: Match; s
   if (scope.kind === 'enterprise') return <EnterpriseView enterpriseId={scope.enterpriseId} />;
   if (scope.kind === 'home') return null;
   if (view.kind === 'locadex') {
-    return <LocadexView orgId={scope.orgId} keep={locadexKeep(scope)} page={view.page} id={view.id} message={message} />;
+    const reach = scope.kind === 'project' && !orgView ? { orgId: scope.orgId, projectId: scope.projectId } : { orgId: scope.orgId };
+    return (
+      <LocadexView
+        reach={reach}
+        keep={locadexKeep(scope, orgView)}
+        orgView={orgView}
+        page={view.page}
+        id={view.id}
+        message={message}
+      />
+    );
   }
   if (scope.kind === 'org') {
     if (view.kind === 'context') return <OrgContextView orgId={scope.orgId} />;

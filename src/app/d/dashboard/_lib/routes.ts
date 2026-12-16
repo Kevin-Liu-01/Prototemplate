@@ -40,26 +40,27 @@ export type Page = {
 };
 
 /** The query a page reads on the client: Locadex's org and project, `?scope=org`, `?message=` and `?branch=`. */
-export type SearchLike = { get(name: string): string | null };
+export type SearchLike = { get(name: string): string | null; toString(): string };
 
-export const NO_SEARCH: SearchLike = { get: () => null };
+export const NO_SEARCH: SearchLike = { get: () => null, toString: () => '' };
 
-/** The org Locadex shows and the project it was opened from, which every Locadex link carries. */
-export type LocadexKeep = { org?: string; project?: string };
+/** The org Locadex shows, the project it was opened from, and whether that project reads the whole org: what every Locadex link carries. */
+export type LocadexKeep = { org?: string; project?: string; scope?: 'org' };
 
 /** A Locadex page (`''`, `agents/<key>`, `runs/<id>`, `conversations/<id>`, `secrets`), keeping its org and project, with `message` written into its composer. */
 export function locadexHref(path: string, keep: LocadexKeep, message = ''): string {
   const query = new URLSearchParams();
   if (keep.org) query.set('org', keep.org);
   if (keep.project) query.set('project', keep.project);
+  if (keep.project && keep.scope) query.set('scope', keep.scope);
   if (message.trim()) query.set('message', message.trim());
   const text = query.toString();
   return `${BASE}/locadex${path ? `/${path}` : ''}${text ? `?${text}` : ''}`;
 }
 
-/** What a Locadex link keeps from the scope it is opened in: the org, and the project when there is one. */
-export function locadexKeep(scope: Scope): LocadexKeep {
-  if (scope.kind === 'project') return { org: scope.orgId, project: scope.projectId };
+/** What a Locadex link keeps from the scope it is opened in: the org, and the project when there is one, read as the whole org's with `orgView`. */
+export function locadexKeep(scope: Scope, orgView = false): LocadexKeep {
+  if (scope.kind === 'project') return { org: scope.orgId, project: scope.projectId, scope: orgView ? 'org' : undefined };
   if (scope.kind === 'org') return { org: scope.orgId };
   return {};
 }
@@ -303,11 +304,6 @@ export function groupOrgs(workspace: Workspace = WORKSPACE): OrgGroup[] {
   const held = new Set(groups.flatMap((group) => group.orgs.map((org) => org.id)));
   const standalone = workspace.orgs.filter((org) => !held.has(org.id));
   return standalone.length > 0 ? [...groups, { enterprise: null, orgs: standalone }] : groups;
-}
-
-/** Locadex's own pages, which hold their own composer, so the ask bar is hidden there. */
-export function isLocadex(view: View): boolean {
-  return view.kind === 'locadex';
 }
 
 export type DockEntry = { key: string; title: string; href: string };

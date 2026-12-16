@@ -28,39 +28,48 @@ import {
   runAgent,
   runSteps,
   runTitle,
+  type LocadexReach,
   type RunRow,
 } from '../_lib/fixtures';
 import { locadexHref, type LocadexKeep } from '../_lib/routes';
 import { RUN_STATUS_TONE, STEP_STATUS_NAMES, STEP_STATUS_TONE } from '../_lib/runLabels';
 import { projectNames } from '../_lib/workspace';
 
-type Place = { orgId: string; keep: LocadexKeep };
+/** What a Locadex page reads, and the query its links carry to stay there. */
+type Place = { reach: LocadexReach; keep: LocadexKeep };
 
 /** Locadex's home: its agents and what each is doing, a job to hand it, the runs waiting on a person, and everything it has done. */
-function LocadexHome({ orgId, keep, message }: Place & { message: string }) {
-  const needsYou = locadexNeedsYou(orgId);
+function LocadexHome({ reach, keep, message }: Place & { message: string }) {
+  const needsYou = locadexNeedsYou(reach);
+  const showsProjects = reach.projectId === undefined;
   return (
     <div className='flex flex-col gap-12'>
       <section className='flex flex-col gap-3'>
         <h2 className={SECTION_LABEL}>Agents</h2>
-        <AgentBoxes orgId={orgId} keep={keep} />
+        <AgentBoxes reach={reach} keep={keep} />
       </section>
       <section className='flex flex-col gap-3'>
         <h2 className={SECTION_LABEL}>Ask Locadex</h2>
-        <ChatStart key={`${orgId}:${message}`} orgId={orgId} projectId={keep.project} initialMessage={message} />
+        <ChatStart
+          key={`${reach.orgId}:${reach.projectId}:${message}`}
+          orgId={reach.orgId}
+          projectId={reach.projectId}
+          initialMessage={message}
+        />
       </section>
       {needsYou.length > 0 ? (
         <section className='flex flex-col gap-3' data-testid='locadex-needs-you'>
           <h2 className={SECTION_LABEL}>Needs you</h2>
-          <ActivityFeed items={needsYou} keep={keep} paged={false} />
+          <ActivityFeed items={needsYou} keep={keep} showsProjects={showsProjects} paged={false} />
         </section>
       ) : null}
       <section className='flex flex-col gap-3'>
         <h2 className={SECTION_LABEL}>Activity</h2>
         <ActivityFeed
-          key={orgId}
-          items={locadexActivity(orgId)}
+          key={`${reach.orgId}:${reach.projectId}`}
+          items={locadexActivity(reach)}
           keep={keep}
+          showsProjects={showsProjects}
           empty='Nothing yet. Ask Locadex for something, or turn on one of its agents’ routines.'
         />
       </section>
@@ -69,10 +78,10 @@ function LocadexHome({ orgId, keep, message }: Place & { message: string }) {
 }
 
 /** One agent: what it does, a job for it already written in, the routines that run it on their own, and its runs. */
-function AgentPage({ orgId, keep, agentKey }: Place & { agentKey: string }) {
+function AgentPage({ reach, keep, agentKey }: Place & { agentKey: string }) {
   const agent = LOCADEX_AGENTS.find((candidate) => candidate.key === agentKey);
   if (!agent) return null;
-  const own = agentRoutines(agent, orgId);
+  const own = agentRoutines(agent, reach);
   return (
     <article className='flex flex-col gap-12'>
       <header className='flex items-center gap-4'>
@@ -89,7 +98,12 @@ function AgentPage({ orgId, keep, agentKey }: Place & { agentKey: string }) {
       </header>
       <section className='flex flex-col gap-3'>
         <h3 className={SECTION_LABEL}>Ask {agent.name}</h3>
-        <ChatStart key={`${orgId}:${agent.key}`} orgId={orgId} projectId={keep.project} initialMessage={agent.job} />
+        <ChatStart
+          key={`${reach.orgId}:${reach.projectId}:${agent.key}`}
+          orgId={reach.orgId}
+          projectId={reach.projectId}
+          initialMessage={agent.job}
+        />
       </section>
       <section className='flex flex-col gap-3'>
         <h3 className={SECTION_LABEL}>Routines</h3>
@@ -102,7 +116,7 @@ function AgentPage({ orgId, keep, agentKey }: Place & { agentKey: string }) {
         ) : (
           <p className='text-(--ink-2) px-1 text-[14px]'>
             {agent.workflows
-              ? `${agent.name} has no routines in this organization yet.`
+              ? `${agent.name} has no routines ${reach.projectId ? 'in this project' : 'in this organization'} yet.`
               : `${agent.name} works when you ask it to.`}
           </p>
         )}
@@ -111,9 +125,10 @@ function AgentPage({ orgId, keep, agentKey }: Place & { agentKey: string }) {
         <section className='flex flex-col gap-3'>
           <h3 className={SECTION_LABEL}>Runs</h3>
           <ActivityFeed
-            key={`${orgId}:${agent.key}`}
-            items={locadexActivity(orgId, agent.key)}
+            key={`${reach.orgId}:${reach.projectId}:${agent.key}`}
+            items={locadexActivity(reach, agent.key)}
             keep={keep}
+            showsProjects={reach.projectId === undefined}
             empty={`${agent.name} has not run yet.`}
           />
         </section>
@@ -202,21 +217,23 @@ function RunPage({ keep, runId }: { keep: LocadexKeep; runId: string }) {
   );
 }
 
-/** Locadex's own place: its head with the org it works for, then its home, an agent, a run, a conversation or its secrets. */
+/** Locadex's own place, read like Context: an org with every project's work, or one project's (the whole org's with `orgView`). Its head, then its home, an agent, a run, a conversation or its secrets. */
 export default function LocadexView({
-  orgId,
+  reach,
   keep,
+  orgView,
   page,
   id,
   message,
 }: Place & {
+  orgView: boolean;
   page: 'home' | 'agent' | 'run' | 'conversation' | 'secrets';
   id: string | null;
   message: string;
 }) {
   const session = page === 'conversation' ? CONVERSATIONS.find((chat) => chat.id === id) : undefined;
   let body;
-  if (page === 'agent' && id) body = <AgentPage orgId={orgId} keep={keep} agentKey={id} />;
+  if (page === 'agent' && id) body = <AgentPage reach={reach} keep={keep} agentKey={id} />;
   else if (page === 'run' && id) body = <RunPage keep={keep} runId={id} />;
   else if (session) {
     body = (
@@ -231,10 +248,10 @@ export default function LocadexView({
         <EmptyState>Secrets are not part of the v1 prototype yet.</EmptyState>
       </section>
     );
-  } else body = <LocadexHome orgId={orgId} keep={keep} message={message} />;
+  } else body = <LocadexHome reach={reach} keep={keep} message={message} />;
   return (
     <div className='flex flex-col gap-10'>
-      <LocadexHeader orgId={orgId} keep={keep} />
+      <LocadexHeader keep={keep} orgView={orgView} />
       {body}
     </div>
   );

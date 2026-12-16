@@ -7,7 +7,7 @@ import { REPOSITORIES } from '../_lib/fixtures';
 import { WORKSPACE } from '../_lib/workspace';
 import { GROUP, PRIMARY, SECTION_LABEL } from './controls';
 
-/** Hands Locadex a job: what to do, on which repositories, with the project it was opened from picked first. The prototype has no Locadex behind it, so Start sends nothing. */
+/** Hands Locadex a job: what to do, on which repositories; on a project, only that project's. The prototype has no Locadex behind it, so Start sends nothing. */
 export default function ChatStart({
   orgId,
   projectId,
@@ -17,13 +17,12 @@ export default function ChatStart({
   projectId?: string;
   initialMessage: string;
 }) {
-  const projects = WORKSPACE.projects.filter((project) => project.orgId === orgId);
+  const projects = WORKSPACE.projects.filter(
+    (project) => project.orgId === orgId && (projectId === undefined || project.id === projectId)
+  );
   const repositories = REPOSITORIES.filter((repository) => projects.some((project) => project.id === repository.projectId));
   const [message, setMessage] = useState(initialMessage);
-  const [selected, setSelected] = useState<string[]>(() => {
-    const own = repositories.filter((repository) => repository.projectId === projectId);
-    return (own.length > 0 ? own : repositories).map((repository) => repository.id);
-  });
+  const [selected, setSelected] = useState<string[]>(() => repositories.map((repository) => repository.id));
 
   return (
     <form className='flex flex-col gap-6' onSubmit={(event) => event.preventDefault()}>

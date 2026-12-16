@@ -184,15 +184,22 @@ export const RUNS: RunRow[] = [
 
 export type ChatStatus = 'working' | 'idle' | 'failed' | 'stopped';
 
-/** Conversations with Locadex, newest first; only Acme has any. */
-export const CONVERSATIONS: readonly { id: string; orgId: string; title: string; createdAt: string; status: ChatStatus }[] = [
-  { id: 'chat_7', orgId: 'org_a', title: 'Find untranslated UI in the checkout flow', createdAt: '2026-12-15T17:20:00Z', status: 'working' },
-  { id: 'chat_6', orgId: 'org_a', title: 'Translate the 2.0 release notes into Japanese', createdAt: '2026-12-15T15:02:00Z', status: 'working' },
-  { id: 'chat_5', orgId: 'org_a', title: 'Add Korean to the mobile app', createdAt: '2026-12-14T09:05:00Z', status: 'idle' },
-  { id: 'chat_4', orgId: 'org_a', title: 'Why did the Storyblok sync stop?', createdAt: '2026-12-13T10:31:00Z', status: 'idle' },
-  { id: 'chat_3', orgId: 'org_a', title: 'Review this week’s help center translations for tone', createdAt: '2026-12-11T15:42:00Z', status: 'idle' },
-  { id: 'chat_2', orgId: 'org_a', title: 'Add Brazilian Portuguese to the help center', createdAt: '2026-12-10T08:47:00Z', status: 'stopped' },
-  { id: 'chat_1', orgId: 'org_a', title: 'Build a glossary from the pricing page', createdAt: '2026-12-08T11:10:00Z', status: 'failed' },
+/** Conversations with Locadex, newest first, with the projects whose repositories they were started on; only Acme has any. */
+export const CONVERSATIONS: readonly {
+  id: string;
+  orgId: string;
+  projectIds: string[];
+  title: string;
+  createdAt: string;
+  status: ChatStatus;
+}[] = [
+  { id: 'chat_7', orgId: 'org_a', projectIds: ['prj_web'], title: 'Find untranslated UI in the checkout flow', createdAt: '2026-12-15T17:20:00Z', status: 'working' },
+  { id: 'chat_6', orgId: 'org_a', projectIds: ['prj_web'], title: 'Translate the 2.0 release notes into Japanese', createdAt: '2026-12-15T15:02:00Z', status: 'working' },
+  { id: 'chat_5', orgId: 'org_a', projectIds: ['prj_app'], title: 'Add Korean to the mobile app', createdAt: '2026-12-14T09:05:00Z', status: 'idle' },
+  { id: 'chat_4', orgId: 'org_a', projectIds: ['prj_web'], title: 'Why did the Storyblok sync stop?', createdAt: '2026-12-13T10:31:00Z', status: 'idle' },
+  { id: 'chat_3', orgId: 'org_a', projectIds: ['prj_help'], title: 'Review this week’s help center translations for tone', createdAt: '2026-12-11T15:42:00Z', status: 'idle' },
+  { id: 'chat_2', orgId: 'org_a', projectIds: ['prj_help'], title: 'Add Brazilian Portuguese to the help center', createdAt: '2026-12-10T08:47:00Z', status: 'stopped' },
+  { id: 'chat_1', orgId: 'org_a', projectIds: ['prj_web'], title: 'Build a glossary from the pricing page', createdAt: '2026-12-08T11:10:00Z', status: 'failed' },
 ];
 
 export type ToolStatus = 'completed' | 'running' | 'failed' | 'interrupted';
@@ -644,9 +651,16 @@ export const LOCADEX_AGENTS: readonly {
   },
 ];
 
-/** The org's workflows that are an agent running on its own. */
-export function agentRoutines(agent: { workflows?: readonly WorkflowKind[] }, orgId: string): RoutineRow[] {
-  return ROUTINES.filter((routine) => routine.orgId === orgId && agent.workflows?.includes(routine.kind));
+/** What Locadex reads: an org with every project's work, or one project's. */
+export type LocadexReach = { orgId: string; projectId?: string };
+
+function within(reach: LocadexReach, row: { orgId: string; projectIds: readonly string[] }): boolean {
+  return row.orgId === reach.orgId && (reach.projectId === undefined || row.projectIds.includes(reach.projectId));
+}
+
+/** The workflows in reach that are an agent running on its own. */
+export function agentRoutines(agent: { workflows?: readonly WorkflowKind[] }, reach: LocadexReach): RoutineRow[] {
+  return ROUTINES.filter((routine) => within(reach, routine) && agent.workflows?.includes(routine.kind));
 }
 
 export type LocadexAgent = (typeof LOCADEX_AGENTS)[number];
@@ -685,7 +699,7 @@ export type ActivityItem =
       prNumber: number | null;
       at: string;
     }
-  | { kind: 'conversation'; id: string; title: string; status: ChatStatus; at: string };
+  | { kind: 'conversation'; id: string; title: string; status: ChatStatus; projectIds: string[]; at: string };
 
 function runActivity(run: RunRow): ActivityItem {
   return {
@@ -702,26 +716,27 @@ function runActivity(run: RunRow): ActivityItem {
 
 const newestFirst = (a: { at: string }, b: { at: string }) => b.at.localeCompare(a.at);
 
-/** Conversations and routine runs in one list, newest first, or one agent's runs. */
-export function locadexActivity(orgId: string, agentKey?: string): ActivityItem[] {
-  const runs = RUNS.filter((run) => run.orgId === orgId).map(runActivity);
+/** Conversations and routine runs in reach in one list, newest first, or one agent's runs. */
+export function locadexActivity(reach: LocadexReach, agentKey?: string): ActivityItem[] {
+  const runs = RUNS.filter((run) => within(reach, run)).map(runActivity);
   if (agentKey) return runs.filter((item) => item.kind === 'run' && item.agentKey === agentKey).sort(newestFirst);
-  const chats: ActivityItem[] = CONVERSATIONS.filter((chat) => chat.orgId === orgId).map((chat) => ({
+  const chats: ActivityItem[] = CONVERSATIONS.filter((chat) => within(reach, chat)).map((chat) => ({
     kind: 'conversation',
     id: chat.id,
     title: chat.title,
     status: chat.status,
+    projectIds: chat.projectIds,
     at: chat.createdAt,
   }));
   return [...runs, ...chats].sort(newestFirst);
 }
 
-/** The runs waiting on a person: every blocked run, and the ones that failed in the last three days. */
-export function locadexNeedsYou(orgId: string): ActivityItem[] {
+/** The runs in reach waiting on a person: every blocked run, and the ones that failed in the last three days. */
+export function locadexNeedsYou(reach: LocadexReach): ActivityItem[] {
   const since = Date.parse(NOW) - FAILED_WINDOW_MS;
   return RUNS.filter(
     (run) =>
-      run.orgId === orgId &&
+      within(reach, run) &&
       (run.status === 'BLOCKED' || (run.status === 'FAILED' && Date.parse(run.startedAt ?? NOW) >= since))
   )
     .map(runActivity)
