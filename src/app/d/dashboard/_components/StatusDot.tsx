@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 
 export type StatusTone = 'success' | 'warning' | 'error' | 'progress' | 'idle';
 
-const DOT: Record<StatusTone, string> = {
+/** Each tone's fill, for any mark that shows a status by colour. */
+export const STATUS_FILL: Record<StatusTone, string> = {
   success: 'bg-status-success',
   warning: 'bg-status-warning',
   error: 'bg-status-error',
@@ -10,11 +11,11 @@ const DOT: Record<StatusTone, string> = {
   idle: 'bg-(--hair)',
 };
 
-/** A status as a coloured dot before its name. */
-export default function StatusDot({ tone, children }: { tone: StatusTone; children: ReactNode }) {
+/** A status as a coloured dot before its name; `small` sets it at caption size. */
+export default function StatusDot({ tone, small = false, children }: { tone: StatusTone; small?: boolean; children: ReactNode }) {
   return (
-    <span className='inline-flex items-center gap-1.5 text-[14px] whitespace-nowrap'>
-      <span aria-hidden className={`size-1.5 rounded-full ${DOT[tone]}`} />
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap ${small ? 'text-[12px]' : 'text-[14px]'}`}>
+      <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${STATUS_FILL[tone]}`} />
       {children}
     </span>
   );

@@ -1,4 +1,4 @@
-import { CONVERSATIONS } from './fixtures';
+import { CONVERSATIONS, LOCADEX_SKILLS } from './fixtures';
 import { WORKSPACE, type Workspace, type WorkspaceOrg } from './workspace';
 
 /**
@@ -90,7 +90,7 @@ export type View =
   | { kind: 'enterprise' }
   | { kind: 'projects' }
   | { kind: 'overview' }
-  | { kind: 'locadex'; tab: 'agents' | 'runs' | 'secrets'; sessionId: string | null }
+  | { kind: 'locadex'; tab: 'chat' | 'runs' | 'secrets'; sessionId: string | null; agentKey: string | null }
   | { kind: 'project-locadex'; tab: 'agents' | 'runs' }
   | { kind: 'translations'; tab: 'files' | 'delivery' }
   | { kind: 'context' }
@@ -126,16 +126,21 @@ function matchOrg(id: string, rest: string[], workspace: Workspace): Match | nul
   const scope: Scope = { kind: 'org', orgId: id };
   const [head, tab, ...more] = rest;
   if (head === undefined) return { scope, activeKey: 'projects', view: { kind: 'projects' } };
-  if (head === 'locadex' && tab === 'sessions') {
-    const [sessionId, ...after] = more;
-    const known = CONVERSATIONS.some((chat) => chat.id === sessionId && chat.orgId === id);
-    return known && sessionId && after.length === 0
-      ? { scope, activeKey: 'locadex', view: { kind: 'locadex', tab: 'agents', sessionId } }
-      : null;
+  if (head === 'locadex' && (tab === 'sessions' || tab === 'agents')) {
+    const [key, ...after] = more;
+    const known =
+      tab === 'sessions'
+        ? CONVERSATIONS.some((chat) => chat.id === key && chat.orgId === id)
+        : LOCADEX_SKILLS.some((skill) => skill.key === key);
+    if (!known || !key || after.length > 0) return null;
+    const view: View = { kind: 'locadex', tab: 'chat', sessionId: null, agentKey: null };
+    return { scope, activeKey: 'locadex', view: tab === 'sessions' ? { ...view, sessionId: key } : { ...view, agentKey: key } };
   }
   if (head === 'locadex' && more.length === 0) {
-    const chosen = tab === undefined ? 'agents' : LOCADEX_TABS.find((candidate) => candidate === tab);
-    return chosen ? { scope, activeKey: 'locadex', view: { kind: 'locadex', tab: chosen, sessionId: null } } : null;
+    const chosen = tab === undefined ? 'chat' : LOCADEX_TABS.find((candidate) => candidate === tab);
+    return chosen
+      ? { scope, activeKey: 'locadex', view: { kind: 'locadex', tab: chosen, sessionId: null, agentKey: null } }
+      : null;
   }
   if (tab !== undefined) return null;
   if (head === 'context') return { scope, activeKey: 'context', view: { kind: 'context' } };
@@ -209,6 +214,7 @@ export function everyPath(workspace: Workspace = WORKSPACE): string[][] {
     paths.push(['org', org.id, 'locadex']);
     for (const tab of LOCADEX_TABS) paths.push(['org', org.id, 'locadex', tab]);
     for (const chat of CONVERSATIONS) if (chat.orgId === org.id) paths.push(['org', org.id, 'locadex', 'sessions', chat.id]);
+    for (const skill of LOCADEX_SKILLS) paths.push(['org', org.id, 'locadex', 'agents', skill.key]);
     for (const page of Object.keys(ORG_STUBS)) paths.push(['org', org.id, page]);
   }
   for (const project of workspace.projects) {
@@ -260,9 +266,14 @@ export function groupOrgs(workspace: Workspace = WORKSPACE): OrgGroup[] {
   return standalone.length > 0 ? [...groups, { enterprise: null, orgs: standalone }] : groups;
 }
 
-/** Locadex's desk, its Agents tab and its conversations, drops the ask bar and the page's width cap. */
-export function isDesk(view: View): boolean {
-  return view.kind === 'locadex' && view.tab === 'agents';
+/** Locadex's chat, its conversations and its agents' pages, where the composer is on the page and the ask bar is hidden. */
+export function isChat(view: View): boolean {
+  return view.kind === 'locadex' && view.tab === 'chat';
+}
+
+/** A Locadex agent's page. */
+export function agentHref(orgId: string, key: string): string {
+  return `${BASE}/org/${orgId}/locadex/agents/${key}`;
 }
 
 /** A Locadex conversation's page. */

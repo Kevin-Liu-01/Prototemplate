@@ -23,7 +23,15 @@ function View({ match, search: { orgView, message, branch } }: { match: Match; s
   if (scope.kind === 'enterprise') return <EnterpriseView enterpriseId={scope.enterpriseId} />;
   if (scope.kind === 'org') {
     if (view.kind === 'locadex') {
-      return <OrgLocadexView orgId={scope.orgId} tab={view.tab} sessionId={view.sessionId} message={message} />;
+      return (
+        <OrgLocadexView
+          orgId={scope.orgId}
+          tab={view.tab}
+          sessionId={view.sessionId}
+          agentKey={view.agentKey}
+          message={message}
+        />
+      );
     }
     if (view.kind === 'context') return <OrgContextView orgId={scope.orgId} />;
     if (view.kind === 'connections') return <OrgConnectionsView orgId={scope.orgId} />;

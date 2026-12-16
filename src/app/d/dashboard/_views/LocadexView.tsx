@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import ChatSession from '../_components/ChatSession';
+import AgentBoxes from '../_components/AgentBoxes';
+import AgentStatus from '../_components/AgentStatus';
+import AutomationCard from '../_components/AutomationCard';
 import ChatStart from '../_components/ChatStart';
 import { GROUP, PRIMARY, SECONDARY, SECTION_LABEL } from '../_components/controls';
 import EmptyState from '../_components/EmptyState';
@@ -23,6 +26,7 @@ import {
   LOCADEX_SKILLS,
   RUNS,
   RUN_TYPE_NAMES,
+  agentRoutines,
   type RunRow,
   type TemplateKind,
 } from '../_lib/fixtures';
@@ -113,54 +117,91 @@ function orgRuns(orgId: string): RunRow[] {
   return RUNS.filter((run) => run.orgId === orgId);
 }
 
-/** A new conversation: what Locadex should do, and before the org's first one, the agents to start with. */
+/** A new conversation: what Locadex should do, and under it the agents, each a conversation of its own to start. */
 function NewConversation({ orgId, message }: { orgId: string; message: string }) {
-  const fresh = !CONVERSATIONS.some((chat) => chat.orgId === orgId);
   return (
-    <div className='mx-auto flex w-full max-w-[760px] flex-col gap-10 lg:pt-6'>
+    <div className='flex flex-col gap-10'>
       <div className='flex flex-col items-center gap-3 text-center'>
         <LocadexMark className='size-9' />
         <h2 className='text-[24px] font-medium tracking-[-0.02em]'>What should Locadex do?</h2>
       </div>
-      <ChatStart key={message} orgId={orgId} initialMessage={message} suggestions={!fresh} />
-      {fresh ? (
-        <section className='flex flex-col gap-2.5'>
-          <h3 className={SECTION_LABEL}>Start with an agent</h3>
-          <SkillList orgId={orgId} />
-        </section>
-      ) : null}
+      <ChatStart key={message} orgId={orgId} initialMessage={message} />
+      <section className='flex flex-col gap-2.5'>
+        <h3 className={SECTION_LABEL}>Agents</h3>
+        <AgentBoxes orgId={orgId} />
+      </section>
     </div>
   );
 }
 
-/** An org's Locadex: the desk of agents, conversations and automations, its runs, and its secrets. */
+/** A new conversation with one agent: its job already written in, and under it the automations that run it on their own. */
+function AgentPage({ orgId, agentKey }: { orgId: string; agentKey: string }) {
+  const skill = LOCADEX_SKILLS.find((candidate) => candidate.key === agentKey);
+  if (!skill) return null;
+  const own = agentRoutines(skill, orgId);
+  return (
+    <article className='flex flex-col gap-10'>
+      <header className='flex flex-col items-center gap-3 text-center'>
+        <span className='bg-background text-foreground grid size-14 place-items-center rounded-md shadow-(--chip-shadow)'>
+          <SkillMark letter={skill.letter} className='size-9' />
+        </span>
+        <div className='flex flex-col items-center gap-1'>
+          <h2 className='text-[24px] font-medium tracking-[-0.02em]'>{skill.name}</h2>
+          <p className='text-(--ink-2) max-w-md text-[15px] leading-snug'>{skill.goal}</p>
+          <AgentStatus routines={own} small />
+        </div>
+      </header>
+      <ChatStart key={skill.key} orgId={orgId} initialMessage={skill.job} />
+      <section className='flex flex-col gap-2.5'>
+        <h3 className={SECTION_LABEL}>Automations</h3>
+        {own.length > 0 ? (
+          <ul className='flex flex-col gap-3'>
+            {own.map((routine) => (
+              <AutomationCard key={routine.id} routine={routine} />
+            ))}
+          </ul>
+        ) : (
+          <p className='text-(--ink-2) px-1 text-[14px]'>
+            {skill.workflows
+              ? `${skill.name} has no automation in this organization yet. Set one up from a project’s Locadex tab.`
+              : `${skill.name} works when you ask it to.`}
+          </p>
+        )}
+      </section>
+    </article>
+  );
+}
+
+/** An org's Locadex: the chat with its conversations and agents, its runs, and its secrets. */
 export function OrgLocadexView({
   orgId,
   tab,
   sessionId,
+  agentKey,
   message,
 }: {
   orgId: string;
-  tab: 'agents' | 'runs' | 'secrets';
+  tab: 'chat' | 'runs' | 'secrets';
   sessionId: string | null;
+  agentKey: string | null;
   message: string;
 }) {
   const base = `${BASE}/org/${orgId}/locadex`;
   const tabs = [
-    { key: 'agents', label: 'Agents', href: base },
+    { key: 'chat', label: 'Chat', href: base },
     { key: 'runs', label: 'Runs', href: `${base}/runs` },
     { key: 'secrets', label: 'Secrets', href: `${base}/secrets` },
   ];
   let body;
   const session = CONVERSATIONS.find((chat) => chat.id === sessionId && chat.orgId === orgId);
-  if (tab === 'agents') {
+  if (tab === 'chat') {
+    let pane;
+    if (session) pane = <ChatSession key={session.id} sessionId={session.id} status={session.status} />;
+    else if (agentKey) pane = <AgentPage orgId={orgId} agentKey={agentKey} />;
+    else pane = <NewConversation orgId={orgId} message={message} />;
     body = (
-      <LocadexDesk orgId={orgId} sessionId={session?.id ?? null}>
-        {session ? (
-          <ChatSession key={session.id} sessionId={session.id} status={session.status} />
-        ) : (
-          <NewConversation orgId={orgId} message={message} />
-        )}
+      <LocadexDesk orgId={orgId} sessionId={session?.id ?? null} onAgent={agentKey !== null}>
+        {pane}
       </LocadexDesk>
     );
   } else if (tab === 'runs') body = <Runs runs={orgRuns(orgId)} showsProjects />;

@@ -3,21 +3,12 @@
 import { ArrowUp, Check } from 'lucide-react';
 import { useState } from 'react';
 
-import { LOCADEX_SKILLS, REPOSITORIES } from '../_lib/fixtures';
+import { REPOSITORIES } from '../_lib/fixtures';
 import { WORKSPACE } from '../_lib/workspace';
 import { GROUP, PRIMARY, SECTION_LABEL } from './controls';
-import SkillMark from './SkillMark';
 
-/** Hands Locadex a job: what to do, on which repositories; `suggestions` puts the agents' jobs under the message as chips. The prototype has no Locadex behind it, so Start sends nothing. */
-export default function ChatStart({
-  orgId,
-  initialMessage,
-  suggestions = true,
-}: {
-  orgId: string;
-  initialMessage: string;
-  suggestions?: boolean;
-}) {
+/** Hands Locadex a job: what to do, on which repositories. The prototype has no Locadex behind it, so Start sends nothing. */
+export default function ChatStart({ orgId, initialMessage }: { orgId: string; initialMessage: string }) {
   const projects = WORKSPACE.projects.filter((project) => project.orgId === orgId);
   const repositories = REPOSITORIES.filter((repository) => projects.some((project) => project.id === repository.projectId));
   const [message, setMessage] = useState(initialMessage);
@@ -39,17 +30,6 @@ export default function ChatStart({
           className='placeholder:text-(--titanium) min-h-24 w-full resize-none bg-transparent px-1 text-[15px] leading-relaxed outline-none'
         />
         <div className='flex flex-wrap items-center gap-1.5'>
-          {(suggestions ? LOCADEX_SKILLS : []).map((skill) => (
-            <button
-              key={skill.key}
-              type='button'
-              onClick={() => setMessage(skill.job)}
-              className='gt-press text-(--ink-2) hover:text-foreground flex h-8 items-center gap-1.5 rounded-md bg-(--chip) px-3 text-[13px] shadow-(--chip-shadow) transition-colors duration-(--dur-fast)'
-            >
-              <SkillMark letter={skill.letter} className='size-3.5' />
-              {skill.name}
-            </button>
-          ))}
           <button type='submit' disabled={selected.length === 0} className={`${PRIMARY} ml-auto`}>
             Start
             <ArrowUp aria-hidden strokeWidth={2.5} className='size-4' />

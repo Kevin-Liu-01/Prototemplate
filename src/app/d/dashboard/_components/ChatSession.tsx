@@ -85,7 +85,7 @@ export default function ChatSession({ sessionId, status }: { sessionId: string; 
   const messages = TRANSCRIPTS[sessionId] ?? [];
   const working = status === 'working';
   return (
-    <div className='mx-auto flex w-full max-w-[760px] flex-col gap-6 lg:min-h-[calc(100dvh-15rem)]'>
+    <div className='flex flex-col gap-6 lg:min-h-[calc(100dvh-15rem)]'>
       <div className='flex flex-col gap-6'>
         {messages.map((entry) => (
           <Message key={entry.id} message={entry} />

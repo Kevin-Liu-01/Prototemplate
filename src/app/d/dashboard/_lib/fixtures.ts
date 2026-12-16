@@ -238,25 +238,94 @@ export const TRANSCRIPTS: Record<string, ChatMessage[]> = {
   ],
 };
 
+export type WorkflowKind = 'I18N' | 'T9N' | 'UPDATE_LOCALES' | 'REPAIR_CODE' | 'INTEGRATION_SYNC';
+
 export type RoutineRow = {
   id: string;
   orgId: string;
+  kind: WorkflowKind;
   name: string;
-  enabled: boolean;
+  /** Whether its trigger fires: the automation's switch. */
+  active: boolean;
+  /** Whether Ada may flip `active`: only a project's own workflow can be switched here. */
+  canToggle: boolean;
   triggerType: TriggerType | null;
   projectIds: string[];
+  /** Newest first. */
+  recentRuns: { id: string; status: RunStatus; at: string }[];
 };
 
-/** The workflows Locadex runs without a person; each one's last run is its newest row in RUNS. */
-export const ROUTINES: RoutineRow[] = [
-  { id: 'wf_prs', orgId: 'org_a', name: 'Website pull requests', enabled: true, triggerType: 'PULL_REQUEST', projectIds: ['prj_web'] },
-  { id: 'wf_merge', orgId: 'org_a', name: 'Translate on merge', enabled: true, triggerType: 'COMMIT', projectIds: ['prj_web', 'prj_help'] },
-  { id: 'wf_locales', orgId: 'org_a', name: 'Keep app locales in sync', enabled: false, triggerType: 'MANUAL', projectIds: ['prj_app'] },
-];
-
-export function lastRunOf(routine: RoutineRow): RunRow | null {
-  return RUNS.find((run) => run.orgId === routine.orgId && run.name === routine.name) ?? null;
+function runs(prefix: string, ...entries: [RunStatus, string][]) {
+  return entries.map(([status, at], index) => ({ id: `${prefix}_${index}`, status, at }));
 }
+
+/** The workflows Locadex runs without a person. */
+export const ROUTINES: RoutineRow[] = [
+  {
+    id: 'wf_merge',
+    orgId: 'org_a',
+    kind: 'T9N',
+    name: 'Translate on merge',
+    active: true,
+    canToggle: true,
+    triggerType: 'COMMIT',
+    projectIds: ['prj_web', 'prj_help'],
+    recentRuns: runs(
+      'wf_merge',
+      ['COMPLETED', '2026-12-15T14:05:00Z'],
+      ['COMPLETED', '2026-12-14T10:30:00Z'],
+      ['FAILED', '2026-12-13T16:12:00Z'],
+      ['COMPLETED', '2026-12-12T09:44:00Z'],
+      ['COMPLETED', '2026-12-10T22:17:00Z'],
+      ['COMPLETED', '2026-12-09T15:02:00Z']
+    ),
+  },
+  {
+    id: 'wf_storyblok',
+    orgId: 'org_a',
+    kind: 'INTEGRATION_SYNC',
+    name: 'Sync the Storyblok space',
+    active: false,
+    canToggle: false,
+    triggerType: 'WEBHOOK',
+    projectIds: ['prj_web'],
+    recentRuns: runs(
+      'wf_storyblok',
+      ['FAILED', '2026-12-12T08:00:00Z'],
+      ['FAILED', '2026-12-11T08:00:00Z'],
+      ['COMPLETED', '2026-12-10T08:00:00Z']
+    ),
+  },
+  {
+    id: 'wf_prs',
+    orgId: 'org_a',
+    kind: 'I18N',
+    name: 'Website pull requests',
+    active: true,
+    canToggle: true,
+    triggerType: 'PULL_REQUEST',
+    projectIds: ['prj_web'],
+    recentRuns: runs(
+      'wf_prs',
+      ['RUNNING', '2026-12-15T16:42:00Z'],
+      ['BLOCKED', '2026-12-14T19:12:00Z'],
+      ['COMPLETED', '2026-12-13T12:20:00Z'],
+      ['CANCELLED', '2026-12-09T13:26:00Z'],
+      ['COMPLETED', '2026-12-08T17:51:00Z']
+    ),
+  },
+  {
+    id: 'wf_locales',
+    orgId: 'org_a',
+    kind: 'UPDATE_LOCALES',
+    name: 'Keep app locales in sync',
+    active: false,
+    canToggle: true,
+    triggerType: 'MANUAL',
+    projectIds: ['prj_app'],
+    recentRuns: runs('wf_locales', ['FAILED', '2026-12-11T09:30:00Z'], ['COMPLETED', '2026-12-02T11:00:00Z']),
+  },
+];
 
 export const CONTEXT_GROUPS: ContextGroupRow[] = [
   {
@@ -507,6 +576,8 @@ export const LOCADEX_SKILLS: readonly {
   job: string;
   goal: string;
   template?: TemplateKind;
+  /** The kinds of org workflow that run this agent on their own. */
+  workflows?: readonly WorkflowKind[];
 }[] = [
   {
     key: 'sync',
@@ -515,6 +586,7 @@ export const LOCADEX_SKILLS: readonly {
     job: 'Sync my translations',
     goal: 'Finds changed source strings and updates every locale.',
     template: 'T9N',
+    workflows: ['T9N', 'INTEGRATION_SYNC'],
   },
   {
     key: 'lint',
@@ -530,6 +602,7 @@ export const LOCADEX_SKILLS: readonly {
     job: 'Find untranslated UI in my open pull requests',
     goal: 'Reads each pull request and opens a review with fixes.',
     template: 'I18N',
+    workflows: ['I18N', 'REPAIR_CODE'],
   },
   {
     key: 'locales',
@@ -538,6 +611,7 @@ export const LOCADEX_SKILLS: readonly {
     job: 'Open a pull request with new locales',
     goal: 'Adds the locales you choose to the project and the code.',
     template: 'UPDATE_LOCALES',
+    workflows: ['UPDATE_LOCALES'],
   },
   {
     key: 'glossary',
@@ -554,6 +628,11 @@ export const LOCADEX_SKILLS: readonly {
     goal: 'Reads new translations against your context and flags drift.',
   },
 ];
+
+/** The org's workflows that are an agent running on its own. */
+export function agentRoutines(agent: { workflows?: readonly WorkflowKind[] }, orgId: string): RoutineRow[] {
+  return ROUTINES.filter((routine) => routine.orgId === orgId && agent.workflows?.includes(routine.kind));
+}
 
 /** A run's length as the current dashboard writes it: 42s, 3m 5s, 1h 12m. */
 export function formatDuration(ms: number): string {
