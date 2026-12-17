@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Code review
   areas: lints, workflow
-  updated: 2026-12-10
+  updated: 2026-12-17
   origin: prototemplate
   owner: P
 ---
@@ -137,7 +137,7 @@ owns is out of scope; a finding there becomes a note for its owner.
 | Kind | Rules |
 | --- | --- |
 | Regular expressions | M1, M16 |
-| Monkeypatches and runtime patching | T7, P3 |
+| Runtime patching in production, a stub of a pure collaborator, and a seam only tests use | T7, P3 |
 | A sleep or timer that waits for a state | T3 |
 | A catch-all that drops an error, or a match on an error's message | M5, M14, Q5 |
 | An environment read deep in logic | P3 |
@@ -202,6 +202,7 @@ example and source.
 | M14 | A failure is classified by its cause |
 | M15 | Writes that must hold together commit in one transaction |
 | M16 | No regex in the code this work owns, except over a format a third party owns |
+| M17 | A model call is built for its cost and for the context it needs |
 
 **Cutover, not compatibility:** [references/cutover.md](references/cutover.md)
 
@@ -239,6 +240,7 @@ example and source.
 | Q18 | A file lives in the package that owns and runs it |
 | Q19 | A layer passes the deletion test |
 | Q20 | A fixed class gets a check that keeps it out |
+| Q21 | An operational signal goes to ops tooling, not product state |
 
 **Readability:** [references/quality.md](references/quality.md#readability)
 
@@ -258,7 +260,7 @@ example and source.
 | T4 | A reader is tested on a real answer's shape, and stand-ins keep the real signature |
 | T5 | Tests run with every key unset |
 | T6 | A change runs the tests that read its file by path |
-| T7 | A test passes a stand-in through a seam and never patches the code's own internals |
+| T7 | A test replaces only a real boundary, and the code holds no seam that only tests use |
 
 **TypeScript:** [references/typescript.md](references/typescript.md), with
 the adoption table for gt-cloud

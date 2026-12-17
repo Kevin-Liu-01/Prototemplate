@@ -184,3 +184,22 @@ From the weekly harvest of Kevin's rules, approved by Kevin on 2026-12-08.
 - Rule K4's bound was confirmed by Kevin on 2026-11-26 (commit 5a7ed349 of
   this repository); the 2026-12-08 harvest still listed it as proposed, and
   the rule stays as written.
+
+## Added 2026-12-17
+
+Read on 2026-12-17 through the GitHub API: every review comment one
+teammate reviewer left on Kevin's pull requests in the General Translation
+organization, 177 comments with text on 83 gt-cloud pull requests. They
+group into 34 patterns. 32 were already stated here or in `pr-review`, one
+of them (seams only tests use) against this skill's T7, and two were stated
+nowhere. Kevin approved the three changes ("Yes, add them", 2026-12-17):
+
+- Rule M17 (a model call built for its cost and its context): 6 comments on
+  4 pull requests, linked beside the rule.
+- Rule Q21 (operational signals go to ops tooling): 5 comments on 5 pull
+  requests, linked beside the rule.
+- Rule T7, amended: 9 comments on 9 pull requests removed seams that only
+  tests used. The earlier T7 asked the code to add such seams in place of a
+  patch. The amendment keeps the 2026-11-28 bar's zero for runtime patching
+  in production and follows gt-cloud's own testing skill: pure collaborators
+  stay real, and a test replaces only an external boundary.

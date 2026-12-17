@@ -508,6 +508,37 @@ def test_one_script_reader():
 Architecture"; test_copied_bounds and test_copied_names in transcreate, which
 already hold two classes this way.
 
+### Q21. An operational signal goes to ops tooling, not product state
+
+**Look for:** a provider rate limit, a deploy or version skew, a backlog or
+another internal alert written to a session or job column or a new table,
+turned into an admission check that refuses users, or shown as a badge or
+chip in the product or the admin panel.
+
+**Why:** these facts are account-wide or deploy-wide, and no reader in the
+product acts on them. A column or table keeps a copy that goes stale and
+needs its own cleanup, and a check built on it refuses users for a
+condition that clears by itself. The people who act read ops tooling: a
+retry that honours `Retry-After`, within the call's bound (rule M13),
+handles a rate limit where it happens; a Sentry issue with a fixed
+fingerprint gathers a recurring fault into one alert; and a structured log
+line (rule Q12) records the rest.
+
+```ts
+// Bad: a provider's rate limit becomes product state.
+await db.session.update({ where: { id }, data: { lastRateLimitedAt: new Date() } });
+// Good: one grouped issue for ops; the retry waits as the provider asks.
+Sentry.captureException(error, { fingerprint: ['provider-rate-limit', provider] });
+```
+
+**Sources:** teammate review comments read on 2026-12-17:
+[#6294](https://github.com/generaltranslation/gt-cloud/pull/6294#pullrequestreview-6112347153)
+(drop a last-rate-limited column; provider limits are an ops concern),
+[#6394](https://github.com/generaltranslation/gt-cloud/pull/6394#pullrequestreview-6247403993)
+(no rate-limits table; honour `Retry-After`) and
+[#6386](https://github.com/generaltranslation/gt-cloud/pull/6386#discussion_r4794001761)
+(report a skew as one Sentry issue, not a warning chip on every job).
+
 ## Readability
 
 ### R1. The code reads top-down in call order

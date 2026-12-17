@@ -151,7 +151,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Code review',
     description: 'Code review for gt-cloud and its pipelines. Use when reviewing a diff or PR, or before a push.',
     areas: ['lints', 'workflow'],
-    updated: '2026-12-10',
+    updated: '2026-12-17',
     files: ['references/cutover.md', 'references/mechanism.md', 'references/naming-writing.md', 'references/python.md', 'references/quality.md', 'references/security.md', 'references/sources.md', 'references/stack.md', 'references/tests.md', 'references/typescript.md', 'scripts/scan-diff.mjs', 'scripts/scan-diff.test.mjs', 'scripts/stack-shape.mjs', 'scripts/stack-shape.test.mjs'],
   },
   {

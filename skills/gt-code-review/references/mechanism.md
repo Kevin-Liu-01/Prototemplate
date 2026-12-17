@@ -568,3 +568,39 @@ strong typed methods and well written handling". The coordinator wrote the
 bar up that day with this table (CLEAN-1128, which replaced the earlier
 sanity bar); the translation pipeline's memory note `pr-style-1128`
 records it.
+
+## M17. A model call is built for its cost and for the context it needs
+
+**Look for:** a prompt sent many times with no cache breakpoint, or with a
+part that changes per call (search hits, recent lines, the user's input)
+placed before the stable instructions; context the model needs to decide
+well left out, such as a glossary term sent without its definition; an
+agent loop that runs a fixed procedure code could run; and a model id
+written into the code where the project or org configures one.
+
+**Why:** a cached prefix cuts input cost and time to first token on every
+repeat, and a cache holds only what comes before the first change, so the
+stable instructions and project prompts go first and the per-call content
+last. A model given the definitions it needs answers from them instead of
+guessing. A fixed procedure in code costs no tokens and cannot drift, so an
+agent runs only where judgement is needed (rule M8 keeps the code from
+overriding that judgement). A model read from configuration follows the
+project's choice and its price.
+
+```ts
+// Good: the stable part is cached; the part that changes per call comes after it.
+system: [
+  { type: 'text', text: rules + projectPrompt, cache_control: { type: 'ephemeral' } },
+  { type: 'text', text: termsWithDefinitions + recentLines },
+],
+```
+
+**Sources:** teammate review comments read on 2026-12-17:
+[#6244](https://github.com/generaltranslation/gt-cloud/pull/6244#discussion_r4958656118)
+(cache the repeated draft prompt, stable blocks first),
+[#6678](https://github.com/generaltranslation/gt-cloud/pull/6678#discussion_r4958656925)
+(keep glossary definitions next to their terms),
+[#6240](https://github.com/generaltranslation/gt-cloud/pull/6240#pullrequestreview-6102413253)
+(a fixed loop needs no agent) and
+[#6292](https://github.com/generaltranslation/gt-cloud/pull/6292#issuecomment-7254509492)
+(a hard-coded model ignores the project's model setting).

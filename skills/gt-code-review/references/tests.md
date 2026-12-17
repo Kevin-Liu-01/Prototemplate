@@ -103,30 +103,45 @@ which to run.
 **Sources:** Memory notes `tests-that-read-source` and
 `prompt-headings-are-keys`.
 
-## T7. A test passes a stand-in through a seam and never patches the code's own internals
+## T7. A test replaces only a real boundary, and the code holds no seam that only tests use
 
-**Look for:** `mock.patch`, `monkeypatch.setattr`, `monkeypatch.setenv`,
-`vi.mock`, `vi.doMock`, `vi.stubEnv`, or `vi.spyOn` on the repository's own
-modules; and production code that assigns to another module's attributes,
-globals, prototypes, `sys.modules` or `os.environ`.
+**Look for:** a parameter, constructor argument, injection class, protocol,
+exported type or narrowed signature that no caller outside the tests sets to
+anything but its default; a clock parameter where fake timers would do; a
+stub, `vi.mock` or `monkeypatch.setattr` aimed at a pure collaborator of the
+code under test; and production code that assigns to another module's
+attributes, globals, prototypes, `sys.modules` or `os.environ`.
 
-**Why:** a patch ties the test to a name inside the code, so a rename can
-pass the test and break the product, and a patched global can leak into the
-next test. Where a test needs to replace something, the code needs a seam:
-a parameter, a constructor argument or a small injected dependency with a
-typed interface. The test passes its stand-in there and the patch goes. The
-boundaries (the network, the clock, a paid model, another tool's files, a
-subprocess) come in the same way, as a typed client or clock passed in, and
-an environment variable becomes a field of the config object read once at
-the entry point (rule P3). Stand-ins keep the real signature (rule T4).
+**Why:** a seam that only tests use is code the product carries and never
+runs another way: it widens the interface, adds a second path and has to be
+kept. A stubbed pure collaborator ties the test to a name inside the code,
+so a rename can pass the test and break the product. So pure collaborators
+stay real, and a test replaces only a real boundary: the network, a paid
+model or provider, the database, another tool's files, a subprocess and the
+clock. Where the code already takes the boundary as an argument (a typed
+client, or a config object read once at the entry point, rule P3), the test
+passes its stand-in there. Where it does not, the test mocks the module
+that owns the boundary or uses fake timers, and the code gains no parameter
+for the test. Production code patches nothing at runtime. Stand-ins keep the
+real signature (rule T4), and every mock, timer and env stub is restored
+between cases.
 
-```python
-# Bad: the test reaches into the module and swaps its model call.
-monkeypatch.setattr(render, "call_model", fake_model)
-# Good: the model is an argument with a typed interface.
-render.run(job, model=FakeModel())
+```ts
+// Bad: a clock parameter that only the tests pass.
+export function isExpired(room: Room, now = Date.now()): boolean {
+  return room.expiresAt <= now;
+}
+// Good: the function reads the clock, and the test sets it.
+vi.useFakeTimers({ now: new Date('2026-12-01T00:00:00Z') });
 ```
 
-**Source:** Kevin, 2026-11-28, the clean-code bar (rule M16 gives his
-words): monkeypatches and runtime patching go to zero in production and in
-tests, by injection.
+**Sources:** Kevin, 2026-11-28, the clean-code bar (rule M16 gives his
+words), which sends runtime patching to zero. Amended 2026-12-17 (Kevin:
+"Yes, add them") from teammate review comments that removed seams only
+tests used, such as
+[#6271](https://github.com/generaltranslation/gt-cloud/pull/6271#pullrequestreview-6102413757)
+(a clock field where fake timers already work) and
+[#6279](https://github.com/generaltranslation/gt-cloud/pull/6279#pullrequestreview-6102414180)
+(a reader parameter only the test passes), and from gt-cloud's own testing
+skill, which keeps pure collaborators real and stubs only external I/O
+boundaries.
