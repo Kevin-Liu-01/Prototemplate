@@ -1,13 +1,21 @@
 'use client';
 
-import Link from 'next/link';
+import Link from 'gt-next/link';
 import { useRouter } from 'next/navigation';
-import { Fragment, useMemo, useRef, useState } from 'react';
+import { Num, T, useGT, useLocale, Var } from 'gt-next';
+import {
+  Fragment,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
-import type { Story } from './content';
-import { dmsPair } from './coords';
-import { useMountEffect } from './hooks';
+import type { PlateFigure, Story } from './content';
+import { useLandingHref, useMountEffect } from './hooks';
+import { ATLAS, localePath, storyHref } from './links';
 import type { Block } from './parse';
+import { platesFor } from './plates/positions';
 import Plate from './plates/Plate';
 import Inline from './ui/Inline';
 import PressMark from './ui/PressMark';
@@ -16,26 +24,15 @@ import Rail, { type RailMark } from './ui/Rail';
 import { SliderStyleContext } from './ui/StopSlider';
 import ThemeSwitch from './ui/ThemeSwitch';
 import BookBody from './BookBody';
-import {
-  EditionContext,
-  homeOf,
-  storyHref,
-  useEdition,
-  type Edition,
-} from './edition';
 import { landed, move, plainClick } from './transition';
-import Cover from './ui/Cover';
-import type { ArtBox } from './gpu/emblems';
+import ArticleImage from './ui/ArticleImage';
 import { Headline, isShort, leadOf, Mark } from './ui/Decor';
+import DesignCredit from './ui/DesignCredit';
 import {
   ArrowIcon,
-  CalendarIcon,
-  ClockIcon,
   IndexIcon,
   LiveIcon,
   LoopIcon,
-  PenIcon,
-  PinIcon,
   StillIcon,
   ViewsIcon,
 } from './ui/icons';
@@ -45,93 +42,96 @@ import { splitTitle } from './stories';
 type Props = {
   story: Story;
   next: { slug: string; title: string } | null;
-  edition?: Edition;
 };
 
 const WIDE = '(min-width: 1000px)';
+const COVER_SCROLL = 80;
+const BLOG_FRAGMENT = 'from-blog';
 
-/** Which plate each block shows: a figure from the paragraph that introduces it until the next one; the cover before the first. */
-function platesFor(
-  blocks: Block[],
-  figureIndex: Map<number, number>
-): number[] {
-  let current = 0;
-  return blocks.map((block, i) => {
-    const next = blocks[i + 1];
-    if (block.kind === 'figure') current = figureIndex.get(i) ?? current;
-    else if (next?.kind === 'figure')
-      current = figureIndex.get(i + 1) ?? current;
-    return current;
-  });
+function subscribeToHashChange(onChange: () => void) {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
 }
 
 /* Every story's page: the press's one reader. It owns what every look
    shares (the root with the story's look, the theme switch, the logo
    home, the crossfade in and out) and sets the story's body in its look: the
    book look (Translating Euclid) as a printed book with its pictures on a
-   stage (BookBody), the others split between the text and the stage. In the
-   magazine the body takes the magazine's text decorations (ui/Decor.tsx,
-   decorations.css); on the shelf it reads without them. */
-export default function Reader({ story, next, edition = 'magazine' }: Props) {
+   stage (BookBody), the others split between the text and the stage. The
+   body takes the magazine's text decorations (ui/Decor.tsx, decorations.css). */
+export default function Reader({ story, next }: Props) {
   const router = useRouter();
-  const home = homeOf(edition);
+  const t = useGT();
+  // the front page in the page's locale
+  const locale = useLocale();
+  const home = localePath(locale);
+  // Safari can lose :target when hydration replaces the reader, even with the fragment still in the URL.
+  const fromBlog = useSyncExternalStore(
+    subscribeToHashChange,
+    () => window.location.hash === `#${BLOG_FRAGMENT}`,
+    () => false
+  );
 
-  // the crossfade from the shelf can run now that the story is on the page; the way home and the next story are
-  // fetched ahead, so leaving is as quick as arriving
-  useMountEffect(() => {
-    landed();
-    router.prefetch(home);
-    if (next) router.prefetch(storyHref(edition, next.slug));
-  });
+  useMountEffect(landed);
 
   return (
-    <EditionContext value={edition}>
-      <SliderStyleContext
-        value={
-          story.look === 'fuma'
-            ? 'mask'
-            : story.look === 'book'
-              ? 'book'
-              : 'stops'
-        }
+    <SliderStyleContext
+      value={
+        story.look === 'fuma'
+          ? 'mask'
+          : story.look === 'book'
+            ? 'book'
+            : 'stops'
+      }
+    >
+      <div
+        id={BLOG_FRAGMENT}
+        data-from-blog={fromBlog || undefined}
+        className='gtp gtp-reader'
+        data-edition='magazine'
+        data-look={story.look}
+        data-story={story.slug}
+        onClickCapture={(e) => {
+          // every link home (data-home) runs the crossfade
+          const link =
+            e.target instanceof Element
+              ? e.target.closest('a[data-home]')
+              : null;
+          if (!link || !plainClick(e)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          move((href) => router.push(href), home);
+        }}
       >
-        <div
-          className='gtp gtp-reader'
-          data-edition={edition}
-          data-look={story.look}
-          data-story={story.slug}
-          onClickCapture={(e) => {
-            // every link home runs the crossfade
-            const link =
-              e.target instanceof Element
-                ? e.target.closest(`a[href="${home}"]`)
-                : null;
-            if (!link || !plainClick(e)) return;
-            e.preventDefault();
-            e.stopPropagation();
-            move((href) => router.push(href), home);
-          }}
+        <ThemeSwitch />
+        <Link
+          href={ATLAS}
+          data-home
+          className='gtp-float-home'
+          aria-label={t`Atlas, all stories`}
         >
-          <ThemeSwitch />
-          <Link
-            href={home}
-            className='gtp-float-home'
-            aria-label='Atlas, all stories'
-          >
-            <PressMark size={26} />
-          </Link>
-          {story.look === 'book' ? (
-            <BookBody story={story} decorated={edition === 'magazine'} />
-          ) : (
-            <SplitBody
-              story={story}
-              next={next}
-              decorated={edition === 'magazine'}
-            />
-          )}
-        </div>
-      </SliderStyleContext>
-    </EditionContext>
+          <PressMark size={26} />
+        </Link>
+        <BackToBlog />
+        {story.look === 'book' ? (
+          <BookBody story={story} />
+        ) : (
+          <SplitBody story={story} next={next} />
+        )}
+      </div>
+    </SliderStyleContext>
+  );
+}
+
+function BackToBlog() {
+  const href = useLandingHref('/blog#atlas');
+  return (
+    <a className='gtp-back-blog' data-testid='atlas-back-to-blog' href={href}>
+      <ArrowIcon size={15} />
+      <span>
+        <T>Back to blog</T>
+      </span>
+    </a>
   );
 }
 
@@ -139,16 +139,13 @@ export default function Reader({ story, next, edition = 'magazine' }: Props) {
    on the right with the figure the reader has reached, and the ruler at the
    left edge. On a narrow screen the stage goes away and each figure's plate
    sits in the text where the figure was. */
-function SplitBody({
-  story,
-  next,
-  decorated = false,
-}: Props & { decorated?: boolean }) {
-  const edition = useEdition();
+function SplitBody({ story, next }: Props) {
+  const t = useGT();
+  const locale = useLocale();
   const { blocks, figures } = story;
   // the paragraph that opens on the magazine's drop cap
-  const lead = decorated ? leadOf(blocks) : -1;
-  const sub = decorated ? splitTitle(story.title) : null;
+  const lead = leadOf(blocks);
+  const sub = splitTitle(story.title);
   const [plate, setPlate] = useState(0);
   const [section, setSection] = useState(0);
   const [seen, setSeen] = useState<Set<number>>(() => new Set([0, 1]));
@@ -159,15 +156,10 @@ function SplitBody({
   const rail = useRef<HTMLElement>(null);
 
   const { plateOf, sectionOf, headings } = useMemo(() => {
-    const figureIndex = new Map<number, number>();
-    let n = 0;
-    blocks.forEach((b, i) => {
-      if (b.kind === 'figure') figureIndex.set(i, ++n);
-    });
     let s = 0;
     const sectionOf = blocks.map((b) => (b.kind === 'heading' ? ++s : s));
     const headings = blocks.flatMap((b) => (b.kind === 'heading' ? [b] : []));
-    return { plateOf: platesFor(blocks, figureIndex), sectionOf, headings };
+    return { plateOf: platesFor(blocks), sectionOf, headings };
   }, [blocks]);
 
   const hitItems = useMemo(() => {
@@ -178,7 +170,7 @@ function SplitBody({
   }, [blocks]);
 
   const show = (p: number) => {
-    setPlate(p);
+    setPlate(scrollY < COVER_SCROLL ? 0 : p || figures[0]?.n || 0);
     // the plates either side and the two ahead stay mounted, so each is loaded before the reader reaches it
     setSeen((prev) =>
       prev.has(p) && prev.has(p + 2)
@@ -196,6 +188,11 @@ function SplitBody({
     // the figure and section for the reader's place: the last block on the page whose top has passed the reading line,
     // so a jump or a fast scroll that lands between blocks still shows the right figure
     const settle = () => {
+      if (scrollY < COVER_SCROLL) {
+        show(0);
+        setSection(0);
+        return;
+      }
       const placed = [
         ...(text.current?.querySelectorAll<HTMLElement>('[data-plate]') ?? []),
       ];
@@ -220,6 +217,8 @@ function SplitBody({
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const max = document.documentElement.scrollHeight - innerHeight;
+        if (scrollY < COVER_SCROLL) setPlate(0);
+        else if (figures.length) setPlate((current) => current || 1);
         const p = max > 0 ? Math.min(1, scrollY / max) : 0;
         progress.current?.style.setProperty('--p', String(p));
         rail.current?.style.setProperty('--p', String(p));
@@ -233,6 +232,7 @@ function SplitBody({
     // which block sits on the reading line
     const observer = new IntersectionObserver(
       (entries) => {
+        if (scrollY < COVER_SCROLL) return;
         for (const entry of entries) {
           const el = entry.target;
           if (!entry.isIntersecting || !(el instanceof HTMLElement)) continue;
@@ -287,8 +287,6 @@ function SplitBody({
     el?.scrollIntoView({ block: 'start' });
   };
 
-  const sectionLabel =
-    section === 0 ? 'Opening' : (headings[section - 1]?.text ?? '');
   let figureCount = 0;
 
   return (
@@ -298,13 +296,14 @@ function SplitBody({
         {story.look === 'fuma' ? (
           <div className='gtp-fuma-nav'>
             <Link
-              href={homeOf(edition)}
+              href={ATLAS}
+              data-home
               className='gtp-fuma-home'
-              aria-label='Atlas, all stories'
+              aria-label={t`Atlas, all stories`}
             >
               <PressMark size={24} />
             </Link>
-            <MaskToc items={headings} current={section} label='Sections' />
+            <MaskToc items={headings} current={section} label={t`Sections`} />
           </div>
         ) : (
           <Rail
@@ -313,8 +312,7 @@ function SplitBody({
             onSeek={seekTo}
             onJump={jump}
             railRef={rail}
-            label='Sections'
-            caption={decorated ? undefined : `${pad(section)}  ${sectionLabel}`}
+            label={t`Sections`}
           />
         )}
 
@@ -322,54 +320,28 @@ function SplitBody({
           <header className='gtp-title' data-plate={0} data-section={0}>
             {/* the cover's box is in the page from the first paint (shown below the wide width), so the text never moves down */}
             <div className='gtp-phone-cover'>
-              {wide ? null : (
-                <StoryCover story={story} playing bare={decorated} />
-              )}
+              <ArticleImage story={story} />
             </div>
-            {decorated ? (
-              <>
-                <h1>
-                  <Headline story={story} />
-                </h1>
-                {sub ? <p className='gtm-sub'>{sub[1]}</p> : null}
-                <p className='gtm-byline'>
-                  <span>
-                    By <b>{story.authors.join(', ')}</b>
-                  </span>
-                  <span>{bylineDate(story.date)}</span>
-                  <span>{story.minutes} minute read</span>
-                </p>
-              </>
-            ) : (
-              <>
-                <h1>{story.title}</h1>
-                <p className='gtp-summary'>{story.summary}</p>
-                <dl className='gtp-meta'>
-                  <dt>
-                    <PenIcon size={13} />
-                    By
-                  </dt>
-                  <dd>{story.authors.join(', ')}</dd>
-                  <dt>
-                    <CalendarIcon size={13} />
-                    Published
-                  </dt>
-                  <dd>{story.date}</dd>
-                  <dt>
-                    <ClockIcon size={13} />
-                    Reading
-                  </dt>
-                  <dd>
-                    {story.minutes} minutes, {figures.length} figures
-                  </dd>
-                  <dt>
-                    <PinIcon size={13} />
-                    Filed from
-                  </dt>
-                  <dd className='gtp-mono'>{dmsPair(story.dateline)}</dd>
-                </dl>
-              </>
-            )}
+            <h1>
+              <Headline story={story} />
+            </h1>
+            {sub ? <p className='gtm-sub'>{sub[1]}</p> : null}
+            <p className='gtm-byline'>
+              <span>
+                <T>
+                  By{' '}
+                  <b>
+                    <Var>{story.authors.join(', ')}</Var>
+                  </b>
+                </T>
+              </span>
+              <span>{bylineDate(story.date, locale)}</span>
+              <span>
+                <T>
+                  <Num>{story.minutes}</Num> minute read
+                </T>
+              </span>
+            </p>
           </header>
 
           {blocks.map((block, i) => {
@@ -380,18 +352,9 @@ function SplitBody({
             switch (block.kind) {
               case 'heading':
                 return (
-                  <h2
-                    key={i}
-                    id={block.id}
-                    className={decorated ? 'gtm-h2' : undefined}
-                    {...at}
-                  >
-                    {decorated ? (
-                      <Mark slug={story.slug} />
-                    ) : (
-                      <span className='gtp-h-n'>{pad(sectionOf[i] ?? 0)}</span>
-                    )}
-                    {decorated ? <span>{block.text}</span> : block.text}
+                  <h2 key={i} id={block.id} className='gtm-h2' {...at}>
+                    <Mark slug={story.slug} n={(sectionOf[i] ?? 1) - 1} />
+                    <span>{block.text}</span>
                   </h2>
                 );
               case 'para':
@@ -426,7 +389,7 @@ function SplitBody({
                           {rule.ok ? '✓' : '✕'}
                         </span>
                         <span className='gtp-sr'>
-                          {rule.ok ? 'Do: ' : 'Do not: '}
+                          {rule.ok ? t`Do:` : t`Do not:`}{' '}
                         </span>
                         <Inline nodes={rule.inline} />
                       </li>
@@ -460,7 +423,11 @@ function SplitBody({
                       {...at}
                     >
                       <FigureIcon figure={figure} />
-                      <span className='gtp-mono'>Fig. {pad(figure.n)}</span>
+                      <span className='gtp-mono'>
+                        <T>
+                          Fig. <Var>{pad(figure.n)}</Var>
+                        </T>
+                      </span>
                       <span className='gtp-stub-text'>
                         {figure.label ?? figure.frames[0]?.alt}
                       </span>
@@ -470,7 +437,6 @@ function SplitBody({
                       {wide ? null : (
                         <Plate
                           figure={figure}
-                          titles={story.titles}
                           hitItems={hitItems}
                           active={plate === figure.n}
                           mounted={seen.has(figure.n)}
@@ -487,24 +453,22 @@ function SplitBody({
           })}
 
           <footer className='gtp-end'>
+            <DesignCredit />
+            {/* the next story's title alone, with its arrow */}
             {next ? (
-              <>
-                {/* the magazine sets the next story's title alone, with its arrow; the shelf keeps its label */}
-                {decorated ? null : <span className='gtp-end-label'>Next</span>}
-                <Link href={storyHref(edition, next.slug)}>
-                  {next.title}
-                  {decorated ? <ArrowIcon size={22} /> : null}
-                </Link>
-              </>
+              <Link href={storyHref(next.slug)}>
+                {next.title}
+                <ArrowIcon size={22} />
+              </Link>
             ) : null}
-            <Link className='gtp-end-index' href={homeOf(edition)}>
+            <Link className='gtp-end-index' href={ATLAS} data-home>
               <IndexIcon size={14} />
-              Back to the index
+              <T>Back to the index</T>
             </Link>
           </footer>
         </article>
 
-        <aside className='gtp-stage-col' aria-label='Figures'>
+        <aside className='gtp-stage-col' aria-label={t`Figures`}>
           {wide ? (
             <div className='gtp-stage'>
               <section
@@ -512,19 +476,14 @@ function SplitBody({
                 data-on={plate === 0}
                 aria-hidden={plate !== 0}
                 inert={plate !== 0}
-                aria-label='Cover'
+                aria-label={t`Cover`}
               >
-                <StoryCover
-                  story={story}
-                  playing={plate === 0}
-                  bare={decorated}
-                />
+                <ArticleImage story={story} />
               </section>
               {figures.map((figure) => (
                 <Plate
                   key={figure.id + figure.n}
                   figure={figure}
-                  titles={story.titles}
                   hitItems={hitItems}
                   active={plate === figure.n}
                   mounted={seen.has(figure.n)}
@@ -538,34 +497,8 @@ function SplitBody({
   );
 }
 
-/** A story's live cover; bare, its art alone and centred, where the headline beside it already says the title. */
-function StoryCover({
-  story,
-  playing,
-  bare = false,
-}: {
-  story: Story;
-  playing: boolean;
-  bare?: boolean;
-}) {
-  return (
-    <Cover
-      slug={story.slug}
-      title={bare ? '' : story.title}
-      lang='en'
-      dir='ltr'
-      picture={story.cover}
-      playing={playing}
-      artAt={bare ? ART_CENTRE : undefined}
-    />
-  );
-}
-
-/** Where a bare cover's design draws: across the middle, with no title under it to make room for. */
-const ART_CENTRE: ArtBox = { x: 0.12, y: 0.22, w: 0.76, h: 0.56 };
-
 /** The kind of figure, as the stub and the plate head show it. */
-export function FigureIcon({ figure }: { figure: Story['figures'][number] }) {
+function FigureIcon({ figure }: { figure: PlateFigure }) {
   if (figure.live) return <LiveIcon />;
   if (figure.frames.length > 1) return <ViewsIcon />;
   return figure.frames[0]?.video ? <LoopIcon /> : <StillIcon />;

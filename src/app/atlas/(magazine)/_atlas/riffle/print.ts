@@ -1,10 +1,14 @@
 /* What the rack's magazines print with, shared by the front pages on the
    rack (ui/Book.tsx) and the magazine view (riffle/pages.ts). */
 
+import { formatDateTime } from 'generaltranslation';
+
+import { isEnglish } from '../links';
+
 export const pad = (n: number) => String(n).padStart(2, '0');
 
-/** The base path the app is built with: none here, where the routes sit under /atlas themselves; gt-cloud's Atlas app sets /atlas as its base path. */
-export const BASE = '';
+/** Where Atlas's files and endpoints are, with no locale: its scripts and pictures (next.config.ts) and an issue's pages (atlas/issue). */
+export const BASE = '/atlas';
 
 /** Whether a stock is dark, by its relative luminance: the scan's folds then print light, and the page takes a hairline edge. */
 export function darkStock(hex: string): boolean {
@@ -58,45 +62,38 @@ function utc(iso: string | undefined): Date | null {
   return date && !Number.isNaN(date.getTime()) ? date : null;
 }
 
-/** Each locale's two date formats, made once: a formatter is costly to build and the rack prints dates on every render.
-    English dates read day, month, year (en-GB); every other locale's read as its own. */
-const FORMATS = new Map<string, [Intl.DateTimeFormat, Intl.DateTimeFormat]>();
+/** The locale a date prints in: English dates, US and British, read day, month, year (en-GB); every other locale's
+    read as its own. */
+const dateLocale = (locale: string) => (isEnglish(locale) ? 'en-GB' : locale);
 
-function formatsOf(locale: string): [Intl.DateTimeFormat, Intl.DateTimeFormat] {
-  let made = FORMATS.get(locale);
-  if (!made) {
-    const tag = locale === 'en' ? 'en-GB' : locale;
-    made = [
-      new Intl.DateTimeFormat(tag, {
+/** '2026-10-19' as a credit line dates the story: 19 October 2026 (the input itself where it is not a date). */
+export function longDate(iso: string | undefined, locale: string): string {
+  const date = utc(iso);
+  return date
+    ? formatDateTime(date, {
+        locales: dateLocale(locale),
         day: 'numeric',
         month: 'long',
         year: 'numeric',
         timeZone: 'UTC',
-      }),
-      new Intl.DateTimeFormat(tag, {
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'UTC',
-      }),
-    ];
-    FORMATS.set(locale, made);
-  }
-  return made;
-}
-
-/** '2026-10-19' as a credit line dates the story: 19 October 2026 (the input itself where it is not a date). */
-export function longDate(iso: string | undefined, locale = 'en'): string {
-  const date = utc(iso);
-  return date ? formatsOf(locale)[0].format(date) : (iso ?? '');
+      })
+    : (iso ?? '');
 }
 
 /** The same date held on one line, as a byline prints it. */
-export function bylineDate(iso: string, locale = 'en'): string {
+export function bylineDate(iso: string, locale: string): string {
   return longDate(iso, locale).replace(/ /g, '\u00a0');
 }
 
 /** '2026-10-19' as a cover dates its issue: October 2026. */
-export function issueMonth(iso: string | undefined, locale = 'en'): string {
+export function issueMonth(iso: string | undefined, locale: string): string {
   const date = utc(iso);
-  return date ? formatsOf(locale)[1].format(date) : '';
+  return date
+    ? formatDateTime(date, {
+        locales: dateLocale(locale),
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })
+    : '';
 }

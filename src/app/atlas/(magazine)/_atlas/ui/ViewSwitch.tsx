@@ -1,3 +1,5 @@
+import { useGT } from 'gt-next';
+
 import { onRadioKeys, radioTab } from './radios';
 
 export type View = 'row' | 'stack';
@@ -9,11 +11,12 @@ type Props = { value: View; onChange: (view: View) => void };
    part filled in. Every edge falls on a whole pixel at 20px (front-page.css,
    .gtp-viewswitch). */
 export default function ViewSwitch({ value, onChange }: Props) {
+  const t = useGT();
   return (
     <div
       className='gtp-viewswitch'
       role='radiogroup'
-      aria-label='Lay the magazines out in a row or a stack'
+      aria-label={t`Lay the magazines out in a row or a stack`}
       onKeyDown={onRadioKeys}
     >
       <button
@@ -21,7 +24,7 @@ export default function ViewSwitch({ value, onChange }: Props) {
         role='radio'
         aria-checked={value === 'row'}
         tabIndex={radioTab(value === 'row')}
-        aria-label='Row'
+        aria-label={t`Row`}
         data-testid='atlas-view-row'
         onClick={() => onChange('row')}
       >
@@ -36,7 +39,7 @@ export default function ViewSwitch({ value, onChange }: Props) {
         role='radio'
         aria-checked={value === 'stack'}
         tabIndex={radioTab(value === 'stack')}
-        aria-label='Stack'
+        aria-label={t`Stack`}
         data-testid='atlas-view-stack'
         onClick={() => onChange('stack')}
       >

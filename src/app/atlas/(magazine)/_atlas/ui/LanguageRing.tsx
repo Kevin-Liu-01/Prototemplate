@@ -1,14 +1,20 @@
 'use client';
 
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import Link from 'gt-next/link';
+import { useGT, useLocale } from 'gt-next';
+import {
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 
-import { LANGS, type LangCode } from '../stories';
-import { onRadioKeys, radioTab } from './radios';
+import { ATLAS } from '../links';
+import { langLabel, LANGS } from '../stories';
 
 type Props = {
-  value: LangCode;
-  onPick: (code: LangCode) => void;
-  onPeek: (code: LangCode | null) => void;
+  onPeek: (code: string | null) => void;
   children: ReactNode;
 };
 
@@ -19,7 +25,7 @@ const UNPEEK_MS = 220;
 /** The ring's step between languages, in degrees. */
 const STEP = 360 / LANGS.length;
 
-const indexOf = (code: LangCode) =>
+const indexOf = (code: string) =>
   Math.max(
     0,
     LANGS.findIndex((l) => l.code === code)
@@ -30,24 +36,23 @@ function shortest(from: number, to: number): number {
   return (((((from - to) * STEP) % 360) + 540) % 360) - 180;
 }
 
-/* The language the titles are set in, as codes round the globe's dial
-   (front-page.css, .gtp-ring), so the dial's ring has a use: the chosen code
-   stands at the dial's right; under the pointer, in focus, or on a tap of
-   the chosen code, the others stand out round it; a pick turns the ring the
-   short way until the chosen code is at the right, and the others fold back
-   into the rim. While it is open its hit area runs out to the codes, so the
+/* The page's language, as codes round the globe's dial (front-page.css,
+   .gtp-ring), each a link to the front page in its language (/es/atlas), so
+   the dial's ring has a use: the page's code stands at the dial's right;
+   under the pointer, in focus, or on a tap of that code, the others stand
+   out round it; a pick opens the front page in its language, and when the
+   language changes the ring turns the short way until its code is at the
+   right, and the others fold back into the rim. While it is open its hit area runs out to the codes, so the
    pointer can cross from the dial to any of them; resting on a code turns
    the globe to its city (onPeek), after a short wait so a pointer that
    passes over the codes does not spin it; the dial's tick ring turns so a
    long tick points at the pointer. Each code's name is its own
    language's name for itself, for a screen reader. `children` is the globe
    in its dial. */
-export default function LanguageRing({
-  value,
-  onPick,
-  onPeek,
-  children,
-}: Props) {
+export default function LanguageRing({ onPeek, children }: Props) {
+  const t = useGT();
+  /** The page's language. */
+  const value = useLocale();
   const dial = useRef<HTMLDivElement>(null);
   const aim = useRef({ turn: 0, frame: 0 });
   // the dial's tick ring turns the short way until a long tick (one every 90 degrees, one at the right at rest) points at
@@ -71,7 +76,7 @@ export default function LanguageRing({
     });
   };
   const peekTimer = useRef(0);
-  const peek = (code: LangCode | null) => {
+  const peek = (code: string | null) => {
     window.clearTimeout(peekTimer.current);
     peekTimer.current = window.setTimeout(
       () => onPeek(code),
@@ -105,21 +110,18 @@ export default function LanguageRing({
       }}
     >
       {children}
-      <div
-        className='gtp-ring'
-        role='radiogroup'
-        aria-label='Language of the titles'
-        onKeyDown={onRadioKeys}
-      >
+      <nav className='gtp-ring' aria-label={t`Language`}>
         {LANGS.map((l, i) => {
           const on = l.code === value;
           return (
-            <button
+            <Link
               key={l.code}
-              type='button'
-              role='radio'
-              aria-checked={on}
-              tabIndex={radioTab(on)}
+              href={ATLAS}
+              locale={l.code}
+              hrefLang={l.code}
+              // fetched ahead when the pointer rests on it (onPeek), not as the ring renders
+              prefetch={false}
+              aria-current={on ? 'page' : undefined}
               aria-label={l.name}
               className='gtp-ring-code'
               data-testid={`atlas-ring-${l.code}`}
@@ -131,8 +133,10 @@ export default function LanguageRing({
               }
               onPointerEnter={() => peek(l.code)}
               onPointerLeave={() => peek(null)}
-              onClick={() => {
+              onClick={(e: MouseEvent<HTMLAnchorElement>) => {
                 if (on) {
+                  // the page's own code opens the ring round it on a tap, and links nowhere
+                  e.preventDefault();
                   setShut(false);
                   setTapped((t) => !t);
                   return;
@@ -141,14 +145,13 @@ export default function LanguageRing({
                 setTapped(false);
                 window.clearTimeout(peekTimer.current);
                 onPeek(null);
-                onPick(l.code);
               }}
             >
-              {l.code.toUpperCase()}
-            </button>
+              {langLabel(l.code)}
+            </Link>
           );
         })}
-      </div>
+      </nav>
     </div>
   );
 }

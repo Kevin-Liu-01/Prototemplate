@@ -54,6 +54,80 @@
       "sha256": "644ddf970c9a9bc3848b1ce727479ae93adc5e926375a6196b02f9ad835eb1ef"
     },
     {
+      "path": "content/atlas",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/landing/publications/atlas/en-US",
+        "commit": "b660f4bb382977c7969fa5a3073fd8c45e976357"
+      },
+      "reason": "the Atlas exclusives (The Nutcracker, Translating Euclid), which /atlas reads beside the blog posts in content/blog",
+      "sha256": "76808bdce1b4c90f7fd6cc6376dc6c2ec596c69a8abc9ba50f633695d4720628"
+    },
+    {
+      "path": "public/atlas",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/atlas/public/atlas",
+        "exclude": ["og/**"],
+        "commit": "060052359766e886d93810b39049bb8ee4a7ad11"
+      },
+      "keep": ["directions/**", "og/**", "covers/designing-docs-for-humans.webp", "covers/fuma-nama.webp", "covers/rewriting-our-docs.webp", "flags/ae.svg", "flags/ao.svg", "flags/at.svg", "flags/br.svg", "flags/de.svg", "flags/eg.svg", "flags/in.svg", "flags/kr.svg", "flags/ma.svg", "flags/pt.svg", "flags/sa.svg"],
+      "reason": "Atlas's own art, fonts, recordings and encodes of the posts' pictures, served under /atlas as generaltranslation.com serves them; directions/ is the /atlas/directions studies; the old covers and flags kept here are the /atlas/shelf snapshot's",
+      "sha256": "e0a247bc9d434b75fe822ba52e80d7a1e1c2ba6d5a176139a90bc877759ad831"
+    },
+    {
+      "path": "public/atlas/og",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "ref": "claude/magical-babbage-y3y3sc",
+        "path": "apps/atlas/public/atlas/og",
+        "commit": "2e8e87ff12da8463eba1ef1927570b53d0f92684"
+      },
+      "reason": "the redesigned share cards in review in gt-cloud #6953; when it merges, delete this entry and public/atlas takes them over",
+      "sha256": "f552629c6d6e956b639847ce0f3ce307d9058afd0c2fc264f53596e0ee866b2c"
+    },
+    {
+      "path": "src/app/atlas/shelf/_atlas",
+      "mode": "fork",
+      "from": "src/app/atlas/(magazine)/_atlas",
+      "reason": "the magazine as it stood before gt-cloud redesigned Atlas (#6941, #6943), frozen for /atlas/shelf and the /atlas/directions studies; the files it shares with the mirror are not re-synced"
+    },
+    {
+      "path": "src/app/atlas/(magazine)/_atlas",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/atlas/src/app/_atlas",
+        "exclude": ["__tests__/**", "content.ts", "links.ts"],
+        "commit": "b660f4bb382977c7969fa5a3073fd8c45e976357"
+      },
+      "reason": "Atlas as generaltranslation.com runs it, byte for byte; tsconfig.json points gt-next and the @generaltranslation packages at the English-only stand-ins in src/lib/gt-shim",
+      "sha256": "e089f53d8b4138e6b33fc63515a408985b02288043c18774c93bef2d328b626c"
+    },
+    {
+      "path": "src/app/atlas/(magazine)/_atlas/content.ts",
+      "mode": "port",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/atlas/src/app/_atlas/content.ts",
+        "commit": "b660f4bb382977c7969fa5a3073fd8c45e976357"
+      },
+      "reason": "reads the stories from content/blog and content/atlas instead of gt-cloud's publications folder"
+    },
+    {
+      "path": "src/app/atlas/(magazine)/_atlas/links.ts",
+      "mode": "port",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/atlas/src/app/_atlas/links.ts",
+        "commit": "b660f4bb382977c7969fa5a3073fd8c45e976357"
+      },
+      "reason": "Prototemplate serves Atlas at /atlas with no locale, so a page's address is its path"
+    },
+    {
       "path": "content/authors",
       "mode": "mirror",
       "source": {
@@ -379,36 +453,6 @@
       "from": "gt-cloud:apps/landing/src/components/blog/versions-field.ts (k/blog-globe)",
       "ported": "5ba413acfb (2026-10-20)",
       "reason": "only the eight exports the globes import, verbatim; the Versions field and mountVersions are left out"
-    },
-    {
-      "path": "public/atlas/og/atlas.png",
-      "mode": "source",
-      "copies": ["gt-cloud:apps/atlas/public/atlas/og/atlas.png"],
-      "reason": "node scripts/build/atlas-og.mjs draws the logo into the captured card here; gt-cloud's copy follows this one"
-    },
-    {
-      "path": "public/atlas/og/designing-docs-for-humans.png",
-      "mode": "source",
-      "copies": ["gt-cloud:apps/atlas/public/atlas/og/designing-docs-for-humans.png"],
-      "reason": "node scripts/build/atlas-og.mjs draws the logo into the captured card here; gt-cloud's copy follows this one"
-    },
-    {
-      "path": "public/atlas/og/fuma-nama.png",
-      "mode": "source",
-      "copies": ["gt-cloud:apps/atlas/public/atlas/og/fuma-nama.png"],
-      "reason": "node scripts/build/atlas-og.mjs draws the logo into the captured card here; gt-cloud's copy follows this one"
-    },
-    {
-      "path": "public/atlas/og/rewriting-our-docs.png",
-      "mode": "source",
-      "copies": ["gt-cloud:apps/atlas/public/atlas/og/rewriting-our-docs.png"],
-      "reason": "node scripts/build/atlas-og.mjs draws the logo into the captured card here; gt-cloud's copy follows this one"
-    },
-    {
-      "path": "public/atlas/og/translating-euclid.png",
-      "mode": "source",
-      "copies": ["gt-cloud:apps/atlas/public/atlas/og/translating-euclid.png"],
-      "reason": "node scripts/build/atlas-og.mjs draws the logo into the captured card here; gt-cloud's copy follows this one"
     },
     {
       "path": "src/lib/chrome-motion.ts",

@@ -7,7 +7,6 @@ export type Line = { n: string; text: string };
 export type Version = {
   lang: string;
   language: string;
-  dir: 'ltr' | 'rtl';
   city: string;
   year: string;
   lat: number;
@@ -28,7 +27,6 @@ export const EDITIONS: readonly Version[] = [
   {
     lang: 'en',
     language: 'English, Heath',
-    dir: 'ltr',
     city: 'Cambridge',
     year: '1908',
     lat: 52.2053,
@@ -56,7 +54,6 @@ export const EDITIONS: readonly Version[] = [
   {
     lang: 'grc',
     language: 'Greek, Euclid',
-    dir: 'ltr',
     city: 'Alexandria',
     year: 'c. 300 BCE',
     lat: 31.2001,
@@ -84,7 +81,6 @@ export const EDITIONS: readonly Version[] = [
   {
     lang: 'ar',
     language: 'Arabic, al-Ḥajjāj',
-    dir: 'rtl',
     city: 'Baghdad',
     year: 'c. 800',
     lat: 33.3152,
@@ -109,7 +105,6 @@ export const EDITIONS: readonly Version[] = [
   {
     lang: 'la',
     language: 'Latin, Clavius',
-    dir: 'ltr',
     city: 'Rome',
     year: '1574',
     lat: 41.9028,
@@ -131,7 +126,6 @@ export const EDITIONS: readonly Version[] = [
   {
     lang: 'zh-Hant',
     language: 'Chinese, Ricci and Xu',
-    dir: 'ltr',
     city: 'Beijing',
     year: '1607',
     lat: 39.9042,
@@ -149,7 +143,8 @@ export const EDITIONS: readonly Version[] = [
   },
 ];
 
-/** Each version's name for its own language, as the switch writes it. */
+/** Each version's name for its own language, as the switch writes it: by hand, since the locale data has no native
+    name for Ancient Greek ('Ancient Greek') and names zh-Hant 繁體中文 where the 1607 edition is 中文. */
 export const NATIVE: Record<string, string> = {
   grc: 'Ἑλληνική',
   ar: 'العربية',

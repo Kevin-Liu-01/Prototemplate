@@ -1,137 +1,90 @@
 'use client';
 
-import Link from 'next/link';
+import Link from 'gt-next/link';
 import { useRouter } from 'next/navigation';
+import { useGT, useLocale, useMessages } from 'gt-next';
 import {
   useRef,
   useState,
   type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { preload } from 'react-dom';
-
-import GtLogoMotion from '@/components/brand/GtLogoMotion';
 
 import type { MagazineIssue, StoryCard } from './content';
-import { dms } from './coords';
-import {
-  EditionContext,
-  homeOf,
-  storyHref,
-  type Edition,
-} from './edition';
+import { dmsPair } from './coords';
 import { useLayoutWork, useMountEffect } from './hooks';
-import {
-  LANGS,
-  TOPIC_NAMES,
-  TOPICS,
-  type Lang,
-  type LangCode,
-  type Topic,
-} from './stories';
+import { ATLAS, localePath, storyHref } from './links';
+import { LANGS, type Lang } from './stories';
 import { bookTitle } from './titles';
 import { landed, move, plainClick } from './transition';
-import Book, { bookDepth } from './ui/Book';
+import Book, { MAGAZINE_DEPTH } from './ui/Book';
 import Flag from './ui/Flag';
 import HallGuides from './ui/HallGuides';
 import LanguageRing from './ui/LanguageRing';
 import Globe from './ui/Globe';
 import Locator from './ui/Locator';
 import HomeMark from './ui/HomeMark';
-import PressMark from './ui/PressMark';
-import { CloseIcon, RowIcon, StackIcon } from './ui/icons';
-import MagazineView, {
-  prepareIssues,
-  prepareMagazine,
-} from './riffle/MagazineView';
-import StopSlider from './ui/StopSlider';
+import { ArrowIcon, CloseIcon } from './ui/icons';
+import MagazineView, { prepareMagazine } from './riffle/MagazineView';
 import ThemeSwitch from './ui/ThemeSwitch';
-import { onRadioKeys, radioTab } from './ui/radios';
 import ViewSwitch, { type View } from './ui/ViewSwitch';
 
 // the rack and the magazine view are the front page's alone, so a story page never loads their styles
 import './styles/front-page.css';
 import './styles/magazine-view.css';
 
-const WHEEL_STEP = 40;
-const WHEEL_REST = 420;
-/** The gap between books lying in the stack. */
-const STACK_GAP = 12;
-/** How much thicker a book is on the shelf than in the reader. */
-const SHELF_DEPTH = 1.7;
-/** How far a press has to travel before it counts as a drag and not a click. */
-const DRAG_SLOP = 6;
-
 /** How long the pointer rests on a corner before its magazine is set ahead, so a pass over it costs nothing. */
 const PREPARE_DWELL = 250;
 
-/** The paper every magazine prints on: its folds, its specks and its grain (front-page.css). */
-const PAPER = [
-  '/atlas/directions/paper-folds.webp',
-  '/atlas/directions/paper-specks.webp',
-  '/atlas/directions/paper-grain.webp',
-];
-/** The longest the rack waits for its pictures before it shows anyway. */
-const RACK_WAIT = 2500;
-/** The rack has shown once this visit, so coming back to it from a story shows it at once. */
-let rackShown = false;
+const WHEEL_STEP = 40;
+const WHEEL_REST = 420;
+/** The gap between magazines lying in the stack. */
+const STACK_GAP = 12;
+/** How much thicker a magazine lies in the stack than it is drawn standing. */
+const SHELF_DEPTH = 3.2;
+/** How far a press has to travel before it counts as a drag and not a click. */
+const DRAG_SLOP = 6;
 
 /** Every language starts at its first place. */
 const FIRST_PLACES = Object.fromEntries(
   LANGS.map((l) => [l.code, 0])
-) as Record<LangCode, number>;
+) as Record<string, number>;
 
-/* Atlas's front page. The books stand in a row that scrolls sideways
-   (drag it, wheel it or swipe it), each turned a little so its spine shows;
-   the book under the pointer turns to face it and lifts. The switch at the
-   foot gathers them into a stack of spines. A click on a book opens its
-   story. Each book's slot holds a still hit area and the link, so a book
-   can lift and turn without slipping out from under the pointer. The flags
-   at the foot set the titles' language and move the coordinates in the
-   corner to one of its cities, flipping like a split-flap board; the globe
-   beside them opens into the locator, the city on the globe with its
-   coordinates. On the magazine's front page each story stands as a thin
-   magazine with its cover lines; on the shelf, as a hardcover.
-
-   On the rack a magazine's bottom right corner lifts under the pointer and
-   shows its inside page; a click there opens the magazine over the hall
-   (riffle/MagazineView), where its pages turn. A click anywhere else on the
-   magazine opens the story's web page. */
+/* A magazine lifts and turns while its hit area stays put. The cover opens the
+   article and the folded corner opens the paginated edition. */
 export default function Landing({
   catalog,
-  edition = 'magazine',
   issues,
 }: {
+  /** Each story's card, its title in the page's locale. */
   catalog: StoryCard[];
-  edition?: Edition;
-  issues?: Record<string, MagazineIssue>;
+  issues: Record<string, MagazineIssue>;
 }) {
   const router = useRouter();
-  const format = edition === 'magazine' ? 'magazine' : 'book';
-  const home = homeOf(edition);
-  // the magazines' paper loads with the posters, at their priority, rather than once the stylesheet asks for it
-  const paper = format === 'magazine' ? PAPER : [];
-  for (const href of paper) preload(href, { as: 'image', fetchPriority: 'high' });
-  /** Every magazine's poster, paper and type are in, so the rack shows each magazine whole (front-page.css). */
-  const [ready, setReady] = useState(rackShown);
+  const t = useGT();
+  const m = useMessages();
+  const locale = useLocale();
   const [active, setActive] = useState(0);
   const [mode, setMode] = useState<View>('row');
   const [pressed, setPressed] = useState<number | null>(null);
-  /** The book under the pointer, or the one the arrow keys moved to; only it lifts, turns and runs its cover. */
+  /** The book under the pointer, or the one the arrow keys moved to. */
   const [hover, setHover] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [code, setCode] = useState<LangCode>('en');
+  /** The page's language: its locale's entry on the globe's ring, English where it has none. */
+  const lang: Lang = LANGS.find((l) => l.code === locale) ?? LANGS[0]!;
+  const code = lang.code;
   /** Which of each language's places the globe shows. */
   const [places, setPlaces] = useState(FIRST_PLACES);
-  const visited = useRef(new Set<LangCode>(['en']));
-  const [topic, setTopic] = useState<Topic | null>(null);
   /** The globe opened out into the locator. */
   const [globeOpen, setGlobeOpen] = useState(false);
-  // the languages' contents mount at their first opening: their names in their own scripts would load those faces,
-  // and their globe would turn, while the panel is still closed
-  const [langsShown, setLangsShown] = useState(false);
+  /** The language picked in the open languages, which the page moves to as they close; null while it is the page's own. */
+  const [chosen, setChosen] = useState<string | null>(null);
+  const pick: Lang = LANGS.find((l) => l.code === chosen) ?? lang;
+
   /** The magazine whose corner is lifted, and the one open over the hall. */
   const [peel, setPeel] = useState<number | null>(null);
+  const [printedMaps, setPrintedMaps] = useState<Set<string>>(() => new Set());
   const [reading, setReading] = useState<number | null>(null);
   // the magazine set ahead, hidden, as its corner lifts, so a click only shows pages already laid out
   const [prepared, setPrepared] = useState<number | null>(null);
@@ -139,7 +92,6 @@ export default function Landing({
   const preparing = useRef({ dwell: 0, idle: 0 });
   /** The closed magazine's corner, which takes the focus back once the close has rendered. */
   const refocus = useRef<string | null>(null);
-  const magazine = edition === 'magazine';
   /** Set by the press that closes the locator, so its click is swallowed. */
   const closing = useRef(false);
   const state = useRef({
@@ -147,16 +99,20 @@ export default function Landing({
     mode: 'row' as View,
     globeOpen: false,
     reading: null as number | null,
+    chosen: null as string | null,
   });
-  state.current = { active, mode, globeOpen, reading };
+  state.current = { active, mode, globeOpen, reading, chosen };
   const wheel = useRef({ sum: 0, last: 0 });
   const drag = useRef({
     id: -1,
     x: 0,
     scroll: 0,
     moved: false,
+    velocity: 0,
+    time: 0,
     swallow: false,
   });
+  const glide = useRef(0);
   const shelf = useRef<HTMLDivElement>(null);
   const globe = useRef<HTMLButtonElement>(null);
   // the hovered magazine's box, read once as the pointer arrives, and the frame its gloss is written in
@@ -166,34 +122,35 @@ export default function Landing({
   });
   const langs = useRef<HTMLElement>(null);
 
+  function liftCorner(i: number, slug: string) {
+    setPeel(i);
+    setPrintedMaps((printed) =>
+      printed.has(slug) ? printed : new Set(printed).add(slug)
+    );
+    prepare(i);
+  }
+
   const n = catalog.length;
-  const lang: Lang = LANGS.find((l) => l.code === code) ?? LANGS[0]!;
+  const current = catalog[active];
+  const magazineButton = useRef<HTMLButtonElement>(null);
+  const fromButton = useRef(false);
+  // the picked language's city: the globe turns to it, the locator and the dateline name it
   const place =
-    lang.places[places[code] % lang.places.length] ?? lang.places[0]!;
+    pick.places[(places[pick.code] ?? 0) % pick.places.length] ??
+    pick.places[0]!;
   // the language under the pointer on the globe's ring, whose city the globe turns to while it rests there
-  const [peeked, setPeeked] = useState<LangCode | null>(null);
+  const [peeked, setPeeked] = useState<string | null>(null);
   const peekLang = peeked ? LANGS.find((l) => l.code === peeked) : undefined;
   const seen = peekLang
-    ? (peekLang.places[places[peekLang.code] % peekLang.places.length] ??
+    ? (peekLang.places[(places[peekLang.code] ?? 0) % peekLang.places.length] ??
       peekLang.places[0]!)
     : place;
 
-  // the row: every book the same size, standing on one baseline
-  const sizes = catalog.map(() => 1);
-  const before = sizes.map((_, i) =>
-    sizes.slice(0, i).reduce((sum, k) => sum + k, 0)
+  // the stack, first story on top: each magazine's centre height from the stack's middle, y down
+  const depth = Math.round(MAGAZINE_DEPTH * SHELF_DEPTH);
+  const heights = catalog.map(
+    (_, i) => (i - (n - 1) / 2) * (depth + STACK_GAP)
   );
-  const span = sizes.reduce((sum, k) => sum + k, 0);
-
-  // the stack, first story on top: each book's centre height from the stack's middle, y down
-  const depths = catalog.map(() => Math.round(bookDepth(format) * SHELF_DEPTH));
-  const total = depths.reduce((sum, d) => sum + d, 0) + STACK_GAP * (n - 1);
-  let top = -total / 2;
-  const heights = depths.map((d) => {
-    const centre = top + d / 2;
-    top += d + STACK_GAP;
-    return centre;
-  });
 
   /** Where in the scrolled row the stack centres: the middle of what the reader sees now. */
   const anchor = () => {
@@ -206,9 +163,22 @@ export default function Landing({
   };
 
   const reveal = (i: number) => {
-    const item =
-      shelf.current?.querySelectorAll<HTMLElement>('.gtp-shelf-item')[i];
-    item?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    cancelAnimationFrame(glide.current);
+    const el = shelf.current;
+    if (!el) return;
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'instant'
+      : 'smooth';
+    if (el.clientWidth >= 1000) {
+      const range = el.scrollWidth - el.clientWidth;
+      el.scrollTo({ left: (range * i) / Math.max(1, n - 1), behavior });
+    } else {
+      el.querySelectorAll<HTMLElement>('.gtp-shelf-item')[i]?.scrollIntoView({
+        inline: 'center',
+        block: 'nearest',
+        behavior,
+      });
+    }
   };
 
   const browse = (i: number) => {
@@ -218,55 +188,54 @@ export default function Landing({
     if (state.current.mode === 'row') reveal(next);
   };
 
-  /** A language picked again moves on to its next city, so no language is pinned to one place. */
-  const pick = (next: LangCode) => {
-    if (visited.current.has(next))
-      setPlaces((p) => ({ ...p, [next]: p[next] + 1 }));
-    visited.current.add(next);
-    setCode(next);
+  /** A language in the open languages: picked, the globe turns to its city and the page moves to it as they close
+      (closeLangs); picked again, it moves on to its next city, so no language is pinned to one place. */
+  const choose = (next: string) => {
+    if (next === pick.code)
+      setPlaces((p) => ({ ...p, [next]: (p[next] ?? 0) + 1 }));
+    else setChosen(next === code ? null : next);
   };
 
-  /** Shows one topic's books and fades the rest; the address keeps it as ?topic=. */
-  const pickTopic = (next: Topic | null) => {
-    setTopic(next);
-    const url = new URL(location.href);
-    if (next) url.searchParams.set('topic', next);
-    else url.searchParams.delete('topic');
-    history.replaceState(null, '', url);
-    const first = next ? catalog.findIndex((s) => s.topics.includes(next)) : -1;
-    if (first >= 0) browse(first);
+  /** A language under the pointer on the ring: the globe turns to its city, and its front page is fetched ahead. */
+  const peekAt = (next: string | null) => {
+    setPeeked(next);
+    if (next && next !== code) router.prefetch(localePath(next));
   };
 
   /** Lays the rack out as a row or a stack; the stack centres where the row was, read before the switch so the switch
       itself forces no layout. */
   const switchMode = (next: View) => {
+    cancelAnimationFrame(glide.current);
     anchor();
     setMode(next);
   };
 
-  /** Closes the languages; focus inside them goes back to the globe that opened them. */
+  /** Closes the languages, and moves the page to the language picked in them; focus inside them goes back to the globe
+      that opened them. */
   const closeLangs = () => {
     setGlobeOpen(false);
     if (langs.current?.contains(document.activeElement)) globe.current?.focus();
+    const next = state.current.chosen;
+    if (next) router.push(localePath(next));
   };
 
-  /** Opens or closes the languages; opening puts focus on the language chosen. */
   const toggleLangs = () => {
-    const opening = !state.current.globeOpen;
-    setGlobeOpen(opening);
-    if (opening) setLangsShown(true);
-    if (opening)
-      requestAnimationFrame(() =>
-        langs.current
-          ?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')
-          ?.focus()
-      );
+    if (state.current.globeOpen) {
+      closeLangs();
+      return;
+    }
+    setGlobeOpen(true);
+
+    requestAnimationFrame(() =>
+      langs.current?.querySelector<HTMLElement>('a[aria-current]')?.focus()
+    );
   };
 
   /** Opens a story through the press's crossfade (transition.ts). */
   const open = (i: number) => {
     const s = catalog[i];
-    if (s) move((href) => router.push(href), storyHref(edition, s.slug));
+    if (s)
+      move((href) => router.push(href), localePath(locale, storyHref(s.slug)));
   };
 
   /**
@@ -277,7 +246,7 @@ export default function Landing({
   const prepare = (i: number) => {
     const s = catalog[i];
     if (!s) return;
-    prepareMagazine(s, storyHref(edition, s.slug));
+    prepareMagazine(s);
     cancelPrepare();
     preparing.current.dwell = window.setTimeout(() => {
       const mount = () => {
@@ -300,6 +269,7 @@ export default function Landing({
 
   /** Closes the open magazine and gives the focus back to the corner that opened it. */
   const closeMagazine = () => {
+    cancelPrepare();
     refocus.current =
       state.current.reading === null
         ? null
@@ -317,6 +287,11 @@ export default function Landing({
       const slug = refocus.current;
       if (reading !== null || !slug) return;
       refocus.current = null;
+      if (fromButton.current) {
+        fromButton.current = false;
+        magazineButton.current?.focus();
+        return;
+      }
       shelf.current
         ?.querySelector<HTMLElement>(`.gtp-shelf-corner[data-slug="${slug}"]`)
         ?.focus();
@@ -324,52 +299,74 @@ export default function Landing({
     { dependencies: [reading] }
   );
 
-  // the rack shows once its posters, its paper and its type have loaded and decoded, or after RACK_WAIT on a slow
-  // connection; a picture that fails still counts as in
-  useMountEffect(() => {
-    if (rackShown) return;
-    let done = false;
-    const show = () => {
-      if (done) return;
-      done = true;
-      rackShown = true;
-      setReady(true);
-    };
-    const posters = [
-      ...(shelf.current?.querySelectorAll<HTMLImageElement>(
-        '.gtp-cover-poster'
-      ) ?? []),
-    ];
-    const sheets = paper.map((src) => Object.assign(new Image(), { src }));
-    void Promise.all([
-      ...[...posters, ...sheets].map((img) =>
-        img.decode().catch(() => undefined)
-      ),
-      document.fonts.ready,
-    ]).then(show);
-    const late = window.setTimeout(show, RACK_WAIT);
-    return () => {
-      done = true;
-      window.clearTimeout(late);
-    };
-  });
+  useMountEffect(landed);
 
-  // back from a story: the crossfade can capture the shelf now; then, once the browser is idle, every magazine's
-  // article is fetched ahead, so a magazine opens at once (each story's page is prefetched by its link)
   useMountEffect(() => {
-    landed();
-    const fetchAll = () => {
-      if (edition === 'magazine')
-        prepareIssues(catalog.map((s) => storyHref(edition, s.slug)));
+    const el = shelf.current;
+    if (!el) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const chart = el.parentElement?.querySelector<SVGElement>('.gtp-guides');
+    let last = el.scrollLeft;
+    let previous = performance.now();
+    let frame = 0;
+    let lean = 0;
+    let speed = 0;
+
+    // Smooth the measured velocity, then let each cover settle when the row stops.
+    const sway = (now: number) => {
+      const elapsed = Math.max(1, Math.min(48, now - previous));
+      previous = now;
+      const distance = el.scrollLeft - last;
+      last = el.scrollLeft;
+      const range = el.scrollWidth - el.clientWidth;
+      const moving = state.current.mode === 'row' && !reduced.matches;
+      const target = moving
+        ? Math.max(-1, Math.min(1, distance / elapsed / 1.8))
+        : 0;
+      speed += ((target - lean) * 0.00032 - speed * 0.029) * elapsed;
+      lean += speed * elapsed;
+      const rest =
+        Math.abs(lean) < 0.002 && Math.abs(speed) < 0.0002 && !distance;
+      el.style.setProperty('--sway', rest || !moving ? '0' : lean.toFixed(4));
+      if (distance && chart && range > 0 && moving)
+        chart.style.setProperty('--travel', (last / range).toFixed(4));
+      frame = rest || !moving ? 0 : requestAnimationFrame(sway);
     };
-    const idle =
-      typeof requestIdleCallback === 'function'
-        ? requestIdleCallback(fetchAll, { timeout: 2500 })
-        : window.setTimeout(fetchAll, 1200);
-    return () =>
-      typeof cancelIdleCallback === 'function'
-        ? cancelIdleCallback(idle)
-        : window.clearTimeout(idle);
+    const scroll = () => {
+      gloss.current.box = null;
+      if (!frame) {
+        previous = performance.now() - 16;
+        frame = requestAnimationFrame(sway);
+      }
+    };
+    const selectNearest = () => {
+      if (state.current.mode !== 'row' || el.scrollWidth <= el.clientWidth)
+        return;
+      if (el.clientWidth >= 1000) {
+        const progress = el.scrollLeft / (el.scrollWidth - el.clientWidth);
+        setActive(Math.round((n - 1) * Math.min(1, Math.max(0, progress))));
+        return;
+      }
+      const centre = el.scrollLeft + el.clientWidth / 2;
+      let distance = Infinity;
+      let nearest = 0;
+      el.querySelectorAll<HTMLElement>('.gtp-shelf-item').forEach((item, i) => {
+        const delta = Math.abs(item.offsetLeft + item.offsetWidth / 2 - centre);
+        if (delta < distance) {
+          distance = delta;
+          nearest = i;
+        }
+      });
+      setActive(nearest);
+    };
+    el.addEventListener('scroll', scroll);
+    el.addEventListener('scrollend', selectNearest);
+    return () => {
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(glide.current);
+      el.removeEventListener('scroll', scroll);
+      el.removeEventListener('scrollend', selectNearest);
+    };
   });
 
   // below the wide screen the view's switch is hidden, so the row comes back there rather than leave a stack with no way out
@@ -384,13 +381,6 @@ export default function Landing({
   });
 
   useMountEffect(() => {
-    if (edition !== 'shelf') return;
-    const asked = new URLSearchParams(location.search).get('topic');
-    const known = TOPICS.find((x) => x === asked);
-    if (known) setTopic(known);
-  });
-
-  useMountEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target instanceof Element ? e.target : null;
       const { active: a, globeOpen: g, reading: r } = state.current;
@@ -400,8 +390,15 @@ export default function Landing({
         closeLangs();
         return;
       }
-      // a field, a group of radios and the browser's own shortcuts keep their keys
-      if (target?.closest('input, textarea, [role="radiogroup"]')) return;
+      // a field, a group of radios, the language links and the browser's own shortcuts keep their keys, and while the
+      // languages are open the rack takes none
+      if (
+        g ||
+        target?.closest(
+          'input, textarea, [role="radiogroup"], .gtp-ring, .gtp-langs'
+        )
+      )
+        return;
       if (e.altKey || e.metaKey || e.ctrlKey) return;
       const step =
         e.key === 'ArrowRight' || e.key === 'ArrowDown'
@@ -417,7 +414,7 @@ export default function Landing({
         if (target?.closest('.gtp-shelf'))
           shelf.current
             ?.querySelectorAll<HTMLElement>('.gtp-shelf-hit')
-            [next]?.focus();
+            [next]?.focus({ preventScroll: true });
       } else if (e.key === 'Enter' && (!target || target === document.body)) {
         open(a);
       }
@@ -435,6 +432,7 @@ export default function Landing({
   const onWheel = (deltaY: number, deltaX: number) => {
     const { mode: m, active: a } = state.current;
     if (m === 'row') {
+      cancelAnimationFrame(glide.current);
       if (Math.abs(deltaY) > Math.abs(deltaX))
         shelf.current?.scrollBy({ left: deltaY });
       return;
@@ -450,6 +448,8 @@ export default function Landing({
 
   /* a mouse drags the row; a touch scrolls it natively */
   const dragStart = (e: ReactPointerEvent<HTMLDivElement>) => {
+    cancelAnimationFrame(glide.current);
+    drag.current.swallow = false;
     if (
       e.pointerType !== 'mouse' ||
       e.button !== 0 ||
@@ -460,6 +460,8 @@ export default function Landing({
       id: e.pointerId,
       x: e.clientX,
       scroll: e.currentTarget.scrollLeft,
+      time: e.timeStamp,
+      velocity: 0,
       moved: false,
       swallow: false,
     };
@@ -471,11 +473,19 @@ export default function Landing({
     if (!d.moved && Math.abs(dx) > DRAG_SLOP) {
       d.moved = true;
       setDragging(true);
+      setHover(null);
+      setPeel(null);
+      cancelPrepare();
       setPressed(null);
       e.currentTarget.setPointerCapture(e.pointerId);
     }
     if (d.moved) {
-      e.currentTarget.scrollLeft = d.scroll - dx;
+      const position = d.scroll - dx;
+      const dt = Math.max(8, e.timeStamp - d.time);
+      const v = (position - e.currentTarget.scrollLeft) / dt;
+      d.velocity = Math.max(-2.6, Math.min(2.6, d.velocity * 0.45 + v * 0.55));
+      d.time = e.timeStamp;
+      e.currentTarget.scrollLeft = position;
       // the row moves under the pointer, so the hovered magazine's box is read again
       gloss.current.box = null;
     }
@@ -483,6 +493,28 @@ export default function Landing({
   const dragEnd = (e: ReactPointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (d.id !== e.pointerId) return;
+    if (
+      d.moved &&
+      e.type === 'pointerup' &&
+      e.timeStamp - d.time < 80 &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      const el = e.currentTarget;
+      const start = el.scrollLeft;
+      const time = performance.now();
+      const velocity = d.velocity;
+      const coast = (now: number) => {
+        const decay = Math.exp(-Math.max(0, now - time) / 165);
+        el.scrollLeft = start + velocity * 165 * (1 - decay);
+        if (
+          Math.abs(velocity * decay) > 0.035 &&
+          el.scrollLeft > 0 &&
+          el.scrollLeft < el.scrollWidth - el.clientWidth
+        )
+          glide.current = requestAnimationFrame(coast);
+      };
+      glide.current = requestAnimationFrame(coast);
+    }
     d.swallow = d.moved;
     // the drag is over: the next hover lifts and leans again (the click it ends on is still swallowed)
     d.moved = false;
@@ -493,386 +525,330 @@ export default function Landing({
   // the story whose magazine is open, or set ahead and hidden
   const mounted = reading ?? prepared;
   const opened = mounted === null ? undefined : catalog[mounted];
-  const openedIssue = opened ? issues?.[opened.slug] : undefined;
-
-  const flags = (size: number, named: boolean) =>
-    LANGS.map((l) => (
-      <button
-        key={l.code}
-        type='button'
-        role='radio'
-        aria-checked={l.code === code}
-        tabIndex={radioTab(l.code === code)}
-        aria-label={l.name}
-        data-testid={`atlas-flag-${l.code}`}
-        title={named ? undefined : l.name}
-        onClick={() => pick(l.code)}
-      >
-        <Flag code={l.code} size={size} />
-        {named ? (
-          <span lang={l.code} dir={l.dir}>
-            {l.name}
-          </span>
-        ) : null}
-      </button>
-    ));
-
-  // the globe in its dial: a click opens the locator
-  const globeButton = (
-    <button
-      ref={globe}
-      type='button'
-      className='gtp-globe-button'
-      aria-expanded={globeOpen}
-      aria-label='Languages on the globe'
-      data-testid='atlas-globe'
-      onClick={toggleLangs}
-    >
-      <Globe
-        place={seen}
-        className='gtp-instrument-globe'
-        cell={0.5}
-        graticule
-        label={false}
-      />
-    </button>
-  );
+  const openedIssue = opened ? issues[opened.slug] : undefined;
 
   return (
-    <EditionContext value={edition}>
-      <div
-        className='gtp gtp-landing'
-        data-edition={edition}
-        data-mode={mode}
-        data-drag={dragging}
-        data-langs={globeOpen}
-        data-ready={ready}
-        onPointerDown={(e) => {
-          // a press anywhere off the locator closes it, and the click it ends in does nothing else
-          closing.current =
-            globeOpen &&
-            e.target instanceof Element &&
-            !e.target.closest('.gtp-langs, .gtp-globe-button');
-          if (closing.current) closeLangs();
-        }}
-        onClickCapture={(e) => {
-          if (!closing.current) return;
-          closing.current = false;
-          e.preventDefault();
-          e.stopPropagation();
-        }}
-      >
-        <main className='gtp-hall' inert={reading !== null}>
-          {edition === 'magazine' ? (
-            <HallGuides count={catalog.length} />
-          ) : null}
-          <header className='gtp-hall-head'>
-            {edition === 'magazine' ? (
-              // the magazine's nameplate: the book imprint as tall as the capitals, its logo a link home, then Atlas in Katagami Serif
-              <h1 className='gtp-nameplate' aria-label='Atlas'>
-                <HomeMark className='gtp-nameplate-mark' />
-                <span className='gtp-nameplate-word' aria-hidden='true'>
-                  Atlas
-                </span>
-              </h1>
-            ) : (
-              <h1 className='gtp-wordmark' aria-label='Atlas'>
-                <PressMark className='gtp-wordmark-mark' />
-                <span className='gtp-wordmark-word'>Atlas</span>
-              </h1>
-            )}
-          </header>
-
-          <div className='gtp-hall-coords'>
-            {edition === 'magazine' ? (
-              // the magazine's controls in one box, centred on the nameplate: the row or the stack
-              <div className='gtp-hall-tools'>
-                <ViewSwitch value={mode} onChange={switchMode} />
-              </div>
-            ) : (
-              <p className='gtp-hall-dms' aria-label={place.city}>
-                <span>{dms(place.lat, 'lat')}</span>
-                <span>{dms(place.lon, 'lon')}</span>
-              </p>
-            )}
-            {/* the shelf keeps its topic tags here */}
-            {edition === 'shelf' ? (
-              <nav className='gtp-tags' aria-label='Topics'>
-                {TOPICS.map((x) => (
-                  <a
-                    key={x}
-                    href={`${home}?topic=${x}`}
-                    aria-current={topic === x ? 'true' : undefined}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      pickTopic(topic === x ? null : x);
-                    }}
-                  >
-                    {TOPIC_NAMES[x]}
-                  </a>
-                ))}
-              </nav>
-            ) : null}
+    <div
+      className='gtp gtp-landing'
+      data-edition='magazine'
+      data-mode={mode}
+      data-drag={dragging}
+      data-langs={globeOpen}
+      onPointerDown={(e) => {
+        // a press anywhere off the locator closes it, and the click it ends in does nothing else
+        closing.current =
+          globeOpen &&
+          e.target instanceof Element &&
+          !e.target.closest('.gtp-langs, .gtp-globe-button');
+        if (closing.current) closeLangs();
+      }}
+      onClickCapture={(e) => {
+        if (!closing.current) return;
+        closing.current = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+    >
+      <main className='gtp-hall' inert={reading !== null}>
+        <HallGuides />
+        <header className='gtp-hall-head' inert={globeOpen}>
+          <div className='gtp-masthead'>
+            <h1 className='gtp-nameplate'>Atlas</h1>
+            <HomeMark />
           </div>
+          <div className='gtp-hall-tools'>
+            <ViewSwitch value={mode} onChange={switchMode} />
+            <ThemeSwitch />
+          </div>
+        </header>
 
-          <div
-            ref={shelf}
-            className='gtp-shelf'
-            onWheel={(e) => {
-              // the row moves under the pointer, so the hovered magazine's box is read again
-              gloss.current.box = null;
-              onWheel(e.deltaY, e.deltaX);
-            }}
-            onPointerDown={dragStart}
-            onPointerMove={dragMove}
-            onPointerUp={dragEnd}
-            onPointerCancel={dragEnd}
-            onClickCapture={(e) => {
-              // a drag that ends over a book is not a click on it
-              if (drag.current.swallow) {
-                drag.current.swallow = false;
-                e.stopPropagation();
-                e.preventDefault();
-              }
-            }}
-          >
-            {/* until the posters, paper and type are in, the logo's loader holds the hall (front-page.css) */}
-            {ready ? null : (
-              <div className='gtp-shelf-loading'>
-                <GtLogoMotion mode='loader' size={32} label='Loading the magazines' />
-              </div>
-            )}
-            <ol
-              className='gtp-shelf-track'
-              style={{ '--n': n, '--span': span } as CSSProperties}
-            >
-              {catalog.map((s, i) => (
-                <li
-                  key={s.slug}
-                  className='gtp-shelf-item'
-                  data-on={hover === i}
-                  data-pressed={pressed === i}
-                  data-dim={topic !== null && !s.topics.includes(topic)}
-                  data-peel={peel === i}
-                  style={
-                    {
-                      '--i': i,
-                      '--k': sizes[i],
-                      '--before': before[i],
-                      '--stack-y': `${heights[i]}px`,
-                      '--sbd': `${depths[i]}px`,
-                    } as CSSProperties
+        <div
+          ref={shelf}
+          inert={globeOpen}
+          className='gtp-shelf'
+          onWheel={(e) => {
+            // the row moves under the pointer, so the hovered magazine's box is read again
+            gloss.current.box = null;
+            onWheel(e.deltaY, e.deltaX);
+          }}
+          onDragStart={(e) => e.preventDefault()}
+          onPointerDown={dragStart}
+          onPointerMove={dragMove}
+          onPointerUp={dragEnd}
+          onPointerCancel={dragEnd}
+          onLostPointerCapture={dragEnd}
+          onClickCapture={(e) => {
+            // a drag that ends over a book is not a click on it
+            if (drag.current.swallow) {
+              drag.current.swallow = false;
+              e.stopPropagation();
+              e.preventDefault();
+            }
+          }}
+        >
+          <ol className='gtp-shelf-track' style={{ '--n': n } as CSSProperties}>
+            {catalog.map((s, i) => (
+              <li
+                key={s.slug}
+                className='gtp-shelf-item'
+                data-on={hover === i}
+                data-pressed={pressed === i}
+                data-peel={peel === i}
+                style={
+                  {
+                    '--i': i,
+                    '--stack-y': `${heights[i]}px`,
+                    '--sbd': `${depth}px`,
+                  } as CSSProperties
+                }
+                onPointerEnter={(e) => {
+                  if (drag.current.moved || e.pointerType === 'touch') return;
+                  setActive(i);
+                  setHover(i);
+                  // fetch the story while the pointer is on its book, so the move can start as soon as it is clicked
+                  router.prefetch(localePath(locale, storyHref(s.slug)));
+                }}
+                onPointerMove={(e) => {
+                  if (drag.current.moved) return;
+                  const el = e.currentTarget;
+                  const box = (gloss.current.box ??=
+                    el.getBoundingClientRect());
+                  const { clientX, clientY } = e;
+                  cancelAnimationFrame(gloss.current.frame);
+                  gloss.current.frame = requestAnimationFrame(() => {
+                    el.style.setProperty(
+                      '--hx',
+                      ((clientX - box.left) / box.width - 0.5).toFixed(3)
+                    );
+                    el.style.setProperty(
+                      '--hy',
+                      ((clientY - box.top) / box.height - 0.5).toFixed(3)
+                    );
+                  });
+                }}
+                onPointerLeave={(e) => {
+                  cancelAnimationFrame(gloss.current.frame);
+                  gloss.current.box = null;
+                  e.currentTarget.style.removeProperty('--hx');
+                  e.currentTarget.style.removeProperty('--hy');
+                  setPressed((p) => (p === i ? null : p));
+                  setHover((h) => (h === i ? null : h));
+                  setPeel((k) => (k === i ? null : k));
+                }}
+                onPointerDown={() => setPressed(i)}
+                onPointerUp={() => setPressed(null)}
+              >
+                <Book
+                  className='gtp-book-shelf'
+                  decorative
+                  issue={issues[s.slug]}
+                  story={s}
+                  title={s.title}
+                  lang={lang}
+                  preview={printedMaps.has(s.slug)}
+                  on={hover === i}
+                  style={{ '--bd': `${depth}px` } as CSSProperties}
+                />
+                <Link
+                  className='gtp-shelf-hit'
+                  draggable={false}
+                  href={storyHref(s.slug)}
+                  prefetch={false}
+                  data-testid={`atlas-story-${s.slug}`}
+                  aria-label={
+                    s.slug === 'the-nutcracker'
+                      ? s.title
+                      : bookTitle(s.title, code)
                   }
-                  onPointerEnter={() => {
-                    if (drag.current.moved) return;
+                  onClick={(e: ReactMouseEvent<HTMLAnchorElement>) => {
+                    if (!plainClick(e)) return;
+                    e.preventDefault();
+                    open(i);
+                  }}
+                  onFocus={() => {
                     setActive(i);
                     setHover(i);
-                    // fetch the story while the pointer is on its book, so the move can start as soon as it is clicked
-                    router.prefetch(storyHref(edition, s.slug));
                   }}
-                  onPointerMove={(e) => {
-                    if (drag.current.moved) return;
-                    const el = e.currentTarget;
-                    const box = (gloss.current.box ??=
-                      el.getBoundingClientRect());
-                    const { clientX, clientY } = e;
-                    cancelAnimationFrame(gloss.current.frame);
-                    gloss.current.frame = requestAnimationFrame(() => {
-                      el.style.setProperty(
-                        '--hx',
-                        ((clientX - box.left) / box.width - 0.5).toFixed(3)
-                      );
-                      el.style.setProperty(
-                        '--hy',
-                        ((clientY - box.top) / box.height - 0.5).toFixed(3)
-                      );
-                    });
-                  }}
-                  onPointerLeave={(e) => {
-                    cancelAnimationFrame(gloss.current.frame);
-                    gloss.current.box = null;
-                    e.currentTarget.style.removeProperty('--hx');
-                    e.currentTarget.style.removeProperty('--hy');
-                    setPressed((p) => (p === i ? null : p));
-                    setHover((h) => (h === i ? null : h));
-                    setPeel((k) => (k === i ? null : k));
-                  }}
-                  onPointerDown={() => setPressed(i)}
-                  onPointerUp={() => setPressed(null)}
-                >
-                  <span className='gtp-shelf-shadow' aria-hidden='true' />
-                  <Book
-                    className='gtp-book-shelf'
-                    decorative
-                    format={format}
-                    issue={magazine ? issues?.[s.slug] : undefined}
-                    story={s}
-                    title={s.titles[code]}
-                    lang={lang}
-                    playing={hover === i}
-                    on={hover === i}
-                    style={{ '--bd': `${depths[i]}px` } as CSSProperties}
-                  />
-                  <Link
-                    className='gtp-shelf-hit'
-                    href={storyHref(edition, s.slug)}
-                    data-testid={`atlas-story-${s.slug}`}
-                    aria-label={bookTitle(s.titles[code], code)}
-                    onClick={(e) => {
-                      if (!plainClick(e)) return;
-                      e.preventDefault();
-                      open(i);
+                  onBlur={() => setHover((h) => (h === i ? null : h))}
+                />
+                {issues[s.slug] ? (
+                  // the corner that lifts: a pointer over it peels the page back, a click opens the magazine
+                  <button
+                    type='button'
+                    className='gtp-shelf-corner'
+                    data-slug={s.slug}
+                    data-testid={`atlas-magazine-${s.slug}`}
+                    aria-label={t`Open ${{ title: bookTitle(s.title, code) }} as a magazine`}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === 'touch') return;
+                      liftCorner(i, s.slug);
                     }}
-                    onFocus={() => {
+                    onPointerLeave={() => {
+                      setPeel((k) => (k === i ? null : k));
+                      // a pass over the corner on the way elsewhere sets nothing ahead
+                      cancelPrepare();
+                    }}
+                    onFocus={(e) => {
+                      if (!e.currentTarget.matches(':focus-visible')) return;
                       setActive(i);
                       setHover(i);
+                      liftCorner(i, s.slug);
                     }}
-                    onBlur={() => setHover((h) => (h === i ? null : h))}
+                    onBlur={() => {
+                      setPeel((k) => (k === i ? null : k));
+                      // focus that moves on before the dwell sets nothing ahead, as a pointer that leaves does
+                      cancelPrepare();
+                    }}
+                    onClick={() => {
+                      if (drag.current.swallow) return;
+                      setActive(i);
+                      setReading(i);
+                    }}
                   />
-                  {magazine && issues?.[s.slug] ? (
-                    // the corner that lifts: a pointer over it peels the page back, a click opens the magazine
-                    <button
-                      type='button'
-                      className='gtp-shelf-corner'
-                      data-slug={s.slug}
-                      data-testid={`atlas-magazine-${s.slug}`}
-                      aria-label={`Open ${bookTitle(s.titles[code], code)} as a magazine`}
-                      onPointerEnter={() => {
-                        setPeel(i);
-                        prepare(i);
-                      }}
-                      onPointerLeave={() => {
-                        setPeel((k) => (k === i ? null : k));
-                        // a pass over the corner on the way elsewhere sets nothing ahead
-                        cancelPrepare();
-                      }}
-                      onFocus={() => {
-                        setActive(i);
-                        setHover(i);
-                        setPeel(i);
-                        prepare(i);
-                      }}
-                      onBlur={() => {
-                        setPeel((k) => (k === i ? null : k));
-                        // focus that moves on before the dwell sets nothing ahead, as a pointer that leaves does
-                        cancelPrepare();
-                      }}
-                      onClick={() => {
-                        if (drag.current.swallow) return;
-                        setReading(i);
-                      }}
-                    />
-                  ) : null}
-                </li>
-              ))}
-            </ol>
-          </div>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+        </div>
 
-          <section
-            ref={langs}
-            className='gtp-langs'
-            data-open={globeOpen}
-            aria-hidden={!globeOpen}
-            inert={!globeOpen}
-            aria-label='Languages'
+        <section
+          ref={langs}
+          className='gtp-langs'
+          data-open={globeOpen}
+          aria-hidden={!globeOpen}
+          inert={!globeOpen}
+          aria-label={t`Languages`}
+        >
+          {globeOpen ? (
+            <>
+              <Locator place={place} className='gtp-langs-locator' />
+              <nav className='gtp-langs-flags' aria-label={t`Language`}>
+                {LANGS.map((l) => (
+                  <Link
+                    key={l.code}
+                    href={ATLAS}
+                    locale={l.code}
+                    hrefLang={l.code}
+                    // fetched ahead as the languages open (toggleLangs)
+                    prefetch={false}
+                    aria-current={l.code === pick.code ? 'true' : undefined}
+                    aria-label={l.name}
+                    data-testid={`atlas-flag-${l.code}`}
+                    onClick={(e: ReactMouseEvent<HTMLAnchorElement>) => {
+                      // a modified click opens the language in a tab, as a link does
+                      if (!plainClick(e)) return;
+                      e.preventDefault();
+                      choose(l.code);
+                    }}
+                  >
+                    <Flag locale={l.code} size={22} />
+                    <span lang={l.code} dir={l.dir}>
+                      {l.name}
+                    </span>
+                  </Link>
+                ))}
+              </nav>
+            </>
+          ) : null}
+          <button
+            type='button'
+            className='gtp-close'
+            onClick={closeLangs}
+            aria-label={t`Close the languages`}
+            data-testid='atlas-langs-close'
           >
-            {langsShown ? (
-              <>
-                <Locator place={place} className='gtp-langs-locator' />
-                <div
-                  className='gtp-langs-flags'
-                  role='radiogroup'
-                  aria-label='Language of the titles'
-                  onKeyDown={onRadioKeys}
-                >
-                  {flags(22, true)}
-                </div>
-              </>
-            ) : null}
+            <CloseIcon />
+          </button>
+        </section>
+
+        <div className='gtp-band'>
+          <div className='gtp-instrument'>
+            {/* the languages stand round the globe's dial, the chosen one at its right; a click on the globe opens the locator */}
+            <LanguageRing onPeek={peekAt}>
+              <button
+                ref={globe}
+                type='button'
+                className='gtp-globe-button'
+                aria-expanded={globeOpen}
+                aria-label={t`Languages on the globe`}
+                data-testid='atlas-globe'
+                onClick={toggleLangs}
+              >
+                <Globe
+                  place={seen}
+                  className='gtp-instrument-globe'
+                  cell={0.5}
+                  graticule
+                  label={false}
+                />
+              </button>
+            </LanguageRing>
+            <div className='gtp-dateline'>
+              <span>{m(place.city)}</span>
+              <small>{dmsPair(place, 0)}</small>
+            </div>
+          </div>
+          <div className='gtp-browse' inert={globeOpen}>
             <button
               type='button'
-              className='gtp-close'
-              onClick={closeLangs}
-              aria-label='Close the languages'
-              data-testid='atlas-langs-close'
+              data-testid='atlas-prev'
+              aria-label={t`Previous issue`}
+              onClick={() => browse((active + n - 1) % n)}
             >
-              <CloseIcon />
+              <ArrowIcon size={19} />
             </button>
-          </section>
-
-          <div className='gtp-band'>
-            <div className='gtp-instrument'>
-              {edition === 'magazine' ? (
-                // the languages stand round the globe's dial, the chosen one at its right
-                <LanguageRing value={code} onPick={pick} onPeek={setPeeked}>
-                  {globeButton}
-                </LanguageRing>
-              ) : (
-                <>
-                  {globeButton}
-                  <div
-                    className='gtp-flags'
-                    role='radiogroup'
-                    aria-label='Language of the titles'
-                    onKeyDown={onRadioKeys}
-                  >
-                    {flags(20, false)}
-                  </div>
-                </>
-              )}
-            </div>
-            <div className='gtp-band-view'>
-              {edition === 'magazine' ? (
-                // the dateline as an engineering journal's box: three ruled rows, each a short field name and its value, the
-                // picked language's city, the globe's (after a fine crosshair), then its latitude, then its longitude
-                <dl className='gtp-dateline'>
-                  <dt>Loc</dt>
-                  <dd className='gtp-dateline-city'>
-                    <svg
-                      className='gtp-hall-crosshair'
-                      viewBox='-12 -12 24 24'
-                      aria-hidden='true'
-                    >
-                      <circle r='6' />
-                      <path d='M-12 0 H-3 M3 0 H12 M0 -12 V-3 M0 3 V12' />
-                    </svg>
-                    <span>{place.city}</span>
-                  </dd>
-                  <dt>Lat</dt>
-                  <dd className='gtp-hall-dms'>{dms(place.lat, 'lat')}</dd>
-                  <dt>Lon</dt>
-                  <dd className='gtp-hall-dms'>{dms(place.lon, 'lon')}</dd>
-                </dl>
-              ) : (
-                <StopSlider
-                  stops={[
-                    { value: 'row', label: <RowIcon size={14} /> },
-                    { value: 'stack', label: <StackIcon size={14} /> },
-                  ]}
-                  value={mode}
-                  onChange={switchMode}
-                  label='Lay the books out in a row or a stack'
-                  className='gtp-view'
-                  tone='stage'
-                />
-              )}
-            </div>
+            <span className='gtp-sr' aria-live='polite'>
+              {current?.title}
+            </span>
+            <button
+              type='button'
+              data-testid='atlas-next'
+              aria-label={t`Next issue`}
+              onClick={() => browse((active + 1) % n)}
+            >
+              <ArrowIcon size={19} />
+            </button>
           </div>
-          <ThemeSwitch />
-        </main>
-        {mounted !== null && opened && openedIssue ? (
-          // keyed by its story, so a click on another corner than the one set ahead mounts that magazine afresh
-          <MagazineView
-            key={opened.slug}
-            story={opened}
-            issue={openedIssue}
-            href={storyHref(edition, opened.slug)}
-            open={reading !== null}
-            onRead={() => open(mounted)}
-            onClose={closeMagazine}
-          />
-        ) : null}
-      </div>
-    </EditionContext>
+          {current && issues[current.slug] ? (
+            <button
+              ref={magazineButton}
+              inert={globeOpen}
+              type='button'
+              className='gtp-open-issue'
+              aria-label={t`Open ${{ title: bookTitle(current.title, code) }} as a magazine`}
+              data-testid='atlas-open-issue'
+              onPointerEnter={() => prepare(active)}
+              onPointerLeave={cancelPrepare}
+              onClick={() => {
+                fromButton.current = true;
+                setReading(active);
+              }}
+            >
+              <svg
+                viewBox='0 0 36 32'
+                fill='none'
+                stroke='currentColor'
+                aria-hidden='true'
+              >
+                <path d='M18 7Q11 2 2 4V27Q11 25 18 30Q25 25 34 27V4Q25 2 18 7V30M21 8L30 1V22L19 29' />
+              </svg>
+            </button>
+          ) : null}
+        </div>
+      </main>
+      {mounted !== null && opened && openedIssue ? (
+        // keyed by its story and the page's locale, so a click on another corner than the one set ahead, or a magazine
+        // set ahead before the language changed, mounts afresh with its pages in the page's locale
+        <MagazineView
+          key={`${locale}:${opened.slug}`}
+          story={opened}
+          issue={openedIssue}
+          href={localePath(locale, storyHref(opened.slug))}
+          open={reading !== null}
+          onRead={() => open(mounted)}
+          onClose={closeMagazine}
+        />
+      ) : null}
+    </div>
   );
 }

@@ -1,0 +1,39 @@
+.gtp-mag-page { position: absolute; inset: 0; overflow: hidden; container-type: size; isolation: isolate; background: var(--board); color: var(--ink); font-family: 'Katagami Text', var(--gtp-cjk), system-ui, sans-serif; }
+
+.gtp-cover-head, .gtp-cover-title { position: absolute; z-index: 2; inset-inline: 6%; }
+.gtp-cover-head { top: 4%; display: flex; align-items: flex-start; justify-content: space-between; }
+.gtp-cover-head span { font: 155 20cqw/0.88 'Katagami Serif', Georgia, serif; letter-spacing: -0.07em; font-feature-settings: 'cv05'; }
+.gtp-cover-head b { font: 400 5.5cqw/1.35 var(--gtp-mono); letter-spacing: -0.06em; }
+.gtp-cover-title { text-align: center; bottom: 5%; font: 320 8cqw/1.03 'Katagami Serif', var(--gtp-cjk), Georgia, serif; text-wrap: balance; letter-spacing: -0.025em; overflow-wrap: anywhere; }
+:is(.gtp-mag-page, .gtr-cover)[data-story='designing-docs-for-humans'] .gtp-cover-title { font: 360 7.5cqw/1 var(--gtp-sans); }
+:is(.gtp-mag-page, .gtr-cover)[data-story='rewriting-our-docs'] .gtp-cover-title { font-style: italic; }
+:is(.gtp-mag-page, .gtr-cover)[data-story='fuma-nama'] .gtp-cover-title { font: 390 11cqw/0.93 var(--gtp-sans); text-transform: uppercase; letter-spacing: -0.055em; }
+:is(.gtp-mag-page, .gtr-cover)[data-story='the-nutcracker']:not(:lang(en)) .gtp-art { width: 63cqw; }
+.gtp-cover-title:lang(ja), .gtp-cover-title:lang(zh) { line-height: 1.18; }
+
+:is(.gtp-mag-page, .gtr-cover)[data-story='the-nutcracker'] .gtp-cover-title { font-size: 7.3cqw; line-height: 1.06; bottom: 4.5%; }
+.gtp-cover-title em { display: block; font-size: inherit; line-height: inherit; font-style: italic; }
+:is(.gtp-mag-page, .gtr-cover)[data-story='the-nutcracker'] .gtp-art { top: 1.8%; width: 69cqw; }
+:is(.gtp-mag-page, .gtr-cover)[data-story='translating-euclid'] .gtp-cover-title { font-size: 9.1cqw; }
+:is(.gtp-mag-page, .gtr-cover)[data-story='rewriting-our-docs'] .gtp-art { top: -1.5%; width: 90cqw; }
+:is(.gtp-mag-page, .gtr-cover)[data-story='fuma-nama'] .gtp-art { width: 90cqw; top: 1%; }
+:is(.gtp-mag-page, .gtr-cover)[data-story='translating-euclid'] .gtp-art svg { transform: scale(.945); transform-origin: left; }
+:is(.gtp-mag-page, .gtr-cover)[data-story='translating-euclid'] .gtp-cover-head span { font-size: 19cqw; }
+:is(.gtp-mag-page, .gtr-cover)[data-story] .gtp-cover-title:not(:lang(en)) { font-size: 6.3cqw; }
+
+.gtp-winter { position: absolute; inset: 0; z-index: 3; pointer-events: none; transform-origin: 85% 5%; }
+.gtp-snow, .gtp-bough img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gtp-bough { position: absolute; width: 117%; aspect-ratio: 13 / 6; margin-top: -12%; left: -11%; container-type: inline-size; }
+.gtp-bough img { filter: drop-shadow(0 1.8cqw 1.35cqw #30151169); }
+.gtp-bough i { position: absolute; left: 73%; top: 26%; width: 11%; padding-top: 7cqw; transform-origin: 50% 0; animation: gtp-pendulum 3.5s ease-in-out infinite alternate; }
+.gtp-bough i::before { content: ''; position: absolute; top: 0; bottom: 60%; left: 50%; width: 1px; background: #d5af64; }
+.gtp-bough i::after { content: ''; position: relative; display: block; width: 100%; aspect-ratio: 3/4; background: url('/atlas/winter/drop.avif') center / contain no-repeat; }
+.gtp-bough b { position: absolute; border-radius: 50%; width: 8%; aspect-ratio: 1; translate: -50% -50%; background: radial-gradient(#fff9e2, #ffb22f66 18%, transparent 72%); animation: gtp-light 2s ease-in-out infinite alternate; }
+@keyframes gtp-pendulum { from { rotate: -4deg; } to { rotate: 4deg; } }
+@keyframes gtp-light { from { opacity: .1; } to { opacity: .94; } }
+
+.gtp-mag-page[data-story='the-nutcracker'] .gtp-cover-head { top: 9cqw; justify-content: flex-start; gap: 4cqw; }
+.gtp-mag-page[data-story='the-nutcracker'] .gtp-cover-head span { font-size: 24cqw; }
+.gtp-mag-page[data-story='the-nutcracker'] .gtp-cover-head b { margin-top: 1.8cqw; font-size: 4.7cqw; }
+.gtr-cover[data-story='the-nutcracker'] .gtp-cover-head { top: 16.5cqw; left: 13%; justify-content: flex-start; gap: 4cqw; }
+.gtr-cover[data-story='the-nutcracker'] .gtp-cover-head span { font-size: 17cqw; }

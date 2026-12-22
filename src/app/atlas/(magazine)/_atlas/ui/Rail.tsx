@@ -1,11 +1,12 @@
 'use client';
 
-import Link from 'next/link';
+import Link from 'gt-next/link';
+import { useGT } from 'gt-next';
 import { useRef, type CSSProperties, type Ref } from 'react';
 
-import { homeOf, useEdition } from '../edition';
-import PressMark from './PressMark';
+import { ATLAS } from '../links';
 import { pad } from '../riffle/print';
+import PressMark from './PressMark';
 
 export type RailMark = { key: string; label: string; at: number };
 
@@ -18,18 +19,14 @@ type Props = {
   /** Receives the rail, whose --p (0 to 1) the owner sets as the reader moves. */
   railRef?: Ref<HTMLElement>;
   label: string;
-  /** The number the first mark prints: 0 for an essay's opening, 1 for the first story. */
-  start?: number;
-  /** Set along the foot of the rail: the section or story the reader is in. */
-  caption?: string;
 };
 
 /* The press's one navigation surface, down the left edge: the logo
    home at the top, then a column of short progress lines, lit above the
    reader's place and faint below it, with a longer numbered line at each
-   section or story and the orange line at the place itself. Press anywhere
-   on the lines and drag to scrub; the numbered lines are buttons. The
-   caption at the foot names where the reader is. */
+   section, numbered from the opening's 00, and a line in the signal ink at
+   the place itself. Press anywhere on the lines and drag to scrub; the
+   numbered lines are buttons. */
 export default function Rail({
   marks,
   current,
@@ -37,11 +34,9 @@ export default function Rail({
   onJump,
   railRef,
   label,
-  start = 0,
-  caption,
 }: Props) {
+  const t = useGT();
   const track = useRef<HTMLDivElement>(null);
-  const home = homeOf(useEdition());
   const dragging = useRef(false);
 
   const seek = (clientY: number) => {
@@ -54,9 +49,10 @@ export default function Rail({
   return (
     <nav ref={railRef} className='gtp-rail' aria-label={label}>
       <Link
-        href={home}
+        href={ATLAS}
+        data-home
         className='gtp-rail-home'
-        aria-label='Atlas, all stories'
+        aria-label={t`Atlas, all stories`}
       >
         <PressMark size={30} />
       </Link>
@@ -64,7 +60,7 @@ export default function Rail({
         ref={track}
         className='gtp-rail-track'
         onPointerDown={(e) => {
-          if ((e.target as HTMLElement).closest('button')) return;
+          if (e.target instanceof Element && e.target.closest('button')) return;
           dragging.current = true;
           e.currentTarget.setPointerCapture(e.pointerId);
           seek(e.clientY);
@@ -94,18 +90,13 @@ export default function Rail({
               aria-current={i === current ? 'true' : undefined}
               aria-label={mark.label}
             >
-              {pad(i + start)}
+              {pad(i)}
               <span className='gtp-rail-tip'>{mark.label}</span>
             </button>
           </span>
         ))}
         <span className='gtp-rail-now' aria-hidden='true' />
       </div>
-      {caption ? (
-        <span className='gtp-rail-caption' aria-hidden='true'>
-          {caption}
-        </span>
-      ) : null}
     </nav>
   );
 }

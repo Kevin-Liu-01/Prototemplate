@@ -1,6 +1,7 @@
 'use client';
 
 import { getImageProps } from 'next/image';
+import { useGT } from 'gt-next';
 import { useRef, useState } from 'react';
 
 import type { Frame } from '../parse';
@@ -108,6 +109,7 @@ function Loop({
   label: string;
   active: boolean;
 }) {
+  const t = useGT();
   const video = useRef<HTMLVideoElement>(null);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -145,7 +147,7 @@ function Loop({
         <button
           type='button'
           className='gtp-loop-play'
-          aria-label={paused ? 'Play' : 'Pause'}
+          aria-label={paused ? t`Play` : t`Pause`}
           onClick={() => setPaused((p) => !p)}
         >
           {paused ? (
@@ -168,7 +170,7 @@ function Loop({
           max={duration || 1}
           step={0.01}
           value={time}
-          aria-label='Position in the recording'
+          aria-label={t`Position in the recording`}
           onChange={(e) => {
             const el = video.current;
             if (!el) return;

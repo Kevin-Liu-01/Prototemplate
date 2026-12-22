@@ -3,7 +3,7 @@
    Euclid's first definition in the five languages that carried it, Ricci's
    road to Peking, and the opening of Book I as it was set in 1607. */
 
-import { LANGS, STORIES, type LangCode } from '../../_atlas/stories';
+import { LANGS, STORIES, type LangCode } from '../../../shelf/_atlas/stories';
 
 export const ISSUE_SLUG = 'translating-euclid';
 

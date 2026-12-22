@@ -3,6 +3,56 @@
    for Fuma Nama, the printed book for Translating Euclid), and the magazine
    edition's layout over them. */
 
+/* The book floats on narrow screens and in Euclid's reader. */
+.gtp-float-home {
+  position: fixed;
+  z-index: 20;
+  top: 16px;
+  left: 16px;
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--gtp-paper);
+  color: var(--gtp-ink);
+  box-shadow: 0 0 0 1px var(--gtp-rule);
+}
+.gtp-reader[data-look='book'] .gtp-float-home { display: grid; z-index: 6; top: 20px; left: 24px; box-shadow: 0 1px 6px rgb(0 0 0 / 0.12); }
+
+/* With #from-blog, both links scroll away with the title and stay inside the text panel. */
+.gtp-reader:is(:target, [data-from-blog]) > .gtp-float-home {
+  position: absolute;
+  display: grid;
+  top: 20px;
+  left: auto;
+  right: calc(var(--gtp-cover-width, 0px) + 24px);
+}
+.gtp-reader:is(:target, [data-from-blog]) :is(.gtp-rail-home, .gtp-fuma-home) { visibility: hidden; }
+.gtp-back-blog {
+  position: absolute;
+  z-index: 11;
+  top: 20px;
+  left: 24px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--gtp-ink-2);
+  font-size: 14px;
+  line-height: 1.2;
+  transition: color 0.2s var(--gtp-ease);
+}
+.gtp-reader:is(:target, [data-from-blog]) > .gtp-back-blog { display: inline-flex; }
+.gtp-back-blog .gtp-icon { rotate: 180deg; transition: translate 0.25s var(--gtp-ease); }
+.gtp-back-blog:is(:hover, :focus-visible) { color: var(--gtp-ink); }
+.gtp-back-blog:is(:hover, :focus-visible) .gtp-icon { translate: -3px; }
+.gtp-reader[data-look='book'] .gtp-back-blog { font-size: 16px; }
+.gtp-reader[data-look='book'] .gtp-back-blog span { padding-top: 3px; }
+@media (max-width: 899px) {
+  .gtp-reader[data-look='book'] .gtp-back-blog { padding: 0 16px 0 14px; border-radius: 22px; background: var(--gtp-paper); box-shadow: 0 0 0 1px var(--gtp-rule); }
+}
+
 /* ---------- the rail: the logo home, the progress lines, where the reader is ---------- */
 
 .gtp-rail {
@@ -32,12 +82,11 @@
 .gtp-rail-tip { position: absolute; left: 56px; top: 50%; transform: translateY(-50%); padding: 6px 10px; background: var(--gtp-ink); color: var(--gtp-paper); font-family: var(--gtp-sans); font-size: 12px; letter-spacing: 0; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s var(--gtp-ease); }
 .gtp-rail-major button:hover .gtp-rail-tip,
 .gtp-rail-major button:focus-visible .gtp-rail-tip { opacity: 1; }
-/* the caption ends clear of the theme switch under it (parts.css) */
-.gtp-rail-caption { align-self: end; margin-bottom: 72px; max-height: 128px; overflow: hidden; writing-mode: vertical-rl; transform: rotate(180deg); white-space: pre; text-overflow: ellipsis; text-orientation: sideways; font-family: var(--gtp-mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gtp-ink-2); }
 
 /* ---------- the text ---------- */
 
-.gtp-reader-body { display: grid; grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1fr); }
+.gtp-reader { --gtp-rail-width: 72px; }
+.gtp-reader-body { display: grid; grid-template-columns: var(--gtp-rail-width) minmax(0, 1fr) minmax(0, 1fr); }
 .gtp-text { position: relative; padding: 120px clamp(32px, 5vw, 96px) 200px; min-width: 0; }
 /* a short run of Chinese in an English line stays whole; a long one still wraps */
 .gtp-text :is(p, li):not(:where(.gtp-inline-plate *)) { word-break: keep-all; overflow-wrap: anywhere; }
@@ -47,15 +96,8 @@
 
 .gtp-title { margin-bottom: 112px; }
 .gtp-title h1 { margin: 0; font-size: clamp(40px, 4.4vw, 68px); line-height: 0.98; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
-.gtp-summary { margin: 38px 0 0; font-family: var(--gtp-serif); font-size: 21px; line-height: 1.45; color: var(--gtp-ink-2); text-wrap: pretty; }
-.gtp-meta { margin: 48px 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 24px; row-gap: 12px; }
-.gtp-meta dt { margin: 0; display: flex; align-items: center; gap: 8px; font-family: var(--gtp-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.02em; color: var(--gtp-ink-3); }
-.gtp-meta dt .gtp-icon { color: var(--gtp-ink-2); }
-.gtp-meta dd { margin: 0; font-size: 14px; color: var(--gtp-ink); }
-.gtp-meta dd.gtp-mono { font-size: 11px; padding-top: 2px; }
 
 .gtp-text h2 { position: relative; margin-top: 120px; margin-bottom: 28px; font-size: 30px; line-height: 1.1; font-weight: 500; letter-spacing: -0.025em; scroll-margin-top: 48px; }
-.gtp-h-n { position: absolute; top: 8px; right: calc(100% + 18px); font-family: var(--gtp-mono); font-size: 11px; font-weight: 400; letter-spacing: 0.02em; color: var(--gtp-signal); }
 
 /* the article's type stops at a figure set in the text on a narrow screen: the plate keeps its own type, as on the
    stage, so each of these leaves out what is inside .gtp-inline-plate (:where adds nothing to the specificity) */
@@ -102,7 +144,9 @@
 .gtp-inline-plate { position: relative; margin: 8px calc(-1 * clamp(28px, 4.4vw, 72px)) 32px; height: min(80vw, 560px); background: var(--gtp-stage); color: var(--gtp-stage-ink); }
 
 .gtp-end { margin-top: 128px; }
-.gtp-end-label { display: block; font-family: var(--gtp-mono); font-size: 11px; text-transform: uppercase; color: var(--gtp-ink-3); }
+.gtp-design-credit { color: var(--gtp-ink-2); }
+.gtp-text .gtp-end .gtp-design-credit { margin: 0 0 40px; font-size: 14px; line-height: 1.4; }
+.gtp-print-page p.gtp-design-credit { margin: 72px 0 0; font-size: 15px; line-height: 1.45; text-indent: 0; }
 .gtp-text .gtp-end a { display: block; margin-top: 10px; color: var(--gtp-ink); text-decoration: none; font-size: 34px; line-height: 1.05; font-weight: 500; letter-spacing: -0.03em; }
 .gtp-text .gtp-end a:hover { color: var(--gtp-signal); }
 .gtp-text .gtp-end a.gtp-end-index { margin-top: 28px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--gtp-ink-2); }
@@ -133,15 +177,17 @@
 .gtp-plate-foot .gtp-plate-stops { margin: -4px 0 0; }
 .gtp-plate-caption { justify-self: center; margin: 0; max-width: 70ch; font-size: 13px; line-height: 1.5; color: var(--gtp-stage-ink-2); text-align: center; text-wrap: pretty; }
 
-/* the article's opening: its cover, full bleed */
+/* The article opens on its full-bleed cover. */
 .gtp-plate-cover { padding: 0; display: block; }
-.gtp-plate-cover .gtp-cover { position: absolute; inset: 0; cursor: crosshair; }
+.gtp-article-image { object-fit: cover; object-position: center 42%; }
+
 
 /* ---------- narrow screens ---------- */
 
 /* the reader carries both forms of each figure from the first paint, a stub for the stage and an inline plate, and
    the phone's cover box; each width shows its own, so the page never moves when it learns its width (Reader.tsx) */
 @media (min-width: 1000px) {
+  .gtp-reader:not([data-look='book']) { --gtp-cover-width: calc((100% - var(--gtp-rail-width)) / 2); }
   .gtp-reader .gtp-inline-plate,
   .gtp-reader .gtp-phone-cover { display: none; }
 }
@@ -149,7 +195,6 @@
   .gtp-reader .gtp-stub { display: none; }
 }
 
-.gtp-float-home,
 .gtp-top-progress { display: none; }
 
 @media (max-width: 999px) {
@@ -158,11 +203,9 @@
   .gtp-stage-col { display: none; }
   .gtp-text { padding: 76px 20px 120px; }
   /* the cover and the figures run edge to edge, wider than the column */
-  .gtp-phone-cover { position: relative; max-width: none; margin: 0 -20px 40px; aspect-ratio: 4 / 5; }
-  .gtp-h-n { position: static; display: block; margin-bottom: 8px; }
+  .gtp-phone-cover { position: relative; max-width: none; margin: 0 -20px 40px; height: min(125vw, 55svh); overflow: hidden; }
   .gtp-inline-plate { max-width: none; margin-left: -20px; margin-right: -20px; }
-  /* the logo home a paper disc with a hairline edge at the top left, as the theme switch is at the bottom left */
-  .gtp-float-home { position: fixed; z-index: 20; top: 16px; left: 16px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--gtp-paper); color: var(--gtp-ink); box-shadow: 0 0 0 1px var(--gtp-rule); }
+  .gtp-float-home { display: grid; }
   .gtp-top-progress { display: block; position: fixed; z-index: 21; top: 0; left: 0; right: 0; height: 2px; transform-origin: left; transform: scaleX(var(--p, 0)); background: var(--gtp-signal); }
 }
 
@@ -193,6 +236,7 @@
    a bordered card, his masked table of contents in place of the rail, and
    every slider drawn as the masked line. */
 .gtp-reader[data-look='fuma'] {
+  --gtp-rail-width: 232px;
   --gtp-paper: #0a0a0a;
   --gtp-ink: #ededed;
   --gtp-ink-2: #a3a3a3;
@@ -222,13 +266,10 @@
   --gtp-signal: #f2600c;
   --gtp-link: #171717;
 }
-.gtp-reader[data-look='fuma'] .gtp-reader-body { grid-template-columns: 232px minmax(0, 1fr) minmax(0, 1fr); }
 .gtp-fuma-nav { position: sticky; top: 0; align-self: start; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 72px; padding: 28px 20px 40px 28px; }
 .gtp-fuma-home { display: inline-flex; color: var(--gtp-ink); }
 .gtp-reader[data-look='fuma'] .gtp-title h1 { font-weight: 600; letter-spacing: -0.03em; }
-.gtp-reader[data-look='fuma'] .gtp-summary { font-family: var(--gtp-sans); font-size: 18px; }
 .gtp-reader[data-look='fuma'] .gtp-text h2 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
-.gtp-reader[data-look='fuma'] .gtp-h-n { display: none; }
 .gtp-reader[data-look='fuma'] .gtp-text :is(p, li):not(:where(.gtp-inline-plate *)) { font-family: var(--gtp-sans); font-size: 16.5px; line-height: 1.78; color: color-mix(in srgb, var(--gtp-ink) 88%, transparent); }
 .gtp-reader[data-look='fuma'] .gtp-text a:not(:where(.gtp-inline-plate *)) { font-weight: 500; text-decoration-color: var(--gtp-signal); text-decoration-thickness: 1.5px; }
 .gtp-reader[data-look='fuma'] .gtp-text ul > li:not(:where(.gtp-inline-plate *))::before { top: 0.72em; width: 5px; height: 5px; border-radius: 50%; background: var(--gtp-ink-3); }
@@ -261,7 +302,6 @@
 .gtp-mask-thumb { position: absolute; top: 0; bottom: 0; left: calc(var(--x) - 4px); width: calc(var(--w) + 8px); background: var(--gtp-signal); transition: left 0.4s var(--gtp-ease), width 0.4s var(--gtp-ease); }
 
 @media (max-width: 999px) {
-  .gtp-reader[data-look='fuma'] .gtp-reader-body { grid-template-columns: minmax(0, 1fr); }
   .gtp-fuma-nav { display: none; }
 }
 
@@ -334,23 +374,17 @@
 /* the live figure is as wide as its poem, and so is its caption */
 .gtp-print-fig[data-live] .gtp-print-caption { width: min(940px, 100%); }
 
-/* the reader's logo home, a paper disc floating at the top left */
-.gtp-reader[data-look='book'] .gtp-float-home { position: fixed; z-index: 6; left: 24px; top: 20px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--gtp-paper); color: var(--gtp-ink); box-shadow: 0 1px 6px rgb(0 0 0 / 0.12); }
-
 /* the opening (BookReader, Opener): an open book, its title page and the cover */
 .gtp-print-opener { position: relative; display: grid; justify-items: center; }
-.gtp-head-pic img { display: block; width: 100%; height: auto; }
-/* at night the scan comes down a little, so it does not glare over the dark page */
-:root:not([data-theme='light']) .gtp-print :is(.gtp-head-pic, .gtp-print-stage-cover) img { filter: brightness(0.8) saturate(0.9); }
 /* no weight of its own, so the title page's own spacing below wins */
 .gtp-print-opener :where(.gtp-head-by, .gtp-head-date) { margin: 0; }
 
 /* frontispiece: an open book set as the press's other stories open, the cover edge to edge across the
    right half of the screen at its full height, and the title page on the left half with its imprint at the foot */
-.gtp-head-spread { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: stretch; width: 100%; min-height: 100dvh; }
+.gtp-reader[data-look='book'] { --gtp-cover-width: 50%; }
+.gtp-head-spread { grid-template-columns: minmax(0, 1fr) var(--gtp-cover-width); justify-items: stretch; width: 100%; min-height: 100dvh; }
 .gtp-head-spread .gtp-head-leaf { display: grid; }
 .gtp-head-spread .gtp-head-pic { position: relative; grid-column: 2; grid-row: 1; overflow: clip; }
-.gtp-head-spread .gtp-head-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
 .gtp-head-spread .gtp-head-title { --above: 1fr; --below: 1.5fr; grid-column: 1; grid-row: 1; grid-template-rows: var(--above) auto auto auto var(--below) auto; justify-items: center; padding: 96px 10% 44px; text-align: center; }
 .gtp-head-spread h1 { grid-row: 2; margin: 0; max-width: 13em; font-size: clamp(28px, 2.5vw, 36px); line-height: 1.2; font-weight: 400; text-wrap: balance; }
 /* the short rule between the title and the author */
@@ -358,8 +392,10 @@
 .gtp-head-spread .gtp-head-by { grid-row: 4; margin-top: 26px; font-size: 17px; color: var(--gtp-ink-2); }
 .gtp-head-spread .gtp-head-date { grid-row: 6; font-size: 15px; color: var(--gtp-ink-2); }
 @media (max-width: 899px) {
+  .gtp-reader[data-look='book'] { --gtp-cover-width: 0px; }
   .gtp-head-spread { grid-template-columns: 100%; min-height: 0; }
   .gtp-head-spread .gtp-head-pic { grid-column: auto; grid-row: auto; height: 56vh; }
+  .gtp-reader[data-story='the-nutcracker'] .gtp-head-spread .gtp-head-pic { height: min(132.75vw, 62dvh); }
   .gtp-head-spread .gtp-head-title { grid-column: auto; grid-row: auto; grid-template-rows: auto; gap: 0; padding: 40px 20px 72px; }
   .gtp-head-spread :is(h1, .gtp-head-mark, .gtp-head-by, .gtp-head-date) { grid-row: auto; }
   .gtp-head-spread .gtp-head-date { margin-top: 8px; }
@@ -377,30 +413,23 @@
 .gtp-print-quote { margin: 0 0 1.5em 1.5em; }
 .gtp-print-quote p { font-size: 18px; }
 
-/* the frontispiece's opening as three slides (BookBody): the title page, then
-   the epigraph where it stood, then the story at the top of the window. The frame is pinned while the reader scrolls;
-   120px of scroll turns the title page to the epigraph, which then holds for 90% of the window (--hold, BookBody's
-   OPENING_HOLD), and the story follows 36% of the window (--step) further down. BookBody stops each wheel flick, key
-   and swipe at the next of the three, so one gesture turns one slide.
-   Each slide comes in as one timed fade, in place, so the reader never scrubs through it. What leaves goes first and
-   quickly, and what arrives waits for it, so no two slides' text ever shows at once. Scrolling back turns back. It
-   is laid out from the first paint; without scripts, below the wide width and under reduced motion, the epigraph
-   simply heads the story. */
+/* BookBody changes the opening at scroll thresholds. The frame stays pinned through the epigraph.
+   The same quote heads the story in the single column layout and with reduced motion. */
 .gtp-print-opening-next { display: none; }
 @media (min-width: 1250px) and (prefers-reduced-motion: no-preference) {
   .gtp-print-opening[data-armed] { --step: 36dvh; --hold: 0px; height: calc(100dvh + var(--hold) + var(--step)); }
-  .gtp-print-opening[data-armed]:has(.gtp-print-opening-next) { --hold: 90dvh; }
+  .gtp-print-opening[data-armed]:has(.gtp-print-opening-next) { --hold: 46dvh; }
   .gtp-print-opening[data-armed] .gtp-print-opening-frame { position: sticky; top: 0; display: grid; height: 100dvh; }
   .gtp-print-opening[data-armed] .gtp-print-opening-frame > * { grid-area: 1 / 1; }
   .gtp-print-opening[data-armed] .gtp-head-title { transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.3s; }
   .gtp-print-opening[data-armed]:not([data-slide='0']) .gtp-head-title { opacity: 0; transition: opacity 0.18s cubic-bezier(0.55, 0, 1, 0.45); }
   .gtp-print-opening[data-armed] .gtp-print-opening-next {
     display: grid; align-content: center;
-    padding-inline: max(88px, (100% - var(--gtp-print-measure)) / 2);
-    opacity: 0; pointer-events: none;
+    padding-inline: max(48px, (100% - var(--gtp-print-measure)) / 2);
+    opacity: 0; visibility: hidden; pointer-events: none;
     transition: opacity 0.18s cubic-bezier(0.55, 0, 1, 0.45);
   }
-  .gtp-print-opening[data-armed][data-slide='1'] .gtp-print-opening-next { opacity: 1; transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.18s; }
+  .gtp-print-opening[data-armed][data-slide='1'] .gtp-print-opening-next { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.18s; }
   .gtp-print-opening-next .gtp-print-epigraph { margin: 0; }
   /* the story starts a window up, over the pinned frame, and fades in at the top of the window on the last stop */
   .gtp-print-opening[data-armed] ~ .gtp-print-page {
@@ -481,17 +510,8 @@
      as the press's other stories set their figures, the two in the golden section (61.8 to 38.2);
      the pictures show on the stage, not in the text */
   .gtp-print-body { display: grid; grid-template-columns: minmax(0, 61.8fr) minmax(0, 38.2fr); }
-  .gtp-print-text { min-width: 0; }
-  /* the story spans the whole column and its words keep the measure, centred in it and clear of the rail on the left;
-     the title page and the epigraph share the centre line */
-  .gtp-print-text .gtp-print-page { box-sizing: border-box; width: 100%; padding-inline: max(88px, (100% - var(--gtp-print-measure)) / 2); }
-  /* once the cover lifts the stage is the page's own paper, so the story sits between the rail and the stage's
-     pictures rather than in the middle of its column; the title page and the epigraph keep the column's centre,
-     beside the cover (gt-cloud #5701) */
-  .gtp-reader[data-edition='magazine'] .gtp-print-text .gtp-print-page {
-    padding-left: max(88px, (100% - var(--gtp-print-measure)) * 0.8);
-    padding-right: max(24px, (100% - var(--gtp-print-measure)) * 0.2);
-  }
+  .gtp-print-text { min-width: 0; padding-left: 44px; }
+  .gtp-print-text .gtp-print-page { width: 100%; padding-inline: max(48px, (100% - var(--gtp-print-measure)) / 2); }
   .gtp-print-text .gtp-print-fig { display: none; }
   /* the line that leads into a live figure reads only where the figure follows it in the text */
   .gtp-print-text .gtp-print-page p:has(+ .gtp-print-at[data-live]) { display: none; }
@@ -501,7 +521,6 @@
   .gtp-print-stage-item { position: absolute; inset: 0; display: grid; place-items: center; padding: 88px 64px 64px; opacity: 0; pointer-events: none; }
   .gtp-print-stage-item[data-shown='true'] { opacity: 1; pointer-events: auto; }
   .gtp-print-stage-cover { padding: 0; }
-  .gtp-print-stage-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
   .gtp-print-stage .gtp-print-fig { width: 100%; margin: 0; transform: none; }
   /* the frontispiece's cover is the stage's first picture, so the opening keeps only its title page, which
      scrolls up with the story while the cover holds beside it */
@@ -518,7 +537,7 @@
 
 @media (max-width: 899px) {
   /* narrower and smaller on a phone, so the text keeps a margin each side and stays clear of the rail */
-  /* right of centre, so the ragged text reads as centred under the epigraph, which keeps the window's centre (gt-cloud #5701) */
+  /* right of centre, so the ragged text reads as centred under the epigraph, which keeps the window's centre */
   .gtp-print-page { width: calc(100% - 72px); margin-left: 52px; margin-right: 20px; padding-top: 40px; }
   .gtp-print-page .gtp-print-epigraph { margin-inline: -16px 16px; }
   .gtp-print-page p, .gtp-print-page li { font-size: 15px; line-height: 1.55; }
@@ -528,6 +547,8 @@
   /* captions smaller, and upright pictures a fifth smaller again than on a wide screen (BookReader, sized) */
   .gtp-print-caption { font-size: 12.5px; }
   .gtp-print-page { --gtp-upright: 0.68; }
+  .gtp-reader[data-look='book']:not(:target) .gtp-float-home { left: 4px; }
+  .gtp-reader[data-look='book'] .gtp-theme { left: 4px; }
   .gtp-print-rail { left: -2px; width: 18px; }
 }
 
@@ -542,8 +563,8 @@
 .gtp-reader .gtp-theme { background-color: var(--gtp-paper); }
 .gtp-reader .gtp-theme:is(:hover, :focus-visible) { background-color: color-mix(in srgb, var(--gtp-ink) 12%, var(--gtp-paper)); }
 @media (max-width: 999px) { .gtp-reader .gtp-theme { box-shadow: 0 0 0 1px var(--gtp-rule); } }
-/* Euclid's sits under its logo home, which stands further in */
-.gtp-reader[data-look='book'] .gtp-theme { left: 24px; }
+/* Match the inset of Euclid's corner controls. */
+@media (min-width: 900px) { .gtp-reader[data-look='book'] .gtp-theme { left: 24px; } }
 
 /* ---------- the magazine edition: the stage on the text's own paper ---------- */
 
@@ -580,8 +601,13 @@
 .gtp-reader[data-edition='magazine'] .gtp-plate.gtp-plate-cover[data-on='false'] { translate: 0 -101%; }
 :root:not([data-theme='light']) .gtp-reader[data-edition='magazine'] :is(.gtp-plate.gtp-plate-cover, .gtp-print-stage-item.gtp-print-stage-cover) { box-shadow: 0 1px 0 rgb(255 255 255 / 0.1), 0 18px 40px rgb(0 0 0 / 0.5); }
 @media (min-width: 1250px) {
-  .gtp-reader[data-edition='magazine'] .gtp-print-stage-item.gtp-print-stage-cover { z-index: 2; overflow: hidden; padding: 0; opacity: 1; translate: 0 0; box-shadow: 0 1px 0 var(--gtp-rule); transition: translate 0.9s cubic-bezier(0.7, 0, 0.2, 1); }
+  .gtp-reader[data-edition='magazine'] { --gtp-cover-duration: .9s; }
+  .gtp-reader[data-edition='magazine'] .gtp-print-stage-item.gtp-print-stage-cover { z-index: 2; overflow: hidden; padding: 0; opacity: 1; translate: 0 0; box-shadow: 0 1px 0 var(--gtp-rule); transition: translate var(--gtp-cover-duration) cubic-bezier(.7, 0, .2, 1); }
   .gtp-reader[data-edition='magazine'] .gtp-print-stage-cover[data-shown='false'] { translate: 0 -101%; pointer-events: none; }
+  /* The cover slides over the score. A separate clip on the iframe can lag behind the cover in Safari. */
+  .gtp-reader[data-edition='magazine'] .gtp-score-slot .gtp-print-stage-cover {
+    position: fixed; inset: 0 0 auto auto; z-index: 13; width: var(--gtp-cover-width); height: 100dvh;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .gtp-reader[data-edition='magazine'] :is(.gtp-plate.gtp-plate-cover, .gtp-print-stage-cover) { transition: none; }
@@ -591,7 +617,8 @@
 .gtp-reader[data-edition='magazine'] .gtp-plate:not(.gtp-plate-cover) { padding: 28px 40px 28px 32px; }
 @media (min-width: 1250px) {
   /* Euclid's book: the text column a little narrower than the plain book's, the text centred in it */
-  .gtp-reader[data-edition='magazine'] .gtp-print-body { grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); }
+  .gtp-reader[data-edition='magazine'][data-look='book'] { --gtp-cover-width: 44%; }
+  .gtp-reader[data-edition='magazine'] .gtp-print-body { grid-template-columns: minmax(0, 1fr) var(--gtp-cover-width); }
   .gtp-reader[data-edition='magazine'] .gtp-print-stage-item:not(.gtp-print-stage-cover) { padding: 56px 44px 44px; }
   .gtp-reader[data-edition='magazine'] .gtp-print-stage .gtp-versions-map { width: min(420px, 100%); }
   .gtp-reader[data-edition='magazine'] .gtp-print-stage .gtp-versions-globe { width: 100%; }
@@ -614,3 +641,12 @@
 }
 .gtp-reader[data-edition='magazine'] .gtp-text > p { margin-bottom: 1.45em; }
 .gtp-reader[data-edition='magazine'] .gtp-print-page p { margin-bottom: 1.6em; }
+
+/* The illustrated issues open on their original scans. The others open on a full-page jacket. */
+.gtp-reader-cover { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.gtp-reader-cover .gtp-mag-page { clip-path: none; }
+.gtp-reader-cover .gtp-cover-head span { font-size: min(20cqw, 14.5cqh); }
+.gtp-reader-cover .gtp-cover-head b { font-size: min(5.5cqw, 4cqh); }
+.gtp-reader-cover .gtp-mag-page[data-story] .gtp-art { width: min(89cqw, 65cqh); }
+.gtp-reader-cover .gtp-mag-page[data-story] .gtp-cover-title { font-size: min(7.4cqw, 5.4cqh); }
+.gtp-reader-cover .gtp-mag-page[data-story='fuma-nama'] .gtp-cover-title { font-size: min(11cqw, 8cqh); }

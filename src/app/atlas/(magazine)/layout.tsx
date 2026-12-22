@@ -3,12 +3,13 @@ import { preload } from 'react-dom';
 
 import './_atlas/styles/tokens.css';
 import './_atlas/styles/parts.css';
+import './_atlas/styles/cover.css';
 import './_atlas/styles/plates.css';
 import './_atlas/styles/reader.css';
 import './_atlas/styles/decorations.css';
 
 /** The faces every press page opens on: its sans and its serif, Katagami Text and Katagami Serif. */
-const FACES = ['/fonts/katagami/KatagamiText-latin.woff2', '/fonts/katagami/KatagamiSerif-latin.woff2'];
+const FACES = ['/atlas/fonts/KatagamiText-latin.woff2', '/atlas/fonts/KatagamiSerif-latin.woff2'];
 
 /* Atlas, General Translation's magazine, kept here at /atlas, the path
    it has on generaltranslation.com. Outside the viewer shell, with its own type and

@@ -1,11 +1,4 @@
-/* Atlas's front page (Landing.tsx, ui/Book.tsx): the hall and its
-   shelf of magazines, the band with the globe, the languages and the
-   locator; and over them the rack (edition='magazine', format='magazine'),
-   each story a thin magazine printed on the story's own stock, on a sheet
-   of guides with the nameplate, the controls, the dial with its language
-   ring, and the dateline. */
-
-/* ---------- the book: six faces around one box ---------- */
+/* Cover, spine and page edges */
 
 .gtp-book {
   --bw: 200px;
@@ -20,43 +13,16 @@
   transform-style: preserve-3d;
 }
 .gtp-book-face { position: absolute; left: 50%; top: 50%; backface-visibility: hidden; overflow: hidden; }
-.gtp-book-back { width: var(--bw); height: var(--bh); margin: calc(var(--bh) / -2) 0 0 calc(var(--bw) / -2); background: var(--board); }
 .gtp-book-board { position: absolute; inset: 0; transform: translateZ(calc(var(--bd) / 2)); transform-origin: 0 50%; transform-style: preserve-3d; transition: transform 1.1s var(--gtp-ease) 0.2s; }
-.gtp-book[data-open='true'] .gtp-book-board { transform: translateZ(calc(var(--bd) / 2)) rotateY(-164deg); }
 .gtp-book-front { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; background: var(--board); }
-.gtp-book-inside { position: absolute; inset: 0; overflow: hidden; display: grid; align-content: space-between; padding: 12% 11%; transform: rotateY(180deg); backface-visibility: hidden; color: var(--ink); background-color: color-mix(in srgb, var(--board) 84%, #fff 16%); background-image: radial-gradient(color-mix(in srgb, var(--band) 45%, transparent) 0.8px, transparent 1.1px); background-size: 7px 7px; }
-.gtp-book-inside dl { padding: 12px; background: color-mix(in srgb, var(--board) 92%, #fff 8%); }
-.gtp-book-inside dl { margin: 0; display: grid; gap: 3px; }
-.gtp-book-inside dt { margin-top: 9px; font-family: var(--gtp-mono); font-size: 8px; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.6; }
-.gtp-book-inside dd { margin: 0; font-size: calc(var(--bw) * 0.037); line-height: 1.35; }
-.gtp-book-page { position: absolute; left: 2px; right: 3px; top: 3px; bottom: 3px; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 12% 11% 10%; transform: translateZ(calc(var(--bd) / 2 - 1px)); backface-visibility: hidden; background: #f3eee3; color: #1c1912; box-shadow: inset 10px 0 18px -12px rgb(0 0 0 / 0.35); }
-.gtp-page-title { margin: 0 0 calc(var(--bw) * 0.05); font-size: calc(var(--bw) * 0.06); font-weight: 500; letter-spacing: -0.02em; }
-.gtp-book-page ol { margin: 0; padding: 0; list-style: none; display: grid; align-content: start; gap: 2px; min-height: 0; overflow: hidden; }
-.gtp-book-page a { display: grid; grid-template-columns: 2em minmax(0, 1fr); gap: 4px; padding: 0.4em 6px; margin: 0 -6px; font-family: var(--gtp-serif); font-size: calc(var(--bw) * 0.042); line-height: 1.3; text-decoration: none; color: inherit; transition: background 0.2s var(--gtp-ease); }
-.gtp-book-page a span { font-family: var(--gtp-mono); font-size: 0.72em; padding-top: 2px; color: var(--gtp-signal); }
-.gtp-book-page a:hover { background: rgb(28 25 18 / 0.07); }
-.gtp-page-foot { margin: 0; font-family: var(--gtp-mono); font-size: 8.5px; letter-spacing: 0.04em; text-transform: uppercase; color: rgb(28 25 18 / 0.55); }
-.gtp-book-back { transform: rotateY(180deg) translateZ(calc(var(--bd) / 2)); display: grid; grid-template-rows: auto 1fr auto auto; gap: 14px; padding: 9% 10%; color: var(--ink); }
-.gtp-book-back p { margin: 0; font-family: var(--gtp-serif); font-size: 11px; line-height: 1.5; opacity: 0.85; }
-.gtp-book-seal { color: var(--ink); opacity: 0.7; }
-.gtp-book-back-line { font-family: var(--gtp-mono); font-size: 7px; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.7; }
 .gtp-book-spine,
 .gtp-book-fore { width: var(--bd); height: var(--bh); margin: calc(var(--bh) / -2) 0 0 calc(var(--bd) / -2); }
 .gtp-book-spine { transform: rotateY(-90deg) translateZ(calc(var(--bw) / 2)); display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 0 14px; background: var(--board); color: var(--ink); box-shadow: inset 2px 0 0 rgb(255 255 255 / 0.06), inset -2px 0 0 rgb(0 0 0 / 0.25); }
-/* a thin stripe across the head of the spine */
-/* the title runs down the spine on up to two balanced lines; Latin turns sideways as one run (so its quotes and
-   apostrophes turn with it), while Chinese, Japanese and Korean stand upright */
-.gtp-book-spine-title { flex: 1; min-height: 0; overflow: hidden; writing-mode: vertical-rl; text-orientation: sideways; font-family: 'Katagami Serif', var(--gtp-cjk), Georgia, serif; font-size: clamp(8px, calc(var(--bd) * 0.4), 10.5px); line-height: 1.02; font-weight: 400; letter-spacing: 0; text-wrap: balance; }
-.gtp-book-spine-title:is(:lang(zh), :lang(ja), :lang(ko)) { text-orientation: mixed; }
-/* the authors under the title, as a spine carries them */
-.gtp-book-spine-by { flex: none; max-height: 40%; overflow: hidden; writing-mode: vertical-rl; text-orientation: sideways; font-size: clamp(8px, calc(var(--bd) * 0.34), 9.5px); letter-spacing: 0.02em; white-space: nowrap; text-overflow: ellipsis; opacity: 0.72; }
-.gtp-book[data-on='true'] .gtp-book-spine-by { opacity: 1; }
 .gtp-book-fore { transform: rotateY(90deg) translateZ(calc(var(--bw) / 2 - 2px)); background: repeating-linear-gradient(90deg, var(--gtp-pages-line) 0 1px, var(--gtp-pages) 1px 3px); box-shadow: inset 2px 0 0 var(--board), inset -2px 0 0 var(--board); }
 .gtp-book-head,
 .gtp-book-tail { width: var(--bw); height: var(--bd); margin: calc(var(--bd) / -2) 0 0 calc(var(--bw) / -2); background: repeating-linear-gradient(0deg, var(--gtp-pages-line) 0 1px, var(--gtp-pages) 1px 3px); box-shadow: inset 0 2px 0 var(--board), inset 0 -2px 0 var(--board), inset 4px 0 0 var(--board); }
 .gtp-book-head { transform: rotateX(90deg) translateZ(calc(var(--bh) / 2 - 2px)); }
 .gtp-book-tail { transform: rotateX(-90deg) translateZ(calc(var(--bh) / 2 - 2px)); }
-.gtp-book-hinge { position: absolute; top: 0; bottom: 0; left: 6%; width: 2px; background: linear-gradient(to right, rgb(0 0 0 / 0.3), rgb(255 255 255 / 0.1)); pointer-events: none; }
 
 /* ---------- landing: one hall ---------- */
 
@@ -64,66 +30,15 @@
 .gtp-hall { position: relative; height: 100%; min-width: 0; overflow: hidden; }
 /* under an open magazine the hall stops drawing once the magazine has faded in over it, so only its pages render */
 .gtp-hall[inert] { visibility: hidden; transition: visibility 0s linear 0.3s; }
-
-/* the masthead: the nameplate */
-.gtp-hall-head { position: absolute; z-index: 5; left: 56px; top: 48px; pointer-events: none; transition: opacity 0.45s var(--gtp-ease); }
-.gtp-wordmark { margin: 0; display: flex; align-items: baseline; font-size: clamp(36px, 3.6vw, 56px); line-height: 0.9; font-weight: 500; letter-spacing: -0.05em; white-space: nowrap; }
-.gtp-wordmark-mark { width: auto; height: 0.86em; margin-right: 0.14em; color: var(--gtp-ink); align-self: center; }
-/* Atlas, in Katagami Serif, a little shorter than the imprint */
-.gtp-wordmark-word { font-family: 'Katagami Serif', var(--gtp-sans); font-weight: 400; font-size: 0.96em; letter-spacing: -0.035em; color: var(--gtp-ink); }
-
-/* the controls, opposite the masthead */
-.gtp-hall-coords { position: absolute; z-index: 5; right: 64px; top: 52px; display: grid; justify-items: end; gap: 4px; color: var(--gtp-stage-ink); }
-.gtp-tags { display: flex; gap: 4px; margin-top: 8px; }
-.gtp-tags a { padding: 4px 8px; font-family: var(--gtp-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.03em; text-decoration: none; background: var(--gtp-fill-2); color: var(--gtp-ink-2); transition: background 0.2s var(--gtp-ease), color 0.2s var(--gtp-ease); }
-.gtp-tags a:hover { color: var(--gtp-ink); background: color-mix(in srgb, var(--gtp-ink) 14%, transparent); }
-.gtp-tags a[aria-current='true'] { background: var(--gtp-ink); color: var(--gtp-paper); }
-
-/* the shelf filtered to one topic: the other books fade back */
-.gtp-shelf-item { transition: opacity 0.45s var(--gtp-ease), filter 0.45s var(--gtp-ease); }
-.gtp-shelf-item[data-dim='true'] { opacity: 0.18; filter: grayscale(1); }
-
 /* the shelf: a native sideways scroller holding every book */
-.gtp-shelf { position: absolute; inset: 0; z-index: 2; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+.gtp-shelf { position: absolute; inset: 0; z-index: 2; overflow-x: auto; overflow-y: hidden; scroll-snap-type: none; cursor: grab; overscroll-behavior-x: contain; }
 .gtp-landing[data-mode='stack'] .gtp-shelf { overflow-x: hidden; scroll-snap-type: none; }
-.gtp-shelf-track {
-  --shelf-bw: min(280px, 30vh);
-  --shelf-bh: calc(var(--shelf-bw) * 1.42);
-  --gap: 44px;
-  /* the row centres itself when it fits the hall, and keeps a margin when it scrolls */
-  --pad: max(56px, calc((100vw - var(--span) * var(--shelf-bw) - (var(--n) - 1) * var(--gap)) / 2));
-  /* the shelf's baseline: every book stands on it */
-  --baseline: calc(47% + var(--shelf-bh) / 2);
-  position: relative;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  width: calc(var(--pad) * 2 + var(--span) * var(--shelf-bw) + (var(--n) - 1) * var(--gap));
-}
-.gtp-shelf-item {
-  --slot-w: calc(var(--shelf-bw) * var(--k, 1));
-  --slot-h: calc(var(--slot-w) * 1.42);
-  --slot-x: calc(var(--pad) + var(--before, 0) * var(--shelf-bw) + var(--i) * var(--gap));
-  position: absolute;
-  left: var(--slot-x);
-  top: calc(var(--baseline) - var(--slot-h));
-  width: var(--slot-w);
-  height: var(--slot-h);
-  scroll-snap-align: start;
-  scroll-margin-left: var(--pad);
-  /* the slot stays where the row put it while its book moves, so only the book and its label take the pointer */
-  pointer-events: none;
-}
 /* the book moves; its slot's hit area and link stay put, so the pointer never loses the book it is over */
 .gtp-shelf-item > .gtp-book-shelf { pointer-events: none; }
 .gtp-shelf-hit { position: absolute; inset: 0; z-index: 1; pointer-events: auto; cursor: pointer; border-radius: 4px; }
 .gtp-shelf-hit:focus-visible { outline: 2px solid var(--gtp-ink); outline-offset: 10px; }
 /* in the stack the hit area is the spine's strip, where the stack lays it */
 .gtp-landing[data-mode='stack'] .gtp-shelf-hit { inset: auto; left: calc(var(--anchor, 50vw) - var(--slot-x) - var(--slot-h) * 0.65); top: calc(var(--slot-h) / 2 + var(--stack-y) * 1.3 - var(--sbd) * 0.65 - 6px); width: calc(var(--slot-h) * 1.3); height: calc(var(--sbd) * 1.3 + 12px); }
-.gtp-shelf-item { z-index: 0; }
-.gtp-shelf-item[data-chosen='true'] { z-index: 40; }
-
 /* every pose is one transform list, so a move between poses is one tween; the
    perspective sits after the move, so each book is seen square from its own centre */
 .gtp-book-shelf {
@@ -137,51 +52,16 @@
   --s: 1;
   cursor: pointer;
   transform: translate3d(var(--dx), var(--dy), 0) perspective(1800px) rotateX(var(--tx)) rotateZ(var(--tz)) rotateY(var(--ty)) scale3d(var(--s), var(--s), var(--s));
-  transition: transform 0.95s var(--gtp-ease);
-  /* each book keeps its own layer, so a change of pose only moves it and never paints it again first */
-  will-change: transform;
+  transition: transform 0.55s var(--gtp-ease);
 }
-/* row: standing, each turned a little so its spine shows; the book under the pointer turns to face it, lifts and leans, and dips when pressed */
-.gtp-landing[data-mode='row'] .gtp-book-shelf { --ty: 22deg; }
-.gtp-landing[data-mode='row']:not([data-open='true']) .gtp-shelf-item[data-on='true'] .gtp-book-shelf { --dy: -18px; --tx: calc(var(--hy, 0) * -14deg); --ty: calc(var(--hx, 0) * 18deg); transition-duration: 0.35s; }
-.gtp-landing[data-mode='row']:not([data-open='true']) .gtp-shelf-item[data-pressed='true'] .gtp-book-shelf { --s: 0.96; --dy: -8px; transition-duration: 0.15s; }
-.gtp-landing[data-drag='true'] .gtp-shelf-item .gtp-book-shelf { --dy: 0px; --tx: 0deg; --ty: 22deg; }
 /* stack: gathered in the middle of the hall, lying on their backs, spines out, seen a little from above */
-.gtp-landing[data-mode='stack'] .gtp-shelf-item:not([data-chosen='true']) { z-index: calc(20 - var(--i)); }
-.gtp-landing[data-mode='stack'] .gtp-book-shelf { --dx: calc(var(--anchor, 50vw) - var(--slot-x) - var(--bw) / 2); --dy: calc(var(--stack-y) * 1.3); --tx: -5deg; --tz: -90deg; --ty: 90deg; --s: 1.3; }
-.gtp-landing[data-mode='stack']:not([data-open='true']) .gtp-shelf-item[data-on='true'] .gtp-book-shelf { --dx: calc(var(--anchor, 50vw) - var(--slot-x) - var(--bw) / 2 + 44px); }
-.gtp-landing[data-mode='stack']:not([data-open='true']) .gtp-shelf-item[data-pressed='true'] .gtp-book-shelf { --dx: calc(var(--anchor, 50vw) - var(--slot-x) - var(--bw) / 2 + 30px); transition-duration: 0.15s; }
-/* chosen: the book comes forward at a larger size, standing square, left of the panel; the shelf dims behind it */
-.gtp-hall-coords { transition: opacity 0.45s var(--gtp-ease); }
-
-/* the light on the cover follows the pointer */
-.gtp-book-sheen { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at calc(30% + var(--hx, 0) * 90%) calc(20% + var(--hy, 0) * 90%), rgb(255 255 255 / 0.16), transparent 55%); transition: opacity 0.3s var(--gtp-ease); opacity: 0.5; }
-.gtp-shelf-item[data-on='true'] .gtp-book-sheen { opacity: 1; }
-
-/* the shadow on the floor under each standing book */
-.gtp-shelf-shadow { position: absolute; left: 6%; right: 6%; top: calc(100% - 6px); height: 28px; background: radial-gradient(closest-side, rgb(0 0 0 / 0.5), transparent); transform: scale(0.92); transition: transform 0.4s var(--gtp-ease), opacity 0.4s var(--gtp-ease); pointer-events: none; }
-.gtp-landing[data-mode='row'] .gtp-shelf-item[data-on='true'] .gtp-shelf-shadow { transform: translateY(10px) scale(1.12); opacity: 0.7; }
-.gtp-landing[data-mode='stack'] .gtp-shelf-shadow { opacity: 0; }
-
-/* the magazines show together once their posters, paper and type are in, each whole, never a blank board that its
-   pictures land on later (Landing.tsx, data-ready); until then they take no click and no focus. Only the opacity
-   fades: a visibility the track inherits from the hall (.gtp-hall[inert]) must come back at once, or a closed
-   magazine's corner could not take the focus. Without scripts they show at once */
-.gtp-shelf-track { transition: opacity 0.3s var(--gtp-ease); }
-.gtp-landing[data-ready='false'] .gtp-shelf-track { opacity: 0; visibility: hidden; }
-@media (scripting: none) { .gtp-landing[data-ready='false'] .gtp-shelf-track { opacity: 1; visibility: visible; } }
-/* the logo's loader in the middle of the hall while the shelf is hidden; with no script the shelf shows at once */
-.gtp-shelf-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--gtp-ink); pointer-events: none; }
-@media (scripting: none) { .gtp-shelf-loading { display: none; } }
-@media (prefers-reduced-motion: reduce) { .gtp-shelf-track { transition: none; } }
-
+.gtp-landing[data-mode='stack'] .gtp-shelf-item:not([data-chosen='true']) { z-index: calc(var(--n) - var(--i)); }
+.gtp-landing[data-mode='stack'] .gtp-book-shelf { --dx: calc(var(--anchor, 50vw) - var(--slot-x) - var(--stack-width) / 2); --dy: calc(var(--stack-y) * 1.3); --tx: -5deg; --tz: -90deg; --ty: 90deg; --s: 1.3; }
+.gtp-landing[data-mode='stack']:not([data-open='true']) .gtp-shelf-item[data-on='true'] .gtp-book-shelf { --dx: calc(var(--anchor, 50vw) - var(--slot-x) - var(--stack-width) / 2 + 44px); }
+.gtp-landing[data-mode='stack']:not([data-open='true']) .gtp-shelf-item[data-pressed='true'] .gtp-book-shelf { --dx: calc(var(--anchor, 50vw) - var(--slot-x) - var(--stack-width) / 2 + 30px); transition-duration: 0.15s; }
 /* dragging the row: the hall keeps the plain arrow and a magazine the hand, and only a drag under way grabs */
 .gtp-landing[data-drag='true'] .gtp-shelf { cursor: grabbing; scroll-snap-type: none; }
 .gtp-landing[data-drag='true'] .gtp-shelf-item > * { pointer-events: none; }
-
-.gtp-band { position: absolute; z-index: 5; left: 56px; right: 56px; bottom: 28px; display: flex; align-items: flex-end; gap: 8px; transition: opacity 0.4s var(--gtp-ease); }
-.gtp-instrument { display: flex; align-items: center; gap: 14px; }
-.gtp-instrument-globe { width: 76px; flex: none; }
 .gtp-globe-button { display: block; flex: none; line-height: 0; cursor: pointer; }
 
 .gtp-langs { position: absolute; z-index: 50; left: 40px; bottom: 24px; width: min(780px, calc(100% - 80px)); display: grid; grid-template-columns: 280px minmax(0, 1fr); align-items: center; gap: 56px; padding: 32px 36px; background: var(--gtp-stage); color: var(--gtp-stage-ink); box-shadow: 0 30px 80px rgb(0 0 0 / 0.4); transform-origin: 0 100%; opacity: 0; transform: translateY(16px) scale(0.5); pointer-events: none; transition: opacity 0.3s var(--gtp-ease), transform 0.55s var(--gtp-ease); }
@@ -190,40 +70,6 @@
 .gtp-landing .gtp-shelf { transition: opacity 0.3s var(--gtp-ease); }
 .gtp-instrument-globe .gtp-globe-label { display: none; }
 .gtp-instrument-globe .gtp-globe-pin::before { left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--gtp-ink); box-shadow: none; }
-.gtp-band-view { margin-left: auto; display: grid; justify-items: end; gap: 8px; color: var(--gtp-stage-ink-2); }
-.gtp-view .gtp-stop { padding: 0 12px; }
-
-/* ---------- narrow screens ---------- */
-
-@media (max-width: 999px) {
-  .gtp-landing { grid-template-columns: minmax(0, 1fr); }
-  .gtp-landing .gtp-rail { display: none; }
-  .gtp-hall-head { left: 20px; right: 20px; top: 28px; }
-  .gtp-wordmark { font-size: 40px; }
-  .gtp-hall-coords { display: none; }
-  .gtp-shelf-track { --shelf-bw: 210px; --gap: 28px; --pad: max(20px, calc((100vw - var(--span) * var(--shelf-bw) - (var(--n) - 1) * var(--gap)) / 2)); }
-  .gtp-instrument-globe { width: 56px; }
-  .gtp-langs { left: 0; right: 0; bottom: 0; width: auto; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 48px 20px 24px; max-height: 88dvh; overflow-y: auto; }
-  .gtp-shelf-item { top: calc(46% - var(--shelf-bh) / 2); scroll-snap-align: center; scroll-margin-left: 0; }
-  .gtp-band { left: 20px; right: 20px; bottom: 16px; }
-  /* the flags wrap under one another beside the globe, so the view switch keeps its place at the right edge */
-  .gtp-band .gtp-instrument { flex: 1; min-width: 0; }
-  .gtp-band .gtp-flags { flex-wrap: wrap; gap: 4px 10px; }
-}
-/* the shelf's band keeps clear of the theme switch in the corner (parts.css): beside it on a wide screen, above it on
-   a phone */
-.gtp-landing[data-edition='shelf'] .gtp-band { left: 76px; }
-@media (max-width: 999px) { .gtp-landing[data-edition='shelf'] .gtp-band { left: 20px; bottom: 72px; } }
-
-/* ---------- the coordinates and the locator ---------- */
-
-/* the coordinates in plain type, latitude over longitude */
-.gtp-hall-coords { gap: 12px; }
-.gtp-hall-dms { margin: 0; display: grid; justify-items: end; gap: 2px; font-size: 13px; line-height: 1.35; color: var(--gtp-ink-2); font-variant-numeric: tabular-nums; cursor: default; user-select: none; transition: opacity 0.3s var(--gtp-ease); }
-/* the locator carries the place while it is open, so the corner does not repeat it */
-.gtp-landing[data-langs='true'] .gtp-hall-dms { opacity: 0; }
-.gtp-tags { margin-top: 0; }
-.gtp-tags a { padding: 5px 10px; font-family: var(--gtp-sans); font-size: 13px; text-transform: none; letter-spacing: 0; }
 /* the locator opened from the globe: the globe, its readout, the languages */
 /* centred over the hall, which a scrim takes back while it is open */
 .gtp-langs { left: 50%; top: 50%; bottom: auto; width: auto; max-width: calc(100% - 48px); grid-template-columns: auto 200px; align-items: center; gap: 44px; padding: 48px 52px; transform-origin: 50% 50%; transform: translate(-50%, -48%) scale(0.96); }
@@ -237,8 +83,8 @@
 .gtp-langs-locator { padding-right: 250px; }
 .gtp-langs-locator { --globe: 300px; }
 .gtp-langs-flags { display: grid; gap: 2px; padding-left: 28px; border-left: 1px solid color-mix(in srgb, var(--gtp-stage-ink) 10%, transparent); }
-.gtp-langs-flags button { display: flex; align-items: center; gap: 12px; padding: 6px 0; font-size: 15px; color: var(--gtp-stage-ink); opacity: 0.34; filter: saturate(0.3); }
-.gtp-langs-flags button[aria-checked='true'] { opacity: 1; filter: none; }
+.gtp-langs-flags a { display: flex; align-items: center; gap: 12px; padding: 6px 0; font-size: 15px; color: var(--gtp-stage-ink); opacity: 0.34; filter: saturate(0.3); }
+.gtp-langs-flags a[aria-current] { opacity: 1; filter: none; }
 
 /* the locator: the globe with its coordinate lines, a leader from the pin, and the readout at its end */
 .gtp-locator { --globe: 260px; --reach: 40px; position: relative; display: grid; grid-template-columns: var(--globe) minmax(0, 1fr); color: var(--gtp-stage-ink); }
@@ -250,9 +96,6 @@
 .gtp-locator-locale { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.4; color: var(--gtp-stage-ink-2); }
 .gtp-locator-city { font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; }
 .gtp-locator-coords { display: grid; gap: 1px; margin-top: 10px; font-size: 15px; line-height: 1.45; font-variant-numeric: tabular-nums; color: var(--gtp-stage-ink); }
-
-.gtp-hall-head { pointer-events: auto; }
-
 @media (max-width: 999px) {
   .gtp-langs { left: 0; right: 0; top: auto; bottom: 0; max-width: none; transform: translateY(24px); padding: 48px 20px 24px; grid-template-columns: minmax(0, 1fr); }
   .gtp-langs[data-open='true'] { transform: none; }
@@ -262,55 +105,21 @@
   .gtp-locator-city { font-size: 21px; }
   .gtp-locator-coords { font-size: 12px; }
 }
-
-/* the light theme draws no drop shadows */
-:root[data-theme='light'] .gtp .gtp-shelf-shadow { display: none; }
-
-/* ---------- the rack: each story a thin magazine on its own stock ---------- */
-
-/* a magazine's page, Riffle's proportions */
-/* in whole pixels, its height and the line it stands on, so its foot and its top fall on the pixels the guides measure
-   by the same rounding (.gtp-g-top, .gtp-g-foot) */
-.gtp-landing[data-edition='magazine'] .gtp-shelf-track { --shelf-bw: var(--mag-w); --shelf-bh: round(calc(var(--shelf-bw) * 1.316), 1px); --gap: 40px; --baseline: round(calc(52% + var(--shelf-bh) / 2), 1px); }
-.gtp-landing[data-edition='magazine'] .gtp-shelf-item { --slot-h: round(calc(var(--slot-w) * 1.316), 1px); }
-/* standing, it faces the reader square and holds still under the pointer and the press */
-.gtp-landing[data-edition='magazine'][data-mode='row'] .gtp-book-shelf { --ty: 0deg; }
-/* standing square, a magazine shows its front alone and exactly its slot's size: the front on the magazine's middle
-   plane, so the perspective never widens it onto the guides beside it, and its edges hidden, which seen edge-on would
-   draw hairlines beside the guides (the stack, spines out, shows them) */
-.gtp-landing[data-edition='magazine'][data-mode='row'] .gtp-mag .gtp-book-board { transform: none; }
-.gtp-landing[data-edition='magazine'][data-mode='row'] .gtp-mag :is(.gtp-book-fore, .gtp-book-spine) { visibility: hidden; }
-/* no pose turns a magazine over, so its back is never drawn: Safari's picture of the page for the crossfade ignores
-   backface-visibility, and the back, later in the markup, painted over the front, mirrored, as the reader came home */
-.gtp-landing[data-edition='magazine'] .gtp-mag .gtp-book-back { visibility: hidden; }
-.gtp-landing[data-edition='magazine'][data-mode='row']:not([data-open='true']) .gtp-shelf-item:is([data-on='true'], [data-pressed='true']) .gtp-book-shelf { --dy: 0px; --tx: 0deg; --ty: 0deg; --s: 1; }
-.gtp-landing[data-edition='magazine'][data-drag='true'] .gtp-shelf-item .gtp-book-shelf { --ty: 0deg; }
-/* the hall a little lit behind the rack, as Riffle's is; in the light theme a warm grey, so white paper has a ground */
-:root:not([data-theme='light']) .gtp-landing[data-edition='magazine'] { --hall: #090909; background: radial-gradient(70% 60% at 50% 48%, #141413, var(--hall) 72%); }
-:root[data-theme='light'] .gtp-landing[data-edition='magazine'] { --hall: #e7e5df; background: var(--hall); }
-/* a magazine stands without a cast shadow */
-.gtp-landing[data-edition='magazine'] .gtp-shelf-shadow { display: none; }
-
 /* the sheets: the cover's own stock outside, the edges of a few white leaves */
-.gtp-mag :is(.gtp-book-front, .gtp-book-back) { background: var(--board); color: var(--ink); }
+.gtp-mag .gtp-book-front { background: var(--board); color: var(--ink); }
 .gtp-mag .gtp-book-front { overflow: visible; }
 /* a dark stock takes a light hairline along its top and left, so the page never melts into a dark hall */
 .gtp-mag-page[data-stock='dark'] { box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.16); }
 /* the spine printed as a perfect-bound magazine's, along its length in the stock's ink: the issue's number, its name
    in Katagami Serif, then Atlas and the month at the foot, with the light on one squared edge and shade on the other */
 .gtp-mag .gtp-book-spine { gap: 0.9em; padding: 7% 0; font-size: calc(var(--bd) * 0.58); background: color-mix(in srgb, var(--board) 82%, #000); box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.14), inset -1px 0 0 rgb(0 0 0 / 0.3); }
-.gtp-mag .gtp-book-spine > * { flex: none; writing-mode: vertical-rl; text-orientation: sideways; line-height: 1.3; white-space: nowrap; font-family: 'Katagami Text', var(--gtp-cjk), system-ui, sans-serif; font-weight: 500; letter-spacing: 0.02em; color: var(--ink); }
+.gtp-mag .gtp-book-spine > * { flex: none; writing-mode: vertical-rl; text-orientation: sideways; line-height: 1.3; white-space: nowrap; font-family: 'Katagami Text', var(--gtp-cjk), system-ui, sans-serif; font-weight: 350; letter-spacing: 0.02em; color: inherit; }
 .gtp-mag .gtp-book-spine > b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .gtp-mag .gtp-mag-spine-name { flex: 1; min-height: 0; overflow: hidden; font-family: var(--gtm-display); font-weight: 400; font-size: 1.12em; }
 .gtp-mag .gtp-mag-spine-name:is(:lang(zh), :lang(ja), :lang(ko)) { text-orientation: mixed; }
 .gtp-mag .gtp-book-fore { background: repeating-linear-gradient(90deg, #d6d3cb 0 1px, #f3f1ec 1px 2px); box-shadow: none; }
 .gtp-mag :is(.gtp-book-head, .gtp-book-tail) { background: repeating-linear-gradient(0deg, #d6d3cb 0 1px, #f3f1ec 1px 2px); box-shadow: none; }
-.gtp-mag .gtp-book-sheen { display: none; }
-
-/* the page: the story's cover (its colors, its marbling and its design), then the scan's folds and specks, its grain,
-   the light falling across it, and the gloss; every line in Katagami Text */
-.gtp-mag-page { position: absolute; inset: 0; overflow: hidden; container-type: size; isolation: isolate; background: var(--board); color: var(--ink); font-family: 'Katagami Text', var(--gtp-cjk), system-ui, sans-serif; }
-.gtp-mag-page::before { content: ''; position: absolute; inset: 0; z-index: 20; pointer-events: none; background: linear-gradient(158deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 38%, rgb(0 0 0 / 0) 55%, rgb(0 0 0 / 0.15)); }
+.gtp-mag-page::before { content: ''; position: absolute; inset: 0; z-index: 20; pointer-events: none; background: linear-gradient(158deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 38%, rgb(0 0 0 / 0) 55%, rgb(0 0 0 / 0.15)); }
 /* matte stock: a faint highlight that follows the pointer */
 .gtp-mag-page::after {
   content: '';
@@ -322,26 +131,12 @@
   background: radial-gradient(80% 58% at calc(50% + var(--hx, -0.14) * 120%) calc(32% + var(--hy, -0.15) * 120%), rgb(255 255 255 / 0.084), rgb(255 255 255 / 0) 72%);
 }
 .gtp-mag-page > .gtp-cover { z-index: 0; }
-/* on a dark stock the folds and specks print light, as a scan of dark paper shows them */
-.gtp-mag-page[data-stock='dark'] :is(.gtp-mag-mottle, .gtp-mag-grain) { filter: invert(1); mix-blend-mode: screen; }
-.gtp-mag-page[data-stock='dark'] .gtp-mag-mottle { opacity: 0.6; }
-.gtp-mag-page[data-stock='dark'] .gtp-mag-grain { opacity: 0.1; }
-/* each issue's sheet turned a different way, so the folds never repeat along the rack */
-.gtp-mag-page[data-turn='1'] .gtp-mag-mottle { transform: scaleX(-1); }
-.gtp-mag-page[data-turn='2'] .gtp-mag-mottle { transform: scaleY(-1); }
-.gtp-mag-page[data-turn='3'] .gtp-mag-mottle { transform: scale(-1, -1); }
-.gtp-mag-mottle { position: absolute; inset: 0; z-index: 18; pointer-events: none; background: url('/atlas/directions/paper-specks.webp') 0 0 / 100% 100% no-repeat, url('/atlas/directions/paper-folds.webp') 0 0 / 100% 100% no-repeat; mix-blend-mode: multiply; }
+.gtp-mag-mottle { position: absolute; inset: 0; z-index: 18; pointer-events: none; background: url('/atlas/paper/paper-specks.webp') 0 0 / 100% 100% no-repeat, url('/atlas/paper/paper-folds.webp') 0 0 / 100% 100% no-repeat; mix-blend-mode: multiply; }
 /* the inside page keeps the scan's folds but not its specks, which read as points among the map's words */
-.gtp-mag-inside .gtp-mag-mottle { background: url('/atlas/directions/paper-folds.webp') 0 0 / 100% 100% no-repeat; }
+.gtp-mag-inside .gtp-mag-mottle { background: url('/atlas/paper/paper-folds.webp') 0 0 / 100% 100% no-repeat; }
 /* the grain is a tile drawn once (paper-grain.webp), where an SVG noise filter would be drawn again on every
    paint, on the CPU in Safari */
-.gtp-mag-grain { position: absolute; inset: 0; z-index: 19; pointer-events: none; opacity: 0.13; mix-blend-mode: multiply; background: url('/atlas/directions/paper-grain.webp') 0 0 / 160px 160px; }
-
-/* the story's name as Riffle's credit line, up the right edge from the foot, large enough to read on the rack */
-.gtp-mag-cred { position: absolute; z-index: 3; right: 3.4cqw; bottom: 4.6cqh; max-height: 90cqh; margin: 0; writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); font-size: max(15px, 4.1cqh); line-height: 1.14; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
-/* the folio at the foot: the issue's number, the name, the month */
-.gtp-mag-folio { position: absolute; z-index: 3; left: 3.4cqw; bottom: 3cqh; margin: 0; display: flex; gap: 1.4em; font-size: max(11px, 2.8cqh); line-height: 1; font-weight: 500; color: var(--ink); }
-.gtp-mag-folio b { font-weight: 700; }
+.gtp-mag-grain { position: absolute; inset: 0; z-index: 19; pointer-events: none; opacity: 0.13; mix-blend-mode: multiply; background: url('/atlas/paper/paper-grain.webp') 0 0 / 160px 160px; }
 
 /* ---------- the corner that lifts ---------- */
 
@@ -393,121 +188,13 @@
 @media (forced-colors: active) { .gtp-shelf-corner:focus-visible { clip-path: none; outline: 2px solid Highlight; outline-offset: -2px; } }
 .gtp-landing[data-mode='stack'] .gtp-shelf-corner { display: none; }
 @media (prefers-reduced-motion: reduce) { .gtp-mag :is(.gtp-mag-page, .gtp-mag-flap) { transition: none; } }
-
-/* ---------- the hall as a layout sheet (ui/HallGuides.tsx) ---------- */
-
-/* the sheet's measures: a margin, four cells between the margins, a magazine's width in its cell, and the edge the
-   whole page keeps to, which is the first magazine's left side and the last one's right (whole pixels, so the
-   drawings in the controls stay sharp); the globe in its dial at the foot, and the nameplate's size from the dial: the
-   imprint is 0.8 of a cap wide and Katagami Serif's capitals 0.7275 of its size, so the imprint's right side falls on
-   the globe's centre line, one guide for both */
-.gtp-landing[data-edition='magazine'] {
-  --guide: color-mix(in srgb, var(--gtp-ink) 8%, transparent);
-  --guide-3: color-mix(in srgb, var(--gtp-ink) 20%, transparent);
-  --margin: 56px;
-  --cell: calc((100vw - 2 * var(--margin)) / 4);
-  /* a magazine's width in whole pixels, and the last column's left edge and the row's right edge from it, so every
-     edge on the rack falls on a whole pixel and its guide on the pixel beside it */
-  --rack-bw: round(down, min(calc(var(--cell) - 32px), 40vh), 1px);
-  --col-3: round(calc(var(--edge) + 3 * var(--cell)), 1px);
-  --row-r: calc(var(--col-3) + var(--rack-bw));
-  --edge: round(calc(var(--margin) + (var(--cell) - var(--rack-bw)) / 2), 1px);
-  --globe: 80px;
-  --dial-pad: 11px;
-  /* the dial's foot above the page's */
-  --dial-foot: 30px;
-  --nameplate: calc((var(--globe) / 2 + var(--dial-pad)) * 1.25 / 0.7275);
-  --top: 54px;
-  /* a magazine's width, which the row and the guides both read (a narrow screen's row scrolls) */
-  --mag-w: min(300px, 36vh);
-}
-/* the guides print faintly in the hall's own ink, all one weight, each measured from an edge the page has and running
-   the sheet's full width or height behind everything on it */
-/* the row's middle, where the magazines stand centred (a narrow screen's stand at 46%, as the narrow hall sets them) */
-.gtp-guides { position: absolute; inset: 0; z-index: 1; pointer-events: none; --mid: 52%; --cap: calc(var(--nameplate) * 0.7275); --mag-h: round(calc(var(--mag-w) * 1.316), 1px); --foot: round(calc(var(--mid) + var(--mag-h) / 2), 1px); --dial: calc(var(--globe) + 2 * var(--dial-pad)); }
-/* each guide a hairline placed by the page's own measures (ui/HallGuides.tsx), on the pixel just outside the edge it
-   frames (before a leading edge, after a trailing one), so the sheet is drawn with the page and never moves */
-.gtp-g-x, .gtp-g-y { position: absolute; display: block; background: var(--guide); }
-.gtp-g-x { top: 0; bottom: 0; width: 1px; }
-.gtp-g-y { left: 0; right: 0; height: 1px; }
-.gtp-g-mag-l { left: calc(round(calc(var(--edge) + var(--i) * var(--cell)), 1px) - 1px); }
-.gtp-g-mag-r { left: calc(round(calc(var(--edge) + var(--i) * var(--cell)), 1px) + var(--mag-w)); }
-.gtp-g-margin-l { left: calc(var(--edge) - 1px); }
-.gtp-g-margin-r { left: calc(100% - var(--edge)); }
-/* a wide screen's right margin is the row's right edge, the last magazine's, one line */
-@media (min-width: 1000px) { .gtp-g-margin-r { left: var(--row-r); } }
-.gtp-g-globe { left: round(up, calc(var(--edge) + var(--dial) / 2), 1px); }
-.gtp-g-cap { top: calc(var(--top) - 1px); }
-.gtp-g-base { top: round(up, calc(var(--top) + var(--cap)), 1px); }
-.gtp-g-top { top: calc(var(--foot) - var(--mag-h) - 1px); }
-.gtp-g-foot { top: var(--foot); }
-.gtp-g-dial-t { top: calc(round(down, calc(100% - var(--dial-foot) - var(--dial)), 1px) - 1px); }
-.gtp-g-dial-b { top: calc(100% - var(--dial-foot)); }
-/* Euclid's first construction round the middle two magazines, each circle through the other's centre */
-.gtp-g-euclid { position: absolute; display: block; top: calc(var(--mid) - var(--cell)); width: calc(2 * var(--cell)); aspect-ratio: 1; border: 1px solid var(--guide); border-radius: 50%; }
-.gtp-g-euclid-a { left: calc(var(--edge) + var(--cell) + var(--mag-w) / 2 - var(--cell)); }
-.gtp-g-euclid-b { left: calc(var(--edge) + 2 * var(--cell) + var(--mag-w) / 2 - var(--cell)); }
-/* a narrow screen's row scrolls, so its magazines take no guides there, nor the construction: no line runs down
-   a magazine's sides */
-@media (max-width: 999px) { .gtp-guides { --mid: 46%; } .gtp-g-mag-l, .gtp-g-mag-r, .gtp-g-euclid { display: none; } }
-/* a fine grain over the whole sheet, as on printed stock */
-.gtp-guides::after { content: ''; position: absolute; inset: 0; opacity: 0.06; mix-blend-mode: overlay; background: url('/atlas/directions/paper-grain.webp') 0 0 / 160px 160px; }
-
-/* ---------- the nameplate and the controls ---------- */
-
-/* both set in the nameplate's Katagami Serif at its size, so one cap (1cap) is the same height in each: the word's box is
-   trimmed to its cap height and baseline, the book imprint is exactly one cap tall and stands on the baseline, and
-   the controls' corner is one cap tall beside them, its box centred in it */
-.gtp-nameplate,
-.gtp-landing[data-edition='magazine'] .gtp-hall-coords { font-family: var(--gtm-display); font-size: var(--nameplate); font-weight: 400; line-height: 1; }
-.gtp-landing[data-edition='magazine'] .gtp-hall-head { left: var(--edge); top: var(--top); }
-.gtp-nameplate { margin: 0; display: flex; align-items: flex-end; gap: 0.12em; color: var(--gtp-ink); letter-spacing: -0.02em; }
-.gtp-nameplate-mark { position: relative; display: block; flex: none; height: 1cap; aspect-ratio: 112 / 140; }
-.gtp-nameplate-mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
-/* the imprint's spine lies over the sheet's margin guide, so the guide runs into the spine rather than beside it */
-.gtp-landing[data-edition='magazine'] .gtp-nameplate-mark svg { translate: -1px 0; }
-/* the imprint's logo is a link to the General Translation home (ui/HomeMark.tsx): a click swings the cover open on the
-   spine, over to the left as a front board opens, and the first page's lines show under it before the page leaves */
-.gtp-homemark-gt { position: absolute; left: 19%; top: 7%; width: 48%; height: 30%; border-radius: 4px; }
-.gtp-homemark-gt:focus-visible { outline: 1.5px solid var(--gtp-signal); outline-offset: 2px; }
-/* the cover turns edge-on, then its plain inside swings on over the spine, so the logo never shows reversed */
-.gtp-homemark :is(.gtp-mark-cover, .gtp-mark-inside) { transform-origin: 25px 63.5px; }
-.gtp-homemark[data-going] .gtp-mark-cover { animation: gtp-cover-shut 0.62s linear forwards; }
-.gtp-homemark[data-going] .gtp-mark-inside { animation: gtp-cover-inside 0.62s linear forwards; }
-.gtp-homemark[data-going] .gtp-mark-leaf { animation: gtp-leaf-show 0.3s 0.2s ease-out forwards; }
-@keyframes gtp-cover-shut { 0% { transform: scaleX(1); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); } 50%, 100% { transform: scaleX(0); } }
-@keyframes gtp-cover-inside { 0%, 50% { transform: scaleX(0); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); } 100% { transform: scaleX(-1); } }
-@keyframes gtp-leaf-show { to { opacity: 1; } }
-/* cv05 keeps the masthead's plain l; from Katagami 1.9 Serif's default l has a tail. */
-.gtp-nameplate-word { display: block; text-box: trim-both cap alphabetic; font-feature-settings: 'kern', 'cv05'; }
-
-/* the controls in one hairline box on the page's ground at the top right, filling the nameplate's band from its cap
-   height to its baseline with its right side on the last magazine's: the row and the stack as a two-part switch, the
-   chosen part and the part under the pointer filled in */
-.gtp-landing[data-edition='magazine'] .gtp-hall-coords { top: var(--top); right: var(--edge); height: 1cap; display: flex; align-items: center; }
-.gtp-hall-tools { box-sizing: border-box; height: 100%; display: flex; align-items: center; padding: 0 6px; border: 1px solid var(--guide-3); border-radius: 8px; background: var(--hall); font: 400 14px/1 var(--gtp-sans); }
 .gtp-viewswitch { display: flex; }
 .gtp-hall-tools .gtp-viewswitch button { display: grid; place-items: center; width: 36px; height: 28px; padding: 0; border-radius: 6px; background: none; color: color-mix(in srgb, var(--gtp-ink) 45%, transparent); transition: color 0.2s var(--gtp-ease), background-color 0.2s var(--gtp-ease); }
 .gtp-hall-tools .gtp-viewswitch button:hover { color: var(--gtp-ink); background: color-mix(in srgb, var(--gtp-ink) 6%, transparent); }
 .gtp-hall-tools .gtp-viewswitch button[aria-checked='true'] { color: var(--gtp-ink); background: color-mix(in srgb, var(--gtp-ink) 10%, transparent); }
 .gtp-hall-tools .gtp-viewswitch button:focus-visible { outline: 1.5px solid var(--gtp-signal); outline-offset: -1.5px; }
 .gtp-viewswitch svg { width: 20px; height: 20px; fill: currentColor; }
-
-/* the theme switch at the hall's bottom left (parts.css): its circle on the hall's own ground, so no guide runs through
-   it; on a wide screen it steps back while the dial's codes stand out round the dial beside it */
-.gtp-hall .gtp-theme:is(:hover, :focus-visible) { background-color: color-mix(in srgb, var(--gtp-ink) 12%, var(--hall, var(--gtp-paper))); }
-@media (min-width: 1000px) {
-  .gtp-hall .gtp-theme { transition: background-color 0.2s var(--gtp-ease), color 0.2s var(--gtp-ease), opacity 0.25s var(--gtp-ease), visibility 0.25s; }
-  .gtp-hall:has(.gtp-dial:is(:hover, :has(:focus-visible), [data-open]):not([data-shut])) .gtp-theme { opacity: 0; visibility: hidden; }
-}
 .gtp-viewswitch-edge { fill: none; stroke: currentColor; stroke-width: 1; }
-
-/* ---------- the globe, the languages and the dateline ---------- */
-
-/* the band between the same edges as the rack, every part centred on the globe's centre line */
-.gtp-landing[data-edition='magazine'] .gtp-band { left: var(--edge); right: var(--edge); bottom: var(--dial-foot); align-items: center; }
-.gtp-landing[data-edition='magazine'] .gtp-band-view { align-self: center; }
-.gtp-landing[data-edition='magazine'] .gtp-instrument { gap: 22px; }
 /* the globe set in a dial: a ring with a tick every 15 degrees and a longer one at each quarter, turned so a long tick points
    at the pointer over the dial and its open ring, and at the chosen language at the right otherwise (ui/LanguageRing.tsx,
    --point) */
@@ -534,82 +221,158 @@
 .gtp-ring-code {
   --rim: calc(var(--globe) / 2 + var(--dial-pad));
   --r: var(--rim);
-  position: absolute; left: 50%; top: 50%; padding: 4px 3px; border: 0; border-radius: 4px; background: none; opacity: 0; pointer-events: none;
+  position: absolute; left: 50%; top: 50%; padding: 4px 3px; border: 0; border-radius: 4px; background: none; text-decoration: none; opacity: 0; pointer-events: none;
   font-family: var(--gtp-mono); font-size: 11px; line-height: 1; letter-spacing: 0.06em; color: color-mix(in srgb, var(--gtp-ink) 55%, transparent);
   transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) translate(-50%, -50%);
   transition: transform 0.6s var(--gtp-ease), opacity 0.25s var(--gtp-ease), color 0.2s var(--gtp-ease);
 }
-.gtp-ring-code[aria-checked='true'] { --r: calc(var(--rim) + 15px); opacity: 1; pointer-events: auto; }
+.gtp-ring-code[aria-current='page'] { --r: calc(var(--rim) + 15px); opacity: 1; pointer-events: auto; }
 .gtp-dial:is(:hover, :has(:focus-visible), [data-open]):not([data-shut]) .gtp-ring-code { --r: calc(var(--rim) + 15px); opacity: 1; pointer-events: auto; }
-.gtp-ring-code[aria-checked='true'] { color: var(--gtp-signal); }
+.gtp-ring-code[aria-current='page'] { color: var(--gtp-signal); }
 .gtp-ring-code:hover { color: var(--gtp-ink); }
 .gtp-ring-code:focus-visible { outline: 1.5px solid var(--gtp-signal); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) { .gtp-ring-code { transition: opacity 0.2s; } }
 
-/* the dateline at the band's right end: the city in Katagami Serif's italic, and its coordinates under it in the mono with a
-   fine crosshair beside them, both right aligned on the last magazine's edge */
-.gtp-dateline { display: grid; justify-items: end; gap: 10px; text-align: right; }
-.gtp-dateline-city { margin: 0; font-family: var(--gtp-mono); font-size: 12px; font-weight: 500; line-height: 1.6; letter-spacing: 0.02em; color: var(--gtp-ink); }
-.gtp-landing[data-edition='magazine'] .gtp-hall-dms { position: relative; display: block; font-family: var(--gtp-mono); font-size: 12px; line-height: 1.6; letter-spacing: 0.02em; color: color-mix(in srgb, var(--gtp-ink) 62%, transparent); }
-/* the crosshair stands before the city, so the three rows keep inside their cell */
-.gtp-dateline-city { display: flex; align-items: center; gap: 0.5em; }
-.gtp-hall-crosshair { flex: none; width: 11px; height: 11px; fill: none; stroke: var(--gtp-signal); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.gtp-hall-crosshair * { vector-effect: non-scaling-stroke; }
+/* Each cover scales with the viewport. Adding an issue extends the scrollable track. */
+.gtp-shelf-track {
+  --stack-width: min(34vw, 46dvh);
+  --gap: clamp(36px, 4vw, 96px);
+  --extra: 0.16;
+  --w: min(35dvh, 28vw);
+  --lead: calc(var(--extra) * var(--w));
+  --length: calc((var(--n) - 1) * var(--gap) + var(--n) * var(--w) + var(--lead));
+  --pad: max(6vw, (100vw - var(--length)) / 2);
+  position: relative; height: 100%; list-style: none; width: calc(2 * var(--pad) + var(--length)); user-select: none;
+}
+.gtp-shelf-item {
+  --slot-x: calc(var(--pad) + var(--i) * (var(--w) + var(--gap)) + var(--lead));
+  --slot-w: var(--w);
+  --slot-h: calc(var(--slot-w) * 1.33333);
+  position: absolute; left: var(--slot-x); width: var(--slot-w); height: var(--slot-h); top: calc(50% - var(--slot-h) / 2);
+  pointer-events: none; scroll-snap-align: center;
+}
+.gtp-shelf-item:first-child { --slot-x: var(--pad); --slot-w: calc(var(--w) + var(--lead)); }
+.gtp-shelf-item:first-child, .gtp-shelf-item:last-child { scroll-snap-align: start; scroll-margin-left: var(--pad); }
+.gtp-shelf-item:last-child { scroll-snap-align: end; scroll-margin-right: var(--pad); }
+@property --slot-w { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.gtp-landing[data-mode='stack'] .gtp-shelf-item { --slot-w: var(--stack-width); }
+@media (prefers-reduced-motion: no-preference) {
+  .gtp-shelf-item { transition: --slot-w .55s var(--gtp-ease); }
+}
 
+.gtp-landing[data-mode='stack'] .gtp-mag .gtp-book-spine { font-size: calc(var(--bd) * .57); }
+.gtp-landing[data-mode='stack'] .gtp-book-front { box-shadow: 0 10px 20px #0005; }
+.gtp-landing[data-mode='row'] .gtp-book-board { box-shadow: 0 26px 30px -12px #0008, -8px 9px 16px -5px #0005; }
+.gtp-landing[data-mode='row'] .gtp-mag .gtp-book-spine { background: linear-gradient(to right, #0005, transparent 70%, #fff2), var(--board); color: transparent; }
+.gtp-landing[data-mode='row'] .gtp-shelf-item[data-on='true'] .gtp-book-shelf { --dy: -8px; transition-duration: .3s; }
+.gtp-landing[data-mode='row'] .gtp-shelf-item { transform: translateX(calc(var(--sway, 0) * 9px)); }
+.gtp-landing[data-mode='row'] .gtp-shelf-item:first-child { transform: translateX(calc(var(--sway, 0) * 6px)); }
+.gtp-landing[data-mode='row'] .gtp-shelf-hit { cursor: grab; }
+.gtp-landing[data-mode='row'] .gtp-shelf-hit:active { cursor: grabbing; }
+.gtp-landing[data-mode='row'] .gtp-mag-page::before { background: linear-gradient(90deg,#0003, #fff3 .8%, #0002 2%, transparent 4%, #0001 5%, transparent 6%), linear-gradient(152deg,#fff1,transparent 65%,#0002); }
+.gtp-landing[data-mode='row'] .gtp-shelf-item[data-pressed='true'] .gtp-book-shelf { --s: 0.98; transition-duration: 0.15s; }
+.gtp-mag-page::before { box-shadow: inset 1px 0 0 #ffffff42, inset 5px 0 5px -3px #0008, inset 0 0 0 1px #fff2; }
+.gtp-mag-page::after { opacity: 0; }
+.gtp-shelf-item[data-on='true'] .gtp-mag-page::after { opacity: 1; }
+.gtp-mag-page .gtp-art svg { transition: translate .55s var(--gtp-ease), scale .55s var(--gtp-ease); }
+.gtp-shelf-item[data-on='true'] .gtp-art svg { scale: 1.05; translate: 0 -2%; }
+.gtp-art g { transition: translate .6s var(--gtp-ease); }
+.gtp-shelf-item[data-on='true'] [data-print='designing-docs-for-humans'] g:first-of-type { translate: 0 10px; }
+.gtp-shelf-item[data-on='true'] [data-print='designing-docs-for-humans'] g:last-of-type { translate: 0 -10px; }
+
+.gtp-landing {
+  --gtp-mono: ui-monospace, monospace;
+  --edge: clamp(32px, 3.5vw, 120px);
+  --band-height: min(17dvh, 184px);
+  --globe: clamp(36px, 6dvh, 68px);
+  --dial-pad: 7px;
+  --guide-3: color-mix(in srgb, currentColor 28%, transparent);
+  --guide: color-mix(in srgb, currentColor 15%, transparent);
+  --gtp-signal: var(--gtp-ink);
+  background: radial-gradient(ellipse at 48% 45%, #222324, #0c0d0d 75%);
+}
+:root[data-theme='light'] .gtp-landing { background: #efeee9; }
+.gtp-guides { position: absolute; width: 100%; height: 100%; inset: 0; pointer-events: none; stroke: var(--guide); stroke-width: .8; }
+.gtp-hall-head, .gtp-band { position: absolute; left: var(--edge); right: var(--edge); z-index: 4; display: flex; align-items: center; height: var(--band-height); }
+.gtp-hall-head { top: 0; gap: 24px; }
+.gtp-hall-head::after, .gtp-band::before { content: ''; position: absolute; height: 1px; background: var(--guide); inset-inline: calc(-1 * var(--edge)); bottom: 0; transform-origin: left; }
+.gtp-band::before { bottom: auto; top: 0; transform-origin: right; }
+.gtp-masthead { display: flex; align-items: center; gap: .16em; font: 155 min(8dvh, 7vw, 88px)/1 var(--gtm-display); }
+.gtp-nameplate { margin: 0 0 0 -.035em; font: inherit; text-box: trim-both cap alphabetic; letter-spacing: -.07em; font-feature-settings: 'cv05'; }
+.gtp-homemark { display: block; flex: none; height: 1cap; aspect-ratio: 112 / 140; }
+.gtp-homemark:focus-visible { outline: 1.5px solid var(--gtp-signal); outline-offset: 2px; }
+.gtp-homemark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* Both faces share one turn so leaving mid-hover reverses smoothly. At zero the cover is edge-on. */
+@property --gtp-cover-scale { syntax: '<number>'; inherits: true; initial-value: 1; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gtp-homemark { transition: --gtp-cover-scale 0.62s ease-in-out; }
+  .gtp-homemark:hover { --gtp-cover-scale: -1; }
+  .gtp-homemark :is(.gtp-mark-cover, .gtp-mark-inside) { transform-origin: 25px 63.5px; }
+  .gtp-homemark .gtp-mark-cover { transform: scaleX(max(0, var(--gtp-cover-scale))); }
+  .gtp-homemark .gtp-mark-inside { transform: scaleX(min(0, var(--gtp-cover-scale))); }
+  .gtp-homemark .gtp-mark-leaf { opacity: calc(1 - 2 * var(--gtp-cover-scale)); }
+}
+.gtp-hall-tools { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+.gtp-hall-tools .gtp-theme { position: static; color: inherit; }
+.gtp-hall .gtp-hall-tools button { width: 44px; height: 44px; border-radius: 0; background: transparent; }
+.gtp-hall .gtp-hall-tools .gtp-viewswitch button[aria-checked='true'] { color: var(--gtp-ink); background: transparent; }
+.gtp-hall .gtp-theme:hover, .gtp-hall .gtp-viewswitch button:hover { background: transparent; opacity: .75; }
+.gtp-band { bottom: 0; height: min(16dvh, 148px); }
+.gtp-instrument { display: flex; align-items: center; gap: 40px; }
+.gtp-dateline { display: grid; gap: 5px; }
+.gtp-dateline span { font: 500 16px/1.2 var(--gtp-sans); }
+.gtp-dateline small { font: 400 10px/1.3 var(--gtp-mono); color: var(--gtp-ink-2); }
+.gtp-open-issue, .gtp-browse button { display: grid; place-items: center; width: 46px; height: 46px; }
+.gtp-open-issue { margin-left: 24px; }
+.gtp-open-issue svg { width: 25px; transition: transform .35s var(--gtp-ease); }
+.gtp-open-issue:hover svg { transform: rotate(-8deg); }
+.gtp-browse { margin-left: auto; display: flex; }
+.gtp-browse button:first-child { rotate: 180deg; }
+.gtp-browse svg { transition: translate .3s var(--gtp-ease); }
+.gtp-browse button:hover svg { translate: 4px; }
+.gtp-langs { border: 1px solid var(--guide-3); background: var(--gtp-paper); }
+.gtp-langs-flags a { opacity: .68; }
+.gtp-langs-flags a:hover { opacity: 1; }
+.gtp-guides { opacity: .72; width: 106%; translate: calc(var(--travel, 0) * -5%) 0; }
+.gtp-guides .gtp-degrees { stroke-dasharray: 1 7.92; stroke-width: 8px; }
 @media (max-width: 999px) {
-  /* the dial stands clear above the theme switch in the corner (parts.css) */
-  .gtp-landing[data-edition='magazine'] { --margin: 20px; --edge: 20px; --globe: 56px; --dial-pad: 8px; --top: 30px; --dial-foot: 72px; }
-  /* the row stands at 46%, its foot on a whole pixel as the guides round it */
-  .gtp-landing[data-edition='magazine'] .gtp-shelf-item { top: calc(round(calc(46% + var(--shelf-bh) / 2), 1px) - var(--shelf-bh)); }
-  /* on a phone the row scrolls on its own, so the controls' box steps out, and so does the dateline, so the codes take
-     the foot */
-  .gtp-landing[data-edition='magazine'] :is(.gtp-hall-coords, .gtp-band-view) { display: none; }
-  .gtp-landing[data-edition='magazine'] .gtp-instrument { gap: 12px; }
-  /* the row's magazines stand centred one at a time, each as wide as the sheet less a cap's square at either side, so
-     the one in view stands on the guides at both sides */
-  .gtp-landing[data-edition='magazine'] { --mag-w: round(down, min(300px, 40vh, calc(100vw - 2 * (var(--edge) + var(--nameplate) * 0.7275) - 2px)), 1px); }
-  .gtp-landing[data-edition='magazine'] .gtp-shelf-track { --pad: round(down, calc((100vw - var(--mag-w)) / 2), 1px); }
-  /* no room round the dial: open, the codes stand in a line out to its right along its centre, each a finger wide */
-  .gtp-ring-code { --step: min(30px, calc((100vw - 2 * var(--edge) - 2 * var(--rim) - 15px) / 8)); --at: 0; padding: 8px 4px; transform: translateX(calc(var(--r) + var(--at) * var(--step))) translate(-50%, -50%); }
-  .gtp-dial:is(:hover, :has(:focus-visible), [data-open]):not([data-shut]) .gtp-ring-code { --at: var(--k); }
-  .gtp-dial:is(:hover, :has(:focus-visible), [data-open]):not([data-shut]) .gtp-ring::before { left: 0; top: 0; translate: none; aspect-ratio: auto; height: 100%; width: calc(100vw - 2 * var(--edge)); border-radius: 0; }
+  .gtp-landing { --edge: max(24px, 6vw); --band-height: min(15dvh, 118px); --globe: min(6dvh, 42px); --dial-pad: 6px; }
+  .gtp-masthead { font-size: min(14vw, 7.5dvh, 72px); }
+  .gtp-shelf-track { --extra: 0; --w: min(75vw, 42dvh); --gap: 6vw; --pad: calc((100vw - var(--w)) / 2); }
+  .gtp-viewswitch, .gtp-dateline { display: none; }
+  .gtp-shelf { scroll-snap-type: x mandatory; }
+  .gtp-hall-head { gap: 14px; }
+  .gtp-langs { overflow-y: auto; max-height: 95dvh; }
+  .gtp-dial { margin-left: 6px; }
+  .gtp-open-issue { margin-left: 8px; }
+  .gtp-dial:is(:hover, :has(:focus-visible), [data-open]):not([data-shut]) .gtp-ring-code { --r: calc(var(--rim) + 10px); }
+}
+@media (max-height: 570px) {
+  .gtp-landing { --band-height: 15dvh; --globe: 32px; --dial-pad: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gtp-guides [pathLength] { stroke-dasharray: 1; animation: gtp-draft 1.6s cubic-bezier(.35,0,.15,1) both; }
+  .gtp-guides ellipse:nth-child(even) { animation-delay: .17s; }
+  .gtp-hall-head::after, .gtp-band::before { animation: gtp-rule-x 1s var(--gtp-ease) both; }
+  .gtp-guides .gtp-degrees { animation: gtp-arrive .85s .38s both; }
+  .gtp-hall-head > *, .gtp-band > * { animation: gtp-arrive .8s var(--gtp-ease) both; }
+  .gtp-shelf-item { animation: gtp-arrive .64s var(--gtp-ease) calc(.05s + min(var(--i), 6) * .055s) backwards; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gtp-landing[data-edition='magazine'] .gtp-globe-button::after { transition: none; }
+  .gtp-landing[data-mode='row'] .gtp-shelf-item .gtp-book-shelf { transform: none; }
+  .gtp-shelf-item[data-on='true'] .gtp-art :is(svg, g) { scale: 1; translate: none !important; }
 }
+@keyframes gtp-arrive { from { opacity: 0; translate: 0 9px; } to { opacity: 1; translate: 0; } }
+@keyframes gtp-rule-x { from { transform: scaleX(0); } }
+@keyframes gtp-draft { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-/* ---------- the rack on the grid ---------- */
-
-/* on a wide screen each magazine stands centred in its cell, so the column guides fall in the gaps between them and
-   the row runs edge to edge at every width; the controls' box stands in the nameplate's band at the top right and the
-   dateline's in the dial's band at the foot, each with its right side on the last magazine's, so every box sits on
-   guides as a map's title and legend sit on its neat lines */
-@media (min-width: 1000px) {
-  .gtp-landing[data-edition='magazine'] { --mag-w: var(--rack-bw); }
-  .gtp-landing[data-edition='magazine'] .gtp-shelf-track { --gap: calc(var(--cell) - var(--rack-bw)); --pad: var(--edge); }
-  /* each magazine's left edge on a whole pixel, by the same rounding as its guides (.gtp-g-mag-l, .gtp-g-mag-r) */
-  .gtp-landing[data-edition='magazine'] .gtp-shelf-item { --slot-x: round(calc(var(--edge) + var(--i) * var(--cell)), 1px); }
-  /* the controls' box and the dateline end where the row does, on the last magazine's right edge */
-  .gtp-landing[data-edition='magazine'] .gtp-hall-coords { right: auto; left: var(--col-3); }
-  .gtp-landing[data-edition='magazine'] .gtp-band { right: auto; width: calc(var(--row-r) - var(--edge)); }
-  /* the dateline in the cell the guides draw at the foot's right: from the dial's top to its foot, across the last
-     magazine's column; its city and coordinates set from the cell's left */
-  .gtp-landing[data-edition='magazine'] .gtp-band-view { align-self: stretch; }
-  /* the dateline as an engineering journal's box: the cell the guides draw, ruled into three rows and a narrow column of
-     field names, each value in its own section */
-  .gtp-landing[data-edition='magazine'] .gtp-dateline { box-sizing: border-box; width: var(--rack-bw); height: 100%; margin: 0; display: grid; grid-template-columns: 46px minmax(0, 1fr); grid-template-rows: repeat(3, 1fr); gap: 0; justify-items: stretch; padding: 0; text-align: left; }
-  .gtp-landing[data-edition='magazine'] .gtp-dateline > * { margin: 0; display: flex; align-items: center; padding: 0 14px; }
-  .gtp-landing[data-edition='magazine'] .gtp-dateline > :nth-child(n + 3) { border-top: 1px solid var(--guide); }
-  /* each value on one line at any width: the type gives way where the cell narrows (18 characters of the mono, the
-     field names' column and the padding), so the box never grows past the dial's guides */
-  .gtp-landing[data-edition='magazine'] .gtp-dateline > dd { white-space: nowrap; font-size: min(12px, calc((var(--rack-bw) - 74px) / 11.8)); }
-  .gtp-landing[data-edition='magazine'] .gtp-dateline > dd { border-left: 1px solid var(--guide); }
-  .gtp-landing[data-edition='magazine'] .gtp-dateline > dt { justify-content: center; padding: 0; font-family: var(--gtp-mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: color-mix(in srgb, var(--gtp-ink) 45%, transparent); }
-  /* the controls in the cell the guides draw at the top right, the last magazine's column across the nameplate's band:
-     the row and the stack in two equal parts, a hairline between them */
-  .gtp-landing[data-edition='magazine'] .gtp-hall-coords { width: var(--rack-bw); }
-  .gtp-hall-tools { width: 100%; padding: 0; border: 0; border-radius: 0; background: none; }
-  .gtp-hall-tools .gtp-viewswitch { width: 100%; height: 100%; }
-  .gtp-hall-tools .gtp-viewswitch button { flex: 1; width: 100%; height: 100%; border-radius: 0; }
-  .gtp-hall-tools .gtp-viewswitch button + button { border-left: 1px solid var(--guide); }
+.gtp-landing[data-mode='stack'] .gtp-winter, .gtp-hall[inert] .gtp-winter, .gtp-landing[data-langs='true'] .gtp-winter { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .gtp-landing .gtp-winter { animation: gtp-settle .85s .42s backwards; }
+}
+@keyframes gtp-settle {
+  0% { opacity: 0; transform: translateY(-26%) rotate(5deg); }
+  57% { opacity: 1; transform: translateY(2%) rotate(-1deg); }
+  78% { transform: translateY(-1.4%) rotate(.6deg); }
+  100% { transform: none; }
 }

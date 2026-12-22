@@ -7,17 +7,17 @@
 /* ---------- the view ---------- */
 
 .gtp-riffle {
-  --mz-ph: min(72svh, calc((100vw - 96px) / 1.52));
+  --mz-ph: min(78svh, calc((100vw - 96px) / 1.52));
   --mz-pw: calc(var(--mz-ph) * 0.76);
-  --paper-folds: url('/atlas/directions/paper-folds.webp');
-  --paper-specks: url('/atlas/directions/paper-specks.webp');
-  --grain: url('/atlas/directions/paper-grain.webp');
+  --paper-folds: url('/atlas/paper/paper-folds.webp');
+  --paper-specks: url('/atlas/paper/paper-specks.webp');
+  --grain: url('/atlas/paper/paper-grain.webp');
   position: fixed;
   inset: 0;
   z-index: 60;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
-  background: radial-gradient(70% 60% at 50% 46%, rgb(22 22 21 / 0.97), rgb(8 8 8 / 0.98) 72%);
+  background: #101011;
   color: #f3f1ec;
 }
 /* a magazine set ahead as its corner lifts (MagazineView, open false) is laid out but not seen; it fades in as it opens */
@@ -34,8 +34,6 @@
 /* an article that did not load: the line in place of the pages, the way to the web page under it as ever */
 .gtp-riffle-failed { margin: 0; font-family: 'Katagami Text', var(--gtp-cjk), system-ui, sans-serif; font-size: 15px; color: inherit; opacity: 0.8; }
 .gtp-riffle-mag { width: var(--mz-pw); height: var(--mz-ph); }
-/* while the article, its faces and its cover load, the logo's loader sits in the middle of the stage */
-.gtp-riffle-loading { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .gtp-riffle-foot { display: flex; justify-content: center; align-items: center; gap: 28px; padding: 0 20px 24px; font-family: 'Katagami Text', var(--gtp-cjk), system-ui, sans-serif; font-size: 14px; line-height: 1.4; }
 .gtp-riffle-foot a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 /* on a phone the page turns stand above the theme switch in the corner (parts.css), which keeps the foot to itself */
@@ -154,11 +152,7 @@
 .gtp-riffle .gtr-folio.rt { left: auto; right: 8cqw; flex-direction: row-reverse; }
 .gtp-riffle .gtr-folio b { font-weight: 700; letter-spacing: 0.06em; }
 
-/* the cover: the story's design on its stock, its name up the right edge from the foot, in its ink */
 .gtp-riffle .gtr-cover { background: var(--board); color: var(--ink); }
-.gtp-riffle .gtr-cover-art { position: absolute; inset: 0; width: 100%; height: 100%; }
-.gtp-riffle .gtr-cred { position: absolute; right: 3.4cqw; bottom: 4.6cqh; max-height: 90cqh; writing-mode: vertical-rl; transform: rotate(180deg); font-size: max(16px, 4.2cqh); line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; }
-.gtp-riffle .gtr-cover .gtr-folio { left: 3.4cqw; color: inherit; }
 /* a dark stock prints the scan's folds light */
 .gtp-riffle .mag-page.gtr-dark .mottle { filter: invert(1); mix-blend-mode: screen; opacity: 0.55; }
 .gtp-riffle .mag-page.gtr-dark .grain { filter: invert(1); mix-blend-mode: screen; opacity: 0.1; }
@@ -182,9 +176,13 @@
 .gtp-riffle .gtr-col p + p { text-indent: 1.3em; }
 .gtp-riffle .gtr-col p.lead { text-indent: 0; }
 .gtp-riffle .gtr-col p.lead::first-letter { float: left; margin: 0.06em 0.08em 0 0; font-family: var(--gtm-display); font-size: 3.2em; line-height: 0.82; font-weight: 700; color: var(--accent); }
+.gtp-riffle[data-story='the-nutcracker'] .gtr-col p.lead::first-letter {
+  padding-inline: .29em; margin: .07em .17em 0 0; font: 500 3.07em/1 'Katagami Serif', Georgia, serif;
+  color: transparent; background: url('/atlas/nutcracker/initial.svg') center / contain no-repeat;
+}
 /* Euclid's issue opens on the web page's seal (decorations.css), in the ink that prints on the page's white, sized and
    placed by the same measures */
-.gtp-riffle[data-look='book'] .gtr-col p.lead::first-letter {
+.gtp-riffle[data-story='translating-euclid'] .gtr-col p.lead::first-letter {
   margin: calc(0.25lh - 0.1963em - 1px) 0.2em 0 0; padding: 0 calc((1lh - 0.717em) / 2);
   font-family: 'Katagami Serif', Georgia, serif; font-size: 3.07em; line-height: calc(2lh + 0.2182em); font-weight: 500; letter-spacing: 0;
   color: transparent;
@@ -357,3 +355,9 @@
 .gtp-map-num { font-size: 5px; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; fill: var(--map-ink); }
 .gtp-map-bar { fill: var(--map-ink); stroke: var(--map-ink); stroke-width: 0.4; }
 .gtp-map-bar-w { fill: var(--map-sea); stroke: var(--map-ink); stroke-width: 0.4; }
+
+.gtp-riffle-loading { position: absolute; width: var(--mz-pw); height: var(--mz-ph); display: grid; align-items: end; }
+.gtp-riffle-loading > span:last-child { z-index: 1; font: 500 14px/1 var(--gtp-mono); padding: 48px 24px 24px; color: white; background: linear-gradient(transparent, #000a); }
+.gtp-riffle-foot a { font: 400 20px/1.1 var(--gtm-head); text-decoration: none; }
+.gtp-riffle-foot a:hover { text-decoration: underline; }
+.gtp-riffle .gtp-riffle-turn { background: none; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); }

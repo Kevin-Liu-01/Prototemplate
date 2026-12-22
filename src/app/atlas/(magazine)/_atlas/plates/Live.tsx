@@ -1,13 +1,16 @@
 'use client';
 
+import { getLocaleDisplayName } from '@generaltranslation/locales/utils/display.js';
+import { getLocaleDirection } from 'generaltranslation';
+import { msg, useGT, useMessages } from 'gt-next';
 import { useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 
+import type { TocRow } from '../content';
 import { useMountEffect } from '../hooks';
 
-import { dms, dmsPair } from '../coords';
+import { dms, dmsPair, HOME, type LatLon } from '../coords';
 import { easeInOut } from '../globe';
 import type { Inline as InlineNode } from '../parse';
-import { LANGS, type LangCode, type Localized } from '../stories';
 import Globe from '../ui/Globe';
 import Inline from '../ui/Inline';
 import StopSlider from '../ui/StopSlider';
@@ -22,38 +25,6 @@ import { prefersReducedMotion } from '../motion';
 
 const ROW = 30;
 const NEST = 12;
-
-type TocRow = { text: string; level: 0 | 1 };
-
-/** The essay's own headings, nested as the docs nest theirs. */
-const TOC_ROWS: TocRow[] = [
-  { text: 'Why design docs?', level: 0 },
-  { text: 'Intuitive flow and direction', level: 0 },
-  { text: 'Cleaning up mental clutter', level: 0 },
-  { text: 'Drawing the eye', level: 0 },
-  { text: 'Icons', level: 1 },
-  { text: 'Separators', level: 1 },
-  { text: 'Type', level: 1 },
-  { text: 'A unique General Translation flair', level: 0 },
-  { text: 'The table of contents', level: 1 },
-  { text: 'The sidebar', level: 1 },
-  { text: 'The hit list', level: 0 },
-];
-
-/** Fuma Nama's headings, with Fumadocs' four layers nested under the one that names them. */
-export const FUMA_ROWS: TocRow[] = [
-  { text: 'Fumadocs', level: 0 },
-  { text: 'The vibrant world of the computer', level: 0 },
-  { text: 'The open-source ecosystem', level: 0 },
-  { text: 'Less abstraction, less opinionated software', level: 0 },
-  { text: 'A black box and a compiler', level: 0 },
-  { text: 'Content', level: 1 },
-  { text: 'Core', level: 1 },
-  { text: 'UI', level: 1 },
-  { text: 'CLI', level: 1 },
-  { text: 'The Fumadocs design credo', level: 0 },
-  { text: 'Perfect software', level: 0 },
-];
 
 function railPath(rows: TocRow[]): string {
   let d = '';
@@ -70,13 +41,13 @@ function railPath(rows: TocRow[]): string {
 }
 
 export function TocDemo({
-  rows = TOC_ROWS,
+  rows,
   start = 4,
 }: {
-  rows?: TocRow[];
+  rows: TocRow[];
   start?: number;
 }) {
-  const [active, setActive] = useState(start);
+  const [active, setActive] = useState(Math.min(start, rows.length - 1));
   const [hover, setHover] = useState<number | null>(null);
   const mask = useId();
   const path = useMemo(() => railPath(rows), [rows]);
@@ -138,6 +109,7 @@ const RADII = [
 ];
 
 export function CornersDemo() {
+  const t = useGT();
   const [radius, setRadius] = useState('6');
   const pill = radius === '999';
   return (
@@ -187,7 +159,7 @@ export function CornersDemo() {
         stops={RADII}
         value={radius}
         onChange={setRadius}
-        label='Corner radius'
+        label={t`Corner radius`}
         tone='stage'
       />
     </div>
@@ -266,30 +238,95 @@ export function HitListDemo({ items }: { items: InlineNode[][] }) {
 
 /* ---------- the globe ---------- */
 
-export function GlobeDemo({ titles }: { titles: Localized }) {
-  const [code, setCode] = useState<LangCode>('en');
-  const lang = LANGS.find((l) => l.code === code) ?? LANGS[0]!;
+/* The figure's own languages: the story's title as each prints it, shown
+   one at a time over a city that speaks it. The titles are what the figure
+   depicts, as a picture's words are, so they stay as written in every
+   locale; the cities' names are the page's own strings, from gt-next. */
+type Sample = LatLon & {
+  code: string;
+  name: string;
+  dir: 'ltr' | 'rtl';
+  city: string;
+  text: string;
+};
+
+const sample = (
+  code: string,
+  city: string,
+  [lat, lon]: [number, number],
+  text: string
+): Sample => ({
+  code,
+  name: getLocaleDisplayName(code),
+  dir: getLocaleDirection(code),
+  city,
+  lat,
+  lon,
+  text,
+});
+
+const SAMPLES: readonly Sample[] = [
+  sample(
+    'en',
+    msg('San Francisco'),
+    [HOME.lat, HOME.lon],
+    'Designing docs for humans'
+  ),
+  sample(
+    'es',
+    msg('Mexico City'),
+    [19.4326, -99.1332],
+    'Diseñar documentación para personas'
+  ),
+  sample('zh', msg('Beijing'), [39.9042, 116.4074], '为人设计文档'),
+  sample(
+    'de',
+    msg('Berlin'),
+    [52.52, 13.405],
+    'Dokumentation für Menschen gestalten'
+  ),
+  sample(
+    'hi',
+    msg('New Delhi'),
+    [28.6139, 77.209],
+    'इंसानों के लिए दस्तावेज़ डिज़ाइन करना'
+  ),
+  sample(
+    'pt',
+    msg('São Paulo'),
+    [-23.5505, -46.6333],
+    'Projetar documentação para pessoas'
+  ),
+  sample('ar', msg('Cairo'), [30.0444, 31.2357], 'تصميم التوثيق للبشر'),
+  sample('ko', msg('Seoul'), [37.5665, 126.978], '사람을 위한 문서 디자인'),
+  sample('ja', msg('Tokyo'), [35.6762, 139.6503], '人のためのドキュメント設計'),
+];
+
+export function GlobeDemo() {
+  const t = useGT();
+  const m = useMessages();
+  const [code, setCode] = useState('en');
+  const lang = SAMPLES.find((l) => l.code === code) ?? SAMPLES[0]!;
   return (
     <div className='gtp-globe-demo'>
       <Globe place={lang} className='gtp-globe-demo-globe' />
       <div className='gtp-globe-demo-text'>
         <p className='gtp-globe-demo-title' lang={lang.code} dir={lang.dir}>
-          {titles[code]}
+          {lang.text}
         </p>
         <p className='gtp-globe-demo-meta'>
-          {lang.city} · {dmsPair(lang)}
+          {m(lang.city)} · {dmsPair(lang)}
         </p>
       </div>
       <StopSlider
-        stops={LANGS.map((l) => ({
+        stops={SAMPLES.map((l) => ({
           value: l.code,
           label: l.name,
           lang: l.code,
-          dir: l.dir,
         }))}
         value={code}
         onChange={setCode}
-        label='Language'
+        label={t`Language`}
         tone='stage'
       />
     </div>
@@ -307,6 +344,7 @@ export function ThemeWipe({
   light: string;
   alt: string;
 }) {
+  const t = useGT();
   const [at, setAt] = useState(50);
   const box = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
@@ -354,7 +392,7 @@ export function ThemeWipe({
         min={0}
         max={100}
         value={Math.round(at)}
-        aria-label='Wipe between the dark and light pictures'
+        aria-label={t`Wipe between the dark and light pictures`}
         onChange={(e) => setAt(Number(e.currentTarget.value))}
       />
     </div>
@@ -387,7 +425,7 @@ function VersionLines({
     <ol
       className={['gtp-version-lines', className].filter(Boolean).join(' ')}
       lang={version.lang}
-      dir={version.dir}
+      dir={getLocaleDirection(version.lang)}
       aria-hidden={className ? true : undefined}
     >
       {version.lines.map((line) => (
@@ -416,6 +454,7 @@ const TURN = { ms: 3500, curve: easeInOut };
    the versions on its own while it is shown, until the reader picks one
    from the switch or a dot. */
 export function VersionsDemo() {
+  const t = useGT();
   const [chosen, setChosen] = useState(0);
   const [held, setHeld] = useState(false);
   // null until mounted, so the figure is whole without script; false until it is first shown, then true
@@ -541,7 +580,6 @@ export function VersionsDemo() {
             value: v.key,
             label: NATIVE[v.key] ?? v.language,
             lang: v.lang,
-            dir: v.dir,
           }))}
           value={version.key}
           onChange={(key) =>
@@ -552,7 +590,7 @@ export function VersionsDemo() {
               )
             )
           }
-          label='Version'
+          label={t`Version`}
         />
         <div className='gtp-version-stack'>
           {VERSIONS.map((v) => (

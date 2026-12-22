@@ -9,7 +9,7 @@
 import { useRouter, useSelectedLayoutSegment } from 'next/navigation';
 import { useRef } from 'react';
 
-import { useLayoutWork, useMountEffect } from '../../_atlas/hooks';
+import { useLayoutWork, useMountEffect } from '../../../shelf/_atlas/hooks';
 import { createCore, type Core } from './core';
 import type { Issue } from './data';
 import { PRESS_DIRECTIONS, directionHref } from './registry';

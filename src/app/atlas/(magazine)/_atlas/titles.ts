@@ -2,6 +2,8 @@
    in title case, with the short words lowercase inside the title; other
    languages keep their own capitalization. */
 
+import { isEnglish } from './links';
+
 const SMALL = new Set([
   'a',
   'an',
@@ -31,7 +33,7 @@ function capital(word: string): string {
 
 /** 'Fuma Nama: The philosophy of an open-sourcerer' -> 'Fuma Nama: The Philosophy of an Open-Sourcerer' */
 export function bookTitle(title: string, lang: string): string {
-  if (lang !== 'en') return title;
+  if (!isEnglish(lang)) return title;
   const words = title.split(' ');
   return words
     .map((word, i) => {

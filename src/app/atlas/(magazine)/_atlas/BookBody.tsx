@@ -1,6 +1,7 @@
 'use client';
 
 import { getImageProps } from 'next/image';
+import { T, useGT, useLocale, Var } from 'gt-next';
 import {
   Fragment,
   useMemo,
@@ -14,33 +15,27 @@ import type { PlateFigure, Story } from './content';
 import type { Block, Frame, Inline as InlineNode } from './parse';
 import { useMountEffect } from './hooks';
 import { LIVE_CAPTION } from './plates/Plate';
+import Listen, { type ScorePosition } from './plates/Listen';
 import { VersionsDemo } from './plates/Live';
 import { isShort, leadOf, Mark } from './ui/Decor';
+import DesignCredit from './ui/DesignCredit';
 import Inline from './ui/Inline';
+import ArticleImage from './ui/ArticleImage';
 import { bylineDate } from './riffle/print';
 import { prefersReducedMotion } from './motion';
 import { useImageLoaded } from './ui/useImageLoaded';
 
-type Props = {
-  story: Story;
-  /** The magazine edition: the opening as slides, and the magazine's drop cap and section marks (ui/Decor.tsx). */
-  decorated?: boolean;
-};
+type Props = { story: Story };
 
 /** From this width the text keeps to the left half and the pictures show on a stage across the right half; below it each picture follows its paragraph. */
 const WIDE = '(min-width: 1250px)';
 
-/** The magazine's opening slides: the scroll that turns the title page to the epigraph, the scroll the epigraph then
-    holds for, 90% of the window (reader.css --hold), and the scroll after it to the story at the top of the window,
-    36% (--step). */
-const OPENING_NUDGE = 120;
-const OPENING_HOLD = 0.9;
+const OPENING_NUDGE = 80;
+const OPENING_HOLD = 0.46;
 const OPENING_STEP = 0.36;
 /** Where the opening runs as slides (reader.css, the opening). */
 const OPENING =
   '(min-width: 1250px) and (prefers-reduced-motion: no-preference)';
-/** How long the wheel must be still before it can turn another slide, so a flick's momentum turns one slide only. */
-const OPENING_QUIET = 200;
 /** The keys that scroll the page, each with its direction. */
 const OPENING_KEYS: Record<string, number> = {
   ArrowDown: 1,
@@ -50,12 +45,10 @@ const OPENING_KEYS: Record<string, number> = {
   PageUp: -1,
 };
 
-/** How tall a picture may stand on the stage, leaving room for its caption, and 15% short of that so it does not fill the stage. */
-const STAGE_TALLEST = 'calc((100dvh - 300px) * 0.85)';
-/** The magazine's stage gives its pictures more of the window. */
-const STAGE_TALLEST_FULL = 'calc((100dvh - 220px) * 0.94)';
+/** How tall a picture may stand on the stage, leaving room for its caption. */
+const STAGE_TALLEST = 'calc((100dvh - 220px) * 0.94)';
 
-/** The layout showStage reads: where each picture comes on (the top of the paragraph before it), the page's top in the
+/** The layout stageAt reads: where each picture comes on (the top of the paragraph before it), the page's top in the
     document and the document's height. Measured when the page reflows, so a scroll reads no layout. */
 type StageLayout = { places: number[]; pageTop: number; height: number };
 
@@ -95,21 +88,11 @@ function stageLayout(page: HTMLElement): StageLayout {
    epigraph, and the rest of the introduction). When the sources begin the
    stage empties. Pictures that follow one paragraph each get at least a
    seventh of a window, in the order of the page, and the last ones still
-   come on before the sources.
-
-   The change is the scroll's own, as a close read changes its picture: over
-   the first stretch of a picture's turn (up to a third of a window) the one
-   before fades out and then it fades in, the two barely overlapping, so
-   their captions never print over each other; the pictures themselves hold
-   still. Under reduced motion, or with no stage, each picture simply shows.
-   Positions come from the layout (offsetTop, never a box that a scroll
-   animation may have moved), since the pictures themselves are not in the
-   text on a wide screen. */
-function showStage(
-  { places, pageTop, height }: StageLayout,
-  stage: Element | null,
-  timed = false
-): number {
+   come on before the sources. The picture changes as one timed fade
+   (reader.css), not with the scroll. Positions come from the layout
+   (offsetTop, never a box that a scroll animation may have moved), since
+   the pictures themselves are not in the text on a wide screen. */
+function stageAt({ places, pageTop, height }: StageLayout): number {
   const top = pageTop - scrollY;
   const read = innerHeight * 0.5 - top;
   // the furthest the reading line goes, with the page scrolled to its end
@@ -122,44 +105,7 @@ function showStage(
     starts[k] = Math.min(starts[k] ?? 0, cap);
     cap = (starts[k] ?? 0) - hold;
   }
-  const at = starts.filter((start) => start <= read).length;
-
-  const items = stage
-    ? [...stage.querySelectorAll<HTMLElement>('.gtp-print-stage-item')]
-    : [];
-  // timed (the magazine): the picture changes as one fade once its paragraph is reached (decorations.css), not with the scroll
-  if (timed || prefersReducedMotion() || !matchMedia(WIDE).matches) {
-    for (const el of items) el.style.removeProperty('opacity');
-    return at;
-  }
-  // each item's turn on the stage, from where it comes on to where the next does; the cover's from the page's top
-  const begins = [
-    innerHeight * 0.5 - (top + scrollY),
-    ...starts,
-    last + innerHeight * 0.5,
-  ];
-  const share = (k: number, length: number) =>
-    Math.min(1, Math.max(0, (read - (begins[k] ?? 0)) / Math.max(1, length)));
-  const turn = (k: number) => (begins[k + 1] ?? 0) - (begins[k] ?? 0);
-  // the cover gives way to the first figure in half the scroll the others take, so the story opens on it
-  const arrived =
-    at === 0
-      ? 1
-      : share(
-          at,
-          Math.min(at === 1 ? innerHeight / 6 : innerHeight / 3, turn(at))
-        );
-  const clamp = (v: number) => Math.min(1, Math.max(0, v));
-  items.forEach((el, k) => {
-    const opacity =
-      k === at
-        ? clamp((arrived - 0.4) / 0.6)
-        : k === at - 1
-          ? clamp(1 - arrived / 0.6)
-          : 0;
-    el.style.opacity = String(Math.round(opacity * 1000) / 1000);
-  });
-  return at;
+  return starts.filter((start) => start <= read).length;
 }
 
 /** Where an element sits in the page, by the layout alone: a scroll animation's translate does not move it. */
@@ -255,11 +201,14 @@ function Captioned({
       {caption?.length ? <Inline nodes={caption} /> : null}
       {href ? (
         <>
-          {caption?.length ? ' ' : null}(
-          <a className='gtp-print-source' href={href} {...away}>
-            Source
-          </a>
-          )
+          {caption?.length ? ' ' : null}
+          <T>
+            (
+            <a className='gtp-print-source' href={href} {...away}>
+              Source
+            </a>
+            )
+          </T>
         </>
       ) : null}
     </>
@@ -369,16 +318,18 @@ function placeMargin(page: HTMLElement) {
    across the rest shows the cover and then each picture with its caption as
    the reader reaches it. On a narrow screen the cover heads the page and
    each picture follows its paragraph. One face throughout, in sentence case;
-   paragraphs part by a blank line, not an indent. In the magazine edition
-   (decorated) the opening runs as slides, and the text takes the
-   magazine's drop cap and section marks. */
-export default function BookBody({ story, decorated = false }: Props) {
+   paragraphs part by a blank line, not an indent. The opening runs as
+   slides, and the text takes the magazine's drop cap and section marks. */
+export default function BookBody({ story }: Props) {
+  const t = useGT();
   const { blocks, figures } = story;
   const [ticks, setTicks] = useState<Tick[]>([]);
   const root = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLElement>(null);
   const opening = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLElement>(null);
+  const scoreSlot = useRef<HTMLDivElement>(null);
+  const [score, setScore] = useState<ScorePosition | null>(null);
   // the stage's pictures in the order of the page, after the cover: each figure, and each small picture as a one-frame figure
   const pictures = useMemo(() => {
     let n = 0;
@@ -405,7 +356,7 @@ export default function BookBody({ story, decorated = false }: Props) {
     [blocks]
   );
   // the paragraph that opens on the magazine's drop cap
-  const lead = decorated ? leadOf(blocks) : -1;
+  const lead = leadOf(blocks);
   // each section head's place among the story's sections, which picks its mark
   const sections = useMemo(
     () =>
@@ -418,7 +369,7 @@ export default function BookBody({ story, decorated = false }: Props) {
   );
   // the epigraph that heads the story, which the magazine's opening shows as its second slide
   const epigraph =
-    decorated && blocks[0]?.kind === 'note' && blocks[0].name === 'Epigraph'
+    blocks[0]?.kind === 'note' && blocks[0].name === 'Epigraph'
       ? blocks[0]
       : null;
 
@@ -428,8 +379,17 @@ export default function BookBody({ story, decorated = false }: Props) {
     let layout: StageLayout | null = null;
     let openingTop = 0;
     let coverHeight = 0;
+    let scoreStart = 0;
+    let scoreEnd = 0;
+    const margin = matchMedia(WIDE);
+    const slides = matchMedia(OPENING);
     const measureStage = () => {
       layout = page.current ? stageLayout(page.current) : null;
+      const slot = scoreSlot.current;
+      if (slot) {
+        scoreStart = docTop(slot);
+        scoreEnd = scoreStart + slot.offsetHeight;
+      }
       openingTop = opening.current ? docTop(opening.current) : 0;
       coverHeight =
         root.current?.querySelector<HTMLElement>('.gtp-head-pic')
@@ -443,14 +403,11 @@ export default function BookBody({ story, decorated = false }: Props) {
       const y = scrollY - openingTop;
       const hold = epigraph ? innerHeight * OPENING_HOLD : 0;
       const slide = y < OPENING_NUDGE ? 0 : y < OPENING_NUDGE + hold ? 1 : 2;
-      el.dataset.slide = String(slide);
+      if (el.dataset.slide !== String(slide)) el.dataset.slide = String(slide);
     };
-    // the opening's stops: the title page, the epigraph in the middle of its hold, and the story at the top of the
-    // window. A wheel's flick, a key or a swipe moves one stop and no further, so the epigraph is never skipped and the
-    // story never starts part-read; from the story's top the page scrolls as usual, and scrolling back up stops at it
+    // Only keyboard navigation steps through the opening. Trackpad and touch gestures keep their native momentum.
     const openingOn = () =>
-      opening.current?.dataset.armed !== undefined &&
-      matchMedia(OPENING).matches;
+      opening.current?.dataset.armed !== undefined && slides.matches;
     const stops = () => {
       const hold = epigraph ? innerHeight * OPENING_HOLD : 0;
       const story = openingTop + hold + innerHeight * OPENING_STEP;
@@ -478,26 +435,6 @@ export default function BookBody({ story, decorated = false }: Props) {
       gliding?.();
       scrollTo({ top, behavior: 'instant' });
     };
-    // the rest of a flick that turned a slide is swallowed until the wheel is still; a wheel with Ctrl held (a trackpad
-    // pinch arrives as one) or Cmd held (Firefox on macOS) zooms the page and is left to the browser
-    let quietUntil = 0;
-    const onWheel = (e: WheelEvent) => {
-      if (!e.cancelable || e.ctrlKey || e.metaKey) return;
-      const now = performance.now();
-      if (now < quietUntil) {
-        e.preventDefault();
-        quietUntil = now + OPENING_QUIET;
-        return;
-      }
-      const dy =
-        e.deltaY *
-        (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
-      const to = stopFor(dy);
-      if (to === null) return;
-      e.preventDefault();
-      quietUntil = now + OPENING_QUIET;
-      turnTo(to);
-    };
     const onKey = (e: KeyboardEvent) => {
       const dir = OPENING_KEYS[e.key];
       if (!dir || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -511,57 +448,33 @@ export default function BookBody({ story, decorated = false }: Props) {
       const to = stopFor((e.key === ' ' && e.shiftKey ? -1 : dir) * distance);
       if (to === null) return;
       e.preventDefault();
-      // a held key turns one slide, like a flick of the wheel; held while scrolling up through the story, it stops on the
-      // story's top, then holds there
       if (!e.repeat || scrollY > (stops().at(-1) ?? 0) + 1) turnTo(to);
-    };
-    let touchY: number | null = null;
-    const onTouchStart = (e: TouchEvent) => {
-      touchY = e.touches.length === 1 ? (e.touches[0]?.clientY ?? null) : null;
-    };
-    const onTouchMove = (e: TouchEvent) => {
-      const y = e.touches[0]?.clientY;
-      if (touchY === null || y === undefined || !e.cancelable) return;
-      if (stopFor(touchY - y) !== null) e.preventDefault();
-    };
-    const onTouchEnd = (e: TouchEvent) => {
-      const y = e.changedTouches[0]?.clientY;
-      if (touchY !== null && y !== undefined && Math.abs(touchY - y) > 24) {
-        const to = stopFor(touchY - y);
-        if (to !== null) turnTo(to);
-      }
-      touchY = null;
-    };
-    // a scroll that ends between two stops (momentum that could not be stopped, the scroll bar, a glide) settles on the nearer
-    let settleTimer = 0;
-    const settle = () => {
-      if (!openingOn() || performance.now() < quietUntil || gliding) return;
-      const all = stops();
-      const story = all.at(-1) ?? 0;
-      if (scrollY >= story - 1) return;
-      const nearest = all.reduce((a, b) =>
-        Math.abs(b - scrollY) < Math.abs(a - scrollY) ? b : a
-      );
-      if (Math.abs(nearest - scrollY) > 1) turnTo(nearest);
     };
     // the stage's picture for this place; the cover holds through the opening's slides, until the story stands at the top
     const stageNow = () => {
       if (!layout) return 0;
-      const at = showStage(
-        layout,
-        root.current?.querySelector('.gtp-print-stage') ?? null,
-        decorated
-      );
+      const at = stageAt(layout);
       const el = opening.current;
-      return el?.dataset.armed !== undefined && el.dataset.slide !== '2'
-        ? 0
-        : at;
+      return openingOn() && el?.dataset.slide !== '2' ? 0 : at;
+    };
+    const updateStage = () => {
+      turnOpening();
+      const next = stageNow();
+      setStage(next);
+      if (!scoreSlot.current) return;
+      const wide = margin.matches;
+      const before = wide
+        ? scrollY < openingTop + OPENING_NUDGE
+        : scrollY <= 0 || scrollY + innerHeight <= scoreStart;
+      const past = wide ? next > 0 : scrollY >= scoreEnd;
+      setScore((previous) => {
+        if (before) return previous && 'hidden';
+        if (!past) return wide ? 'stage' : 'inline';
+        return previous && previous !== 'hidden' ? 'dock' : previous;
+      });
     };
     const onScroll = () => {
-      turnOpening();
-      setStage(stageNow());
-      clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(settle, 150);
+      updateStage();
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const max = (layout?.height ?? 0) - innerHeight;
@@ -604,8 +517,7 @@ export default function BookBody({ story, decorated = false }: Props) {
       measure();
       place();
       measureStage();
-      turnOpening();
-      setStage(stageNow());
+      updateStage();
     };
     // a note's number and the note light up together
     const lit = (on: boolean) => (e: MouseEvent) => {
@@ -621,16 +533,11 @@ export default function BookBody({ story, decorated = false }: Props) {
     const over = lit(true);
     const out = lit(false);
     addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('wheel', onWheel, { passive: false });
     addEventListener('keydown', onKey);
-    addEventListener('touchstart', onTouchStart, { passive: true });
-    addEventListener('touchmove', onTouchMove, { passive: false });
-    addEventListener('touchend', onTouchEnd, { passive: true });
     measureStage();
     onScroll();
     const resize = new ResizeObserver(reflow);
     if (root.current) resize.observe(root.current);
-    const margin = matchMedia(WIDE);
     margin.addEventListener('change', reflow);
     addEventListener('load', reflow);
     void document.fonts?.ready.then(reflow);
@@ -647,12 +554,7 @@ export default function BookBody({ story, decorated = false }: Props) {
       margin.removeEventListener('change', reflow);
       removeEventListener('load', reflow);
       removeEventListener('scroll', onScroll);
-      removeEventListener('wheel', onWheel);
       removeEventListener('keydown', onKey);
-      removeEventListener('touchstart', onTouchStart);
-      removeEventListener('touchmove', onTouchMove);
-      removeEventListener('touchend', onTouchEnd);
-      clearTimeout(settleTimer);
       cancelAnimationFrame(frame);
       // a glide under way stops with the page, so it never scrolls the next one
       gliding?.();
@@ -689,11 +591,21 @@ export default function BookBody({ story, decorated = false }: Props) {
       ) : null;
     });
 
+  const hasScore = story.slug === 'the-nutcracker';
+  const cover = (
+    <div
+      className='gtp-print-stage-item gtp-print-stage-cover'
+      data-shown={stage === 0 && score !== 'stage'}
+    >
+      <ArticleImage story={story} />
+    </div>
+  );
+
   let figureCount = 0;
 
   return (
     <div ref={root} className='gtp-print'>
-      <nav ref={rail} className='gtp-print-rail' aria-label='Sections'>
+      <nav ref={rail} className='gtp-print-rail' aria-label={t`Sections`}>
         <button
           type='button'
           className='gtp-print-track'
@@ -717,32 +629,35 @@ export default function BookBody({ story, decorated = false }: Props) {
 
       <div className='gtp-print-body'>
         <div className='gtp-print-text'>
-          {decorated ? (
-            // the opening as slides on a wide screen: the title page, then the epigraph where it stood, then the story (reader.css, the opening)
-            <div
-              ref={opening}
-              className='gtp-print-opening'
-              data-slide='0'
-              data-armed=''
-            >
-              <div className='gtp-print-opening-frame'>
-                <Opener story={story} />
-                {epigraph ? (
-                  <div className='gtp-print-opening-next'>
-                    <Quote block={epigraph} />
-                  </div>
-                ) : null}
-              </div>
+          {/* the opening as slides on a wide screen: the title page, then the epigraph where it stood, then the story (reader.css, the opening) */}
+          <div
+            ref={opening}
+            className='gtp-print-opening'
+            data-slide='0'
+            data-armed=''
+          >
+            <div className='gtp-print-opening-frame'>
+              <Opener story={story} />
+              {epigraph ? (
+                <div className='gtp-print-opening-next'>
+                  <Quote block={epigraph} />
+                </div>
+              ) : null}
             </div>
-          ) : (
-            <Opener story={story} />
-          )}
+          </div>
+
+          {hasScore ? (
+            <div ref={scoreSlot} className='gtp-score-slot'>
+              {cover}
+              {score && <Listen position={score} />}
+            </div>
+          ) : null}
 
           <article ref={page} className='gtp-print-page'>
             {blocks.map((block, i) => {
               switch (block.kind) {
                 case 'heading':
-                  return decorated && block.id !== 'sources' ? (
+                  return block.id !== 'sources' ? (
                     <h2 key={i} id={block.id} className='gtm-h2'>
                       <Mark slug={story.slug} n={sections.get(i)} />
                       <span>{block.text}</span>
@@ -815,7 +730,7 @@ export default function BookBody({ story, decorated = false }: Props) {
                     <Fragment key={i}>
                       <span
                         className='gtp-print-at'
-                        data-live={figure.live ? true : undefined}
+                        data-live={figure.live === 'stops' ? true : undefined}
                         aria-hidden='true'
                       />
                       <PrintFigure figure={figure} />
@@ -833,20 +748,13 @@ export default function BookBody({ story, decorated = false }: Props) {
                   return null;
               }
             })}
+            <DesignCredit />
           </article>
         </div>
 
         {/* the stage across the right half on a wide screen: the cover, then each picture in turn; only the pictures beside the one shown are mounted, so the next is ready to fade in */}
-        <aside className='gtp-print-stage' aria-label='Pictures'>
-          <div
-            className='gtp-print-stage-item gtp-print-stage-cover'
-            data-shown={stage === 0}
-          >
-            {story.cover ? (
-              // eslint-disable-next-line @next/next/no-img-element -- the story's own cover picture, across the stage
-              <img src={story.cover} alt='' />
-            ) : null}
-          </div>
+        <aside className='gtp-print-stage' aria-label={t`Pictures`}>
+          {!hasScore && cover}
           {pictures.map((figure, k) => (
             <div
               key={figure.id}
@@ -856,10 +764,7 @@ export default function BookBody({ story, decorated = false }: Props) {
               inert={stage !== k + 1}
             >
               {k + 1 <= reached + 2 ? (
-                <PrintFigure
-                  figure={figure}
-                  tallest={decorated ? STAGE_TALLEST_FULL : STAGE_TALLEST}
-                />
+                <PrintFigure figure={figure} tallest={STAGE_TALLEST} />
               ) : null}
             </div>
           ))}
@@ -886,28 +791,31 @@ function holdPossessives(nodes: InlineNode[]): InlineNode[] {
    the cover edge to edge across the right half at the screen's full height
    (on a wide screen the cover is the stage's first picture instead). */
 function Opener({ story }: { story: Story }) {
+  const locale = useLocale();
   return (
     <header className='gtp-print-opener gtp-head-spread'>
       <div className='gtp-head-leaf gtp-head-pic'>
-        {story.cover ? (
-          // eslint-disable-next-line @next/next/no-img-element -- the story's own cover picture
-          <img src={story.cover} alt='' />
-        ) : null}
+        <ArticleImage story={story} />
       </div>
       <div className='gtp-head-leaf gtp-head-title'>
         <h1>
           <Inline nodes={holdPossessives(story.titleInline)} />
         </h1>
         <span className='gtp-head-mark' aria-hidden='true' />
-        <p className='gtp-head-by'>By {story.authors.join(', ')}</p>
-        <p className='gtp-head-date'>{bylineDate(story.date)}</p>
+        <p className='gtp-head-by'>
+          <T>
+            By <Var>{story.authors.join(', ')}</Var>
+          </T>
+        </p>
+        <p className='gtp-head-date'>{bylineDate(story.date, locale)}</p>
       </div>
     </header>
   );
 }
 
 /** The stage is the right 38% of a wide window, the column's width on a narrow one. */
-const PRINT_SIZES = '(min-width: 1250px) 40vw, 100vw';
+const PRINT_SIZES =
+  '(min-width: 1250px) 40vw, (min-width: 720px) 680px, calc(100vw - 40px)';
 
 /* A scan from the image optimizer at the width it is shown, holding its
    place from its known size and fading in once decoded, so it never paints
@@ -939,6 +847,7 @@ function PrintPicture({ frame, tallest }: { frame: Frame; tallest: string }) {
       height={frame.height}
       style={sized(frame, tallest)}
       loading='lazy'
+      fetchPriority='low'
       decoding='async'
       data-loaded={loaded}
       onLoad={onLoad}
@@ -955,12 +864,12 @@ function PrintFigure({
   figure: PlateFigure;
   tallest?: string;
 }) {
+  const t = useGT();
   const [shown, setShown] = useState(0);
   const frames = figure.frames;
   const frame = frames[shown];
   const many = frames.length > 1;
   const said = Boolean(figure.caption?.length || figure.credit?.length);
-  const note = frame?.note;
   // a live figure without a caption of its own shows none
   const plain =
     figure.live && !frame ? LIVE_CAPTION[figure.live] : (frame?.alt ?? '');
@@ -974,7 +883,7 @@ function PrintFigure({
       {many ? (
         <ol
           className='gtp-print-multiples'
-          aria-label='Every view of this figure'
+          aria-label={t`Every view of this figure`}
         >
           {frames.map((f, k) => (
             <li key={f.src}>
@@ -991,7 +900,7 @@ function PrintFigure({
           ))}
         </ol>
       ) : null}
-      {said || plain || many || note ? (
+      {said || plain || many ? (
         <figcaption className='gtp-print-caption'>
           {/* one span, so the caption's italics stay in its line rather than becoming rows of the caption's grid */}
           <span>
@@ -1000,10 +909,11 @@ function PrintFigure({
             ) : (
               plain
             )}
-            {note ? ` ${note}` : null}
           </span>
           {many ? (
-            <span className='gtp-print-count'>{`${shown + 1} of ${frames.length}`}</span>
+            <span className='gtp-print-count'>
+              {t`${{ shown: shown + 1 }} of ${{ count: frames.length }}`}
+            </span>
           ) : null}
         </figcaption>
       ) : null}

@@ -1,16 +1,15 @@
 'use client';
 
+import { T, useGT, Var } from 'gt-next';
 import { useState } from 'react';
 
 import type { PlateFigure } from '../content';
-import { useEdition } from '../edition';
 import type { Inline as InlineNode } from '../parse';
-import type { LiveKind, Localized } from '../stories';
+import type { LiveKind } from '../stories';
 import StopSlider, { type Stop } from '../ui/StopSlider';
 import FrameView from './FrameView';
 import {
   CornersDemo,
-  FUMA_ROWS,
   GlobeDemo,
   HitListDemo,
   ThemeWipe,
@@ -32,19 +31,8 @@ export const LIVE_CAPTION: Record<LiveKind, string> = {
     'The Fumadocs table of contents rebuilt in this page. The thumb shows only where the line runs, so it follows the line into the nested headings.',
 };
 
-const LIVE_STOP: Record<LiveKind, string> = {
-  toc: 'Live',
-  corners: 'Live',
-  hitlist: 'Live',
-  globe: 'Live',
-  wipe: 'Both themes',
-  stops: 'Five versions',
-  clerk: 'Live',
-};
-
 type Props = {
   figure: PlateFigure;
-  titles: Localized;
   hitItems: InlineNode[][];
   active: boolean;
   /** Mount the media; plates far from the reader stay empty until reached. */
@@ -54,35 +42,35 @@ type Props = {
 };
 
 /* A figure on the stage: the media, and under it the figure's number, the
-   caption of the view shown and, when the figure has more than one view (a
-   live demo first, then each recorded frame), a slider across them. */
+   caption of the view shown and, when the figure has more than one recorded
+   frame, a slider across them. A live demo shows alone. */
 export default function Plate({
   figure,
-  titles,
   hitItems,
   active,
   mounted,
   inline = false,
 }: Props) {
+  const t = useGT();
   const frames = figure.frames;
-  // the magazine shows a live figure alone, with no switch to its still picture
-  const liveOnly = useEdition() === 'magazine' && figure.live !== null;
-  const stops: Stop[] = [
-    ...(figure.live ? [{ value: 'live', label: LIVE_STOP[figure.live] }] : []),
-    ...(liveOnly ? [] : frames).map((frame, i) => ({
-      value: String(i),
-      label:
-        frames.length > 1 ? pad(i + 1) : frame.video ? 'Recording' : 'Picture',
-    })),
-  ];
+  // a live figure shows alone, with no switch to its still picture
+  const stops: Stop[] = figure.live
+    ? [{ value: 'live', label: t`Live` }]
+    : frames.map((frame, i) => ({
+        value: String(i),
+        label:
+          frames.length > 1
+            ? pad(i + 1)
+            : frame.video
+              ? t`Recording`
+              : t`Picture`,
+      }));
   const [stop, setStop] = useState(stops[0]?.value ?? '0');
   const shown = stop === 'live' ? null : frames[Number(stop)];
   const caption =
     stop === 'live' && figure.live
       ? LIVE_CAPTION[figure.live]
       : (shown?.alt ?? '');
-  // the wipe shows the figure's own picture and its light twin, so it carries that picture's note
-  const note = shown ? shown.note : figure.live === 'wipe' ? frames[0]?.note : undefined;
   // on the stage only the active plate shows, so the rest take no focus and reach no screen reader
   const hidden = !inline && !active;
 
@@ -92,7 +80,7 @@ export default function Plate({
       data-on={active}
       aria-hidden={hidden}
       inert={hidden}
-      aria-label={`Figure ${figure.n}`}
+      aria-label={t`Figure ${{ n: figure.n }}`}
     >
       <div className='gtp-plate-media'>
         {mounted
@@ -106,7 +94,6 @@ export default function Plate({
                   <LiveView
                     kind={figure.live}
                     figure={figure}
-                    titles={titles}
                     hitItems={hitItems}
                   />
                 ) : (
@@ -121,17 +108,18 @@ export default function Plate({
           : null}
       </div>
       <footer className='gtp-plate-foot'>
-        <span className='gtp-mono gtp-plate-n'>Fig. {pad(figure.n)}</span>
-        <p className='gtp-plate-caption'>
-          {caption}
-          {note ? ` ${note}` : null}
-        </p>
+        <span className='gtp-mono gtp-plate-n'>
+          <T>
+            Fig. <Var>{pad(figure.n)}</Var>
+          </T>
+        </span>
+        <p className='gtp-plate-caption'>{caption}</p>
         {stops.length > 1 ? (
           <StopSlider
             stops={stops}
             value={stop}
             onChange={setStop}
-            label={`Figure ${figure.n} views`}
+            label={t`Figure ${{ n: figure.n }} views`}
             tone='stage'
             className='gtp-plate-stops'
           />
@@ -144,27 +132,26 @@ export default function Plate({
 function LiveView({
   kind,
   figure,
-  titles,
   hitItems,
 }: {
   kind: LiveKind;
   figure: PlateFigure;
-  titles: Localized;
   hitItems: InlineNode[][];
 }) {
   switch (kind) {
     case 'toc':
-      return <TocDemo />;
+    case 'clerk':
+      return figure.toc ? (
+        <TocDemo rows={figure.toc} start={kind === 'clerk' ? 9 : 4} />
+      ) : null;
     case 'corners':
       return <CornersDemo />;
     case 'hitlist':
       return <HitListDemo items={hitItems} />;
     case 'globe':
-      return <GlobeDemo titles={titles} />;
+      return <GlobeDemo />;
     case 'stops':
       return <VersionsDemo />;
-    case 'clerk':
-      return <TocDemo rows={FUMA_ROWS} start={9} />;
     case 'wipe': {
       const dark = figure.frames[0];
       return dark && figure.light ? (

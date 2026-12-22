@@ -2,7 +2,7 @@
    content.ts reads the file system, so this module runs on the server
    only; the stage receives the result as a prop. */
 
-import { getStory } from '../../_atlas/content';
+import { getStory } from '../../../shelf/_atlas/content';
 import { ISSUE_SLUG, type Chapter, type Issue } from './data';
 
 /** Where and when each of the story's sections takes place. */

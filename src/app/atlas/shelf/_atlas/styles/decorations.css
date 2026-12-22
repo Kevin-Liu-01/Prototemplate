@@ -1,0 +1,151 @@
+/* Atlas's magazine decorations (ui/Decor.tsx): each story keeps its own
+   layout and type, and in the magazine edition (data-edition='magazine')
+   takes the magazine's decorations over them: its accent, a drop cap in it,
+   the story's mark over each section head, its headline in its own hand, a
+   deck and a byline, and Euclid's heads. Last, the epigraph that opens a
+   story. */
+
+/* ---------- each story's accent ---------- */
+
+/* the ink of the drop cap, the marks and the headline's own touches: dark by default, light under
+   html[data-theme='light'] */
+:root .gtp.gtp-reader[data-edition='magazine'] { --gtm-accent: var(--gtp-signal); }
+/* Euclid's seal: a vermilion square stamped with the N cut out of it, in the story's accent for each theme; its edges
+   and its letter worn as a stamp leaves them, specks where the paste did not take (built from Newsreader's N, centred) */
+:root .gtp.gtp-reader[data-edition='magazine'][data-story='translating-euclid'] {
+  --gtm-accent: #e8663f;
+  --gtm-seal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cfilter id='i' x='-6%' y='-6%' width='112%' height='112%' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='3' seed='11' result='w'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='w' scale='3' xChannelSelector='R' yChannelSelector='G' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' seed='4' result='s'/%3E%3CfeColorMatrix in='s' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -14 9.4' result='m'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02' numOctaves='2' seed='9' result='t'/%3E%3CfeColorMatrix in='t' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 0.38' result='v'/%3E%3CfeComposite in='m' in2='v' operator='arithmetic' k1='1' result='a'/%3E%3CfeComposite in='d' in2='a' operator='in'/%3E%3C/filter%3E%3Cpath filter='url(%23i)' fill='%23e8663f' fill-rule='evenodd' d='M0.6 1.1L99.2 0.5L99.5 98.9L0.9 99.4ZM26.95 76.35V24.17L18.69 21.23V20H41.94L73.42 65.08L71.17 70.16V23.23L63.7 21.4V20H81.31V21.4L74.37 23.23V80H67.57L28.79 24.52L29.84 23.52V76.35L37.31 78.17V79.56H20.01V78.17Z'/%3E%3C/svg%3E");
+}
+:root[data-theme='light'] .gtp.gtp-reader[data-edition='magazine'][data-story='translating-euclid'] {
+  --gtm-accent: #b8321c;
+  --gtm-seal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cfilter id='i' x='-6%' y='-6%' width='112%' height='112%' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='3' seed='11' result='w'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='w' scale='3' xChannelSelector='R' yChannelSelector='G' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' seed='4' result='s'/%3E%3CfeColorMatrix in='s' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -14 9.4' result='m'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02' numOctaves='2' seed='9' result='t'/%3E%3CfeColorMatrix in='t' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 0.38' result='v'/%3E%3CfeComposite in='m' in2='v' operator='arithmetic' k1='1' result='a'/%3E%3CfeComposite in='d' in2='a' operator='in'/%3E%3C/filter%3E%3Cpath filter='url(%23i)' fill='%23b8321c' fill-rule='evenodd' d='M0.6 1.1L99.2 0.5L99.5 98.9L0.9 99.4ZM26.95 76.35V24.17L18.69 21.23V20H41.94L73.42 65.08L71.17 70.16V23.23L63.7 21.4V20H81.31V21.4L74.37 23.23V80H67.57L28.79 24.52L29.84 23.52V76.35L37.31 78.17V79.56H20.01V78.17Z'/%3E%3C/svg%3E");
+}
+:root .gtp.gtp-reader[data-edition='magazine'][data-story='designing-docs-for-humans'] { --gtm-accent: #8ea7ff; }
+:root[data-theme='light'] .gtp.gtp-reader[data-edition='magazine'][data-story='designing-docs-for-humans'] { --gtm-accent: #2a4bf0; }
+:root .gtp.gtp-reader[data-edition='magazine'][data-story='rewriting-our-docs'] { --gtm-accent: #ff6a4a; }
+:root[data-theme='light'] .gtp.gtp-reader[data-edition='magazine'][data-story='rewriting-our-docs'] { --gtm-accent: #d63a17; }
+:root .gtp.gtp-reader[data-edition='magazine'][data-story='fuma-nama'] { --gtm-accent: #ff8f3f; }
+:root[data-theme='light'] .gtp.gtp-reader[data-edition='magazine'][data-story='fuma-nama'] { --gtm-accent: #d24f08; }
+
+/* ---------- the drop cap ---------- */
+
+/* three lines deep, in Katagami Serif, in the story's accent */
+.gtp-reader[data-edition='magazine'] .gtm-lead::first-letter { float: left; margin: 0.06em 0.22em 0 -0.02em; font-family: var(--gtm-display); font-size: 4.3em; line-height: 0.8; font-weight: 800; font-style: normal; color: var(--gtm-accent); }
+@supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
+  .gtp-reader[data-edition='magazine'] .gtm-lead::first-letter { float: none; margin: 0; letter-spacing: 0.12em; font-size: inherit; line-height: inherit; -webkit-initial-letter: 3; initial-letter: 3; }
+  .gtp-reader[data-edition='magazine'] .gtm-lead[data-short]::first-letter { -webkit-initial-letter: 2; initial-letter: 2; }
+}
+
+/* ---------- section heads under the story's mark ---------- */
+
+.gtp-reader[data-edition='magazine'] .gtm-h2 { display: grid; justify-items: start; gap: 16px; }
+.gtm-mark { width: 34px; height: 34px; fill: none; stroke: var(--gtm-accent); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.gtm-mark .gtm-mark-thumb { stroke-width: 3; }
+.gtm-mark .gtm-mark-dot { fill: var(--gtm-accent); stroke: none; }
+
+/* ---------- each magazine's own drop cap ---------- */
+
+/* Each story's cap takes its own world's: Euclid a vermilion seal, Designing docs a cobalt tile, Rewriting docs a
+   proofreader's circled letter, Fuma Nama a heavy orange sans. All four keep one measure: three lines deep, from the
+   first line's capitals to the third line's baseline, flush with the column's left edge and half a line from the
+   text; a box is square, its letter centred in it. Each is floated rather than an initial letter (Chrome sets an
+   initial letter's text tight against it), and none takes the initial letter's letter spacing, which would push its
+   letter off centre. The story's text bodies are never translated, so each cap's letter is known, and its width and
+   where its ink sits are the face's own (measured at 1000px).
+
+   The measure is the paragraph's, worked out on the paragraph so that lh and em are the text's rather than the
+   letter's: the side, two lines and a cap height; the gap; and how far under the paragraph's top the first line's
+   capitals stand, which is half the line height, then half the face's ascent less its descent (--gtm-face-mid),
+   less the cap height (--gtm-face-cap). Both are in em, measured from the capitals' ink: the cap unit reads a face's
+   own figure, which for Atlas Text is short of its capitals. */
+@property --gtm-side { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --gtm-gap { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --gtm-cap-top { syntax: '<length>'; inherits: true; initial-value: 0px; }
+/* Katagami Text: ascent 0.969, descent 0.241, capitals 0.728; the book's Atlas Text: 0.735, 0.265 and 0.715 */
+.gtp-reader { --gtm-face-mid: 0.364; --gtm-face-cap: 0.728; }
+.gtp-reader[data-look='book'] { --gtm-face-mid: 0.235; --gtm-face-cap: 0.715; }
+.gtp-reader[data-edition='magazine']:is([data-story='translating-euclid'], [data-story='designing-docs-for-humans'], [data-story='rewriting-our-docs'], [data-story='fuma-nama']) .gtm-lead {
+  --gtm-side: calc(2lh + var(--gtm-face-cap) * 1em);
+  --gtm-gap: calc(0.5lh);
+  --gtm-cap-top: calc(0.5lh + (var(--gtm-face-mid) - var(--gtm-face-cap)) * 1em);
+  /* the paragraph holds its cap, so where it runs short of three lines the next one starts under the cap */
+  display: flow-root;
+}
+
+/* Translating Euclid: a vermilion seal stamped with the N cut out of it, as a Chinese seal prints a character in paper
+   on red (--gtm-seal, drawn with the N centred); the letter itself stays in the text, unseen, for copying and for
+   screen readers. Katagami Serif's N is 0.717em wide, so the padding either side of it makes the box square. */
+.gtp-reader[data-edition='magazine'][data-story='translating-euclid'] .gtm-lead::first-letter {
+  float: left; margin: var(--gtm-cap-top) var(--gtm-gap) 0 0; padding: 0 calc((var(--gtm-side) - 0.717em) / 2); -webkit-initial-letter: normal; initial-letter: normal;
+  font-family: 'Katagami Serif', Georgia, serif; font-size: 3.07em; line-height: var(--gtm-side); font-weight: 500; font-style: normal; letter-spacing: 0;
+  color: transparent; background: var(--gtm-seal) center / 100% 100% no-repeat;
+}
+
+/* Designing docs: a cobalt tile, its letter cut out in the docs' own sans. Katagami Text Bold's D is 0.703em wide with
+   its ink 0.01em right of the middle, and its capitals stand on the middle of the line, so the padding moves it that
+   much left. */
+.gtp-reader[data-edition='magazine'][data-story='designing-docs-for-humans'] .gtm-lead::first-letter {
+  float: left; margin: var(--gtm-cap-top) var(--gtm-gap) 0 0;
+  padding: 0 calc((var(--gtm-side) - 0.703em) / 2 + 0.01em) 0 calc((var(--gtm-side) - 0.703em) / 2 - 0.01em);
+  -webkit-initial-letter: normal; initial-letter: normal;
+  font-family: var(--gtp-sans); font-size: 3.41em; line-height: var(--gtm-side); font-weight: 700; font-style: normal; font-variation-settings: normal; letter-spacing: 0;
+  background: var(--gtm-accent); color: var(--gtp-paper); border-radius: 6px;
+}
+
+/* Rewriting docs: a proofreader's circled letter in red, in the proof's mono. Every Katagami Mono letter is 0.625em
+   wide with its capitals on the middle of the line; the 2px ring is part of the side. */
+.gtp-reader[data-edition='magazine'][data-story='rewriting-our-docs'] .gtm-lead::first-letter {
+  float: left; margin: var(--gtm-cap-top) var(--gtm-gap) 0 0; padding: 0 calc((var(--gtm-side) - 4px - 0.625em) / 2); -webkit-initial-letter: normal; initial-letter: normal;
+  font-family: var(--gtp-mono); font-size: 2.93em; line-height: calc(var(--gtm-side) - 4px); font-weight: 600; font-style: normal; font-variation-settings: normal; letter-spacing: 0;
+  color: var(--gtm-accent); border: 2px solid var(--gtm-accent); border-radius: 50%;
+}
+
+/* Fuma Nama: a heavy orange sans letter on its own, as his Fumadocs marks set a heading. Its capitals (0.728em in
+   Katagami Text ExtraBold) are the side, and a line height of 0.728em (the descent less the ascent, and two cap
+   heights) puts them at the top of its box. */
+.gtp-reader[data-edition='magazine'][data-story='fuma-nama'] .gtm-lead::first-letter {
+  float: left; margin: var(--gtm-cap-top) var(--gtm-gap) 0 0; -webkit-initial-letter: normal; initial-letter: normal;
+  font-family: var(--gtp-sans); font-size: calc(var(--gtm-side) / 0.728); line-height: 0.728em; font-weight: 800; font-style: normal; font-variation-settings: normal; letter-spacing: 0;
+}
+
+/* ---------- the headline's own touches ---------- */
+
+.gtm-accent { color: var(--gtm-accent); font-style: italic; }
+/* Rewriting docs: a proofreader's caret after "humans", sitting on the baseline and holding to the word, and "and
+   agents" in the proof's red as the insertion */
+.gtm-insert-at { white-space: nowrap; }
+.gtm-caret { display: inline-block; width: 0.5em; height: 0.66em; margin-left: 0.06em; vertical-align: -0.24em; fill: none; stroke: var(--gtm-accent); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.gtm-insert { font-style: italic; color: var(--gtm-accent); }
+
+/* ---------- the docs reader and Fumadocs' look: the head as a magazine's ---------- */
+
+/* a title with a colon: its first part the headline, the rest a line under it in the look's own face */
+.gtp-reader[data-edition='magazine'] .gtp-title .gtm-sub { margin: 18px 0 0; font-size: clamp(22px, 1.9vw, 30px); line-height: 1.2; font-weight: 400; letter-spacing: -0.015em; color: var(--gtp-ink); text-wrap: balance; }
+/* the byline on one rule: who, when, how long */
+.gtp-reader[data-edition='magazine'] .gtp-text .gtm-byline { margin: 34px 0 0; padding-top: 16px; display: flex; flex-wrap: wrap; gap: 6px 22px; border-top: 1px solid var(--gtp-rule); font-family: var(--gtp-sans); font-size: 14px; line-height: 1.4; color: var(--gtp-ink-2); }
+.gtp-reader[data-edition='magazine'] .gtp-text .gtm-byline b { font-weight: 600; color: var(--gtp-ink); }
+
+/* ---------- Euclid's book: heads in Katagami Serif ---------- */
+
+.gtp-reader[data-edition='magazine'][data-look='book'] .gtp-head-spread h1 { font-family: var(--gtm-head); font-size: clamp(34px, 3vw, 46px); line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; }
+.gtp-reader[data-edition='magazine'][data-look='book'] .gtp-print-page h2.gtm-h2 { margin: 120px 0 30px; font-family: var(--gtm-head); font-size: clamp(36px, 3vw, 46px); line-height: 1.08; font-weight: 500; letter-spacing: -0.022em; }
+
+/* ---------- the next story ---------- */
+
+/* the next story's title at the foot, alone with its arrow */
+.gtp-reader[data-edition='magazine'] .gtp-end a svg { margin-left: 0.3em; vertical-align: -0.06em; color: var(--gtm-accent); }
+
+/* ---------- the epigraph ---------- */
+
+/* the epigraph that opens a story: the words, their translation, and who wrote them */
+.gtp-print-epigraph { margin: 0 0 64px; text-align: center; }
+:is(.gtp-print-page, .gtp-print-opening-next) .gtp-print-epigraph p { margin: 0 auto 0.6em; max-width: 30em; font-size: 16px; line-height: 1.5; color: var(--gtp-ink-2); text-wrap: balance; }
+:is(.gtp-print-page, .gtp-print-opening-next) .gtp-print-epigraph p:first-child { font-size: 19px; color: var(--gtp-ink); }
+:is(.gtp-print-page, .gtp-print-opening-next) .gtp-print-epigraph p:last-child { margin-top: 1em; font-size: 13px; color: var(--gtp-ink-3); }
+
+@media (max-width: 899px) {
+  .gtp-print-page .gtp-print-epigraph p { font-size: 16px; }
+  .gtp-print-page .gtp-print-epigraph p:first-child { font-size: 19px; }
+  /* as much room under the epigraph as the title page leaves above it */
+  .gtp-print-page .gtp-print-epigraph { margin-bottom: 112px; }
+}

@@ -4,7 +4,7 @@
    listener the core added and leaves the current study, so leaving
    /atlas/directions leaves nothing running. */
 
-import { dms } from '../../_atlas/coords';
+import { dms } from '../../../shelf/_atlas/coords';
 import { JIHE, TITLE_LANGS, type Issue, type TitleLang } from './data';
 import { PRESS_DIRECTIONS, directionHref } from './registry';
 

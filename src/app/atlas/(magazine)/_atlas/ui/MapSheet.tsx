@@ -1,3 +1,6 @@
+import type { ReactNode } from 'react';
+import { Num, useGT, useMessages } from 'gt-next';
+
 import { project, type Projected } from '../geo/sheet';
 import type { MapSheet as Sheet } from '../stories';
 
@@ -59,6 +62,27 @@ function projected(sheet: Sheet): Projected {
   return made;
 }
 
+/** Only the outer rule fits under a resting fold. Leave the projection until the first lift. */
+export function MapFrame({ children }: { children?: ReactNode }) {
+  return (
+    <svg
+      className='gtp-map'
+      viewBox={`0 0 ${W} ${H}`}
+      preserveAspectRatio='xMidYMid slice'
+      aria-hidden='true'
+    >
+      <rect
+        className='gtp-map-neat'
+        x={OUT}
+        y={OUT}
+        width={W - 2 * OUT}
+        height={H - 2 * OUT}
+      />
+      {children}
+    </svg>
+  );
+}
+
 export default function MapSheet({
   sheet,
   n,
@@ -70,6 +94,8 @@ export default function MapSheet({
   title: string;
   month: string;
 }) {
+  const t = useGT();
+  const m = useMessages();
   const [x0, y0, x1, y1] = [IN, IN, W - IN, H - IN];
   const { at, land, step, km, latMin, latMax, lonMin } = projected(sheet);
 
@@ -105,12 +131,7 @@ export default function MapSheet({
   const [bx, by, bw, bh] = [x1, y1, 104, 68];
 
   return (
-    <svg
-      className='gtp-map'
-      viewBox={`0 0 ${W} ${H}`}
-      preserveAspectRatio='xMidYMid slice'
-      aria-hidden='true'
-    >
+    <MapFrame>
       <rect
         className='gtp-map-sea'
         x={x0}
@@ -180,14 +201,6 @@ export default function MapSheet({
         })}
       </svg>
 
-      {/* the neat lines, and the graticule's degrees in the border between them */}
-      <rect
-        className='gtp-map-neat'
-        x={OUT}
-        y={OUT}
-        width={W - 2 * OUT}
-        height={H - 2 * OUT}
-      />
       {lons.map((lon) => (
         <text
           key={`ol${lon}`}
@@ -227,7 +240,7 @@ export default function MapSheet({
         height={36 + 11 * lines.length}
       />
       <text className='gtp-map-cap' x={x0 + 13} y={y0 + 17}>
-        Atlas No. {n}
+        {t`Atlas No. ${{ n }}`}
       </text>
       {lines.map((line, i) => (
         <text
@@ -240,7 +253,7 @@ export default function MapSheet({
         </text>
       ))}
       <text className='gtp-map-cap' x={x0 + 13} y={y0 + 33 + 11 * lines.length}>
-        {sheet.note}
+        {m(sheet.note)}
       </text>
 
       {/* the legend in the corner that lifts, each row's symbol at its right with its words before it, over the scale */}
@@ -257,18 +270,18 @@ export default function MapSheet({
         y={by - 55}
         textAnchor='end'
       >
-        Legend
+        {t`Legend`}
       </text>
       <path
         className='gtp-map-land'
         d={`M${bx - 15} ${by - 49.4}h2.6v2.6h-2.6zM${bx - 11} ${by - 49.4}h2.6v2.6h-2.6zM${bx - 15} ${by - 45.4}h2.6v2.6h-2.6zM${bx - 11} ${by - 45.4}h2.6v2.6h-2.6z`}
       />
       <text className='gtp-map-key' x={bx - 19} y={by - 43.6} textAnchor='end'>
-        {step === 1 ? 'Land, a dot a degree' : 'Land, a dot a half degree'}
+        {step === 1 ? t`Land, a dot a degree` : t`Land, a dot a half degree`}
       </text>
       <circle className='gtp-map-city' cx={bx - 11.7} cy={by - 34.6} r={2.2} />
       <text className='gtp-map-key' x={bx - 19} y={by - 32.4} textAnchor='end'>
-        City
+        {t`City`}
       </text>
       {sheet.route ? (
         <line
@@ -287,7 +300,7 @@ export default function MapSheet({
         />
       )}
       <text className='gtp-map-key' x={bx - 19} y={by - 21.2} textAnchor='end'>
-        {sheet.route ?? sheet.note}
+        {m(sheet.route ?? sheet.note)}
       </text>
       {/* the scale bar in four parts, black and white in turn, ending at the legend's right */}
       {[0, 1, 2, 3].map((i) => (
@@ -311,12 +324,12 @@ export default function MapSheet({
         </text>
       ) : null}
       <text className='gtp-map-num' x={bx - 7} y={by - 5} textAnchor='end'>
-        {`${distance.toLocaleString('en-US')} km`}
+        <Num options={{ style: 'unit', unit: 'kilometer' }}>{distance}</Num>
       </text>
 
       {/* the foot: who compiled the sheet (its number is the cover's) */}
       <text className='gtp-map-cap gtp-map-foot' x={x0} y={H - OUT - 3.6}>
-        Compiled by General Translation, {month}
+        {t`Compiled by General Translation, ${{ month }}`}
       </text>
       {/* the map's frame last, so the boxes on its edges never paint over it */}
       <rect
@@ -326,6 +339,6 @@ export default function MapSheet({
         width={x1 - x0}
         height={y1 - y0}
       />
-    </svg>
+    </MapFrame>
   );
 }

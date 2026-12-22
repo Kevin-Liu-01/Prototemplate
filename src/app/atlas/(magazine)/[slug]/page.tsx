@@ -57,7 +57,7 @@ export default async function PressStoryPage({ params }: Params) {
   const story = getStory(slug);
   if (!story) notFound();
   // Euclid is set in Newsreader: its text face loads with the page, so the story never paints in another face first
-  if (story.look === 'book') preload('/fonts/google/newsreader-opsz-wght.woff2', { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  if (story.look === 'book') preload('/atlas/fonts/google/newsreader-opsz-wght.woff2', { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
   const catalog = getCatalog();
   const i = catalog.findIndex((s) => s.slug === slug);
   const after = catalog[(i + 1) % catalog.length];

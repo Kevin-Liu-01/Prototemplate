@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
+import { getLocaleDirection } from 'generaltranslation';
 
 import { useLayoutWork, useMountEffect } from '../hooks';
 
@@ -15,7 +16,6 @@ export type Stop<V extends string = string> = {
   value: V;
   label: ReactNode;
   lang?: string;
-  dir?: 'ltr' | 'rtl';
 };
 
 /** How a story draws its sliders: the pill with its lens, Fumadocs' masked line, or a printed book's rule. */
@@ -157,7 +157,10 @@ export default function StopSlider<V extends string>({
             checked={stop.value === value}
             onChange={() => onChange(stop.value)}
           />
-          <span lang={stop.lang} dir={stop.dir}>
+          <span
+            lang={stop.lang}
+            dir={stop.lang && getLocaleDirection(stop.lang)}
+          >
             {stop.label}
           </span>
         </label>
@@ -166,7 +169,10 @@ export default function StopSlider<V extends string>({
         <span className='gtp-stops-lens' aria-hidden='true'>
           {stops.map((stop) => (
             <span key={stop.value} className='gtp-stop'>
-              <span lang={stop.lang} dir={stop.dir}>
+              <span
+                lang={stop.lang}
+                dir={stop.lang && getLocaleDirection(stop.lang)}
+              >
                 {stop.label}
               </span>
             </span>

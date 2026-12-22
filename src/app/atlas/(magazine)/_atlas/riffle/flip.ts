@@ -8,7 +8,7 @@
    the left turns back; a click during a turn reverses it or starts the next
    leaf at once. */
 
-import { makePage, type PageSpec } from '../../directions/_directions/sheet';
+import { makePage, type PageSpec } from './sheet';
 import { prefersReducedMotion } from '../motion';
 
 type Options = {

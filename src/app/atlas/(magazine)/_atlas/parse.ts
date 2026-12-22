@@ -1,4 +1,4 @@
-/* The press reads the blog's MDX into blocks the reader lays out: text on
+/* The press reads each essay's MDX into blocks the reader lays out: text on
    the left, every picture, carousel and loop as a figure on the right.
    remark-mdx parses the MDX and remark-gfm the notes ([^1] in the text, [^1]:
    at the foot); the syntax tree is then mapped to blocks, the few known
@@ -11,6 +11,8 @@ import { remark } from 'remark';
 import remarkGfm from 'remark-gfm';
 import remarkMdx from 'remark-mdx';
 import { parse as parseYaml } from 'yaml';
+
+import { openSourceGrantsMarkdown } from '@generaltranslation/ui/lib/open-source-grants';
 
 import { plain } from './plain';
 
@@ -32,8 +34,6 @@ export type Frame = {
   video?: string;
   width?: number;
   height?: number;
-  /** What the press says after the frame's caption when it shows the previous mark (content.ts, from src/lib/previous-mark.ts). */
-  note?: string;
 };
 
 export type Figure = {
@@ -82,19 +82,6 @@ const DRAWN: Record<string, { src: string; alt: string; caption: string }> = {
       'Fumadocs layer by layer: content sources feed `fumadocs-core`, which the UI layer and every React framework build on.',
   },
 };
-
-/** Components a story uses that hold their own words, each set in the text as a note of those paragraphs: the grants
-    note that opens a grantee post (gt-cloud #5598), with its link to the grants post. */
-const WRITTEN: Record<string, readonly string[]> = {
-  OpenSourceGrants: [
-    '*About General Translation Open-Source Grants*',
-    'The open-source ethos is core to what we do at General Translation. Our flagship internationalization (i18n) libraries are open source under the MIT license.',
-    'We’re now supporting other open-source developers who build and maintain software for the public good, starting with $15,000 in no-strings-attached funds as well as $75,000 in GT platform credits across fifteen developers. Nominations are rolling and still open! Read more [here](https://generaltranslation.com/blog/supporting-open-source-software).',
-  ],
-};
-
-/** Components a story uses that only a web page shows, left out of the text: the person card of a grantee post. */
-const WEB_ONLY = new Set(['Spotlight']);
 
 /** A story's body is MDX; a title or a caption written in this file is Markdown. */
 const mdx = remark().use(remarkMdx).use(remarkGfm);
@@ -320,9 +307,17 @@ function component(
   reader: Reader
 ): Block[] {
   const name = node.name ?? '';
-  if (WEB_ONLY.has(name)) return [];
-  const written = WRITTEN[name];
-  if (written) return [{ kind: 'note', paras: written.map(parseInline), name }];
+  if (name === 'Spotlight') return [];
+  if (name === 'OpenSourceGrants') {
+    const text = openSourceGrantsMarkdown(
+      '/blog/supporting-open-source-software'
+    );
+    return component(
+      { ...node, name: 'Callout' },
+      md.parse(text).children,
+      reader
+    );
+  }
   const { frame } = reader;
   const own = frame(attr(node, 'src') ?? '', attr(node, 'alt') ?? '', node);
   if (name === 'Side' || name === 'Picture') {

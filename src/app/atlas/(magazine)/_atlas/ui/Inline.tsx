@@ -1,13 +1,12 @@
-import Link from 'next/link';
+import Link from 'gt-next/link';
 import { Fragment } from 'react';
 
-import { useEdition } from '../edition';
+import { isLocalPath } from '../links';
 import type { Inline as InlineNode } from '../parse';
 
-/* The parsed inline text: links inside the press route through Next and
-   stay in the edition the reader is in, the rest open in place. */
+/* The parsed inline text: links to another story route through Next and
+   stay in Atlas, in the page's locale (gt-next's Link); the rest open apart. */
 export default function Inline({ nodes }: { nodes: InlineNode[] }) {
-  const edition = useEdition();
   return (
     <>
       {nodes.map((node, i) => {
@@ -38,15 +37,9 @@ export default function Inline({ nodes }: { nodes: InlineNode[] }) {
               </sup>
             );
           case 'link':
-            return node.href.startsWith('/atlas') ? (
-              <Link
-                key={i}
-                href={
-                  edition === 'shelf' && !node.href.startsWith('/atlas/shelf')
-                    ? node.href.replace(/^\/atlas/, '/atlas/shelf')
-                    : node.href
-                }
-              >
+            // a story's own path (content.ts) stays in Atlas; every other link opens apart
+            return isLocalPath(node.href) ? (
+              <Link key={i} href={node.href}>
                 <Inline nodes={node.c} />
               </Link>
             ) : (

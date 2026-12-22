@@ -1,18 +1,19 @@
 /* A story as its magazine prints it: every block of the article in order
    (each paragraph, section head, picture, list, note and footnote). Built
-   on the server and served as JSON with the story (atlas/[slug]/issue), so the
+   on the server and served as JSON at its own address (issue/[slug]), so the
    front page carries none of it until a magazine opens. Text is HTML,
    escaped here; a paragraph is a list of words, each with its own markup,
    so a page can end inside it (riffle/paginate.ts). */
 
 import fs from 'node:fs';
 
+import { getLocaleDirection } from 'generaltranslation';
 import { imageSize } from 'image-size';
 
 import { lightTwin, publicFile, type Story } from '../content';
 import type { Block, Frame, Inline } from '../parse';
-import { isLocalPath } from '../links';
 import { EDITIONS } from '../plates/editions';
+import { DESIGNED_BY } from '../stories';
 import { BASE } from './print';
 import { escapeHtml } from './html';
 
@@ -45,9 +46,9 @@ export type Piece =
   /** The story's own picture, for the opening spread, with its shape. */
   | { kind: 'cover'; src: string; ratio: number | null };
 
-/** A link's address as the magazine prints it: a path on this site carries the site's base path, as Next's links do on the web page. */
-const hrefOf = (href: string) =>
-  escapeHtml(isLocalPath(href) ? `${BASE}${href}` : href);
+/** A link's address as the magazine prints it: another story's with no locale (/atlas/fuma-nama), which the site sends
+    to the reader's (proxy.ts), as the article is the same in every locale. */
+const hrefOf = (href: string) => escapeHtml(href);
 
 /** A run of text and the markup around it, or a line break. */
 type Run = { text: string; open: string; close: string } | { br: true };
@@ -153,11 +154,9 @@ function figure(
 ): Piece[] {
   if (!frame?.src) return [];
   // the caption, or the picture's own description when it has none, and whom it credits, kept apart so a page can set them side by side
-  const own: Inline[] = caption?.length
+  const said: Inline[] = caption?.length
     ? caption
     : [{ t: 'text', v: frame.alt }];
-  // a picture that shows the previous mark says so after its caption (content.ts)
-  const said: Inline[] = frame.note ? [...own, { t: 'text', v: ` ${frame.note}` }] : own;
   // the magazine's pages are white stock, so a picture with a light twin prints that one
   const src = lightTwin(frame.src) ?? frame.src;
   return [
@@ -186,7 +185,7 @@ function definitions(): Piece[] {
       kind: 'list',
       ordered: false,
       lang: v.lang,
-      dir: v.dir,
+      dir: getLocaleDirection(v.lang),
       items: v.lines.map(
         (line) =>
           `${line.n ? `<b>${escapeHtml(line.n)}</b> ` : ''}${escapeHtml(line.text)}`
@@ -249,7 +248,7 @@ function piecesOf(block: Block, live: string | null): Piece[] {
   }
 }
 
-/** Every piece of the story in reading order after its own picture, its footnotes gathered at the end under their own head. */
+/** Every piece of the story in reading order after its own picture, its footnotes gathered at the end under their own head, then who made its graphics. */
 export function articleOf(story: Story): Piece[] {
   const pieces: Piece[] = story.cover
     ? [
@@ -285,5 +284,10 @@ export function articleOf(story: Story): Piece[] {
         cls: 'fn',
       });
   }
+  pieces.push({
+    kind: 'p',
+    words: wordsOf([{ t: 'text', v: `Designed by ${DESIGNED_BY}` }]),
+    cls: 'ref',
+  });
   return pieces;
 }

@@ -1,15 +1,15 @@
-/* Loads the press's stories from the blog's MDX at build time. Prototemplate
-   keeps the shipped posts in content/blog and their pictures
-   in public/static/blogs; another app sets PRESS_CONTENT and PRESS_PUBLIC. */
+/* The reader and magazine share one MDX file per story. Atlas keeps
+   its own art, including light twins and recordings, under public/atlas.
+   Ported from gt-cloud's apps/atlas/src/app/_atlas/content.ts: only where
+   the stories are read from differs. */
 
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { cache } from 'react';
 
-import { pictureNote } from '@/lib/previous-mark';
-
 import { HOME, type LatLon } from './coords';
+import { DEFAULT_LOCALE, isLocalPath, SITE, storyHref } from './links';
 import {
   parseBody,
   parseInline,
@@ -27,26 +27,47 @@ import {
   SHEETS,
   STORIES,
   type LiveKind,
-  type Localized,
   type Look,
   type MapSheet,
-  type Topic,
 } from './stories';
 
-const CONTENT =
-  process.env.PRESS_CONTENT ??
-  path.join(process.cwd(), 'content/blog');
-const PUBLIC = process.env.PRESS_PUBLIC ?? path.join(process.cwd(), 'public');
-/** Stories still in draft, which the blog does not carry yet. */
-const DRAFTS = path.join(
-  process.cwd(),
-  'src/app/atlas/(magazine)/_atlas/drafts'
-);
+/* Prototemplate keeps gt-cloud's posts in content/blog and the Atlas
+   exclusives in content/atlas (scripts/lint/copies.json mirrors both from
+   apps/landing/publications/<blog|atlas>/en-US). */
+const POSTS = path.join(process.cwd(), 'content/blog');
+const EXCLUSIVES = path.join(process.cwd(), 'content/atlas');
+const PUBLIC = path.join(process.cwd(), 'public');
+/** Where Atlas's files are, on the site and in the public folder. */
+const BASE = '/atlas';
+
+export type TocRow = { text: string; level: 0 | 1 };
+
+/** The live demos add examples of nested links under the essay's real headings. */
+const DEMO_LINKS: Record<string, string[]> = {
+  'drawing-the-eye': ['Icons', 'Separators', 'Type'],
+  'a-unique-general-translation-flair': [
+    'The table of contents',
+    'The sidebar',
+  ],
+  'a-black-box-and-a-compiler': ['Content', 'Core', 'UI', 'CLI'],
+};
+
+function tocRows(blocks: Block[]): TocRow[] {
+  return blocks.flatMap((block): TocRow[] => {
+    if (block.kind !== 'heading') return [];
+    const children = DEMO_LINKS[block.id] ?? [];
+    return [
+      { text: block.text, level: 0 },
+      ...children.map((text): TocRow => ({ text, level: 1 })),
+    ];
+  });
+}
 
 export type PlateFigure = Figure & {
   /** 1-based figure number in the story. */
   n: number;
   live: LiveKind | null;
+  toc?: TocRow[];
   /** The light-theme twin of the first frame, when the blog has one. */
   light: string | null;
 };
@@ -57,8 +78,8 @@ export type Story = {
   title: string;
   /** The title as the frontmatter writes it, with any **bold** or *italics* it marks, for the page's own heading; `title` is its plain text, for the page's name, its metadata and every list. */
   titleInline: Inline[];
-  titles: Localized;
-  topics: readonly Topic[];
+  /** The title as a gt-next message (stories.ts), which a page in another locale reads in its own (inLocale). */
+  titleMessage: string;
   look: Look;
   summary: string;
   date: string;
@@ -71,14 +92,29 @@ export type Story = {
   figures: PlateFigure[];
 };
 
-export type StoryCard = Omit<Story, 'blocks' | 'figures'> & {
-  figureCount: number;
-  sections: { id: string; text: string }[];
-};
+export type StoryCard = Omit<Story, 'blocks' | 'figures'>;
 
-/** A picture's file in the public folder, from the path the page asks for. */
+/** A picture's file in the public folder, from the path the page asks for, with or without /atlas. */
 export function publicFile(src: string): string {
-  return path.join(PUBLIC, (src.split('?')[0] ?? src).replace(/^\//, ''));
+  const clean = src.split('?')[0] ?? src;
+  return path.join(
+    PUBLIC,
+    clean.startsWith(`${BASE}/`) ? clean : `${BASE}${clean}`
+  );
+}
+
+/** Where the reader's browser asks for a picture: the posts' under /atlas, as Atlas's own already are. */
+function served(src: string): string {
+  return src.startsWith('/static/') ? `${BASE}${src}` : src;
+}
+
+/** A frame as the browser asks for it, its picture and its video under /atlas. */
+function fromSite(frame: Frame): Frame {
+  return {
+    ...frame,
+    src: served(frame.src),
+    ...(frame.video ? { video: served(frame.video) } : {}),
+  };
 }
 
 function exists(src: string): boolean {
@@ -100,15 +136,15 @@ function videoFor(src: string): string | undefined {
   return exists(mp4) ? mp4 : undefined;
 }
 
-/** A link to another story stays in Atlas, at its section when it names one. */
+/** A link to another story stays in Atlas; a link to another page of the site goes to the site. */
 const BLOG_POST =
   /generaltranslation\.com\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?blog\/([a-z0-9-]+)\/?(#[^\s)]*)?/;
 
 function relink(href: string): string {
   const m = BLOG_POST.exec(href);
-  return m && STORIES.some((s) => s.slug === m[1])
-    ? `/atlas/${m[1]}${m[2] ?? ''}`
-    : href;
+  if (m?.[1] && STORIES.some((s) => s.slug === m[1]))
+    return `${storyHref(m[1])}${m[2] ?? ''}`;
+  return isLocalPath(href) ? `${SITE}${href}` : href;
 }
 
 /** Every link in a run of inline text through `to`, inside bold, italics and other links too. */
@@ -165,31 +201,26 @@ function listOf(value: string | string[] | undefined): string[] {
   return Array.isArray(value) ? value : value ? [value] : [];
 }
 
-/** A frame with the note it carries when it shows the previous mark (src/lib/previous-mark.ts); every caption the press sets for it ends with the note. */
-function noted(frame: Frame): Frame {
-  const note = pictureNote(frame.src);
-  return note ? { ...frame, note } : frame;
-}
-
-/** A figure or side picture whose frames show the previous mark, labelled as such wherever the press sets them. */
-function markBlock(block: Block): Block {
-  if (block.kind === 'side') return { ...block, frame: noted(block.frame) };
-  if (block.kind === 'figure') return { ...block, figure: { ...block.figure, frames: block.figure.frames.map(noted) } };
-  return block;
+/** Only curated slugs may name a file. A missing issue must fail the build. */
+function storyFile(slug: string): string | null {
+  if (!STORIES.some((s) => s.slug === slug)) return null;
+  const files = [POSTS, EXCLUSIVES]
+    .map((dir) => path.join(dir, `${slug}.mdx`))
+    .filter((file) => fs.existsSync(file));
+  const [file] = files;
+  if (!file || files.length !== 1)
+    throw new Error(`Expected one MDX file for ${slug} in blog or atlas`);
+  return file;
 }
 
 /** A story from its MDX, read and parsed once per request however many times a page asks for it. */
 const load = cache((slug: string): Story | null => {
-  const n = STORIES.findIndex((s) => s.slug === slug) + 1;
-  const entry = STORIES[n - 1];
-  const published = path.join(CONTENT, `${slug}.mdx`);
-  const file = fs.existsSync(published)
-    ? published
-    : path.join(DRAFTS, `${slug}.mdx`);
-  if (!entry || !fs.existsSync(file)) return null;
+  const entry = STORIES.find((s) => s.slug === slug);
+  const file = storyFile(slug);
+  if (!entry || !file) return null;
   const { data, body } = splitFrontmatter(fs.readFileSync(file, 'utf8'));
   const blocks = parseBody(body, videoFor).map((block) =>
-    markBlock(relinkBlock(block, relink))
+    relinkBlock(block, relink)
   );
 
   let count = 0;
@@ -198,35 +229,51 @@ const load = cache((slug: string): Story | null => {
     if (block.kind !== 'figure') continue;
     count += 1;
     const first = block.figure.frames[0]?.src ?? '';
+    const light = lightTwin(first);
+    const live = entry.live?.[block.figure.id] ?? null;
     figures.push({
       ...block.figure,
+      frames: block.figure.frames.map(fromSite),
       n: count,
-      live: entry.live?.[block.figure.id] ?? null,
-      light: lightTwin(first),
+      live,
+      ...(live === 'toc' || live === 'clerk' ? { toc: tocRows(blocks) } : {}),
+      light: light && served(light),
     });
   }
 
   const images = listOf(data.images);
-  const cover = images[0] ?? figures[0]?.frames[0]?.src ?? '';
+  const firstBlock = blocks.find((b) => b.kind === 'figure');
+  const cover =
+    images[0] ??
+    (firstBlock?.kind === 'figure'
+      ? firstBlock.figure.frames[0]?.src
+      : undefined) ??
+    '';
   const words = wordCount(blocks);
   const authors = listOf(data.authors).map((a) => AUTHORS[a] ?? a);
-  const titleInline = parseInline(String(data.title ?? entry.titles.en));
+  const titleInline = parseInline(String(data.title ?? entry.title));
   return {
     slug,
-    n,
+    n: entry.n,
     title: plain(titleInline),
     titleInline,
-    titles: entry.titles,
-    topics: entry.topics,
+    titleMessage: entry.title,
     look: entry.look ?? 'docs',
     summary: String(data.summary ?? ''),
     date: String(data.date ?? ''),
     authors,
-    cover: cover.split('?')[0] ?? cover,
+    cover: served(cover.split('?')[0] ?? cover),
     words,
     minutes: Math.max(1, Math.round(words / 230)),
     dateline: HOME,
-    blocks,
+    blocks: blocks.map((b) =>
+      b.kind === 'figure'
+        ? {
+            ...b,
+            figure: { ...b.figure, frames: b.figure.frames.map(fromSite) },
+          }
+        : b
+    ),
     figures,
   };
 });
@@ -238,13 +285,29 @@ export function getStory(slug: string): Story | null {
 export function getCatalog(): StoryCard[] {
   return STORIES.map((entry) => load(entry.slug))
     .filter((story): story is Story => story !== null)
-    .map(({ blocks, figures, ...card }) => ({
-      ...card,
-      figureCount: figures.length,
-      sections: blocks.flatMap((b) =>
-        b.kind === 'heading' ? [{ id: b.id, text: b.text }] : []
-      ),
-    }));
+    .map(({ blocks: _blocks, figures: _figures, ...card }) => card);
+}
+
+/**
+ * A story, or its card, as a page in `locale` shows it: its title as gt-next
+ * translates it (`m`, from getMessages), as plain text. The default locale
+ * keeps the frontmatter's title with its marks; the story's text stays as
+ * written in every locale.
+ */
+export function inLocale<T extends StoryCard>(
+  story: T,
+  m: (message: string) => string,
+  locale: string
+): T {
+  if (locale === DEFAULT_LOCALE) return story;
+  const title = m(story.titleMessage);
+  return { ...story, title, titleInline: [{ t: 'text', v: title }] };
+}
+
+/** Whether a story is a post on the GT blog, which is then its canonical page. */
+export function isBlogPost(slug: string): boolean {
+  const file = storyFile(slug);
+  return file !== null && path.dirname(file) === POSTS;
 }
 
 export function storySlugs(): string[] {

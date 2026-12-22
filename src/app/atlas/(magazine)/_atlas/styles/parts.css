@@ -27,10 +27,6 @@
 /* ---------- flags ---------- */
 
 .gtp-flag { display: inline-block; flex: none; line-height: 0; overflow: hidden; box-shadow: 0 0 0 1px rgb(127 127 127 / 0.28); }
-.gtp-flags { display: flex; align-items: center; gap: 12px; }
-/* the chosen flag is the bright one; the rest sit back, and nothing moves on hover */
-.gtp-flags button { padding: 4px 0; opacity: 0.32; filter: saturate(0.35); }
-.gtp-flags button[aria-checked='true'] { opacity: 1; filter: none; }
 .gtp-flag img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.82) contrast(0.96); }
 
 /* ---------- globe ---------- */
@@ -46,15 +42,6 @@
 .gtp-globe-coords { font-family: var(--gtp-mono); font-size: 10px; letter-spacing: 0.02em; }
 
 /* ---------- covers ---------- */
-
-.gtp-cover { position: absolute; inset: 0; display: block; overflow: hidden; background: var(--board, var(--gtp-navy)); }
-.gtp-cover canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.gtp-cover-cpu { image-rendering: pixelated; }
-.gtp-cover[data-mode='cpu'] .gtp-cover-gpu { visibility: hidden; }
-/* a magazine's poster, the cover as WebGPU draws it at rest, is in the first paint; the canvas over it stays hidden
-   until it has printed its art, then covers it exactly, as it is opaque */
-.gtp-cover-poster { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; }
-.gtp-cover[data-drawn='false'] > .gtp-cover-poster ~ .gtp-cover-gpu { opacity: 0; }
 
 /* ---------- the corner controls ---------- */
 
@@ -78,3 +65,26 @@ html[data-gtp-vt]::view-transition-old(root) { animation: gtp-vt-out 0.18s cubic
 html[data-gtp-vt]::view-transition-new(root) { animation: gtp-vt-in 0.36s cubic-bezier(0, 0, 0.2, 1) 0.06s both; }
 @keyframes gtp-vt-out { to { opacity: 0; } }
 @keyframes gtp-vt-in { from { opacity: 0; transform: translateY(6px); } }
+
+.gtp-cover { position: absolute; inset: 0; display: grid; place-items: center; container-type: size; isolation: isolate; overflow: hidden; user-select: none; }
+.gtp-art { position: relative; width: min(100cqw, 96cqh); aspect-ratio: 1; display: grid; place-items: center; }
+.gtp-art svg, .gtp-art img { display: block; position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.gtp-art svg { overflow: visible; }
+.gtp-cover[data-print='the-nutcracker'] .gtp-art { width: min(72cqw, 64cqh); aspect-ratio: 1; border-radius: 50% 50% 0 0; overflow: hidden; outline: 1px solid; outline-offset: 1.6cqw; }
+.gtp-cover[data-print='the-nutcracker'] img { object-position: center 80%; }
+.gtp-cover[data-print='translating-euclid'] .gtp-art { width: min(77cqw, 72cqh); margin-left: -12%; }
+.gtp-cover[data-print='translating-euclid'] img { right: -25%; width: 27%; height: 122%; object-position: 85% 0; mix-blend-mode: multiply; }
+.gtp-cover[data-print='translating-euclid'] svg { height: 106%; }
+.gtp-cover[data-print='designing-docs-for-humans'] { background-image: linear-gradient(#ffffff1a 1px, transparent 1px), linear-gradient(90deg,#ffffff1a 1px, transparent 1px); background-size: 6.25% 4.6875%; }
+.gtp-cover[data-print='designing-docs-for-humans'] .gtp-art { width: min(89cqw, 90cqh); }
+.gtp-cover[data-print='rewriting-our-docs'] { background-image: linear-gradient(153deg, #2c2527, #101011 60%); }
+.gtp-cover[data-print='fuma-nama'] { background-image: radial-gradient(circle at 68% 47%, #ffb259, transparent 53%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .gtp-reader :is(.gtp-head-title, .gtp-title) > :is(h1, .gtm-byline, .gtp-head-by) { animation: gtp-print-in .55s var(--gtp-ease) backwards; }
+  .gtp-reader :is(.gtp-head-title, .gtp-title) h1 { animation-delay: .06s; }
+  .gtp-reader :is(.gtp-head-title, .gtp-title) > :is(.gtm-byline, .gtp-head-by) { animation-delay: .14s; }
+}
+@keyframes gtp-print-in { from { opacity: 0; translate: 0 10px; } }
+
+.gtr-cover[data-story='the-nutcracker'] .gtp-cover::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 13 / 6; background: url('/atlas/winter/bough.avif') center / contain no-repeat; pointer-events: none; }

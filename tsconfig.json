@@ -28,6 +28,33 @@
       ],
       "@/*": [
         "./src/*"
+      ],
+      "gt-next": [
+        "./src/lib/gt-shim/gt-next.tsx"
+      ],
+      "gt-next/server": [
+        "./src/lib/gt-shim/gt-next-server.ts"
+      ],
+      "gt-next/link": [
+        "./src/lib/gt-shim/gt-next-link.tsx"
+      ],
+      "generaltranslation": [
+        "./src/lib/gt-shim/generaltranslation.ts"
+      ],
+      "@generaltranslation/locales/utils/flag.js": [
+        "./src/lib/gt-shim/locale-flag.ts"
+      ],
+      "@generaltranslation/locales/utils/display.js": [
+        "./src/lib/gt-shim/locale-display.ts"
+      ],
+      "@generaltranslation/ui/lib/open-source-grants": [
+        "./src/lib/gt-shim/open-source-grants.ts"
+      ],
+      "@generaltranslation/ui/hooks/use-mounted": [
+        "./src/lib/gt-shim/use-mounted.ts"
+      ],
+      "@generaltranslation/ui/components/icons/GtMark": [
+        "./src/components/plate/icons/GtMark.tsx"
       ]
     }
   },

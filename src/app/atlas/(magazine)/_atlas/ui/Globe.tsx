@@ -1,5 +1,6 @@
 'use client';
 
+import { useMessages } from 'gt-next';
 import { useRef, type ReactNode } from 'react';
 
 import { dmsPair, type LatLon } from '../coords';
@@ -7,7 +8,7 @@ import { mountGlobe, type GlobeHandle } from '../globe';
 import { useLayoutWork } from '../hooks';
 
 type Props = {
-  /** The place the globe turns to and pins. */
+  /** The place the globe turns to and pins; its city a gt-next message (stories.ts), read in the page's locale. */
   place: LatLon & { city: string };
   className?: string;
   /** CSS pixels per dither cell, rounded to whole device pixels. */
@@ -36,6 +37,7 @@ export default function Globe({
   turn,
   children,
 }: Props) {
+  const m = useMessages();
   const canvas = useRef<HTMLCanvasElement>(null);
   const pin = useRef<HTMLSpanElement>(null);
   const handle = useRef<GlobeHandle | null>(null);
@@ -67,7 +69,7 @@ export default function Globe({
       <span ref={pin} className='gtp-globe-pin' aria-hidden='true'>
         {label ? (
           <span className='gtp-globe-label'>
-            <span className='gtp-globe-city'>{place.city}</span>
+            <span className='gtp-globe-city'>{m(place.city)}</span>
             <span className='gtp-globe-coords'>{dmsPair(place)}</span>
           </span>
         ) : null}

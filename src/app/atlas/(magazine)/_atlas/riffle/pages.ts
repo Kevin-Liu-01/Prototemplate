@@ -1,6 +1,5 @@
 /* A story's magazine for the turner (riffle/flip.ts), set on a Swiss grid:
-   the cover on the story's own stock with its name up the right
-   edge; under it the story's map sheet, the page the rack's lifted corner
+   the cover; under it the story's map sheet, the page the rack's lifted corner
    shows, faced on a spread by the cover's pale inside; an opening spread of the story's own picture across the gutter,
    the headline under it on the left page and the deck, issue and byline on
    the right (one page at a time, the head over the first columns); the
@@ -14,13 +13,15 @@
    headline and the heads in Katagami Serif. The pages are HTML strings, so
    every piece of the story's text is escaped. */
 
-import { atlasMark } from '../../directions/_directions/furniture';
-import type { PageSpec } from '../../directions/_directions/sheet';
+import { formatList } from 'generaltranslation';
+
+import { atlasMark } from './mark';
+import type { PageSpec } from './sheet';
 import type { StoryCard } from '../content';
 import { dms } from '../coords';
-import { COVERS, FALLBACK_COVER } from '../gpu/covers';
+import { COVERS, FALLBACK_COVER } from '../covers';
 import { project } from '../geo/sheet';
-import { HOME_SHEET, magazineName, SHEETS } from '../stories';
+import { coverTitle, HOME_SHEET, SHEETS } from '../stories';
 import type { Laid } from './paginate';
 import { darkStock, issueMonth, longDate, pad, paleOf } from './print';
 import { escapeHtml } from './html';
@@ -49,10 +50,10 @@ const LONG_TITLE = 44;
 /** The colors a story's pages print in, as style properties. */
 function inks(story: StoryCard) {
   const spec = COVERS[story.slug] ?? FALLBACK_COVER;
-  const board = spec.colors[0] ?? spec.paper;
+  const board = spec.board;
   return {
     board,
-    vars: `--board:${board};--ink:${spec.paper};--accent:${spec.accent ?? spec.colors[1] ?? spec.paper}`,
+    vars: `--board:${board};--ink:${spec.paper};--accent:${spec.accent}`,
   };
 }
 
@@ -79,7 +80,7 @@ export type Words = {
 
 /** The story's authors as one name, joined as the locale joins a list ('Kevin Liu and Taylor Fang'). */
 const authorsOf = (story: StoryCard, locale: string) =>
-  new Intl.ListFormat(locale, { type: 'conjunction' }).format(story.authors);
+  formatList(story.authors, { locales: locale });
 
 /** The opening's head in its two parts: the headline, and the deck, the issue and the byline. */
 function headParts(story: StoryCard, words: Words): [string, string] {
@@ -126,7 +127,7 @@ function legend(story: StoryCard, words: Words): string {
   const date = longDate(story.date, words.locale);
   // the story's own place and road in its accent, or in its cover's ink where it has none, so they stand clear of the sea
   const spec = COVERS[story.slug] ?? FALLBACK_COVER;
-  return `<div class="gtr-legend" style="--accent:${spec.accent ?? spec.paper}">${map}<div><p class="gtr-legend-h">${escapeHtml(words.issue(pad(story.n)))}</p><p class="gtr-legend-by">${by}</p><p>${escapeHtml([date, words.minutes(story.minutes)].filter(Boolean).join(', '))}</p><p>${escapeHtml(words.message(sheet.note))}</p></div></div>`;
+  return `<div class="gtr-legend" style="--accent:${spec.accent}">${map}<div><p class="gtr-legend-h">${escapeHtml(words.issue(pad(story.n)))}</p><p class="gtr-legend-by">${by}</p><p>${escapeHtml([date, words.minutes(story.minutes)].filter(Boolean).join(', '))}</p><p>${escapeHtml(words.message(sheet.note))}</p></div></div>`;
 }
 
 /** The opening's head, across the top of the article's first page where the story opens on no spread of its own. */
@@ -178,8 +179,7 @@ export function openerOf(
 
 /**
  * The story's pages. `article` is each article page's text block from
- * paginate(); `art` is the cover's design drawn flat in its inks (a blob URL),
- * printed where the rack's live cover draws it; `spread` is whether two pages
+ * paginate(). `spread` is whether two pages
  * show at once, which is when the back cover's place needs keeping; `cover`
  * is the opening spread's picture (openerOf), where two pages show; `map` is
  * the story's map sheet as the rack draws it (ui/MapSheet.tsx), as markup;
@@ -187,11 +187,11 @@ export function openerOf(
  */
 export function issuePages(
   story: StoryCard,
-  art: string | null,
   article: Laid[],
   spread: boolean,
   cover: Opener | null,
   map: string,
+  artwork: string,
   words: Words
 ): PageSpec[] {
   const { board, vars } = inks(story);
@@ -201,7 +201,7 @@ export function issuePages(
   // the rack's lifted corner shows the back of the cover
   const sheet: PageSpec = {
     html: () =>
-      `<div class="gtr gtr-sheet" style="${vars};--accent:${spec.accent ?? spec.paper};--map-sea:${board};--map-ink:${spec.paper}">${map}</div>${GRAIN}`,
+      `<div class="gtr gtr-sheet" style="${vars};--accent:${spec.accent};--map-sea:${board};--map-ink:${spec.paper}">${map}</div>${GRAIN}`,
     cls: 'gtr-paper gtr-sheet-page',
     finish: 'matte',
     mottle: true,
@@ -215,9 +215,11 @@ export function issuePages(
   };
   const front = spread ? [inside, sheet] : [sheet];
   // the short English name only on an English page; another locale's name is its translated title's, as on the rack
-  const name = escapeHtml(
-    magazineName(story.slug, story.title, words.locale === 'en')
-  );
+  const title = coverTitle(story.slug, story.title, words.locale);
+  const name = escapeHtml(title.name);
+  const coverName = title.prefix
+    ? escapeHtml(title.prefix) + '<em>' + name + '</em>'
+    : name;
   const month = escapeHtml(issueMonth(story.date, words.locale));
   // the opening spread: the story's own picture across the gutter, the headline under it on the left page and the
   // deck, the issue and the byline on the right
@@ -267,12 +269,11 @@ export function issuePages(
       ? [colophon]
       : [];
   return [
-    // the cover: the story's design on its stock as the rack prints it, its name up the right edge, the issue at the foot
     stock(
-      () => `<div class="gtr gtr-cover" style="${vars}">
-        ${art ? `<img class="gtr-cover-art" alt="" src="${art}">` : ''}
-        <p class="gtr-cred">${name}</p>
-        <p class="gtr-folio"><b>${pad(story.n)}</b><span>${month}</span></p>
+      () => `<div class="gtr gtr-cover" data-story="${escapeHtml(story.slug)}" style="${vars}">
+        ${artwork}
+        <p class="gtp-cover-head"><span>Atlas</span><b>N° ${pad(story.n)}</b></p>
+        <p class="gtp-cover-title">${coverName}</p>
       </div>`,
       board
     ),

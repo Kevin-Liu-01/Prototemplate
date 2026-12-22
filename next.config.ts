@@ -74,8 +74,8 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 680, 720, 750, 828, 900, 960, 1080, 1200, 1360, 1440, 1620, 1920, 2048, 2160, 3840],
     // 95 keeps the dither and text edges through the re-encode
     qualities: [75, 85, 95],
-    // blog assets carry a ?v= cache stamp; everything else stays query-free
-    localPatterns: [{ pathname: '/**', search: '' }, { pathname: '/static/blogs/**' }],
+    // blog assets carry a ?v= cache stamp, under /static/blogs and Atlas's own copies of them; everything else stays query-free
+    localPatterns: [{ pathname: '/**', search: '' }, { pathname: '/static/blogs/**' }, { pathname: '/atlas/static/blogs/**' }],
   },
   outputFileTracingExcludes: {
     '/': UNTRACED,
@@ -86,7 +86,7 @@ const nextConfig: NextConfig = {
     '/marks': UNTRACED,
     '/graphics': UNTRACED,
     '/components': UNTRACED,
-    '/atlas/[slug]/issue': UNTRACED,
+    '/atlas/issue/[slug]': UNTRACED,
   },
   async headers() {
     return [

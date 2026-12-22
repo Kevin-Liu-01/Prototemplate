@@ -29,18 +29,6 @@ export const LoopIcon = icon('M1 2h14v12H1z M6 4.8v6.4L11.2 8z');
 export const LiveIcon = icon(
   'M3 1l10.2 6.6-4.3 1.2 2.8 4.8-1.8 1.1-2.8-4.9L4 13z'
 );
-export const ClockIcon = icon(
-  'M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1z M7.2 3.8h1.6v3.9l2.6 1.7-.9 1.3-3.3-2.2z'
-);
-export const PenIcon = icon(
-  'M10.8 1.2l4 4-8.7 8.7L1.2 15.2l1.3-4.9z M3.6 11.5l-.6 2 2-.6z'
-);
-export const CalendarIcon = icon(
-  'M1.5 3h13v12h-13z M3 6.5h10v7H3z M4 1h1.6v2.4H4z M10.4 1H12v2.4h-1.6z M4.5 8h2v2h-2z'
-);
-export const PinIcon = icon(
-  'M8 1a5.2 5.2 0 0 1 5.2 5.2C13.2 9.9 8 15 8 15S2.8 9.9 2.8 6.2A5.2 5.2 0 0 1 8 1z M8 4.1a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2z'
-);
 export const ArrowIcon = icon(
   'M1.5 7.2h9.8L7.6 3.5l1.1-1.1L14.3 8l-5.6 5.6-1.1-1.1 3.7-3.7H1.5z'
 );
@@ -50,12 +38,6 @@ export const IndexIcon = icon(
 /** Several views of one figure: two stacked frames. */
 export const ViewsIcon = icon(
   'M4 1h11v9H4z M5.5 2.5h8v6h-8z M1 4h1.5v8.5H12V14H1z'
-);
-/** Books in a row, covers out. */
-export const RowIcon = icon('M1 3h4v10H1z M6 3h4v10H6z M11 3h4v10h-4z');
-/** Books in a stack, spines out. */
-export const StackIcon = icon(
-  'M2 2.5h12v3H2z M1 6.5h13v3H1z M2.5 10.5h12v3h-12z'
 );
 /** The light theme's switch: a sun, its disc and eight rays. */
 export const SunIcon = icon(

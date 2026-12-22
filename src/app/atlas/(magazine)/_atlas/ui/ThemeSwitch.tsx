@@ -1,19 +1,21 @@
 'use client';
 
+import { useGT } from 'gt-next';
 import { useState } from 'react';
 
 import { useMountEffect } from '../hooks';
 import { MoonIcon, SunIcon } from './icons';
 
-/** The hub's own storage key and attribute, so the press and the hub keep one theme. */
-const KEY = 'gt-theme';
+/** The storage key the layout's theme script reads ([locale]/layout.tsx), and KeepTheme after a move to another locale. */
+export const THEME_KEY = 'gt-theme';
 
 type Theme = 'light' | 'dark';
 
 /* The light and dark switch at the bottom left of every page: it stamps
-   data-theme on <html> and keeps the choice, as the hub's own theme button
-   does. */
+   data-theme on <html> and keeps the choice for the layout's theme script to
+   read on the next visit. */
 export default function ThemeSwitch() {
+  const t = useGT();
   const [theme, setTheme] = useState<Theme>('dark');
 
   useMountEffect(() => {
@@ -21,7 +23,7 @@ export default function ThemeSwitch() {
     const read = () =>
       setTheme(html.dataset.theme === 'light' ? 'light' : 'dark');
     read();
-    // the hub's boot script, another tab or another switch can change it too
+    // the layout's theme script, another tab or another switch can change it too
     const observer = new MutationObserver(read);
     observer.observe(html, {
       attributes: true,
@@ -34,7 +36,7 @@ export default function ThemeSwitch() {
     const next: Theme = theme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = next;
     try {
-      localStorage.setItem(KEY, next);
+      localStorage.setItem(THEME_KEY, next);
     } catch {
       // private mode: the attribute alone carries the choice for the visit
     }
@@ -47,7 +49,7 @@ export default function ThemeSwitch() {
       className='gtp-theme'
       data-testid='atlas-theme'
       onClick={flip}
-      aria-label={theme === 'light' ? 'Dark theme' : 'Light theme'}
+      aria-label={theme === 'light' ? t`Dark theme` : t`Light theme`}
     >
       {theme === 'light' ? <MoonIcon size={15} /> : <SunIcon size={15} />}
     </button>

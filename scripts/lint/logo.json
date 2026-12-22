@@ -780,36 +780,6 @@
       "generator": "Kevin's profile banner renderers outside this repository (cloud.html, rows.html, banner2.html), which draw the globe from public/brand/gt-globe-logo.svg",
       "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
       "sha256": "176b8cf340ccdabfeee77c02a7b51aedc9b8f343f026d9f6219b4846c3a4f25e"
-    },
-    {
-      "path": "public/atlas/og/atlas.png",
-      "generator": "node scripts/build/atlas-og.mjs (draws LOGO into the Atlas imprint on the captured card)",
-      "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
-      "sha256": "1cfd388bc2a7002894b8b9c5972127e1a8ac4bbcf7d02ff409f622ef34bb8274"
-    },
-    {
-      "path": "public/atlas/og/designing-docs-for-humans.png",
-      "generator": "node scripts/build/atlas-og.mjs (draws LOGO into the Atlas imprint on the captured card)",
-      "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
-      "sha256": "d5fa588a6b2da054bceaa16fc26a8d74aaf43a70d3bc788dc79139fef926a3a5"
-    },
-    {
-      "path": "public/atlas/og/fuma-nama.png",
-      "generator": "node scripts/build/atlas-og.mjs (draws LOGO into the Atlas imprint on the captured card)",
-      "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
-      "sha256": "906d7563d9244aaf23edeb79f143ef2bd3956cdac972f70b896e9d839b84dc1b"
-    },
-    {
-      "path": "public/atlas/og/rewriting-our-docs.png",
-      "generator": "node scripts/build/atlas-og.mjs (draws LOGO into the Atlas imprint on the captured card)",
-      "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
-      "sha256": "056a37eb2ac48793176de4b1cefecc24bd0fe8dedb715eac293caf3675c59eaa"
-    },
-    {
-      "path": "public/atlas/og/translating-euclid.png",
-      "generator": "node scripts/build/atlas-og.mjs (draws LOGO into the Atlas imprint on the captured card)",
-      "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
-      "sha256": "d35af8d6dec59c280100dbc51537b4df2c5d206d991f79cb03e46f13d9ac970f"
     }
   ],
   "history": [
@@ -4020,6 +3990,36 @@
       "path": "deck/shots/proto-grid-tiles-dark.jpg",
       "reason": "a crop of the gallery's grid view under Shipped, retaken on 2026-11-18 at 2x from the built site after the production captures were taken again: every tile draws the logo; checked by eye, no monogram and no 11-06 globe",
       "sha256": "2eddd0849130ebc72574f827348966074302c455e63560414e2a35d5ef457517"
+    },
+    {
+      "path": "public/atlas/og/atlas.png",
+      "reason": "an Atlas share card from gt-cloud #6953 (public/atlas/og mirrors it): the Atlas imprint and the lockup show the current logo; checked at full size on 2026-12-22",
+      "sha256": "e936c16a3dfe80c9e141d8b2996532017f2aa62f87d28c425ce8debe2415470b"
+    },
+    {
+      "path": "public/atlas/og/designing-docs-for-humans.png",
+      "reason": "an Atlas share card from gt-cloud #6953 (public/atlas/og mirrors it): the Atlas imprint and the lockup show the current logo; checked at full size on 2026-12-22",
+      "sha256": "111c95fff61e41a870258971b2bc916fad4553f6f377652e859c16ded8bc8a24"
+    },
+    {
+      "path": "public/atlas/og/fuma-nama.png",
+      "reason": "an Atlas share card from gt-cloud #6953 (public/atlas/og mirrors it): the Atlas imprint and the lockup show the current logo; checked at full size on 2026-12-22",
+      "sha256": "73481eb3cc7da6e6374c6f30bf147f2d968da4f314709bd105a4c8eed4cabb10"
+    },
+    {
+      "path": "public/atlas/og/rewriting-our-docs.png",
+      "reason": "an Atlas share card from gt-cloud #6953 (public/atlas/og mirrors it): the Atlas imprint and the lockup show the current logo; checked at full size on 2026-12-22",
+      "sha256": "c9c9948dbb3895ab5cbf12f83ba5e9bd9c6f5439e9d4c38de56b35c4c2f5bc2e"
+    },
+    {
+      "path": "public/atlas/og/the-nutcracker.png",
+      "reason": "an Atlas share card from gt-cloud #6953 (public/atlas/og mirrors it): the Atlas imprint and the lockup show the current logo; checked at full size on 2026-12-22",
+      "sha256": "e3b22dae2aba97303e3ea6250868d09ffe29fc5a28e3a8b0bab641d53b347875"
+    },
+    {
+      "path": "public/atlas/og/translating-euclid.png",
+      "reason": "an Atlas share card from gt-cloud #6953 (public/atlas/og mirrors it): the Atlas imprint and the lockup show the current logo; checked at full size on 2026-12-22",
+      "sha256": "bf3bab1342cf72e284ab234be8127f948972c6aa2c599890c4c9bb1697081c7f"
     }
   ],
   "external": [

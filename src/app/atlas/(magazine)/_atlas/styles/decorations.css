@@ -20,6 +20,9 @@
   --gtm-accent: #b8321c;
   --gtm-seal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cfilter id='i' x='-6%' y='-6%' width='112%' height='112%' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='3' seed='11' result='w'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='w' scale='3' xChannelSelector='R' yChannelSelector='G' result='d'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' seed='4' result='s'/%3E%3CfeColorMatrix in='s' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -14 9.4' result='m'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02' numOctaves='2' seed='9' result='t'/%3E%3CfeColorMatrix in='t' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 0.38' result='v'/%3E%3CfeComposite in='m' in2='v' operator='arithmetic' k1='1' result='a'/%3E%3CfeComposite in='d' in2='a' operator='in'/%3E%3C/filter%3E%3Cpath filter='url(%23i)' fill='%23b8321c' fill-rule='evenodd' d='M0.6 1.1L99.2 0.5L99.5 98.9L0.9 99.4ZM26.95 76.35V24.17L18.69 21.23V20H41.94L73.42 65.08L71.17 70.16V23.23L63.7 21.4V20H81.31V21.4L74.37 23.23V80H67.57L28.79 24.52L29.84 23.52V76.35L37.31 78.17V79.56H20.01V78.17Z'/%3E%3C/svg%3E");
 }
+/* The Nutcracker: the brick red of the staircase in Brock's plates */
+:root .gtp.gtp-reader[data-edition='magazine'][data-story='the-nutcracker'] { --gtm-accent: #e5796a; }
+:root[data-theme='light'] .gtp.gtp-reader[data-edition='magazine'][data-story='the-nutcracker'] { --gtm-accent: #9c2a1c; }
 :root .gtp.gtp-reader[data-edition='magazine'][data-story='designing-docs-for-humans'] { --gtm-accent: #8ea7ff; }
 :root[data-theme='light'] .gtp.gtp-reader[data-edition='magazine'][data-story='designing-docs-for-humans'] { --gtm-accent: #2a4bf0; }
 :root .gtp.gtp-reader[data-edition='magazine'][data-story='rewriting-our-docs'] { --gtm-accent: #ff6a4a; }
@@ -39,8 +42,7 @@
 /* ---------- section heads under the story's mark ---------- */
 
 .gtp-reader[data-edition='magazine'] .gtm-h2 { display: grid; justify-items: start; gap: 16px; }
-.gtm-mark { width: 34px; height: 34px; fill: none; stroke: var(--gtm-accent); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
-.gtm-mark .gtm-mark-thumb { stroke-width: 3; }
+.gtm-mark { width: 46px; height: 46px; fill: none; stroke: var(--gtm-accent); stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
 .gtm-mark .gtm-mark-dot { fill: var(--gtm-accent); stroke: none; }
 
 /* ---------- each magazine's own drop cap ---------- */
@@ -64,7 +66,7 @@
 /* Katagami Text: ascent 0.969, descent 0.241, capitals 0.728; the book's Atlas Text: 0.735, 0.265 and 0.715 */
 .gtp-reader { --gtm-face-mid: 0.364; --gtm-face-cap: 0.728; }
 .gtp-reader[data-look='book'] { --gtm-face-mid: 0.235; --gtm-face-cap: 0.715; }
-.gtp-reader[data-edition='magazine']:is([data-story='translating-euclid'], [data-story='designing-docs-for-humans'], [data-story='rewriting-our-docs'], [data-story='fuma-nama']) .gtm-lead {
+.gtp-reader[data-edition='magazine'] .gtm-lead {
   --gtm-side: calc(2lh + var(--gtm-face-cap) * 1em);
   --gtm-gap: calc(0.5lh);
   --gtm-cap-top: calc(0.5lh + (var(--gtm-face-mid) - var(--gtm-face-cap)) * 1em);
@@ -75,8 +77,10 @@
 /* Translating Euclid: a vermilion seal stamped with the N cut out of it, as a Chinese seal prints a character in paper
    on red (--gtm-seal, drawn with the N centred); the letter itself stays in the text, unseen, for copying and for
    screen readers. Katagami Serif's N is 0.717em wide, so the padding either side of it makes the box square. */
-.gtp-reader[data-edition='magazine'][data-story='translating-euclid'] .gtm-lead::first-letter {
-  float: left; margin: var(--gtm-cap-top) var(--gtm-gap) 0 0; padding: 0 calc((var(--gtm-side) - 0.717em) / 2); -webkit-initial-letter: normal; initial-letter: normal;
+.gtp-reader[data-story='translating-euclid'] { --initial-width: .717em; }
+.gtp-reader[data-story='the-nutcracker'] { --gtm-seal: url('/atlas/nutcracker/initial.svg'); --initial-width: .345em; }
+.gtp-reader[data-edition='magazine'][data-look='book'] .gtm-lead::first-letter {
+  float: left; margin: var(--gtm-cap-top) var(--gtm-gap) 0 0; padding: 0 calc((var(--gtm-side) - var(--initial-width)) / 2); -webkit-initial-letter: normal; initial-letter: normal;
   font-family: 'Katagami Serif', Georgia, serif; font-size: 3.07em; line-height: var(--gtm-side); font-weight: 500; font-style: normal; letter-spacing: 0;
   color: transparent; background: var(--gtm-seal) center / 100% 100% no-repeat;
 }
