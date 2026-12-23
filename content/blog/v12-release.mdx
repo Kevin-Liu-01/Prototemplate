@@ -1,0 +1,200 @@
+---
+title: Announcing gt v12
+summary: Runtime and CLI performance improvements, a new syntax with type-safe messages, Svelte support, and TanStack Start updates
+date: 2026-12-17
+authors: [ernest, taylor]
+graphicsBy: [kevin]
+tags: ['release', 'v12', 'performance', 'benchmarks', 'gt-next', 'gt-react']
+images: ['/static/blogs/v12-release/cover.webp?v=20261217-1530']
+ogImages: ['/static/blogs/v12-release/og.png?v=20261217-1530']
+---
+
+## gt v12 is now available!
+
+This release brings **type-safe messages** through a new tagged-template syntax, **up to 38% less library code**, 2.0-2.8x faster `<T>`, and 14.6x faster string rendering.
+
+We'd like to thank early testers including [T3 Code](https://t3.codes/), [Ramp](https://ramp.com/), [Profound](https://www.tryprofound.com/), and [OpenRouter](https://openrouter.ai/) who helped us prepare v12 with their excellent feedback. We've focused heavily on performance while adding some exciting agent experience updates we think you'll love.
+
+Here's what's new in v12:
+
+- [**Runtime performance:**](#runtime-performance)  up to 14.6x faster string rendering, 2.0-2.8x faster `<T>`, no ICU parser (~5 kB brotli), and up to 38% less library JavaScript. Turn on the compiler to move even more work to build time.
+- [**CLI performance:**](#cli-performance) 2.5x less memory on large codebases. Add `--extraction-cache` to enable caching for inline translation extraction.
+- [**New syntax and string format:**](#syntax-and-string-format) Introducing type-safe string translation with tagged templates, favoring TypeScript-native syntax and less translation noise. Still fully interoperable with ICU.
+- [**Svelte support and TanStack Start:**](#svelte-support-and-tanstack-start) `gt-svelte`, a new SDK for Svelte 5 and SvelteKit, and TanStack Start setup in two steps.
+{/* Need to redo nextjs metrics */}
+- [**Experimental performance improvements:**](#experimental-performance-improvements) Use `<GTSegment>` to stream chunk-specific translations to the client. Automatically group translations per-chunk with split translations with the gt compiler plugin.
+
+Try it out now:
+
+<V12TryIt />
+
+See the full docs [here](/docs/cli/v12/quickstart). Here's a closer look at each update.
+
+## Runtime performance
+
+Messages are now **data instead of strings, so there's no ICU parser to ship** (~5 kB brotli less). Each message is built once and **reused on every render**, and in production the client reads translations directly instead of keeping a cache. Compared with v11 (compiler on):
+
+- **2.0-2.8x faster** `<T>` component rendering across server and browser
+- **14.6x faster** `useGT()` rendering on the server and 6.7-7.2x faster in the browser
+- Production browser builds **drop the runtime translation client** completely
+- **38% less** first-load library JS in Next.js (35 vs 57 kB gzip), and **30% less** in Vite
+- **46% less** GT runtime memory overhead, and **3.4x less** blocking time on slow CPUs
+
+<DefaultResults />
+
+Most of the savings come from **doing more work at build time.** The runtime translation client no longer ships in production browser builds, the message validation only runs in development, and bundlers can drop large parts of `gt-react` and `gt-next` you don't import. Other improvements come from caching validation checks. For instance, in Next.js, server components share the same request locale, so `gt-next` reads and validates headers and cookies once per render instead of once per component.
+
+### Opt-in compiler
+
+To do even less at runtime, **turn on the GT compiler.** It precomputes the hash of each `<T>` and message at build time, builds static `t` messages ahead of time, and checks translation syntax as part of your build. It's **off by default**. However, we've decided to turn it on for TanStack Start to make setup easier.
+
+```ts
+// next.config.ts
+export default withGTConfig(nextConfig, {
+  compilerOptions: { type: 'swc' },
+});
+```
+
+```ts
+// vite.config.ts in TanStack Start
+export default defineConfig({
+  plugins: [
+    tanstackStart(),
+    react(),
+    gtTanstackStart({ compilerOptions: { type: 'babel' } }),
+  ],
+});
+```
+
+`compilerOptions` **replaces** v11's `experimentalCompilerOptions`. In Next.js, `swc` works with Turbopack and hashes `<T>` components, and `babel` (webpack only) also precomputes tagged templates. The compiler also works alongside React Compiler, and with Metro in React Native. Learn more in the [Next.js config](/docs/react/v12/nextjs/config) and [compiler reference](/docs/react/v12/reference/compiler).
+
+## CLI performance
+
+The CLI uses **much less memory** on large codebases. Checking a 6,000-file codebase peaks at about 450 MB of memory instead of 1.1 GB (2.5x less).
+
+For speed, **opt in** to the new `--extraction-cache` flag. It saves what the CLI extracted from each file in `gt-lock.json`, so later runs **rescan only the files that changed**:
+
+```bash
+npx gt translate --extraction-cache
+```
+
+With the cache and a committed `gt-lock.json`, `gt validate` on a 6,000-file app uses **5.3-6.4x less CPU** and runs in **~0.7 s instead of 1.1 s**. Without the cache, the CLI runs about as fast as v11. In larger apps, like T3 Code's `apps/web`, we've seen up to 5.0x reduction in extraction time. Learn more about [controlling inline extraction](/docs/cli/v12/guides/controlling-inline-extraction).
+
+## Syntax and string format
+
+We wrote up a [**full blog**](/blog/typescript-native-icu) on these new features. You should check it out!
+
+In short, v12 introduces **type-safe messages.** TypeScript catches mistakes in your messages at build time, before they reach production, and **coding agents can catch and fix their own errors**.
+
+Each message is split into what it says and how it's displayed, so there's **less translation noise.** LLM translators only see the words and can't break your formatting.
+
+### Tagged templates
+
+Previously, you translated a string by passing ICU syntax to `gt()`:
+
+```tsx
+const gt = useGT();
+
+gt('Hello, World!');
+gt('Hello, {name}!', { name });
+gt('Save', { $context: 'button', $maxChars: 10 });
+gt('{count, plural, one {item} other {items}}', { count });
+```
+
+In v12 you can use the new tagged-template syntax:
+
+```tsx
+const t = useGT();
+
+t`Hello, World!`;
+t`Hello, ${{ name }}!`;
+t({ context: 'button', maxChars: 10 })`Save`;
+t`${plural({ count }, { one: 'item', other: 'items' })}`;
+```
+
+The words stay as text. Each value is a function call inside `${}`, so TypeScript checks it and display options can be passed in as an argument.
+
+Our syntax is still **interoperable and fully compatible with ICU**. Every message converts back to a standard ICU string, and existing ICU strings convert in, so there's **no lock-in**.
+
+## Svelte support and TanStack Start
+
+### Svelte
+
+We are welcoming `gt-svelte` to the GT family of libraries, a **new SDK for Svelte 5 and SvelteKit**. It has complete syntactic parity with the React libraries (`<T>`, `<Var>`, and more), and the CLI **extracts messages straight from your `.svelte` files**. Get started with the [SvelteKit quickstart](/docs/svelte/v12/quickstart).
+
+### TanStack Start
+
+In v12, **setup is now just two steps**. Add the Vite plugin:
+
+```ts
+// vite.config.ts
+import { gtTanstackStart } from 'gt-tanstack-start/plugin/vite';
+
+export default defineConfig({
+  plugins: [
+    tanstackStart(),
+    react(),
+    gtTanstackStart({
+      // recommended optimization
+      compilerOptions: { type: 'babel' }
+    }),
+  ],
+});
+```
+
+Then connect the router:
+
+```ts
+// src/router.tsx
+import { setupRouterGTIntegration } from 'gt-tanstack-start';
+
+export function getRouter() {
+  const router = createRouter({ routeTree });
+  setupRouterGTIntegration({ router });
+  return router;
+}
+```
+
+Learn more in the [TanStack Start quickstart](/docs/react/v12/tanstack-start-quickstart) and the [Vite plugin reference](/docs/react/v12/tanstack-start/reference/vite-plugin).
+
+## Experimental performance improvements
+
+By default, each page gets every single translation for its target locale. But we've built two new features that **reduce the translations sent to the client**, one for React and one specific to Next.js.
+
+This matters most for large apps, with thousands of strings to translate. In our 15,000-string Next.js benchmark, automatic splitting reduced a page's compressed translation payload by **54.5%** and **halved server response time**.
+
+These features are **experimental and opt-in.** They take a little setup and come with some trade-offs, which we cover with each feature below, but we wanted you to be able to try them out early.
+
+<OptInResults />
+
+### Split translations in single-page apps
+
+With the compiler's experimental `experimentalSplitTranslations` option, a Vite single-page app on `gt-react` downloads translations **by chunk or by module** instead of all at once. Turn on `minifyHashes` to shrink each translation file further.
+
+With 50,000 strings and hash minification enabled, a translated first visit downloads **13x smaller** (122 kB instead of 1.5 MB). On a slow connection, translated text appears **after 1.3 s instead of 8.8 s**.
+
+For more information and setup instructions see [splitting translations in Vite SPAs](/docs/react/v12/guides/spa/configuring-vite-spa#split-translations) or the [configuration guide](/docs/react/v12/reference/compiler#split-translations).
+
+### Next.js segmentation
+
+Previously, in the Next.js App Router, `<GTProvider>` sent every translation for the current locale to your client components. Even if a route only used a handful of strings, the page carried the whole app's translations.
+
+`<GTSegment>` lets you **scope translations to individual pages and layouts**, either manually or automatically:
+
+```tsx
+import { GTSegment } from 'gt-next';
+
+<GTSegment translations={translations}>{children}</GTSegment>
+```
+
+In our 15,000-string benchmark, automatic splitting reduced one page's HTML from 467 kB to **227 kB** (gzip). Manual splitting reduced it further to **40 kB**. As this is still experimental, we are exploring ways to improve automatic splitting even further.
+
+With `gt extract` and `withTranslationChunks`, you can [automatically split translations](/docs/react/v12/nextjs/splitting-translations-by-route) across routes and lazy imports. This saved a median of **241 kB** (gzip) across 40 routes.
+
+## Feedback and community
+
+We hope you're excited to try out gt v12!
+
+Our [migration guide](/docs/cli/v12/migration-v12) walks you through every step, including the renamed config options. Let your coding agent upgrade or check out our migration guide.
+
+Report bugs and request features in [GitHub issues](https://github.com/generaltranslation/gt/issues). We'd love to hear what you think!

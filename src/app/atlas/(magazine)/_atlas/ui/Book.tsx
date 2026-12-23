@@ -8,6 +8,7 @@ import { magazineName, type Lang } from '../stories';
 import { issueMonth, pad, paleOf } from '../riffle/print';
 import MagazineFace from './MagazineFace';
 import MapSheet, { MapFrame } from './MapSheet';
+import Winter from './Winter';
 
 type BookStory = Pick<StoryCard, 'slug' | 'n' | 'cover' | 'date'>;
 
@@ -16,36 +17,9 @@ type Props = {
   title: string;
   lang: Pick<Lang, 'code' | 'dir'>;
   preview: boolean;
-  /** The chosen magazine in a row. */
-  on?: boolean;
-  className?: string;
-  style?: CSSProperties;
-  /** Hidden from screen readers where a link beside it already names the story, as on the rack. */
-  decorative?: boolean;
   /** The magazine's inside, printed on the page under its front, which shows when a corner lifts. */
   issue?: MagazineIssue;
 };
-
-/** Spine thickness in CSS pixels before the stack scales it. */
-export const MAGAZINE_DEPTH = 5;
-
-function MagazinePage({ story, title, lang, issue, preview }: Props) {
-  return (
-    <>
-      {issue ? (
-        <InsidePage
-          story={story}
-          title={title}
-          lang={lang}
-          issue={issue}
-          preview={preview}
-        />
-      ) : null}
-      <MagazineFace story={story} title={title} lang={lang} />
-      {issue ? <PageCurl n={story.n} /> : null}
-    </>
-  );
-}
 
 /* Each issue folds its corner a little differently: the crease's slope (the
    fold's width and height against the peel, front-page.css) and which way
@@ -196,15 +170,11 @@ const InsidePage = memo(function InsidePage({
   );
 });
 
-export default function Book({
+export default memo(function Book({
   story,
   title,
   lang,
   preview,
-  on = false,
-  className,
-  style,
-  decorative = false,
   issue,
 }: Props) {
   const spec = COVERS[story.slug] ?? FALLBACK_COVER;
@@ -212,29 +182,25 @@ export default function Book({
     '--board': spec.board,
     '--band': spec.accent,
     '--ink': spec.paper,
-    '--bd': `${MAGAZINE_DEPTH}px`,
     '--flap': paleOf(spec.board),
     '--fold-x': foldOf(story.n).x,
     '--fold-y': foldOf(story.n).y,
-    ...style,
   } as CSSProperties;
   return (
-    <div
-      className={['gtp-book', 'gtp-mag', className].filter(Boolean).join(' ')}
-      data-on={on}
-      style={vars}
-      aria-hidden={decorative || undefined}
-    >
-      <div className='gtp-book-board'>
-        <div className='gtp-book-front'>
-          <MagazinePage
+    <div className='gtp-book' style={vars} aria-hidden='true'>
+      <div className='gtp-book-front'>
+        {issue ? (
+          <InsidePage
             story={story}
             title={title}
             lang={lang}
-            preview={preview}
             issue={issue}
+            preview={preview}
           />
-        </div>
+        ) : null}
+        <MagazineFace story={story} title={title} lang={lang} />
+        {issue ? <PageCurl n={story.n} /> : null}
+        {story.slug === 'the-nutcracker' ? <Winter /> : null}
       </div>
 
       {/* the spine: the issue's number and name, then Atlas and the month at the foot */}
@@ -251,4 +217,4 @@ export default function Book({
       <div className='gtp-book-face gtp-book-tail' />
     </div>
   );
-}
+});

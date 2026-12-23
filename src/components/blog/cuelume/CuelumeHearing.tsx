@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useState } from 'react';
-import { useGT } from '@/components/plate/shims/gt-next';
+import { useGT } from 'gt-next';
 
 import { Ground, Source } from '@/components/blog/figure/figure';
 import {
@@ -51,7 +51,7 @@ function Bars({
 
 /** Sight at 1x against hearing at 20x to 100x; pointing at a sense runs both again with a tap. */
 export default function CuelumeHearing() {
-  const gt = useGT();
+  const t = useGT();
   const [run, setRun] = useState(0);
   const [lit, setLit] = useState<'sight' | 'hearing'>('hearing');
   const at = (v: number) => `${v}%`;
@@ -92,16 +92,16 @@ export default function CuelumeHearing() {
   return (
     <Ground
       ground='/static/blogs/daniel-white/grounds/hearing.webp'
-      label={gt('Hearing is 20 to 100 times faster than sight')}
+      label={t`Hearing is 20 to 100 times faster than sight`}
       palette={CUELUME_PALETTE}
       testId='cuelume-hearing'
       source={
         <Source
-          label={gt('Source')}
+          label={t`Source`}
           links={[
             {
               href: 'https://www.npr.org/sections/health-shots/2015/09/10/436342537/how-sound-shaped-the-evolution-of-your-brain',
-              text: gt('Seth Horowitz, NPR, 2015'),
+              text: t`Seth Horowitz, NPR, 2015`,
             },
           ]}
         />
@@ -110,7 +110,7 @@ export default function CuelumeHearing() {
       <div className='py-4 font-medium sm:py-8'>
         {row(
           'sight',
-          gt('Sight'),
+          t`Sight`,
           <>
             <span
               className='absolute inset-y-0 left-0 min-w-1 bg-(--fig-ink)'
@@ -128,7 +128,7 @@ export default function CuelumeHearing() {
         )}
         {row(
           'hearing',
-          gt('Hearing'),
+          t`Hearing`,
           <>
             <span
               className='absolute inset-y-0 left-0 bg-(--fig-accent)'

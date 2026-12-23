@@ -313,7 +313,14 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
     href: '/docs/components/icu-strings-figures',
     title: 'ICU strings figures',
     description:
-      'The ten live figures of the ICU strings post: benchmarks, Intl formatters, two Venns, the translation check, five mistakes and the message flow.',
+      'The ten live figures of the ICU post: benchmarks, Intl formatters, the ICU and Intl Venn, tagged templates, the meaning split and the translation check.',
+  },
+  {
+    slug: 'components/v12-figures',
+    href: '/docs/components/v12-figures',
+    title: 'v12 figures',
+    description:
+      'The two live result figures of the gt v12 release post: v12 against v11 by default, and the experimental features for large apps.',
   },
   {
     slug: 'components/paraglide-figures',

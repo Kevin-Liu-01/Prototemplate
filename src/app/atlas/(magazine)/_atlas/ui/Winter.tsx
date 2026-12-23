@@ -38,9 +38,7 @@ export default function Winter() {
     let visible = false;
     let frame = 0;
     let last = 0;
-    const draw = (now: number) => {
-      frame = requestAnimationFrame(draw);
-      if (now - last < 1000 / 24) return;
+    const paint = (now: number) => {
       last = now;
       const { width, height } = canvas;
       const t = now / 1000;
@@ -56,16 +54,27 @@ export default function Winter() {
         ctx.fill();
       }
     };
+    const draw = (now: number) => {
+      frame = requestAnimationFrame(draw);
+      if (now - last >= 1000 / 24) paint(now);
+    };
     const sync = () => {
       cancelAnimationFrame(frame);
       if (visible && !document.hidden && !motion.matches)
         frame = requestAnimationFrame(draw);
       else ctx.clearRect(0, 0, canvas.width, canvas.height);
     };
-    const resize = new ResizeObserver(() => {
-      const ratio = Math.min(1, 1400 / Math.max(1, canvas.clientWidth));
-      canvas.width = canvas.clientWidth * ratio;
-      canvas.height = canvas.clientHeight * ratio;
+    const resize = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      const box = entry.contentRect;
+      const ratio = Math.min(1, 1400 / Math.max(1, box.width));
+      const width = Math.round(box.width * ratio);
+      const height = Math.round(box.height * ratio);
+      if (canvas.width === width && canvas.height === height) return;
+      canvas.width = width;
+      canvas.height = height;
+      if (visible && !document.hidden && !motion.matches)
+        paint(performance.now());
     });
     resize.observe(canvas);
     const observer = new IntersectionObserver(([entry]) => {

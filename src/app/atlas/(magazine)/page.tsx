@@ -10,7 +10,7 @@ const route = seoRoute({
   title: PAGE_NAMES.press.name,
   kind: 'page',
   description: 'Atlas, the General Translation magazine: each story is an issue with its own cover, its own art and its own palette.',
-  image: { url: '/atlas/og/atlas.png', width: 1200, height: 630, type: 'image/png', alt: 'Atlas, the General Translation magazine' },
+  image: { url: '/atlas/og/atlas.png?v=2', width: 1200, height: 630, type: 'image/png', alt: 'Atlas, the General Translation magazine' },
 });
 
 export const metadata = route.metadata;

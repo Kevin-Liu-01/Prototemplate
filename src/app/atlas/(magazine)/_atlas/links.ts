@@ -29,11 +29,13 @@ export function isEnglish(locale: string): boolean {
   return isSameLanguage(locale, 'en');
 }
 
-export type LandingPath = '/home' | '/blog#atlas';
+export type LandingPath = '/home' | '/blog#atlas' | `/blog/authors/${string}`;
 
-/** Where the logo and the blog return link go: Prototemplate's home and its blog. */
+/** Where the logo and the blog return link go: Prototemplate's home and its blog; an author's page is on generaltranslation.com. */
 export function landingHref(_locale: string, path: LandingPath, _hostname?: string): string {
-  return path === '/home' ? '/' : '/blog';
+  if (path === '/home') return '/';
+  if (path === '/blog#atlas') return '/blog';
+  return `${SITE}${path}`;
 }
 
 /** A story's address with no locale, as gt-next's Link takes it: /atlas/fuma-nama. */

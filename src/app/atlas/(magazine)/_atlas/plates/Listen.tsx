@@ -5,34 +5,43 @@ import { useGT } from 'gt-next';
 
 export type ScorePosition = 'hidden' | 'stage' | 'inline' | 'dock';
 
+export function isOnStage(position: ScorePosition | null) {
+  return position === 'stage' || position === 'hidden';
+}
+
 type Props = {
+  /** Where the player is, or is moving to. */
   position: ScorePosition;
+  /** The layout it shows, which follows `position` once its words have faded. */
+  look: ScorePosition;
 };
 
-export default function Listen({ position }: Props) {
+export default function Listen({ position, look }: Props) {
   const t = useGT();
   const [view, setView] = useState<'player' | 'library' | 'minimized'>(
     'player'
   );
   const [loaded, setLoaded] = useState(false);
-  const docked = position === 'dock';
+  const docked = look === 'dock';
   if (!docked && view !== 'player') setView('player');
   const minimized = view === 'minimized';
   const library = view === 'library';
   const title = t`The Nutcracker on Spotify`;
 
-  const mode = docked ? view : position;
+  const mode = docked ? view : look;
 
   return (
-    <div className='gtp-score-sheet' data-view={mode}>
+    <div
+      className='gtp-score-sheet'
+      data-view={mode}
+      data-turning={isOnStage(position) === isOnStage(look) ? undefined : ''}
+    >
       <aside
         className='gtp-listen'
         data-testid='atlas-listen'
         data-loaded={loaded}
         data-view={mode}
-        data-featured={
-          position === 'stage' || position === 'hidden' ? '' : undefined
-        }
+        data-featured={isOnStage(look) ? '' : undefined}
         inert={position === 'hidden'}
         aria-label={title}
         onKeyDown={(event) => {
@@ -112,16 +121,16 @@ export default function Listen({ position }: Props) {
             </button>
           )}
         </div>
-        <iframe
-          onLoad={() => setLoaded(true)}
-          id='atlas-score'
-          src='https://open.spotify.com/embed/album/4PTxH7B8DKELGUWFgMDtYb?theme=0'
-          title={title}
-          allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'
-          width='100%'
-          height='80'
-          inert={minimized}
-        />
+        <div className='gtp-listen-card'>
+          <iframe
+            onLoad={() => setLoaded(true)}
+            id='atlas-score'
+            src='https://open.spotify.com/embed/album/4PTxH7B8DKELGUWFgMDtYb?theme=0'
+            title={title}
+            allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'
+            inert={minimized}
+          />
+        </div>
       </aside>
     </div>
   );

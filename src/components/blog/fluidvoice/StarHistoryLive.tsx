@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useGT, useLocale } from '@/components/plate/shims/gt-next';
+import { useGT, useLocale } from 'gt-next';
 
 import { Ground, pct, Source } from '@/components/blog/figure/figure';
 import { stepSample } from '@/components/blog/fluidvoice/stepSample';
@@ -32,7 +32,7 @@ const time = (date: string) => Date.parse(`${date}T00:00:00Z`);
 type Pick = { kind: 'point' | 'release'; i: number };
 
 export default function StarHistoryLive({ repo, samples, events }: Props) {
-  const gt = useGT();
+  const t = useGT();
   const locale = useLocale();
   const [picked, select, tap, pointer] = useTapSelection<Pick>();
   const scrub = picked?.kind === 'point' ? picked.i : null;
@@ -107,24 +107,20 @@ export default function StarHistoryLive({ repo, samples, events }: Props) {
   const release =
     event === null
       ? ''
-      : gt('{release}, {date}: {stars} GitHub stars', {
-          release: events[event]![0],
-          date: day.format(time(events[event]![1])),
-          stars: whole.format(starsAt(events[event]![1])),
-        });
+      : t`${{ release: events[event]![0] }}, ${{ date: day.format(time(events[event]![1])) }}: ${{ stars: whole.format(starsAt(events[event]![1])) }} GitHub stars`;
   const caption = point
-    ? gt('GitHub stars on {date}', { date: day.format(time(point[0])) })
+    ? t`GitHub stars on ${{ date: day.format(time(point[0])) }}`
     : event === null
-      ? gt('GitHub stars')
+      ? t`GitHub stars`
       : `${events[event]![0]}, ${day.format(time(events[event]![1]))}`;
 
   return (
     <Ground
       ground='/static/blogs/fluidvoice/grounds/u40.webp'
-      label={gt('FluidVoice GitHub stars over time, with its releases marked')}
+      label={t`FluidVoice GitHub stars over time, with its releases marked`}
       source={
         <Source
-          label={gt('Source')}
+          label={t`Source`}
           links={[
             {
               href: `https://www.star-history.com/?repos=${encodeURIComponent(repo)}`,
@@ -132,12 +128,12 @@ export default function StarHistoryLive({ repo, samples, events }: Props) {
             },
             {
               href: `https://github.com/${repo}/releases`,
-              text: gt('GitHub releases'),
+              text: t`GitHub releases`,
               icon: githubMark,
             },
             {
               href: 'https://x.com/FluidVoiceApp/status/2121710572152787427',
-              text: gt('Fluid Speech Pro launch post'),
+              text: t`Fluid Speech Pro launch post`,
               icon: xMark,
             },
           ]}
@@ -168,7 +164,7 @@ export default function StarHistoryLive({ repo, samples, events }: Props) {
         <div
           role='slider'
           tabIndex={0}
-          aria-label={gt('GitHub stars by date')}
+          aria-label={t`GitHub stars by date`}
           aria-valuemin={0}
           aria-valuemax={samples.length - 1}
           aria-valuenow={scrub ?? samples.length - 1}

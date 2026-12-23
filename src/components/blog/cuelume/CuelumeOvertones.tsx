@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useGT, useLocale } from '@/components/plate/shims/gt-next';
+import { useGT, useLocale } from 'gt-next';
 
 import { Ground } from '@/components/blog/figure/figure';
 import {
@@ -51,7 +51,7 @@ function runs(ring: number) {
 
 /** Ready's glass note and its two overtones as bands over half a second; a band plays its tone alone, and ready plays the cue. */
 export default function CuelumeOvertones() {
-  const gt = useGT();
+  const t = useGT();
   const locale = useLocale();
   const [active, setActive] = useState<{ hz: number | 'all'; n: number }>({
     hz: ROOT_HZ,
@@ -79,9 +79,7 @@ export default function CuelumeOvertones() {
   return (
     <Ground
       ground='/static/blogs/daniel-white/grounds/overtones.webp'
-      label={gt(
-        'The ready cue’s glass note and its two overtones over half a second'
-      )}
+      label={t`The ready cue’s glass note and its two overtones over half a second`}
       palette={CUELUME_PALETTE}
       testId='cuelume-overtones'
       source={
@@ -103,9 +101,7 @@ export default function CuelumeOvertones() {
           <button
             key={mode.hz}
             type='button'
-            aria-label={gt('Play the {hz} Hz tone alone', {
-              hz: hz.format(mode.hz),
-            })}
+            aria-label={t`Play the ${{ hz: hz.format(mode.hz) }} Hz tone alone`}
             {...hoverPlay(() => start(mode.hz))}
             className={`${cols} h-20 w-full cursor-pointer items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fig-ink) sm:h-24`}
             data-testid={`cuelume-overtones-${Math.round(mode.hz)}`}
@@ -113,7 +109,7 @@ export default function CuelumeOvertones() {
             <span
               className={`text-right text-[16px] font-medium tabular-nums transition-colors motion-reduce:transition-none sm:text-[18px] ${on ? 'text-(--fig-accent)' : 'text-(--fig-ink)'}`}
             >
-              {gt('{hz} Hz', { hz: hz.format(mode.hz) })}
+              {t`${{ hz: hz.format(mode.hz) }} Hz`}
             </span>
             <span
               className='relative mr-16 block'
@@ -135,7 +131,7 @@ export default function CuelumeOvertones() {
                 className='absolute top-1/2 ml-3 -translate-y-1/2 text-[14px] whitespace-nowrap text-(--fig-muted) tabular-nums sm:text-[16px]'
                 style={{ left: `${(mode.ring / SECONDS) * 100}%` }}
               >
-                {gt('{n} s', { n: sec.format(mode.ring) })}
+                {t`${{ n: sec.format(mode.ring) }} s`}
               </span>
               {on && active.n > 0 ? (
                 <span
@@ -153,7 +149,7 @@ export default function CuelumeOvertones() {
       <div className={`${cols} mt-4`}>
         <button
           type='button'
-          aria-label={gt('Play ready')}
+          aria-label={t`Play ready`}
           {...hoverPlay(() => start('all'))}
           className={`cursor-pointer text-right text-[16px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fig-ink) sm:text-[18px] ${active.hz === 'all' ? 'text-(--fig-accent)' : 'text-(--fig-muted) hover:text-(--fig-ink)'}`}
           data-testid='cuelume-overtones-ready'
@@ -173,7 +169,7 @@ export default function CuelumeOvertones() {
             0
           </span>
           <span className='absolute top-4 left-full -translate-x-1/2 text-[14px] whitespace-nowrap text-(--fig-muted) tabular-nums sm:text-[15px]'>
-            {gt('{n} s', { n: SECONDS.toLocaleString(locale) })}
+            {t`${{ n: SECONDS.toLocaleString(locale) }} s`}
           </span>
         </div>
       </div>

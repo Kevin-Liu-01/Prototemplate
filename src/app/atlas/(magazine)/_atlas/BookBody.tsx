@@ -4,6 +4,7 @@ import { getImageProps } from 'next/image';
 import { T, useGT, useLocale, Var } from 'gt-next';
 import {
   Fragment,
+  memo,
   useMemo,
   useRef,
   useState,
@@ -11,13 +12,27 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from 'react';
 
+import type { MarkdownInline as InlineNode } from '@generaltranslation/ui/lib/markdown-inline-text';
+
 import type { PlateFigure, Story } from './content';
-import type { Block, Frame, Inline as InlineNode } from './parse';
-import { useMountEffect } from './hooks';
+import type { Block, Frame } from './parse';
+import { isSettled, useMountEffect } from './hooks';
+import {
+  bookStep,
+  bookWait,
+  CLEAR_BEAT,
+  COVER_BEAT,
+  createPacer,
+  STORY_BEAT,
+  turnFrom,
+} from './plates/pacing';
+import { createWheelGesture } from './plates/gesture';
+import { stageAt, stageStops } from './plates/positions';
 import { LIVE_CAPTION } from './plates/Plate';
-import Listen, { type ScorePosition } from './plates/Listen';
+import Listen, { isOnStage, type ScorePosition } from './plates/Listen';
 import { VersionsDemo } from './plates/Live';
 import { isShort, leadOf, Mark } from './ui/Decor';
+import AuthorNames from './ui/AuthorNames';
 import DesignCredit from './ui/DesignCredit';
 import Inline from './ui/Inline';
 import ArticleImage from './ui/ArticleImage';
@@ -28,14 +43,29 @@ import { useImageLoaded } from './ui/useImageLoaded';
 type Props = { story: Story };
 
 /** From this width the text keeps to the left half and the pictures show on a stage across the right half; below it each picture follows its paragraph. */
-const WIDE = '(min-width: 1250px)';
+const WIDE = '(min-width: 900px)';
 
+/** How long the score's words take to fade before its panel moves (plates.css). */
+const SCORE_FADE_MS = 150;
+
+function scorePlace(
+  placed: ScorePosition | null,
+  before: boolean,
+  past: boolean,
+  wide: boolean
+): ScorePosition | null {
+  if (before) return placed && 'hidden';
+  if (past) return 'dock';
+  return wide ? 'stage' : 'inline';
+}
+
+/** Where the opening lies flat, the score waits this far down the page for the cover to pass. */
 const OPENING_NUDGE = 80;
-const OPENING_HOLD = 0.46;
-const OPENING_STEP = 0.36;
+/** The least finger travel that turns a slide. */
+const TOUCH_TRAVEL = 24;
 /** Where the opening runs as slides (reader.css, the opening). */
 const OPENING =
-  '(min-width: 1250px) and (prefers-reduced-motion: no-preference)';
+  '(min-width: 900px) and (prefers-reduced-motion: no-preference)';
 /** The keys that scroll the page, each with its direction. */
 const OPENING_KEYS: Record<string, number> = {
   ArrowDown: 1,
@@ -46,66 +76,28 @@ const OPENING_KEYS: Record<string, number> = {
 };
 
 /** How tall a picture may stand on the stage, leaving room for its caption. */
-const STAGE_TALLEST = 'calc((100dvh - 220px) * 0.94)';
+const STAGE_TALLEST = 'calc((100dvh - var(--gtp-stage-room, 220px)) * 0.94)';
 
-/** The layout stageAt reads: where each picture comes on (the top of the paragraph before it), the page's top in the
-    document and the document's height. Measured when the page reflows, so a scroll reads no layout. */
-type StageLayout = { places: number[]; pageTop: number; height: number };
-
-function stageLayout(page: HTMLElement): StageLayout {
+/** Each figure follows its introducing paragraph. The live globe opens with the introduction. */
+function bookStops(page: HTMLElement, maxScroll: number) {
+  const offset = docTop(page) - innerHeight * 0.5;
   const places: number[] = [];
   for (const mark of page.querySelectorAll<HTMLElement>('.gtp-print-at')) {
     if (mark.dataset.live) {
-      places.push(places.at(-1) ?? innerHeight * 0.15);
+      places.push(places.at(-1) ?? offset + innerHeight * 0.15);
       continue;
     }
     let above = mark.previousElementSibling;
     while (above?.matches('.gtp-print-at, .gtp-print-m, .gtp-print-fig'))
       above = above.previousElementSibling;
     places.push(
-      above instanceof HTMLElement ? above.offsetTop : mark.offsetTop
+      offset + (above instanceof HTMLElement ? above.offsetTop : mark.offsetTop)
     );
   }
-  // the sources heading is one more stop, with nothing on it, so the last picture goes when the sources begin
+  // An extra stop clears the stage at the sources.
   const sources = page.querySelector<HTMLElement>('h2#sources');
-  if (sources) places.push(sources.offsetTop);
-  return {
-    places,
-    pageTop: docTop(page),
-    height: document.documentElement.scrollHeight,
-  };
-}
-
-/* Which picture the stage shows: the cover
-   until the reader reaches the first picture, then each in turn, as the
-   press's other stories show their figures. Every picture belongs to the
-   paragraph before it, the one about it, and comes on when that
-   paragraph's first line reaches the middle of the window, so it shows
-   while its paragraph is read; a live figure, such as the globe, belongs to
-   all the text that leads up to it, from the picture before it, or, when it
-   is the first, from where the story's first line is still a third of a
-   window down (for the globe, the moment the story fades in after the
-   epigraph, and the rest of the introduction). When the sources begin the
-   stage empties. Pictures that follow one paragraph each get at least a
-   seventh of a window, in the order of the page, and the last ones still
-   come on before the sources. The picture changes as one timed fade
-   (reader.css), not with the scroll. Positions come from the layout
-   (offsetTop, never a box that a scroll animation may have moved), since
-   the pictures themselves are not in the text on a wide screen. */
-function stageAt({ places, pageTop, height }: StageLayout): number {
-  const top = pageTop - scrollY;
-  const read = innerHeight * 0.5 - top;
-  // the furthest the reading line goes, with the page scrolled to its end
-  const last = height - innerHeight - scrollY + innerHeight * 0.5 - top - 40;
-  const hold = innerHeight * 0.15;
-  const starts = places.slice();
-  for (let k = 1; k < starts.length; k++)
-    starts[k] = Math.max(starts[k] ?? 0, (starts[k - 1] ?? 0) + hold);
-  for (let k = starts.length - 1, cap = last; k >= 0; k--) {
-    starts[k] = Math.min(starts[k] ?? 0, cap);
-    cap = (starts[k] ?? 0) - hold;
-  }
-  return starts.filter((start) => start <= read).length;
+  if (sources) places.push(offset + sources.offsetTop);
+  return stageStops(places, innerHeight, maxScroll - 40);
 }
 
 /** Where an element sits in the page, by the layout alone: a scroll animation's translate does not move it. */
@@ -137,7 +129,11 @@ function sized(
 }
 
 /** A quotation the story sets apart: the epigraph at its head, or a quotation in its text. */
-function Quote({ block }: { block: Extract<Block, { kind: 'note' }> }) {
+const Quote = memo(function Quote({
+  block,
+}: {
+  block: Extract<Block, { kind: 'note' }>;
+}) {
   return (
     <blockquote
       className={
@@ -151,7 +147,7 @@ function Quote({ block }: { block: Extract<Block, { kind: 'note' }> }) {
       ))}
     </blockquote>
   );
-}
+});
 
 /** A small picture as a one-frame figure, so it shows as every picture does: on the stage beside the text, or centred in the text on a narrow screen. */
 function sideFigure(b: Extract<Block, { kind: 'side' }>): PlateFigure {
@@ -264,15 +260,18 @@ function notesIn(nodes: InlineNode[]): string[] {
   );
 }
 
-/** A zero-size box set just before a node gives the baseline of its line. */
-function baseline(node: Element): number {
-  const mark = document.createElement('span');
-  mark.style.cssText =
-    'display:inline-block;width:0;height:0;vertical-align:baseline';
-  node.before(mark);
-  const y = mark.getBoundingClientRect().top;
-  mark.remove();
-  return y;
+/** The baseline of each node's line, from a zero-size box set just before it; all are set, then read, so the page lays out once. */
+function baselines(nodes: Element[]): number[] {
+  const marks = nodes.map((node) => {
+    const mark = document.createElement('span');
+    mark.style.cssText =
+      'display:inline-block;width:0;height:0;vertical-align:baseline';
+    node.before(mark);
+    return mark;
+  });
+  const tops = marks.map((mark) => mark.getBoundingClientRect().top);
+  for (const mark of marks) mark.remove();
+  return tops;
 }
 
 /* Sets the margin's notes by hand on a wide screen: each with its first line
@@ -295,25 +294,30 @@ function placeMargin(page: HTMLElement) {
     .filter((r) => r.right > edge)
     .map((r) => ({ top: r.top - box.top, bottom: r.bottom - box.top }));
 
-  let floor = -Infinity;
-  for (const el of items) {
+  const notes = items.flatMap((el) => {
     const ref = el.dataset.ref ? document.getElementById(el.dataset.ref) : null;
-    if (!ref) continue;
-    const lead =
-      baseline(el.querySelector('.gtp-print-n') ?? el) -
-      el.getBoundingClientRect().top;
-    const want = baseline(ref) - box.top - lead;
-    const h = el.offsetHeight;
+    return ref ? [{ el, ref }] : [];
+  });
+  const refs = baselines(notes.map(({ ref }) => ref));
+  const firsts = baselines(
+    notes.map(({ el }) => el.querySelector('.gtp-print-n') ?? el)
+  );
+  const boxes = notes.map(({ el }) => el.getBoundingClientRect());
+
+  let floor = -Infinity;
+  notes.forEach(({ el }, i) => {
+    const { top, height: h } = boxes[i]!;
+    const want = refs[i]! - box.top - (firsts[i]! - top);
     let y = Math.max(want, floor);
     for (const r of blocked)
       if (y < r.bottom + 24 && y + h > r.top - 24) y = r.bottom + 24;
     el.style.top = `${Math.round(y)}px`;
     floor = y + h + 16;
-  }
+  });
 }
 
 /* The book look's body, inside the shared reader (Reader.tsx), which keeps
-   the theme switch, the logo home and the crossfade: on a wide screen
+   the theme switch, the logo home and the page transition. On a wide screen
    the title page and then the text keep to the left 61.8%, and a stage
    across the rest shows the cover and then each picture with its caption as
    the reader reaches it. On a narrow screen the cover heads the page and
@@ -330,22 +334,24 @@ export default function BookBody({ story }: Props) {
   const rail = useRef<HTMLElement>(null);
   const scoreSlot = useRef<HTMLDivElement>(null);
   const [score, setScore] = useState<ScorePosition | null>(null);
+  /** The layout the score shows, which changes a moment after `score`, once its content has faded. */
+  const [scoreLook, setScoreLook] = useState<ScorePosition | null>(null);
   // the stage's pictures in the order of the page, after the cover: each figure, and each small picture as a one-frame figure
-  const pictures = useMemo(() => {
+  const { pictures, pictureOf } = useMemo(() => {
     let n = 0;
-    return blocks.flatMap((b): PlateFigure[] => {
-      if (b.kind === 'figure') {
-        const figure = figures[n++];
-        return figure ? [figure] : [];
-      }
-      if (b.kind === 'side') return [sideFigure(b)];
-      return [];
+    const pictureOf = blocks.map((b) => {
+      if (b.kind === 'figure') return figures[n++];
+      return b.kind === 'side' ? sideFigure(b) : undefined;
     });
+    return {
+      pictureOf,
+      pictures: pictureOf.filter((figure) => figure !== undefined),
+    };
   }, [blocks, figures]);
   const [stage, setStage] = useState(0);
-  // the furthest picture the stage has shown: it and the two after it stay mounted, so each is loaded before it is reached
+  const [slide, setSlide] = useState(COVER_BEAT);
+  // the furthest picture the scroll has reached: it and the two after it stay mounted, so each is loaded before it is shown
   const [reached, setReached] = useState(0);
-  if (stage > reached) setReached(stage);
   const notes = useMemo(
     () =>
       new Map(
@@ -375,65 +381,56 @@ export default function BookBody({ story }: Props) {
 
   useMountEffect(() => {
     let frame = 0;
-    // the page's layout as of its last reflow: a scroll reads only scrollY against it
-    let layout: StageLayout | null = null;
-    let openingTop = 0;
+    let settling = 0;
+    /** The opening's slide the reader has turned to, which no scroll position holds: the page starts at the story. */
+    let turned = COVER_BEAT;
+    /** The beat the page shows, which follows `turned` at the pacer's own time. */
+    let beat = COVER_BEAT;
+    let maxScroll = 0;
+    let pictureStops: number[] = [];
     let coverHeight = 0;
-    let scoreStart = 0;
     let scoreEnd = 0;
+    let placed: ScorePosition | null = null;
+    let looking = 0;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
     const margin = matchMedia(WIDE);
     const slides = matchMedia(OPENING);
     const measureStage = () => {
-      layout = page.current ? stageLayout(page.current) : null;
+      maxScroll = document.documentElement.scrollHeight - innerHeight;
+      pictureStops =
+        margin.matches && page.current
+          ? bookStops(page.current, maxScroll)
+          : [];
       const slot = scoreSlot.current;
+      // the first picture comes with the story's first line, so the score docks there and never covers it
+      if (slot && page.current && pictureStops[0] !== undefined)
+        pictureStops[0] = Math.min(
+          pictureStops[0],
+          docTop(page.current) - innerHeight * 0.5
+        );
       if (slot) {
-        scoreStart = docTop(slot);
-        scoreEnd = scoreStart + slot.offsetHeight;
+        scoreEnd = docTop(slot) + slot.offsetHeight;
+        const stageWidth =
+          slot.firstElementChild?.getBoundingClientRect().width ?? 0;
+        slot.style.setProperty('--stage-w', `${stageWidth}px`);
       }
-      openingTop = opening.current ? docTop(opening.current) : 0;
       coverHeight =
         root.current?.querySelector<HTMLElement>('.gtp-head-pic')
           ?.offsetHeight ?? 0;
     };
-    // the magazine's opening: a scroll past each stop brings the next slide in (reader.css, data-slide); it is laid
-    // out from the first paint (data-armed is in the markup), so the page never shows the story and then hides it
-    const turnOpening = () => {
-      const el = opening.current;
-      if (!el) return;
-      const y = scrollY - openingTop;
-      const hold = epigraph ? innerHeight * OPENING_HOLD : 0;
-      const slide = y < OPENING_NUDGE ? 0 : y < OPENING_NUDGE + hold ? 1 : 2;
-      if (el.dataset.slide !== String(slide)) el.dataset.slide = String(slide);
-    };
-    // Only keyboard navigation steps through the opening. Trackpad and touch gestures keep their native momentum.
     const openingOn = () =>
       opening.current?.dataset.armed !== undefined && slides.matches;
-    const stops = () => {
-      const hold = epigraph ? innerHeight * OPENING_HOLD : 0;
-      const story = openingTop + hold + innerHeight * OPENING_STEP;
-      return epigraph
-        ? [0, openingTop + OPENING_NUDGE + hold / 2, story]
-        : [0, story];
-    };
-    /** Where a scroll by `dy` from here goes, or null where the page scrolls as usual. */
-    const stopFor = (dy: number): number | null => {
-      if (!dy || !openingOn()) return null;
-      const all = stops();
-      const story = all.at(-1) ?? 0;
-      if (scrollY > story + 1)
-        return dy < 0 && scrollY + dy < story ? story : null;
-      let k = 0;
-      all.forEach((top, i) => {
-        if (Math.abs(top - scrollY) < Math.abs((all[k] ?? 0) - scrollY)) k = i;
-      });
-      if (dy > 0 && k === all.length - 1) return null;
-      return (
-        all[Math.max(0, Math.min(all.length - 1, k + Math.sign(dy)))] ?? null
-      );
-    };
-    const turnTo = (top: number) => {
+    const atTop = () => openingOn() && scrollY <= 1;
+    /** The slide a scroll in `dir` turns to, or null where the page scrolls as usual, which it does only once the story shows. */
+    const slideFor = (dir: number) =>
+      atTop()
+        ? (turnFrom(turned, dir, Boolean(epigraph)) ??
+          (beat < STORY_BEAT ? turned : null))
+        : null;
+    const turnTo = (next: number) => {
       gliding?.();
-      scrollTo({ top, behavior: 'instant' });
+      turned = next;
+      updateStage();
     };
     const onKey = (e: KeyboardEvent) => {
       const dir = OPENING_KEYS[e.key];
@@ -444,43 +441,116 @@ export default function BookBody({ story }: Props) {
           ? 'input, textarea, select, [contenteditable], [role="slider"], button, a'
           : 'input, textarea, select, [contenteditable], [role="slider"]';
       if (e.target instanceof Element && e.target.closest(own)) return;
-      const distance = e.key.startsWith('Arrow') ? 40 : innerHeight * 0.875;
-      const to = stopFor((e.key === ' ' && e.shiftKey ? -1 : dir) * distance);
+      const to = slideFor(e.key === ' ' && e.shiftKey ? -1 : dir);
       if (to === null) return;
       e.preventDefault();
-      if (!e.repeat || scrollY > (stops().at(-1) ?? 0) + 1) turnTo(to);
+      if (!e.repeat) turnTo(to);
     };
-    // the stage's picture for this place; the cover holds through the opening's slides, until the story stands at the top
-    const stageNow = () => {
-      if (!layout) return 0;
-      const at = stageAt(layout);
-      const el = opening.current;
-      return openingOn() && el?.dataset.slide !== '2' ? 0 : at;
+    const gesture = createWheelGesture();
+    const onWheel = (e: WheelEvent) => {
+      // Ctrl or Cmd with the wheel, or a pinch, zooms the page
+      if (e.ctrlKey || e.metaKey) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const dy =
+        e.deltaY *
+        (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
+      if (!dy) return;
+      const to = slideFor(Math.sign(dy));
+      const action = gesture(dy, e.timeStamp, to !== null);
+      if (action === 'scroll') return;
+      if (e.cancelable) e.preventDefault();
+      if (action === 'turn' && to !== null) turnTo(to);
     };
-    const updateStage = () => {
-      turnOpening();
-      const next = stageNow();
-      setStage(next);
+    let touchY: number | null = null;
+    const onTouchStart = (e: TouchEvent) => {
+      touchY = e.touches.length === 1 ? (e.touches[0]?.clientY ?? null) : null;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const y = e.touches[0]?.clientY;
+      if (touchY === null || y === undefined || !e.cancelable) return;
+      if (slideFor(Math.sign(touchY - y)) !== null) e.preventDefault();
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      const y = e.changedTouches[0]?.clientY;
+      if (touchY === null || y === undefined) return;
+      const to =
+        Math.abs(touchY - y) > TOUCH_TRAVEL
+          ? slideFor(Math.sign(touchY - y))
+          : null;
+      touchY = null;
+      if (to !== null) turnTo(to);
+    };
+    // only at the top may these cancel a scroll, as a listener that may makes every scroll wait for it; below it the wheel is
+    // still watched, so a swipe that began in the story is known at the top and stops there
+    let turning = false;
+    const listenForTurns = (on: boolean) => {
+      if (on === turning) return;
+      turning = on;
+      removeEventListener('wheel', onWheel);
+      addEventListener('wheel', onWheel, { passive: !on });
+      if (on) {
+        touchY = null;
+        addEventListener('touchstart', onTouchStart, { passive: true });
+        addEventListener('touchmove', onTouchMove, { passive: false });
+        addEventListener('touchend', onTouchEnd, { passive: true });
+      } else {
+        removeEventListener('touchstart', onTouchStart);
+        removeEventListener('touchmove', onTouchMove);
+        removeEventListener('touchend', onTouchEnd);
+      }
+    };
+    const updateScore = () => {
       if (!scoreSlot.current) return;
       const wide = margin.matches;
-      const before = wide
-        ? scrollY < openingTop + OPENING_NUDGE
-        : scrollY <= 0 || scrollY + innerHeight <= scoreStart;
-      const past = wide ? next > 0 : scrollY >= scoreEnd;
-      setScore((previous) => {
-        if (before) return previous && 'hidden';
-        if (!past) return wide ? 'stage' : 'inline';
-        return previous && previous !== 'hidden' ? 'dock' : previous;
-      });
+      const before =
+        wide && (openingOn() ? beat === COVER_BEAT : scrollY < OPENING_NUDGE);
+      const past = wide ? beat >= CLEAR_BEAT : scrollY >= scoreEnd;
+      const next = scorePlace(placed, before, past, wide);
+      if (next === placed) return;
+      const folds = placed && isOnStage(placed) !== isOnStage(next);
+      placed = next;
+      setScore(next);
+      clearTimeout(looking);
+      if (folds && wide && !still.matches)
+        looking = window.setTimeout(() => setScoreLook(next), SCORE_FADE_MS);
+      else setScoreLook(next);
+    };
+    const pacer = createPacer({
+      step: (from, to, swiped) =>
+        bookStep(from, to, swiped, {
+          epigraph: Boolean(epigraph) && atTop(),
+          score: Boolean(scoreSlot.current),
+        }),
+      wait: bookWait,
+      apply: (next) => {
+        beat = next;
+        setSlide(Math.min(next, STORY_BEAT));
+        setStage(Math.max(0, next - CLEAR_BEAT));
+        updateScore();
+      },
+      settled: () => isSettled(root.current),
+    });
+    /** The beat the page calls for; the pacer decides when it plays. */
+    const beatAt = () => {
+      if (openingOn() && turned < STORY_BEAT) return turned;
+      const picture = stageAt(pictureStops, scrollY);
+      setReached((furthest) => Math.max(furthest, picture));
+      return picture ? CLEAR_BEAT + picture : STORY_BEAT;
+    };
+    const updateStage = () => {
+      pacer.update(beatAt(), scrollY);
+      updateScore();
     };
     const onScroll = () => {
+      // a scroll no slide turned (a section's tick, a link, a restored place) is already in the story
+      if (scrollY > 1) turned = STORY_BEAT;
       updateStage();
+      listenForTurns(atTop());
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const max = (layout?.height ?? 0) - innerHeight;
         rail.current?.style.setProperty(
           '--p',
-          String(max > 0 ? Math.min(1, scrollY / max) : 0)
+          String(maxScroll > 0 ? Math.min(1, scrollY / maxScroll) : 0)
         );
         // where the cover heads the page (a narrow screen), the rail waits until it has scrolled mostly away
         if (root.current)
@@ -517,7 +587,12 @@ export default function BookBody({ story }: Props) {
       measure();
       place();
       measureStage();
-      updateStage();
+      onScroll();
+    };
+    // fonts and pictures arrive in bursts, which one reflow in the next frame covers
+    const settle = () => {
+      cancelAnimationFrame(settling);
+      settling = requestAnimationFrame(reflow);
     };
     // a note's number and the note light up together
     const lit = (on: boolean) => (e: MouseEvent) => {
@@ -534,13 +609,13 @@ export default function BookBody({ story }: Props) {
     const out = lit(false);
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('keydown', onKey);
-    measureStage();
-    onScroll();
+    addEventListener('wheel', onWheel, { passive: true });
     const resize = new ResizeObserver(reflow);
     if (root.current) resize.observe(root.current);
     margin.addEventListener('change', reflow);
-    addEventListener('load', reflow);
-    void document.fonts?.ready.then(reflow);
+    addEventListener('resize', reflow);
+    addEventListener('load', settle);
+    void document.fonts?.ready.then(settle);
     reflow();
     // the elements as they are now: the cleanup runs after React has let go of the refs
     const rootEl = root.current;
@@ -548,14 +623,20 @@ export default function BookBody({ story }: Props) {
     rootEl?.addEventListener('mouseover', over);
     rootEl?.addEventListener('mouseout', out);
     // a picture loading anywhere in the page moves what follows it (load does not bubble, so it is caught on the way down)
-    pageEl?.addEventListener('load', reflow, true);
+    pageEl?.addEventListener('load', settle, true);
     return () => {
-      pageEl?.removeEventListener('load', reflow, true);
+      pageEl?.removeEventListener('load', settle, true);
       margin.removeEventListener('change', reflow);
-      removeEventListener('load', reflow);
+      removeEventListener('resize', reflow);
+      removeEventListener('load', settle);
       removeEventListener('scroll', onScroll);
       removeEventListener('keydown', onKey);
+      listenForTurns(false);
+      removeEventListener('wheel', onWheel);
+      pacer.stop();
+      clearTimeout(looking);
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(settling);
       // a glide under way stops with the page, so it never scrolls the next one
       gliding?.();
       resize.disconnect();
@@ -586,7 +667,7 @@ export default function BookBody({ story }: Props) {
           data-ref={`fnref-${n}`}
           className='gtp-print-m gtp-print-note'
         >
-          <span className='gtp-print-n'>{n}.</span> <Inline nodes={[...note]} />
+          <span className='gtp-print-n'>{n}.</span> <Inline nodes={note} />
         </aside>
       ) : null;
     });
@@ -595,13 +676,11 @@ export default function BookBody({ story }: Props) {
   const cover = (
     <div
       className='gtp-print-stage-item gtp-print-stage-cover'
-      data-shown={stage === 0 && score !== 'stage'}
+      data-shown={stage === 0 && (!score || score === 'hidden')}
     >
       <ArticleImage story={story} />
     </div>
   );
-
-  let figureCount = 0;
 
   return (
     <div ref={root} className='gtp-print'>
@@ -633,7 +712,7 @@ export default function BookBody({ story }: Props) {
           <div
             ref={opening}
             className='gtp-print-opening'
-            data-slide='0'
+            data-slide={slide}
             data-armed=''
           >
             <div className='gtp-print-opening-frame'>
@@ -649,7 +728,9 @@ export default function BookBody({ story }: Props) {
           {hasScore ? (
             <div ref={scoreSlot} className='gtp-score-slot'>
               {cover}
-              {score && <Listen position={score} />}
+              {score && scoreLook && (
+                <Listen position={score} look={scoreLook} />
+              )}
             </div>
           ) : null}
 
@@ -723,7 +804,7 @@ export default function BookBody({ story }: Props) {
                     );
                   return <Quote key={i} block={block} />;
                 case 'figure': {
-                  const figure = figures[figureCount++];
+                  const figure = pictureOf[i];
                   if (!figure) return null;
                   // the mark holds the picture's place for the stage; the picture itself shows here only on a narrow screen
                   return (
@@ -737,13 +818,16 @@ export default function BookBody({ story }: Props) {
                     </Fragment>
                   );
                 }
-                case 'side':
+                case 'side': {
+                  const figure = pictureOf[i];
+                  if (!figure) return null;
                   return (
                     <Fragment key={i}>
                       <span className='gtp-print-at' aria-hidden='true' />
-                      <PrintFigure figure={sideFigure(block)} />
+                      <PrintFigure figure={figure} />
                     </Fragment>
                   );
+                }
                 default:
                   return null;
               }
@@ -790,7 +874,7 @@ function holdPossessives(nodes: InlineNode[]): InlineNode[] {
    short rule, the author and the date at its foot, on the left half, and
    the cover edge to edge across the right half at the screen's full height
    (on a wide screen the cover is the stage's first picture instead). */
-function Opener({ story }: { story: Story }) {
+const Opener = memo(function Opener({ story }: { story: Story }) {
   const locale = useLocale();
   return (
     <header className='gtp-print-opener gtp-head-spread'>
@@ -804,21 +888,24 @@ function Opener({ story }: { story: Story }) {
         <span className='gtp-head-mark' aria-hidden='true' />
         <p className='gtp-head-by'>
           <T>
-            By <Var>{story.authors.join(', ')}</Var>
+            By{' '}
+            <Var>
+              <AuthorNames names={story.authors} />
+            </Var>
           </T>
         </p>
         <p className='gtp-head-date'>{bylineDate(story.date, locale)}</p>
       </div>
     </header>
   );
-}
+});
 
 /** The stage is the right 38% of a wide window, the column's width on a narrow one. */
 const PRINT_SIZES =
-  '(min-width: 1250px) 40vw, (min-width: 720px) 680px, calc(100vw - 40px)';
+  '(min-width: 900px) 40vw, (min-width: 720px) 680px, calc(100vw - 40px)';
 
 /* A scan from the image optimizer at the width it is shown, holding its
-   place from its known size and fading in once decoded, so it never paints
+   place from its known size and showing once decoded, so it never paints
    in halves or pushes the text. */
 function PrintPicture({ frame, tallest }: { frame: Frame; tallest: string }) {
   const { img, loaded, onLoad, onError } = useImageLoaded();
@@ -857,7 +944,7 @@ function PrintPicture({ frame, tallest }: { frame: Frame; tallest: string }) {
 }
 
 /** One figure in the flow of the text, its caption under it; a carousel shows the frame chosen above a row of all of them. */
-function PrintFigure({
+const PrintFigure = memo(function PrintFigure({
   figure,
   tallest = '78vh',
 }: {
@@ -879,7 +966,7 @@ function PrintFigure({
       data-live={figure.live ? true : undefined}
     >
       {figure.live === 'stops' ? <VersionsDemo /> : null}
-      {frame ? <PrintPicture frame={frame} tallest={tallest} /> : null}
+      {frame ? <PrintPicture key={frame.src} frame={frame} tallest={tallest} /> : null}
       {many ? (
         <ol
           className='gtp-print-multiples'
@@ -919,4 +1006,4 @@ function PrintFigure({
       ) : null}
     </figure>
   );
-}
+});

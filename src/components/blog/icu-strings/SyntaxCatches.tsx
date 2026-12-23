@@ -1,18 +1,12 @@
 'use client';
 
 import React from 'react';
-import { useGT } from '@/components/plate/shims/gt-next';
+import { useGT } from 'gt-next';
 
-import {
-  Ground,
-  Panel,
-  Source,
-  stacked,
-} from '@/components/blog/figure/figure';
+import { Ground, Panel, stacked } from '@/components/blog/figure/figure';
 import Picker from '@/components/blog/figure/Picker';
 import useStepper from '@/components/blog/figure/useStepper';
 import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
-import { ICU_GUIDE } from '@/components/blog/icu-strings/links';
 import { MISTAKES } from '@/components/blog/icu-strings/mistakes';
 import { reveal } from '@/components/blog/icu-strings/reveal';
 import {
@@ -34,12 +28,16 @@ const TAB: Record<string, string> = {
 };
 const WIDTH = 34;
 
+/** Splits at spaces outside double quotes, so a string literal never breaks across rows. */
+const tokens = (text: string) =>
+  text.match(/(?:"[^"]*"|[^\s"])+\s*|\s+/g) ?? [];
+
 /** Breaks a snippet at spaces into lines of at most WIDTH characters, keeping the mistaken token whole and boxed. */
 function lines([before, bad, after]: Code, tone: Seg['tone']): CodeLine[] {
   const words = [
-    ...before.split(/(?<= )/).map((text) => ({ text, box: false })),
+    ...tokens(before).map((text) => ({ text, box: false })),
     { text: bad, box: true },
-    ...after.split(/(?<= )/).map((text) => ({ text, box: false })),
+    ...tokens(after).map((text) => ({ text, box: false })),
   ].filter((w) => w.text);
   const out: CodeLine[] = [{ segs: [] }];
   let width = 0;
@@ -59,16 +57,16 @@ function lines([before, bad, after]: Code, tone: Seg['tone']): CodeLine[] {
 
 /** Five mistakes as an ICU string, which TypeScript passes, and as a tagged template, which it stops; the mistake joined across both. */
 export default function SyntaxCatches() {
-  const gt = useGT();
+  const t = useGT();
   const { index, go, rootProps } = useStepper(MISTAKES.length, 5000);
   const outcome = (o: Mistake['icuOutcome']) =>
     o.kind === 'throws'
-      ? gt('Throws at runtime: {text}', { text: o.text })
+      ? t`Throws at runtime: ${{ text: o.text }}`
       : o.kind === 'unwritable'
-        ? gt("ICU cannot write it. The parser's rule: {text}", { text: o.text })
+        ? t`ICU cannot write it. The parser's rule: ${{ text: o.text }}`
         : o.text
-          ? gt('No error. Renders "{text}"', { text: o.text })
-          : gt('No error. Renders nothing for member.');
+          ? t`No error. Renders "${{ text: o.text }}"`
+          : t`No error. Renders nothing for member.`;
   const title = (name: string, checker: string) => (
     <>
       <span className='text-(--fig-ink)'>{name}</span>
@@ -79,16 +77,8 @@ export default function SyntaxCatches() {
   return (
     <Ground
       {...rootProps}
-      ground='/static/blogs/rethinking-icu-strings-in-typescript/grounds/u29.webp'
-      label={gt(
-        'Five mistakes in an ICU string, which TypeScript passes, and in a tagged template, which it reports'
-      )}
-      source={
-        <Source
-          label={gt('Source')}
-          links={[{ href: ICU_GUIDE, text: gt('ICU message format') }]}
-        />
-      }
+      ground='/static/blogs/typescript-native-icu/grounds/u29.webp'
+      label={t`Five mistakes in an ICU string, which TypeScript passes, and in a tagged template, which it reports`}
       palette={ICU_PALETTE}
       testId='syntax-catches'
     >
@@ -100,7 +90,7 @@ export default function SyntaxCatches() {
         ))}
         index={index}
         onPick={go}
-        label={gt('Mistake')}
+        label={t`Mistake`}
         testId='syntax-catches-pick'
       />
       <div className='mt-8 grid'>
@@ -126,18 +116,15 @@ export default function SyntaxCatches() {
                     lit: 0,
                     children: (
                       <Panel
-                        title={title(
-                          gt('ICU string'),
-                          gt('TypeScript: no error')
-                        )}
+                        title={title(t`ICU string`, t`TypeScript: no error`)}
                       >
                         <CodeBody lines={icu} lit={active} />
-                        <p
+                        <div
                           className={`border-t border-(--fig-hair) px-4 py-3 text-[14px] leading-snug transition-opacity duration-300 motion-reduce:transition-none sm:text-[15px] ${m.icuOutcome.kind === 'silent' ? 'text-(--fig-red)' : 'text-(--fig-ink)'}`}
                           style={reveal(active, 550)}
                         >
                           {outcome(m.icuOutcome)}
-                        </p>
+                        </div>
                       </Panel>
                     ),
                   },
@@ -148,8 +135,8 @@ export default function SyntaxCatches() {
                     children: (
                       <Panel
                         title={title(
-                          gt('tagged template'),
-                          gt('TypeScript, as you type')
+                          t`tagged template`,
+                          t`TypeScript, as you type`
                         )}
                       >
                         <CodeBody lines={template} lit={active} />
@@ -168,11 +155,6 @@ export default function SyntaxCatches() {
           );
         })}
       </div>
-      <p className='mt-6 text-[14px] text-(--fig-muted) sm:text-[15px]'>
-        {gt(
-          'The same mistake twice: TypeScript reads the ICU string as plain text and passes it, and stops the template as you type.'
-        )}
-      </p>
     </Ground>
   );
 }

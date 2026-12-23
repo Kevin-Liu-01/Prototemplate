@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
-import { useGT } from '@/components/plate/shims/gt-next';
+import { useGT } from 'gt-next';
 
-import { CODE, Ground, Panel, stacked } from '@/components/blog/figure/figure';
+import { CODE, Ground, Panel } from '@/components/blog/figure/figure';
 import useStepper from '@/components/blog/figure/useStepper';
 import { TRANSLATOR_SEES } from '@/components/blog/icu-strings/examples';
 import { ICU_PALETTE } from '@/components/blog/icu-strings/palette';
@@ -28,62 +28,52 @@ const FORMATS = `{
 
 /** What a translator needs to know about a value, and what only the app knows, around one price; it steps region by region. */
 export default function ContextVenn() {
-  const gt = useGT();
+  const t = useGT();
   const { index, go, rootProps } = useStepper(3, 3200);
   const regions: VennRegion[] = [
     {
       at: [22, 50],
       width: 26,
       area: 'left',
-      title: gt('The translator sees'),
+      title: t`The translator sees`,
       items: [
-        gt('the value is money'),
-        gt('a long or short date'),
-        gt('plural branches'),
-        gt('select keys'),
+        t`the value is money`,
+        t`a long or short date`,
+        t`plural branches`,
+        t`select keys`,
       ],
     },
     {
       at: [50, 50],
       width: 17,
       area: 'lens',
-      title: gt('Both'),
-      items: [gt('the variable price')],
+      title: t`Both`,
+      items: [t`the variable price`],
     },
     {
       at: [78, 50],
       width: 26,
       area: 'right',
-      title: gt('Only the app knows'),
-      items: [gt('which currency'), gt('decimal places'), gt('time zone')],
+      title: t`Only the app knows`,
+      items: [t`which currency`, t`decimal places`, t`time zone`],
     },
-  ];
-  const captions = [
-    gt('In the message tree: the translator sees it.'),
-    gt(
-      'In both: the translator places the variable, the app fills in its value.'
-    ),
-    gt('In formats: the translator never sees it.'),
   ];
 
   return (
     <Ground
       {...rootProps}
-      ground='/static/blogs/rethinking-icu-strings-in-typescript/grounds/u42.webp'
-      label={gt(
-        'What a translator needs to know about a price, against what only the app knows'
-      )}
+      ground='/static/blogs/typescript-native-icu/grounds/u42.webp'
+      label={t`What a translator needs to know about a price, against what only the app knows`}
       palette={ICU_PALETTE}
       testId='context-venn'
     >
       <Venn
         id='context-venn'
         regions={regions}
-        active={index}
-        onPick={go}
-        label={gt('Pick a region')}
-        left={{ label: gt('Translation context') }}
-        right={{ label: gt('Formatting context') }}
+        pick={{ active: index, onPick: go }}
+        label={t`Pick a region`}
+        left={{ label: t`Translation context` }}
+        right={{ label: t`Formatting context` }}
       />
 
       <div className={`mt-10 ${CODE}`}>
@@ -93,7 +83,7 @@ export default function ContextVenn() {
           leftLink={{ on: index !== 2 }}
           rightLink={{ on: index !== 0 }}
           top={
-            <Panel title={gt('template')}>
+            <Panel title={t`template`}>
               <code className={codeClass('text-(--fig-ink)')}>
                 {marks(TEMPLATE, [
                   { needle: 'price', on: index === 1 },
@@ -105,7 +95,7 @@ export default function ContextVenn() {
             </Panel>
           }
           left={
-            <Panel title={gt('message tree')}>
+            <Panel title={t`message tree`}>
               <code className={codeClass('text-(--fig-ink)')}>
                 {marks(TREE, [
                   { needle: '"price"', on: index === 1 },
@@ -115,7 +105,7 @@ export default function ContextVenn() {
             </Panel>
           }
           right={
-            <Panel title={gt('formats')}>
+            <Panel title={t`formats`}>
               <code className={codeClass('text-(--fig-ink)')}>
                 {marks(FORMATS, [
                   { needle: 'price', on: index === 1 },
@@ -126,19 +116,6 @@ export default function ContextVenn() {
             </Panel>
           }
         />
-      </div>
-
-      <div className='mt-6 grid text-[14px] leading-snug text-(--fig-muted) sm:text-[15px]'>
-        {captions.map((caption, i) => (
-          <p
-            key={caption}
-            aria-hidden={i !== index}
-            className='col-start-1 row-start-1 transition-opacity duration-300 motion-reduce:transition-none'
-            style={stacked(i === index)}
-          >
-            {caption}
-          </p>
-        ))}
       </div>
     </Ground>
   );

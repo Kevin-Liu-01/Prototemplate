@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useGT, useLocale } from '@/components/plate/shims/gt-next';
+import { useGT, useLocale } from 'gt-next';
 
 import { Ground, pct, Source } from '@/components/blog/figure/figure';
 import { useTapSelection } from '@/components/blog/fluidvoice/useTapSelection';
@@ -46,7 +46,7 @@ const TRANSLATE = {
 };
 
 export default function AccuracyVsSizeLive({ models, highlight }: Props) {
-  const gt = useGT();
+  const t = useGT();
   const locale = useLocale();
   const [active, setActive, tapActive, activePointer] =
     useTapSelection<number>();
@@ -77,18 +77,16 @@ export default function AccuracyVsSizeLive({ models, highlight }: Props) {
   return (
     <Ground
       ground='/static/blogs/fluidvoice/grounds/u45.webp'
-      label={gt(
-        'Average word error rate against model size for open speech models'
-      )}
-      source={<Source label={gt('Source')} links={[MODEL_CARD_LINK]} />}
+      label={t`Average word error rate against model size for open speech models`}
+      source={<Source label={t`Source`} links={[MODEL_CARD_LINK]} />}
       palette={FLUIDVOICE_PALETTE}
       testId='accuracy-vs-size'
     >
       <div className='text-[22px] leading-tight font-medium tracking-[-0.02em] text-(--fig-ink) sm:text-[26px]'>
-        {gt('Average word error rate, %')}
+        {t`Average word error rate, %`}
       </div>
       <div className='mt-1 text-[14px] text-(--fig-muted)'>
-        {gt('Lower is better.')}
+        {t`Lower is better.`}
       </div>
 
       <div className='relative mt-8 h-[300px] pb-12 pl-10 sm:h-[380px]'>
@@ -132,7 +130,7 @@ export default function AccuracyVsSizeLive({ models, highlight }: Props) {
             </span>
           ))}
           <span className='absolute top-full right-0 mt-9 text-[13px] text-(--fig-gutter)'>
-            {gt('Parameters, log scale')}
+            {t`Parameters, log scale`}
           </span>
 
           {models.map((m, i) => {

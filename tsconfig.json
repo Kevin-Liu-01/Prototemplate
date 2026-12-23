@@ -50,6 +50,18 @@
       "@generaltranslation/ui/lib/open-source-grants": [
         "./src/lib/gt-shim/open-source-grants.ts"
       ],
+      "@generaltranslation/ui/lib/atlas-cards": [
+        "./src/lib/gt-ui/lib/atlas-cards.ts"
+      ],
+      "@generaltranslation/ui/lib/markdown-inline": [
+        "./src/lib/gt-ui/lib/markdown-inline.ts"
+      ],
+      "@generaltranslation/ui/lib/markdown-inline-text": [
+        "./src/lib/gt-ui/lib/markdown-inline-text.ts"
+      ],
+      "@generaltranslation/ui/components/MarkdownInline": [
+        "./src/lib/gt-ui/components/MarkdownInline.tsx"
+      ],
       "@generaltranslation/ui/hooks/use-mounted": [
         "./src/lib/gt-shim/use-mounted.ts"
       ],

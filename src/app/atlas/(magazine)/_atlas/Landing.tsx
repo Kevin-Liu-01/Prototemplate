@@ -13,12 +13,12 @@ import {
 
 import type { MagazineIssue, StoryCard } from './content';
 import { dmsPair } from './coords';
-import { useLayoutWork, useMountEffect } from './hooks';
+import { useLayoutWork, useMountEffect, useSettled } from './hooks';
 import { ATLAS, localePath, storyHref } from './links';
 import { LANGS, type Lang } from './stories';
 import { bookTitle } from './titles';
 import { landed, move, plainClick } from './transition';
-import Book, { MAGAZINE_DEPTH } from './ui/Book';
+import Book from './ui/Book';
 import Flag from './ui/Flag';
 import HallGuides from './ui/HallGuides';
 import LanguageRing from './ui/LanguageRing';
@@ -39,10 +39,6 @@ const PREPARE_DWELL = 250;
 
 const WHEEL_STEP = 40;
 const WHEEL_REST = 420;
-/** The gap between magazines lying in the stack. */
-const STACK_GAP = 12;
-/** How much thicker a magazine lies in the stack than it is drawn standing. */
-const SHELF_DEPTH = 3.2;
 /** How far a press has to travel before it counts as a drag and not a click. */
 const DRAG_SLOP = 6;
 
@@ -78,6 +74,8 @@ export default function Landing({
   const [places, setPlaces] = useState(FIRST_PLACES);
   /** The globe opened out into the locator. */
   const [globeOpen, setGlobeOpen] = useState(false);
+  /** The languages' contents, which stay until their panel has faded out. */
+  const [langsDrawn, setLangsDrawn] = useState(false);
   /** The language picked in the open languages, which the page moves to as they close; null while it is the page's own. */
   const [chosen, setChosen] = useState<string | null>(null);
   const pick: Lang = LANGS.find((l) => l.code === chosen) ?? lang;
@@ -146,12 +144,6 @@ export default function Landing({
       peekLang.places[0]!)
     : place;
 
-  // the stack, first story on top: each magazine's centre height from the stack's middle, y down
-  const depth = Math.round(MAGAZINE_DEPTH * SHELF_DEPTH);
-  const heights = catalog.map(
-    (_, i) => (i - (n - 1) / 2) * (depth + STACK_GAP)
-  );
-
   /** Where in the scrolled row the stack centres: the middle of what the reader sees now. */
   const anchor = () => {
     const el = shelf.current;
@@ -169,16 +161,8 @@ export default function Landing({
     const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches
       ? 'instant'
       : 'smooth';
-    if (el.clientWidth >= 1000) {
-      const range = el.scrollWidth - el.clientWidth;
-      el.scrollTo({ left: (range * i) / Math.max(1, n - 1), behavior });
-    } else {
-      el.querySelectorAll<HTMLElement>('.gtp-shelf-item')[i]?.scrollIntoView({
-        inline: 'center',
-        block: 'nearest',
-        behavior,
-      });
-    }
+    const range = el.scrollWidth - el.clientWidth;
+    el.scrollTo({ left: (range * i) / Math.max(1, n - 1), behavior });
   };
 
   const browse = (i: number) => {
@@ -206,6 +190,9 @@ export default function Landing({
       itself forces no layout. */
   const switchMode = (next: View) => {
     cancelAnimationFrame(glide.current);
+    const el = shelf.current;
+    // a smooth scroll still under way would carry the stack off its centre
+    el?.scrollTo({ left: el.scrollLeft, behavior: 'instant' });
     anchor();
     setMode(next);
   };
@@ -225,13 +212,14 @@ export default function Landing({
       return;
     }
     setGlobeOpen(true);
+    setLangsDrawn(true);
 
     requestAnimationFrame(() =>
       langs.current?.querySelector<HTMLElement>('a[aria-current]')?.focus()
     );
   };
 
-  /** Opens a story through the press's crossfade (transition.ts). */
+  /** Opens a story through the page transition (transition.ts). */
   const open = (i: number) => {
     const s = catalog[i];
     if (s)
@@ -300,25 +288,29 @@ export default function Landing({
   );
 
   useMountEffect(landed);
+  const root = useSettled();
 
   useMountEffect(() => {
     const el = shelf.current;
     if (!el) return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const books = [...el.querySelectorAll<HTMLElement>('.gtp-book')];
     const chart = el.parentElement?.querySelector<SVGElement>('.gtp-guides');
+    const scrollRange = () => el.scrollWidth - el.clientWidth;
+    let range = scrollRange();
     let last = el.scrollLeft;
+    let progress = range > 0 ? last / range : 0;
     let previous = performance.now();
     let frame = 0;
     let lean = 0;
     let speed = 0;
 
     // Smooth the measured velocity, then let each cover settle when the row stops.
-    const sway = (now: number) => {
+    const settle = (now: number) => {
       const elapsed = Math.max(1, Math.min(48, now - previous));
       previous = now;
       const distance = el.scrollLeft - last;
       last = el.scrollLeft;
-      const range = el.scrollWidth - el.clientWidth;
       const moving = state.current.mode === 'row' && !reduced.matches;
       const target = moving
         ? Math.max(-1, Math.min(1, distance / elapsed / 1.8))
@@ -327,43 +319,52 @@ export default function Landing({
       lean += speed * elapsed;
       const rest =
         Math.abs(lean) < 0.002 && Math.abs(speed) < 0.0002 && !distance;
-      el.style.setProperty('--sway', rest || !moving ? '0' : lean.toFixed(4));
-      if (distance && chart && range > 0 && moving)
-        chart.style.setProperty('--travel', (last / range).toFixed(4));
-      frame = rest || !moving ? 0 : requestAnimationFrame(sway);
+      // Keep the snap targets and pointer hit areas still while the covers settle.
+      books.forEach((book, i) => {
+        book.style.translate = rest ? '' : `${(lean * (i ? 9 : 6)).toFixed(2)}px`;
+      });
+      if (distance && chart && moving)
+        chart.style.translate = `${(-5 * progress).toFixed(3)}%`;
+      frame = rest ? 0 : requestAnimationFrame(settle);
     };
     const scroll = () => {
       gloss.current.box = null;
+      // A resize can clamp scrollLeft before ResizeObserver restores the reader's position.
+      if (state.current.mode !== 'row' || !range || range !== scrollRange())
+        return;
+      const left = el.scrollLeft;
+      // Ignore the pixel rounding of our own resize scrolls.
+      if (Math.abs(progress * range - left) < 1) return;
+      progress = Math.min(1, Math.max(0, left / range));
+      if (reduced.matches) return;
       if (!frame) {
         previous = performance.now() - 16;
-        frame = requestAnimationFrame(sway);
+        frame = requestAnimationFrame(settle);
       }
     };
     const selectNearest = () => {
-      if (state.current.mode !== 'row' || el.scrollWidth <= el.clientWidth)
-        return;
-      if (el.clientWidth >= 1000) {
-        const progress = el.scrollLeft / (el.scrollWidth - el.clientWidth);
-        setActive(Math.round((n - 1) * Math.min(1, Math.max(0, progress))));
-        return;
-      }
-      const centre = el.scrollLeft + el.clientWidth / 2;
-      let distance = Infinity;
-      let nearest = 0;
-      el.querySelectorAll<HTMLElement>('.gtp-shelf-item').forEach((item, i) => {
-        const delta = Math.abs(item.offsetLeft + item.offsetWidth / 2 - centre);
-        if (delta < distance) {
-          distance = delta;
-          nearest = i;
-        }
-      });
-      setActive(nearest);
+      const nearest = Math.round((n - 1) * progress);
+      if (state.current.mode === 'row' && range && nearest !== state.current.active)
+        setActive(nearest);
     };
+    const resize = new ResizeObserver(() => {
+      gloss.current.box = null;
+      const nextRange = scrollRange();
+      if (nextRange !== range) {
+        cancelAnimationFrame(glide.current);
+        range = nextRange;
+        el.scrollTo({ left: progress * range, behavior: 'instant' });
+        last = el.scrollLeft;
+      }
+      if (state.current.mode === 'stack') anchor();
+    });
+    resize.observe(el);
     el.addEventListener('scroll', scroll);
     el.addEventListener('scrollend', selectNearest);
     return () => {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(glide.current);
+      resize.disconnect();
       el.removeEventListener('scroll', scroll);
       el.removeEventListener('scrollend', selectNearest);
     };
@@ -420,12 +421,7 @@ export default function Landing({
       }
     };
     addEventListener('keydown', onKey);
-    const observer = new ResizeObserver(anchor);
-    if (shelf.current) observer.observe(shelf.current);
-    return () => {
-      removeEventListener('keydown', onKey);
-      observer.disconnect();
-    };
+    return () => removeEventListener('keydown', onKey);
   });
 
   /* a mouse wheel turns the row sideways; in the stack it steps through the spines */
@@ -529,6 +525,7 @@ export default function Landing({
 
   return (
     <div
+      ref={root}
       className='gtp gtp-landing'
       data-edition='magazine'
       data-mode={mode}
@@ -567,9 +564,7 @@ export default function Landing({
           inert={globeOpen}
           className='gtp-shelf'
           onWheel={(e) => {
-            // the row moves under the pointer, so the hovered magazine's box is read again
-            gloss.current.box = null;
-            onWheel(e.deltaY, e.deltaX);
+            if (!e.ctrlKey) onWheel(e.deltaY, e.deltaX);
           }}
           onDragStart={(e) => e.preventDefault()}
           onPointerDown={dragStart}
@@ -594,66 +589,53 @@ export default function Landing({
                 data-on={hover === i}
                 data-pressed={pressed === i}
                 data-peel={peel === i}
-                style={
-                  {
-                    '--i': i,
-                    '--stack-y': `${heights[i]}px`,
-                    '--sbd': `${depth}px`,
-                  } as CSSProperties
-                }
-                onPointerEnter={(e) => {
-                  if (drag.current.moved || e.pointerType === 'touch') return;
-                  setActive(i);
-                  setHover(i);
-                  // fetch the story while the pointer is on its book, so the move can start as soon as it is clicked
-                  router.prefetch(localePath(locale, storyHref(s.slug)));
-                }}
+                style={{ '--i': i } as CSSProperties}
                 onPointerMove={(e) => {
-                  if (drag.current.moved) return;
+                  if (drag.current.moved || e.pointerType === 'touch') return;
+                  if (hover !== i) {
+                    setActive(i);
+                    setHover(i);
+                  }
                   const el = e.currentTarget;
                   const box = (gloss.current.box ??=
                     el.getBoundingClientRect());
                   const { clientX, clientY } = e;
                   cancelAnimationFrame(gloss.current.frame);
                   gloss.current.frame = requestAnimationFrame(() => {
-                    el.style.setProperty(
+                    const page = el.querySelector<HTMLElement>('.gtp-mag-page');
+                    page?.style.setProperty(
                       '--hx',
                       ((clientX - box.left) / box.width - 0.5).toFixed(3)
                     );
-                    el.style.setProperty(
+                    page?.style.setProperty(
                       '--hy',
                       ((clientY - box.top) / box.height - 0.5).toFixed(3)
                     );
                   });
                 }}
-                onPointerLeave={(e) => {
+                onPointerLeave={() => {
                   cancelAnimationFrame(gloss.current.frame);
                   gloss.current.box = null;
-                  e.currentTarget.style.removeProperty('--hx');
-                  e.currentTarget.style.removeProperty('--hy');
                   setPressed((p) => (p === i ? null : p));
                   setHover((h) => (h === i ? null : h));
                   setPeel((k) => (k === i ? null : k));
                 }}
                 onPointerDown={() => setPressed(i)}
                 onPointerUp={() => setPressed(null)}
+                onPointerCancel={() => setPressed(null)}
               >
                 <Book
-                  className='gtp-book-shelf'
-                  decorative
                   issue={issues[s.slug]}
                   story={s}
                   title={s.title}
                   lang={lang}
                   preview={printedMaps.has(s.slug)}
-                  on={hover === i}
-                  style={{ '--bd': `${depth}px` } as CSSProperties}
                 />
+                {/* Next fetches the story ahead as its book comes into view, so a touch, which never hovers, opens it at once */}
                 <Link
                   className='gtp-shelf-hit'
                   draggable={false}
                   href={storyHref(s.slug)}
-                  prefetch={false}
                   data-testid={`atlas-story-${s.slug}`}
                   aria-label={
                     s.slug === 'the-nutcracker'
@@ -718,8 +700,16 @@ export default function Landing({
           aria-hidden={!globeOpen}
           inert={!globeOpen}
           aria-label={t`Languages`}
+          onTransitionEnd={(e) => {
+            if (
+              e.target === e.currentTarget &&
+              e.propertyName === 'opacity' &&
+              !globeOpen
+            )
+              setLangsDrawn(false);
+          }}
         >
-          {globeOpen ? (
+          {langsDrawn ? (
             <>
               <Locator place={place} className='gtp-langs-locator' />
               <nav className='gtp-langs-flags' aria-label={t`Language`}>

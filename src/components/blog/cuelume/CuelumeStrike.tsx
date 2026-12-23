@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useGT, useLocale } from '@/components/plate/shims/gt-next';
+import { useGT, useLocale } from 'gt-next';
 
 import { Ground } from '@/components/blog/figure/figure';
 import { STRIKE } from '@/components/blog/cuelume/data';
@@ -26,7 +26,7 @@ type Part = 'noise' | 'tone';
 
 /** The first 12 ms of success on one scale; each lane plays its part of the cue alone. */
 export default function CuelumeStrike() {
-  const gt = useGT();
+  const t = useGT();
   const locale = useLocale();
   const [lit, setLit] = useState<Part>('noise');
   const [scrub, setScrub] = useState<number | null>(null);
@@ -47,7 +47,7 @@ export default function CuelumeStrike() {
   const lane = (part: Part, name: string, values: readonly number[]) => (
     <button
       type='button'
-      aria-label={gt('Play the {part} alone', { part: name })}
+      aria-label={t`Play the ${{ part: name }} alone`}
       {...hoverPlay(() => start(part))}
       className='grid h-28 w-full cursor-pointer grid-cols-[6.5rem_1fr] items-center gap-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fig-ink) sm:h-36 sm:grid-cols-[8rem_1fr]'
       data-testid={`cuelume-strike-${part}`}
@@ -84,9 +84,7 @@ export default function CuelumeStrike() {
   return (
     <Ground
       ground='/static/blogs/daniel-white/grounds/strike.webp'
-      label={gt(
-        'The first 12 ms of the success cue: the noise burst and the pitch'
-      )}
+      label={t`The first 12 ms of the success cue: the noise burst and the pitch`}
       palette={CUELUME_PALETTE}
       testId='cuelume-strike'
       source={
@@ -112,8 +110,8 @@ export default function CuelumeStrike() {
         }}
         onPointerLeave={() => setScrub(null)}
       >
-        {lane('noise', gt('Noise burst'), STRIKE.noise)}
-        {lane('tone', gt('Pitch'), STRIKE.tones)}
+        {lane('noise', t`Noise burst`, STRIKE.noise)}
+        {lane('tone', t`Pitch`, STRIKE.tones)}
 
         <div className='grid grid-cols-[6.5rem_1fr] gap-5 sm:grid-cols-[8rem_1fr]'>
           <div
@@ -132,7 +130,7 @@ export default function CuelumeStrike() {
               0
             </span>
             <span className='absolute top-4 left-full -translate-x-1/2 text-[14px] whitespace-nowrap text-(--fig-muted) tabular-nums sm:text-[15px]'>
-              {gt('{n} ms', { n: STRIKE.ms })}
+              {t`${{ n: STRIKE.ms }} ms`}
             </span>
           </div>
         </div>
@@ -153,7 +151,7 @@ export default function CuelumeStrike() {
                 translate: scrub > 0.7 ? 'calc(-100% - 8px) 0' : '8px 0',
               }}
             >
-              {gt('{n} ms', { n: ms.format(scrub * STRIKE.ms) })}
+              {t`${{ n: ms.format(scrub * STRIKE.ms) }} ms`}
             </span>
           </div>
         )}

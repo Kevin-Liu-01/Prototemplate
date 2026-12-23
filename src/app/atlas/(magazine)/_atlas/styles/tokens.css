@@ -33,14 +33,31 @@
 @font-face { font-family: 'Atlas Text'; src: url('/atlas/fonts/google/newsreader-opsz-wght-italic-latin-ext.woff2') format('woff2'); font-weight: 400 700; font-style: italic; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Atlas Text Greek'; src: url('/atlas/fonts/google/eb-garamond-400-greek.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
 
+/* The stand-ins while a face loads: the system's own faces, scaled to each face's measured width and height, so the text
+   keeps its lines when the face arrives */
+@font-face { font-family: 'Katagami Text Fallback'; src: local('Arial'); font-weight: 100 449; size-adjust: 102.4%; ascent-override: 94.8%; descent-override: 23.4%; line-gap-override: 0%; unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F; }
+@font-face { font-family: 'Katagami Text Fallback'; src: local('Arial'); font-weight: 450 549; size-adjust: 103.8%; ascent-override: 93.4%; descent-override: 23.1%; line-gap-override: 0%; unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F; }
+@font-face { font-family: 'Katagami Text Fallback'; src: local('Arial Bold'), local('Arial-BoldMT'); font-weight: 550 900; size-adjust: 97.5%; ascent-override: 99.4%; descent-override: 24.6%; line-gap-override: 0%; unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F; }
+@font-face { font-family: 'Katagami Serif Fallback'; src: local('Georgia'); font-weight: 100 449; size-adjust: 104.7%; ascent-override: 92.6%; descent-override: 22.9%; line-gap-override: 0%; unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F; }
+@font-face { font-family: 'Katagami Serif Fallback'; src: local('Georgia'); font-weight: 450 549; size-adjust: 107%; ascent-override: 90.7%; descent-override: 22.4%; line-gap-override: 0%; unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F; }
+@font-face { font-family: 'Katagami Serif Fallback'; src: local('Georgia Bold'), local('Georgia-Bold'); font-weight: 550 900; size-adjust: 93.8%; ascent-override: 103.4%; descent-override: 25.6%; line-gap-override: 0%; unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F; }
+@font-face { font-family: 'Katagami Serif Fallback'; src: local('Georgia Italic'), local('Georgia-Italic'); font-weight: 100 449; font-style: italic; size-adjust: 102.6%; ascent-override: 94.5%; descent-override: 23.4%; line-gap-override: 0%; unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F; }
+@font-face { font-family: 'Katagami Serif Fallback'; src: local('Georgia Italic'), local('Georgia-Italic'); font-weight: 450 549; font-style: italic; size-adjust: 104.8%; ascent-override: 92.6%; descent-override: 22.9%; line-gap-override: 0%; unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F; }
+@font-face { font-family: 'Katagami Serif Fallback'; src: local('Georgia Bold Italic'), local('Georgia-BoldItalic'); font-weight: 550 900; font-style: italic; size-adjust: 92%; ascent-override: 105.5%; descent-override: 26.1%; line-gap-override: 0%; unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F; }
+@font-face { font-family: 'Atlas Text Fallback'; src: local('Georgia'); font-weight: 100 449; size-adjust: 91.3%; ascent-override: 81.1%; descent-override: 28.4%; line-gap-override: 0%; unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F; }
+@font-face { font-family: 'Atlas Text Fallback'; src: local('Georgia'); font-weight: 450 549; size-adjust: 98.6%; ascent-override: 75.1%; descent-override: 26.3%; line-gap-override: 0%; unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F; }
+@font-face { font-family: 'Atlas Text Fallback'; src: local('Georgia Bold'), local('Georgia-Bold'); font-weight: 550 900; size-adjust: 82.3%; ascent-override: 89.9%; descent-override: 31.5%; line-gap-override: 0%; unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F; }
+@font-face { font-family: 'Atlas Text Fallback'; src: local('Georgia Italic'), local('Georgia-Italic'); font-weight: 100 449; font-style: italic; size-adjust: 83.3%; ascent-override: 88.9%; descent-override: 31.2%; line-gap-override: 0%; unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F; }
+@font-face { font-family: 'Atlas Text Fallback'; src: local('Georgia Italic'), local('Georgia-Italic'); font-weight: 450 549; font-style: italic; size-adjust: 92.1%; ascent-override: 80.4%; descent-override: 28.2%; line-gap-override: 0%; unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F; }
+
 /* ---------- the tokens ---------- */
 
 .gtp {
   --gtp-cjk: 'Katagami CJK SC', 'Katagami CJK JP', 'Katagami CJK KR';
   /* Euclid's serif stack: Newsreader, its Greek, then a Song face for the Chinese */
-  --gtp-euclid: 'Atlas Text', 'Atlas Text Greek', 'Katagami Serif', 'Songti TC', 'Songti SC', 'STSong', 'Noto Serif CJK TC', 'Noto Serif TC', var(--gtp-cjk), Georgia, serif;
+  --gtp-euclid: 'Atlas Text', 'Atlas Text Fallback', 'Atlas Text Greek', 'Katagami Serif', 'Songti TC', 'Songti SC', 'STSong', 'Noto Serif CJK TC', 'Noto Serif TC', var(--gtp-cjk), Georgia, serif;
   /* Katagami Text for everything but code and figures, which take Katagami Mono */
-  --gtp-sans: 'Katagami Text', var(--gtp-cjk), system-ui, sans-serif;
+  --gtp-sans: 'Katagami Text', 'Katagami Text Fallback', var(--gtp-cjk), system-ui, sans-serif;
   --gtp-serif: var(--gtp-sans);
   --gtp-mono: 'Katagami Mono', ui-monospace, monospace;
 
@@ -106,7 +123,7 @@
 .gtp {
   /* the magazine's serif, Katagami Serif, for its display and its text alike, with Greek and the marked Latin letters
      of its own, and a Song face for the Chinese */
-  --gtm-display: 'Katagami Serif', 'Songti TC', 'Songti SC', 'STSong', var(--gtp-cjk), Georgia, serif;
+  --gtm-display: 'Katagami Serif', 'Katagami Serif Fallback', 'Songti TC', 'Songti SC', 'STSong', var(--gtp-cjk), Georgia, serif;
   --gtm-text: var(--gtm-display);
   --gtm-head: var(--gtm-text);
 }
@@ -141,6 +158,12 @@
   .gtp *::before,
   .gtp *::after { transition-duration: 0s !important; animation: none !important; }
 }
+
+/* a page appears as it is, so a load and a reload look the same; motion starts once it has settled (useSettled) */
+.gtp:not([data-settled]),
+.gtp:not([data-settled]) *,
+.gtp:not([data-settled]) *::before,
+.gtp:not([data-settled]) *::after { transition: none !important; }
 
 /* the light theme draws no drop shadows: edges come from the paper and the rules */
 :root[data-theme='light'] .gtp :is(.gtp-lens, .gtp-langs) { box-shadow: none; }

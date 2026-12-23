@@ -1,6 +1,6 @@
 /* A story as its magazine prints it: every block of the article in order
    (each paragraph, section head, picture, list, note and footnote). Built
-   on the server and served as JSON at its own address (issue/[slug]), so the
+   on the server and served as JSON at its own address (issue/[...issue]), so the
    front page carries none of it until a magazine opens. Text is HTML,
    escaped here; a paragraph is a list of words, each with its own markup,
    so a page can end inside it (riffle/paginate.ts). */
@@ -10,10 +10,11 @@ import fs from 'node:fs';
 import { getLocaleDirection } from 'generaltranslation';
 import { imageSize } from 'image-size';
 
+import type { MarkdownInline as Inline } from '@generaltranslation/ui/lib/markdown-inline-text';
+
 import { lightTwin, publicFile, type Story } from '../content';
-import type { Block, Frame, Inline } from '../parse';
+import type { Block, Frame } from '../parse';
 import { EDITIONS } from '../plates/editions';
-import { DESIGNED_BY } from '../stories';
 import { BASE } from './print';
 import { escapeHtml } from './html';
 
@@ -47,7 +48,7 @@ export type Piece =
   | { kind: 'cover'; src: string; ratio: number | null };
 
 /** A link's address as the magazine prints it: another story's with no locale (/atlas/fuma-nama), which the site sends
-    to the reader's (proxy.ts), as the article is the same in every locale. */
+    to the reader's locale (proxy.ts). */
 const hrefOf = (href: string) => escapeHtml(href);
 
 /** A run of text and the markup around it, or a line break. */
@@ -95,12 +96,26 @@ function wordsOf(nodes: Inline[]): string[] {
       word = '';
       continue;
     }
-    for (const part of run.text.split(/(\s+)/)) {
+    // Each piece keeps its actual separator. CJK text also breaks between characters without adding spaces.
+    const parts = run.text.split(
+      /(\s+)|(?=[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}])/u
+    );
+    for (const part of parts) {
       if (!part) continue;
       if (/^\s+$/.test(part)) {
-        if (word) words.push(word);
+        if (word) words.push(word + part);
+        else if (words.length) words[words.length - 1] += part;
         word = '';
-      } else word += `${run.open}${escapeHtml(part)}${run.close}`;
+      } else {
+        if (
+          word &&
+          /^[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}]/u.test(part)
+        ) {
+          words.push(word);
+          word = '';
+        }
+        word += `${run.open}${escapeHtml(part)}${run.close}`;
+      }
     }
   }
   if (word) words.push(word);
@@ -248,7 +263,7 @@ function piecesOf(block: Block, live: string | null): Piece[] {
   }
 }
 
-/** Every piece of the story in reading order after its own picture, its footnotes gathered at the end under their own head, then who made its graphics. */
+/** Every piece of the story in reading order after its own picture, its footnotes gathered at the end under their own head. */
 export function articleOf(story: Story): Piece[] {
   const pieces: Piece[] = story.cover
     ? [
@@ -280,14 +295,9 @@ export function articleOf(story: Story): Piece[] {
     for (const note of notes)
       pieces.push({
         kind: 'p',
-        words: [`<sup>${escapeHtml(note.n)}</sup>`, ...wordsOf(note.inline)],
+        words: [`<sup>${escapeHtml(note.n)}</sup> `, ...wordsOf(note.inline)],
         cls: 'fn',
       });
   }
-  pieces.push({
-    kind: 'p',
-    words: wordsOf([{ t: 'text', v: `Designed by ${DESIGNED_BY}` }]),
-    cls: 'ref',
-  });
   return pieces;
 }

@@ -24,22 +24,10 @@
         "repo": "gt-cloud",
         "path": "apps/landing/publications/blog/en-US",
         "exclude": ["a.mdx"],
-        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e"
+        "commit": "2f014de4842db5413904a4ab1edd32c79fbe3b59"
       },
       "reason": "the posts /blog renders, as generaltranslation.com serves them; the Series A post (a.mdx) stays out while it is embargoed",
-      "sha256": "8bb64bd27c231c4e18c57e93b5ced20a6aedbfefea9d4ce4b0820546d21066e5"
-    },
-    {
-      "path": "content/blog/rethinking-icu-strings-in-typescript.mdx",
-      "mode": "mirror",
-      "source": {
-        "repo": "gt-cloud",
-        "ref": "claude/icu-blog-graphics",
-        "path": "apps/landing/publications/blog/en-US/rethinking-icu-strings-in-typescript.mdx",
-        "commit": "eb654841fa423003a26f6af3c3d21dce2e6497c9"
-      },
-      "reason": "in review in gt-cloud #6574; when it merges, delete this entry and content/blog takes it over",
-      "sha256": "8b17131abc9c08a56155312e1c9828151b509b7189edabfd782dac5c5584f352"
+      "sha256": "207e7749f34e55230eb8f5c4898602957b800d14fea1ff6509b7c5080e03704c"
     },
     {
       "path": "content/blog/shopify-hydrogen.mdx",
@@ -58,11 +46,11 @@
       "mode": "mirror",
       "source": {
         "repo": "gt-cloud",
-        "path": "apps/landing/publications/atlas/en-US",
-        "commit": "b660f4bb382977c7969fa5a3073fd8c45e976357"
+        "path": "apps/landing/publications/atlas",
+        "commit": "e2b363bf3455ba52b0d0ce8e80767043bb12d7f8"
       },
-      "reason": "the Atlas exclusives (The Nutcracker, Translating Euclid), which /atlas reads beside the blog posts in content/blog",
-      "sha256": "76808bdce1b4c90f7fd6cc6376dc6c2ec596c69a8abc9ba50f633695d4720628"
+      "reason": "the stories only Atlas publishes and their cards, by locale as apps/landing/publications/atlas keeps them; /atlas reads them",
+      "sha256": "0e4ff47db33c6f20a6d1bc40e1056badef751cfa607b6e6042dbb6debaa118a6"
     },
     {
       "path": "public/atlas",
@@ -70,24 +58,11 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/atlas/public/atlas",
-        "exclude": ["og/**"],
-        "commit": "060052359766e886d93810b39049bb8ee4a7ad11"
+        "commit": "e2b363bf3455ba52b0d0ce8e80767043bb12d7f8"
       },
-      "keep": ["directions/**", "og/**", "covers/designing-docs-for-humans.webp", "covers/fuma-nama.webp", "covers/rewriting-our-docs.webp", "flags/ae.svg", "flags/ao.svg", "flags/at.svg", "flags/br.svg", "flags/de.svg", "flags/eg.svg", "flags/in.svg", "flags/kr.svg", "flags/ma.svg", "flags/pt.svg", "flags/sa.svg"],
+      "keep": ["directions/**", "covers/designing-docs-for-humans.webp", "covers/fuma-nama.webp", "covers/rewriting-our-docs.webp", "flags/ae.svg", "flags/ao.svg", "flags/at.svg", "flags/br.svg", "flags/de.svg", "flags/eg.svg", "flags/in.svg", "flags/kr.svg", "flags/ma.svg", "flags/pt.svg", "flags/sa.svg"],
       "reason": "Atlas's own art, fonts, recordings and encodes of the posts' pictures, served under /atlas as generaltranslation.com serves them; directions/ is the /atlas/directions studies; the old covers and flags kept here are the /atlas/shelf snapshot's",
-      "sha256": "e0a247bc9d434b75fe822ba52e80d7a1e1c2ba6d5a176139a90bc877759ad831"
-    },
-    {
-      "path": "public/atlas/og",
-      "mode": "mirror",
-      "source": {
-        "repo": "gt-cloud",
-        "ref": "claude/magical-babbage-y3y3sc",
-        "path": "apps/atlas/public/atlas/og",
-        "commit": "2e8e87ff12da8463eba1ef1927570b53d0f92684"
-      },
-      "reason": "the redesigned share cards in review in gt-cloud #6953; when it merges, delete this entry and public/atlas takes them over",
-      "sha256": "f552629c6d6e956b639847ce0f3ce307d9058afd0c2fc264f53596e0ee866b2c"
+      "sha256": "ca5af65ade2a1dd71b5dee90ab5169beafe8b231c5c682d10833014a88a8ce3f"
     },
     {
       "path": "src/app/atlas/shelf/_atlas",
@@ -96,16 +71,65 @@
       "reason": "the magazine as it stood before gt-cloud redesigned Atlas (#6941, #6943), frozen for /atlas/shelf and the /atlas/directions studies; the files it shares with the mirror are not re-synced"
     },
     {
+      "path": "src/lib/gt-ui/lib/markdown-inline-text.ts",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "ref": "codex/atlas-image-entrance",
+        "path": "packages/ui/src/lib/markdown-inline-text.ts",
+        "commit": "a6391116f803535bfe9797cc83873976d03e6df4"
+      },
+      "reason": "@generaltranslation/ui/lib/markdown-inline-text, which the Atlas mirror imports; tsconfig paths point the import here",
+      "sha256": "e78492153a92b2e6a8d9ed1cc0df0632f89f9bc1b65bb99f82998191f8d9be9d"
+    },
+    {
+      "path": "src/lib/gt-ui/lib/markdown-inline.ts",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "ref": "codex/atlas-image-entrance",
+        "path": "packages/ui/src/lib/markdown-inline.ts",
+        "commit": "a6391116f803535bfe9797cc83873976d03e6df4"
+      },
+      "reason": "@generaltranslation/ui/lib/markdown-inline, which the Atlas mirror imports; tsconfig paths point the import here",
+      "sha256": "2d4fae46aad7f39a10aa999b9fd2d20866ed37878599da79d2c58b954809181a"
+    },
+    {
+      "path": "src/lib/gt-ui/lib/atlas-cards.ts",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "ref": "codex/atlas-image-entrance",
+        "path": "packages/ui/src/lib/atlas-cards.ts",
+        "commit": "a6391116f803535bfe9797cc83873976d03e6df4"
+      },
+      "reason": "@generaltranslation/ui/lib/atlas-cards, which the Atlas mirror imports; tsconfig paths point the import here",
+      "sha256": "cd7f88d7fe3b316fb1de2671a247402dd7c0bd1c89058530a48deec4cc39e165"
+    },
+    {
+      "path": "src/lib/gt-ui/components/MarkdownInline.tsx",
+      "mode": "mirror",
+      "source": {
+        "repo": "gt-cloud",
+        "ref": "codex/atlas-image-entrance",
+        "path": "packages/ui/src/components/MarkdownInline.tsx",
+        "commit": "a6391116f803535bfe9797cc83873976d03e6df4"
+      },
+      "reason": "@generaltranslation/ui/components/MarkdownInline, which the Atlas mirror imports; it keeps packages/ui/src's layout so its relative import of lib/markdown-inline-text resolves",
+      "sha256": "2359a51ca99a0b9b77da21cdbc2a441e980e299aaa3dbcd601291640e72d0bb5"
+    },
+    {
       "path": "src/app/atlas/(magazine)/_atlas",
       "mode": "mirror",
       "source": {
         "repo": "gt-cloud",
         "path": "apps/atlas/src/app/_atlas",
         "exclude": ["__tests__/**", "content.ts", "links.ts"],
-        "commit": "b660f4bb382977c7969fa5a3073fd8c45e976357"
+        "commit": "a6391116f803535bfe9797cc83873976d03e6df4",
+        "ref": "codex/atlas-image-entrance"
       },
-      "reason": "Atlas as generaltranslation.com runs it, byte for byte; tsconfig.json points gt-next and the @generaltranslation packages at the English-only stand-ins in src/lib/gt-shim",
-      "sha256": "e089f53d8b4138e6b33fc63515a408985b02288043c18774c93bef2d328b626c"
+      "reason": "Atlas as generaltranslation.com runs it, byte for byte; tsconfig.json points gt-next and the @generaltranslation packages at the English-only stand-ins in src/lib/gt-shim; it follows gt-cloud #6968 (codex/atlas-image-entrance) until that merges, when this entry, its ports and the src/lib/gt-ui mirrors go back to main",
+      "sha256": "be99070c9abe752be319f918fb36193f82f7584c1370810441f3f05a6e405390"
     },
     {
       "path": "src/app/atlas/(magazine)/_atlas/content.ts",
@@ -113,7 +137,8 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/atlas/src/app/_atlas/content.ts",
-        "commit": "b660f4bb382977c7969fa5a3073fd8c45e976357"
+        "commit": "a6391116f803535bfe9797cc83873976d03e6df4",
+        "ref": "codex/atlas-image-entrance"
       },
       "reason": "reads the stories from content/blog and content/atlas instead of gt-cloud's publications folder"
     },
@@ -123,7 +148,8 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/atlas/src/app/_atlas/links.ts",
-        "commit": "b660f4bb382977c7969fa5a3073fd8c45e976357"
+        "commit": "a6391116f803535bfe9797cc83873976d03e6df4",
+        "ref": "codex/atlas-image-entrance"
       },
       "reason": "Prototemplate serves Atlas at /atlas with no locale, so a page's address is its path"
     },
@@ -147,10 +173,10 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/landing/publications/devlog/en-US",
-        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e"
+        "commit": "2f014de4842db5413904a4ab1edd32c79fbe3b59"
       },
       "reason": "the release notes /d/production/devlog renders",
-      "sha256": "8169f9c41467dc4a00f3f60bd200ace182d7ecdc6c551cc2ca5dda6857038470"
+      "sha256": "45167d622d84314ee37f094f7edf016668b176fc17af19ad84e2b3ca6fa5b29a"
     },
     {
       "path": "content/legal/en-US",
@@ -163,10 +189,10 @@
           "path": "apps/landing/legal"
         },
         "exclude": ["README.md", "_template.md"],
-        "commit": "3375cf0d9e84a76a9fefd61bbc26173a3dc65171"
+        "commit": "1100ac795968d5373c6452ec695fccbad5b7c9a1"
       },
       "reason": "the legal pages at the commit gt-cloud pins as its apps/landing/legal submodule, which the live site renders",
-      "sha256": "4a61cf4d281356de21f15768e17b367bc5cd05c36b3843836581b51e94a09bbc"
+      "sha256": "6f7996cf6c805037053e66e26ca40686bb9fe4e79b62c729b65633e1d9521690"
     },
     {
       "path": "content/legal/en-US/subprocessors.md",
@@ -197,23 +223,11 @@
         "repo": "gt-cloud",
         "path": "apps/landing/public/static/blogs",
         "exclude": ["series-a-*"],
-        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e"
+        "commit": "2f014de4842db5413904a4ab1edd32c79fbe3b59"
       },
       "keep": ["designing-docs-H0-*", "designing-docs-H1-*", "paraglide-js-context/call-site.webp", "paraglide-js-context/context-window.webp", "paraglide-js-context/order-in-context.webp", "paraglide-js-context/tracing.webp", "paraglide-js-context/og-light.png"],
       "reason": "the posts' covers and figures; the Series A images stay out while it is embargoed, and keep lists the stills /graphics shows that the live site no longer serves",
-      "sha256": "65606426c47903d21a5247a79045736b73b41ba9541bb8dadae8934a050f756d"
-    },
-    {
-      "path": "public/static/blogs/rethinking-icu-strings-in-typescript",
-      "mode": "mirror",
-      "source": {
-        "repo": "gt-cloud",
-        "ref": "claude/icu-blog-graphics",
-        "path": "apps/landing/public/static/blogs/rethinking-icu-strings-in-typescript",
-        "commit": "eb654841fa423003a26f6af3c3d21dce2e6497c9"
-      },
-      "reason": "in review in gt-cloud #6574; when it merges, delete this entry",
-      "sha256": "faf99d7504d7f0db3e4626bc3afdc52a1390eb1dfd84f18e139b80ae48b1fe3d"
+      "sha256": "27bee0bef7e721043b01733fbb420ed2a1f84575f75c789cc538c01cae549f83"
     },
     {
       "path": "public/static/blogs/shopify-hydrogen",
@@ -222,7 +236,7 @@
         "repo": "gt-cloud",
         "ref": "k/shopify-hydrogen-post",
         "path": "apps/landing/public/static/blogs/shopify-hydrogen",
-        "commit": "738a650aac2c19cac8d27e065ddc09dd6845770c"
+        "commit": "265136986813413561778f0f393905975cae85d5"
       },
       "reason": "in review in gt-cloud #6078; when it merges, delete this entry",
       "sha256": "c0820326be2a7404f677ac6e69ab2e19cc439161daedaf2980a0f3c67b564086"
@@ -275,9 +289,9 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/landing/src/components/blog/figure",
-        "commit": "5635cb476a"
+        "commit": "2f014de4842db5413904a4ab1edd32c79fbe3b59"
       },
-      "reason": "a port: gt-next goes through the plate shim, effects through useMountEffect, async server parts render synchronously"
+      "reason": "a port: gt-next resolves to the English-only stand-in in src/lib/gt-shim, effects run through useMountEffect, async server parts render synchronously"
     },
     {
       "path": "src/components/blog/fluidvoice",
@@ -285,9 +299,9 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/landing/src/components/blog/fluidvoice",
-        "commit": "5635cb476a"
+        "commit": "2f014de4842db5413904a4ab1edd32c79fbe3b59"
       },
-      "reason": "a port: gt-next goes through the plate shim, effects through useMountEffect, async server parts render synchronously"
+      "reason": "a port: gt-next resolves to the English-only stand-in in src/lib/gt-shim, effects run through useMountEffect, async server parts render synchronously"
     },
     {
       "path": "src/components/blog/paraglide",
@@ -295,9 +309,9 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/landing/src/components/blog/paraglide",
-        "commit": "5635cb476a"
+        "commit": "2f014de4842db5413904a4ab1edd32c79fbe3b59"
       },
-      "reason": "a port: gt-next goes through the plate shim, effects through useMountEffect, async server parts render synchronously"
+      "reason": "a port: gt-next resolves to the English-only stand-in in src/lib/gt-shim, effects run through useMountEffect, async server parts render synchronously"
     },
     {
       "path": "src/components/blog/cuelume",
@@ -305,20 +319,29 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/landing/src/components/blog/cuelume",
-        "commit": "5635cb476a"
+        "commit": "2f014de4842db5413904a4ab1edd32c79fbe3b59"
       },
-      "reason": "a port: gt-next goes through the plate shim, effects through useMountEffect, async server parts render synchronously"
+      "reason": "a port: gt-next resolves to the English-only stand-in in src/lib/gt-shim, effects run through useMountEffect, async server parts render synchronously"
     },
     {
       "path": "src/components/blog/icu-strings",
       "mode": "port",
       "source": {
         "repo": "gt-cloud",
-        "ref": "claude/icu-blog-graphics",
         "path": "apps/landing/src/components/blog/icu-strings",
-        "commit": "70876a4493"
+        "commit": "2f014de4842db5413904a4ab1edd32c79fbe3b59"
       },
-      "reason": "a port of gt-cloud #6574's figures, in the same way as the other blog figure folders"
+      "reason": "a port of the figures of the ICU post (typescript-native-icu), in the same way as the other blog figure folders; it holds only the files the post reaches"
+    },
+    {
+      "path": "src/components/blog/v12",
+      "mode": "port",
+      "source": {
+        "repo": "gt-cloud",
+        "path": "apps/landing/src/components/blog/v12",
+        "commit": "2f014de4842db5413904a4ab1edd32c79fbe3b59"
+      },
+      "reason": "the v12 post's result figures, ported as the other figure folders are; V12TryIt is Prototemplate's own, two links to the migration guide on generaltranslation.com in place of the landing's StartWidget, and the cover and migration-prompt files stay out"
     },
     {
       "path": "src/app/d/production/sections/PostCodeDeck.tsx",
@@ -336,7 +359,7 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/landing/src/components/blog/CodeDeckMorph.tsx",
-        "commit": "27e2f03e16"
+        "commit": "2f014de4842db5413904a4ab1edd32c79fbe3b59"
       },
       "reason": "the code deck morph, ported into the production mirror"
     },

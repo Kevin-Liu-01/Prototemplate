@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 
+import { markdownInlineText as plain } from '@generaltranslation/ui/lib/markdown-inline-text';
+
 import type { Story } from '../content';
 import type { Block } from '../parse';
-import { plain } from '../plain';
 import Inline from './Inline';
 import { splitTitle } from '../stories';
 

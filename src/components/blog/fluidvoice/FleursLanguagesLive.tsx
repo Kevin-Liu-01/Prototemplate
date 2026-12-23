@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useGT, useLocale } from '@/components/plate/shims/gt-next';
+import { useGT, useLocale } from 'gt-next';
 
 import { Ground, pct, Source } from '@/components/blog/figure/figure';
 import { useTapSelection } from '@/components/blog/fluidvoice/useTapSelection';
@@ -24,7 +24,7 @@ const x = (wer: number) => (wer / X_MAX) * 100;
 
 export default function FleursLanguagesLive({ table, average }: Props) {
   const rows = Object.entries(table);
-  const gt = useGT();
+  const t = useGT();
   const locale = useLocale();
   const [picked, setPicked, tapPicked, pickedPointer] =
     useTapSelection<number>();
@@ -39,15 +39,13 @@ export default function FleursLanguagesLive({ table, average }: Props) {
   const shown = picked === null ? null : rows[picked]!;
   const readout = shown
     ? { label: name(shown[0]), values: shown[1] }
-    : { label: gt('Average of all 24'), values: average };
+    : { label: t`Average of all 24`, values: average };
 
   return (
     <Ground
       ground='/static/blogs/fluidvoice/grounds/u33.webp'
-      label={gt(
-        'Word error rate on FLEURS in 24 languages for Parakeet TDT 0.6B v3 and Fluid Speech Pro'
-      )}
-      source={<Source label={gt('Source')} links={[MODEL_CARD_LINK]} />}
+      label={t`Word error rate on FLEURS in 24 languages for Parakeet TDT 0.6B v3 and Fluid Speech Pro`}
+      source={<Source label={t`Source`} links={[MODEL_CARD_LINK]} />}
       palette={FLUIDVOICE_PALETTE}
       testId='fleurs-languages'
     >
@@ -64,9 +62,7 @@ export default function FleursLanguagesLive({ table, average }: Props) {
             {wer.format(readout.values[1])}
           </span>
           <span className='min-w-0 flex-1 truncate text-[15px] leading-6 text-(--fig-accent-line)'>
-            {gt('{n} fewer errors', {
-              n: percent.format(readout.values[2] / 100),
-            })}
+            {t`${{ n: percent.format(readout.values[2] / 100) }} fewer errors`}
           </span>
         </div>
       </div>

@@ -18,5 +18,11 @@ const FACES = ['/atlas/fonts/KatagamiText-latin.woff2', '/atlas/fonts/KatagamiSe
    has painted. */
 export default function PressLayout({ children }: { children: ReactNode }) {
   for (const href of FACES) preload(href, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
-  return children;
+  return (
+    <>
+      {/* iOS can turn ISBNs and dates into links before React hydrates the page; React hoists this into the head. */}
+      <meta name='format-detection' content='telephone=no, date=no, email=no, address=no' />
+      {children}
+    </>
+  );
 }

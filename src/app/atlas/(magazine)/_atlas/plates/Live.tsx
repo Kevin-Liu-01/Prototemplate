@@ -5,13 +5,15 @@ import { getLocaleDirection } from 'generaltranslation';
 import { msg, useGT, useMessages } from 'gt-next';
 import { useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 
+import type { MarkdownInline as InlineNode } from '@generaltranslation/ui/lib/markdown-inline-text';
+
 import type { TocRow } from '../content';
 import { useMountEffect } from '../hooks';
 
 import { dms, dmsPair, HOME, type LatLon } from '../coords';
 import { easeInOut } from '../globe';
-import type { Inline as InlineNode } from '../parse';
 import Globe from '../ui/Globe';
+import { useImageLoaded } from '../ui/useImageLoaded';
 import Inline from '../ui/Inline';
 import StopSlider from '../ui/StopSlider';
 import { EDITIONS, NATIVE, type Version } from './editions';
@@ -345,6 +347,8 @@ export function ThemeWipe({
   alt: string;
 }) {
   const t = useGT();
+  const darkImage = useImageLoaded();
+  const lightImage = useImageLoaded();
   const [at, setAt] = useState(50);
   const box = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
@@ -358,6 +362,7 @@ export function ThemeWipe({
     <div
       ref={box}
       className='gtp-wipe'
+      data-loaded={darkImage.loaded && lightImage.loaded}
       style={{ '--at': `${at}%` } as CSSProperties}
       onPointerDown={(e) => {
         dragging.current = true;
@@ -370,13 +375,25 @@ export function ThemeWipe({
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- the blog's own files */}
-      <img src={dark} alt={alt} draggable={false} />
+      <img
+        ref={darkImage.img}
+        onLoad={darkImage.onLoad}
+        onError={darkImage.onError}
+        src={dark}
+        alt={alt}
+        loading='lazy'
+        draggable={false}
+      />
       {/* eslint-disable-next-line @next/next/no-img-element -- the blog's own files */}
       <img
+        ref={lightImage.img}
+        onLoad={lightImage.onLoad}
+        onError={lightImage.onError}
         className='gtp-wipe-light'
         src={light}
         alt=''
         aria-hidden='true'
+        loading='lazy'
         draggable={false}
       />
       <span className='gtp-wipe-handle' aria-hidden='true' />
@@ -449,16 +466,13 @@ const TURN = { ms: 3500, curve: easeInOut };
    definitions replace the last version's with a slow fade, each numbered
    as its edition numbers them. Every version is laid out, unseen, in the
    same place, so the box is always as tall as the longest and the switch
-   never moves under the pointer from one script to the next. The first
-   time it is shown it comes in part by part (plates.css). It steps through
-   the versions on its own while it is shown, until the reader picks one
+   never moves under the pointer from one script to the next. It steps
+   through the versions on its own while it is shown, until the reader picks one
    from the switch or a dot. */
 export function VersionsDemo() {
   const t = useGT();
   const [chosen, setChosen] = useState(0);
   const [held, setHeld] = useState(false);
-  // null until mounted, so the figure is whole without script; false until it is first shown, then true
-  const [shown, setShown] = useState<boolean | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const version = VERSIONS[chosen] ?? VERSIONS[0]!;
 
@@ -470,34 +484,6 @@ export function VersionsDemo() {
     setHeld(true);
     show(i);
   };
-
-  // shown: on the book's stage when the stage turns to it, in a page when it scrolls well into view
-  useMountEffect(() => {
-    const el = root.current;
-    if (!el || prefersReducedMotion()) return;
-    setShown(false);
-    const item = el.closest<HTMLElement>('.gtp-print-stage-item');
-    if (item) {
-      const check = () => {
-        if (item.dataset.shown === 'true') setShown(true);
-      };
-      const watch = new MutationObserver(check);
-      watch.observe(item, {
-        attributes: true,
-        attributeFilter: ['data-shown'],
-      });
-      check();
-      return () => watch.disconnect();
-    }
-    const seen = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) setShown(true);
-      },
-      { rootMargin: '0px 0px -25% 0px' }
-    );
-    seen.observe(el);
-    return () => seen.disconnect();
-  });
 
   // the clock: each version stands a few seconds once shown, then the next, until the reader picks one
   useMountEffect(() => {
@@ -511,10 +497,7 @@ export function VersionsDemo() {
     });
     observer.observe(el);
     const timer = window.setInterval(() => {
-      const onScreen =
-        visible &&
-        el.dataset.shown === 'true' &&
-        (!item || item.dataset.shown === 'true');
+      const onScreen = visible && (!item || item.dataset.shown === 'true');
       if (!onScreen || el.dataset.held === 'true') {
         since = 0;
         return;
@@ -538,7 +521,6 @@ export function VersionsDemo() {
       className='gtp-versions'
       data-chosen={chosen}
       data-held={held}
-      data-shown={shown ?? undefined}
     >
       <div className='gtp-versions-map'>
         <Globe

@@ -31,3 +31,29 @@ export function platesFor(blocks: Block[]): number[] {
   }
   return positions;
 }
+
+/** Spaces nearby figure triggers and keeps the last reachable before the end of the scroll. */
+export function stageStops(
+  positions: readonly number[],
+  height: number,
+  end: number
+) {
+  if (!positions.length || end <= 0) return [];
+  const gap = Math.min(
+    180,
+    Math.max(120, height * 0.15),
+    end / positions.length
+  );
+  let previous = -gap;
+  return positions.map((y, index) => {
+    // Reserve space for every remaining picture, including any sharing this paragraph.
+    const latest = end - (positions.length - index - 1) * gap;
+    previous = Math.min(latest, Math.max(y, previous + gap));
+    return previous;
+  });
+}
+
+/** Zero denotes the cover. Each crossed stop advances one figure, even on a jump. */
+export function stageAt(stops: readonly number[], y: number) {
+  return stops.findLastIndex((stop) => stop <= y) + 1;
+}

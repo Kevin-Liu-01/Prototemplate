@@ -24,6 +24,9 @@ export const boxStyle = (
   backgroundColor: on ? FILL[tone] : 'transparent',
 });
 
+/** A boxed text token's shape: the ring clears the glyphs by a quarter em, padded the same lit or unlit so lighting never moves text. */
+export const BOX_CLASS = `rounded-md px-[0.25em] [box-decoration-break:clone] ${FADE}`;
+
 export function Boxed({
   on = true,
   tone = 'accent',
@@ -34,10 +37,7 @@ export function Boxed({
   children: React.ReactNode;
 }) {
   return (
-    <span
-      className={`rounded-md [box-decoration-break:clone] ${FADE}`}
-      style={boxStyle(on, tone)}
-    >
+    <span className={BOX_CLASS} style={boxStyle(on, tone)}>
       {children}
     </span>
   );
@@ -182,6 +182,10 @@ const TONE = {
 /** The centre of code line `line` (0-based) in a titled Panel: its 1px border, 40px title bar, 1px rule and 12px padding. */
 export const lineY = (line: number) => `calc(54px + var(--lh) * ${line + 0.5})`;
 
+/** As `lineY` for a CodeBody with a `wide` layout: line `narrow` on a phone and line `wide` from the sm breakpoint, inside Threaded. */
+export const lineYs = (narrow: number, wide: number) =>
+  `calc(54px + var(--lh) * (${narrow + 0.5} + var(--wide) * ${wide - narrow}))`;
+
 /** Plain text as lines, with the first match of `token` boxed. */
 export function codeLines(
   text: string,
@@ -210,14 +214,16 @@ export const boxedLine = (lines: CodeLine[]) =>
     lines.findIndex((l) => l.segs.some((s) => s.box))
   );
 
-/** A Panel's code body: one row per line at the figure's code size, never wrapped, the boxed token lit while `lit`. */
+/** A Panel's code body: one row per line at the figure's code size, never wrapped, the boxed token lit while `lit`; `wide` replaces `lines` from the sm breakpoint. */
 export function CodeBody({
   lines,
+  wide,
   lit,
   rows,
   lang,
 }: {
   lines: CodeLine[];
+  wide?: CodeLine[];
   lit: boolean;
   /** Reserve this many lines, so states with fewer lines keep the panel's height. */
   rows?: number;
@@ -231,27 +237,34 @@ export function CodeBody({
         rows ? { minHeight: `calc(var(--lh) * ${rows} + 24px)` } : undefined
       }
     >
-      {lines.map((l, i) => (
+      {(wide ? [lines, wide] : [lines]).map((set, k) => (
         <div
-          key={i}
-          className={`-mx-4 flex justify-between gap-4 px-4 whitespace-pre ${COLOR_FADE} ${l.band && lit ? 'bg-(--fig-accent-band)' : ''}`}
+          key={k}
+          className={wide ? (k ? 'max-sm:hidden' : 'sm:hidden') : undefined}
         >
-          <span>
-            {l.segs.map((s, j) => (
-              <span
-                key={j}
-                className={`${TONE[s.tone ?? 'ink']} ${s.box ? `rounded-md transition-[background-color,box-shadow] duration-300 motion-reduce:transition-none` : ''}`}
-                style={
-                  s.box
-                    ? boxStyle(lit, s.tone === 'red' ? 'red' : 'accent')
-                    : undefined
-                }
-              >
-                {s.text}
+          {set.map((l, i) => (
+            <div
+              key={i}
+              className={`-mx-4 flex justify-between gap-4 px-4 whitespace-pre ${COLOR_FADE} ${l.band && lit ? 'bg-(--fig-accent-band)' : ''}`}
+            >
+              <span>
+                {l.segs.map((s, j) => (
+                  <span
+                    key={j}
+                    className={`${TONE[s.tone ?? 'ink']} ${s.box ? BOX_CLASS : ''}`}
+                    style={
+                      s.box
+                        ? boxStyle(lit, s.tone === 'red' ? 'red' : 'accent')
+                        : undefined
+                    }
+                  >
+                    {s.text}
+                  </span>
+                ))}
               </span>
-            ))}
-          </span>
-          {l.aside}
+              {l.aside}
+            </div>
+          ))}
         </div>
       ))}
     </div>
@@ -278,7 +291,7 @@ export function Threaded({
   delayStep?: number;
 }) {
   return (
-    <div className='grid [--lh:22px] sm:[--lh:26px]'>
+    <div className='grid [--lh:22px] [--wide:0] sm:[--lh:26px] sm:[--wide:1]'>
       {rows.map((r, i) => {
         const first = i === 0;
         const last = i === rows.length - 1;
@@ -297,7 +310,7 @@ export function Threaded({
                   top,
                   ...(bottom
                     ? { height: `calc(${bottom} - ${top})` }
-                    : { bottom: 0 }),
+                    : { bottom: '-1.25rem' }),
                   ...delay,
                 }}
               />

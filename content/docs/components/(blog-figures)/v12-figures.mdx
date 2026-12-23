@@ -1,0 +1,33 @@
+---
+title: v12 figures
+description: "The two live result figures of the gt v12 release post: v12 against v11 by default, and the experimental features for large apps."
+icon: Bolt
+sources:
+  - src/components/docs/demos/posts
+  - src/components/blog/v12
+  - src/components/blog/figure
+---
+
+import { DefaultResultsPlate, OptInResultsPlate } from '@/components/docs/demos/posts/lazy';
+
+The gt v12 release post compares v12 with v11 in two figures on the [figure shell](/docs/components/figure-shell). They are ported from gt-cloud's `apps/landing/src/components/blog/v12` (scripts/lint/copies.json records the commit), and every number comes from `results.ts`. Each figure is text tabs over the open group's result cards: what was measured, the headline in the accent, one sentence, and v11 against v12 as bars on one scale that grow from zero when a tab opens. Neither takes props. The post's upgrade links, `V12TryIt`, are Prototemplate's own: two links to the migration guide on generaltranslation.com in place of the landing's start widget.
+
+## Default results
+
+v12 against v11 with the compiler on: rendering, code and page load.
+
+<DefaultResultsPlate />
+
+## Opt-in results
+
+The experimental features for large apps against v11: per-route translations and split translations.
+
+<OptInResultsPlate />
+
+### Import
+
+```tsx
+import DefaultResults from '@/components/blog/v12/DefaultResults';
+
+<DefaultResults />;
+```

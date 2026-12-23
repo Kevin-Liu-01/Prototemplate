@@ -1,0 +1,165 @@
+---
+title: A TypeScript-native approach to ICU
+summary: Designing a type-safe message format for coding agents
+date: 2026-12-15
+authors: [cyan, taylor]
+graphicsBy: [kevin]
+tags: ['engineering', 'i18n', 'icu', 'typescript', 'intl', 'performance']
+images: ['/static/blogs/typescript-native-icu/cover.webp?v=20261215-1830']
+imagesLight: ['/static/blogs/typescript-native-icu/cover-light.webp?v=20261215-1830']
+ogImages: ['/static/blogs/typescript-native-icu/og.png?v=20261215-1830']
+---
+
+In our latest v12 release candidate, we’re introducing **type-safe messages**. TypeScript catches mistakes in your messages at build time, before they reach production. Coding agents can also catch and fix their own errors. Check out the benchmarks:
+
+<IcuBenchmarks />
+
+We drop the ICU parser (**72% less formatting code**, ~7 kB gzip) and **render messages 3.7x faster** on the server. That’s the formatting library alone. End to end, v12 renders `useGT()` strings up to 14.6x faster.
+
+More importantly, we’ve addressed two major issues with ICU message format.
+
+- **Convention over configuration**. If you’ve worked with ICU MessageFormat, you know it’s a headache. ICU has no complete spec, only a user guide, so the actual implementation differs across packages and platforms. **How can we design an intuitive syntax that any TypeScript developer could write in their sleep?**
+
+- **Translation noise**. ICU strings pass not only text but also formatting details to the translator. This additional noise is costly for LLMs, who can accidentally translate code like variables, keywords, or branch names. I18n libraries should make the correct path the easy path. **How do we pass the translator precisely the content and context it needs for translation, with nothing extra?**
+
+**When we looked at these two issues together, we found they are actually interlinked**. Our new syntax better splits responsibilities between developer and translator, addressing both problems at once.
+
+We think it’s a cool and slightly-quirky design, and we’d love to walk you through it.
+
+## Why ICU is flawed
+
+First, a bit of background on ICU. I18n libraries and translators must agree upon a message format for translation. If these were just strings, it would be simple. But content is dynamic, and languages have different rules for plurals, numbers, dates, times, and other values. Each library needs to implement a template for formatting messages.
+
+The most common standard is [ICU MessageFormat](https://unicode-org.github.io/icu/userguide/format_parse/messages/). ICU is a **syntax for writing a “universal” sentence that marks locale-specific parts with variables and branches**. For example, a notification can be written:
+
+```text
+{count, plural, one {# new message} other {# new messages}}
+```
+
+The [`Intl`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl) object, which runs in your browser and Node, then applies each locale-specific rule at runtime:
+
+<IntlFormatters />
+
+We originally chose ICU because it’s the most widely-used open standard. It’s already intuitive for anyone who works in i18n, and is portable between libraries.
+
+However, with only a user guide and ICU's own C and Java libraries as references, **there’s no complete spec for ICU**. Each JavaScript library implements ICU differently **with its own specialized syntax and baggage**. This means developers spend significant time on conventions.
+
+ICU syntax is also **not TypeScript-native**. You have to bring your own checker to make sure each string has been written correctly.
+
+Then there's the runtime. JavaScript has a native interface for formatting. But ICU and Intl don’t align perfectly; **ICU can ask for formats Intl can't produce, and Intl can produce formats ICU can't ask for.**
+
+<IcuIntlVenn />
+
+This mismatch gives us a hint at how the system can be better designed.
+
+The fundamental problem is that ICU mixes two kinds of information: **what a message says (meaning)** and **how the message is displayed (formatting)**. In reality, the translator only needs the meaning piece and the developer only needs the formatting piece.
+
+But what fits into each piece? **It’s trickier than it seems**. For example, take a price like *$100*. Does the translator need to know its currency, or is the dollar sign just a display detail? Or take a date like *Tuesday, January 26 at 12 PM PST*. Does the translator need the weekday, the month, the time zone?
+
+A word might have a single translation, but its formatting might provide important **translation context for the words *around* it**.
+
+We designed for each of these questions in our syntax.
+
+## How it works
+
+### Syntax
+
+In our new syntax, we take advantage of **the tagged template**. (You've likely seen one without knowing it: ``styled.div`...` `` in styled-components or ``gql`...` `` in GraphQL.)
+
+A tag is a function placed in front of a template literal. It receives the text and each `${}` value separately, before they're joined into a string.
+
+This is conveniently the precise split we need. The words stay as text. Each value is a function call inside `${}`, so TypeScript checks it and display options can be passed in as an argument.
+
+<TagSplit />
+
+Each message becomes a two-part data structure:
+
+- `tree`: what the message says. The words, variables, and branches.
+- `formats`: how values are displayed. The currency, time zone, and decimal places.
+
+<MessageParts />
+
+The tree goes to the translator. The formats stay in your code and go straight to Intl.
+
+### Translation context
+
+How did we split each part of a message between translator and developer?
+
+<MeaningSplit />
+
+What goes on each side? For each option, we asked two questions.
+
+First, **does it change the sentence?** If changing an option makes a translator write either the word *or* the sentence differently, it's part of the meaning and should go in the tree. Second, **is it something only the app knows at runtime?** The user's currency, time zone, or preferred number of decimal places depend on the user, not on what the sentence says. Those are formatting and should stay in your code.
+
+Take our earlier examples:
+
+- **$100.** The translator needs to know the **price is a currency**, since money and count change the sentence: *il vous reste 93 €* vs. *il en reste 93* in French, for example. So `style: "currency"` goes in the tree. But the **exact currency** (dollars, euros, or something else) depends on the user. So `currency: "USD"` goes in `formats`.
+- **Tuesday, January 26 at 12 PM PST.** The translator needs to know **which parts of the date are shown**, since a weekday and a full date change the sentence: *نراك يوم الثلاثاء  vs. نراك في 26 يناير* in Arabic, for example. So the date fields (weekday, month, day, hour) go in the tree. But the **exact time zone** depends on the user. So `timeZone` goes in `formats`.
+
+<ContextVenn />
+
+Invalid syntax just won’t compile. **And anything left out of the tree can't be translated by mistake**, so a translation can’t accidentally change a currency or timezone. ICU has no equivalent; since a message is a single string, anything the formatter needs has to be written into that string.
+
+Our syntax is still **interoperable and fully compatible with ICU**. Every message converts back to an ICU string, so there’s no lock-in.
+
+## Benefits
+
+On top of speed from cutting the ICU parser and runtime parsing steps, the tree and formats split pays off for coding agents, translations, and developers.
+
+### For coding agents
+
+- **Mistakes are type errors at the exact spot.** A misspelled variable, a wrong plural key, or a missing branch fails the type check, whereas an ICU string would pass.
+- **Errors include the fix.** Error messages name the exact fix for a missing branch or a key ICU can’t write.
+- **Agents can resolve their own mistakes** from the type checker alone.
+
+<SyntaxCatches />
+
+### For translations
+
+- **Translators can't break formatting.** The currency, decimal places, and time zone never appear in the text a translator works with.
+- **Every translation is checked against its source.** A renamed variable or missing plural form for that language is rejected.
+- **Every option of a select has text.** TypeScript reads the union type, so a value added later is a type error until it has its own branch, rather than falling into a catch-all.
+
+<NombreCheck />
+
+### For developers
+
+- **Familiar syntax.** Variables are variables, and plurals, selects, and numbers are functions with autocomplete.
+- **Formatting uses Intl's own options.** `currency`, `minimumFractionDigits`, and `timeZone` are the names you'd pass to `Intl.NumberFormat` or `Intl.DateTimeFormat`, not ICU skeletons like `::currency/USD .00`.
+- **No retranslation for format changes.** Swapping a currency, time zone, or decimal places doesn't touch the tree, so it doesn't create a new message to translate.
+- **No lock-in.** Every message converts back to a standard ICU string, and existing ICU strings convert in.
+- **No escaping.** Every character you type is just a character. In ICU, braces always need quoting as does `#` inside a plural.
+
+<RoundTrip />
+
+## Try it out
+
+The tagged-template API is in v12, our release candidate, which is [now available](/blog/v12-release). Try it out:
+
+```bash
+npm install gt-react@samsara
+```
+
+```tsx
+import { useGT, plural, part, n } from "gt-react";
+
+export function Inbox({ count }: { count: number }) {
+  const t = useGT();
+  return (
+    <p>
+      {t`You have ${plural({ count }, {
+        one: part`${n} new message`,
+        other: part`${n} new messages`,
+      })}`}
+    </p>
+  );
+}
+```
+
+The message library also works on its own, with no dependencies:
+
+```bash
+npm install @generaltranslation/icu@samsara
+```
+
+Check out the [v12 release post](/blog/v12-release) for the rest of the new features. We’re excited for you to try out tagged templates!

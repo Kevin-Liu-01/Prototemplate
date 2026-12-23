@@ -1,6 +1,9 @@
-/** The benchmark's README, which the post links too; it resolves once generaltranslation/gt#2896 merges into samsara. */
-export const BENCH_LINK =
-  'https://github.com/generaltranslation/gt/tree/samsara/tools/message-format-bench';
+/** The benchmark at the commit whose results the figure draws. */
+const BENCH_COMMIT =
+  'generaltranslation/gt/blob/b6b4f7bba78b67b766871ac7a24aa099430cb71a/tools/message-format-bench';
+export const BENCH_LINK = `https://github.com/${BENCH_COMMIT}/README.md`;
+export const BENCH_CODE = `https://github.com/${BENCH_COMMIT.replace('/blob/', '/tree/')}`;
+export const BENCH_DATA = `https://github.com/${BENCH_COMMIT}/results/bench-grid.json`;
 
 export const MDN_INTL =
   'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl';

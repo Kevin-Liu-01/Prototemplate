@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useGT } from '@/components/plate/shims/gt-next';
+import { useGT } from 'gt-next';
 import {
   InboxStackIcon,
   QueueListIcon,
@@ -42,20 +42,20 @@ const CHIP = {
 };
 
 export default function TracingStepsLive({ steps }: { steps: Step[] }) {
-  const gt = useGT();
+  const t = useGT();
   const { index, go, rootProps } = useStepper(steps.length, 3600);
   const titles = [
-    gt('Module graph'),
-    gt('Usage collector'),
-    gt('Value evaluator'),
-    gt('Call-site and importer indexes'),
+    t`Module graph`,
+    t`Usage collector`,
+    t`Value evaluator`,
+    t`Call-site and importer indexes`,
   ];
 
   return (
     <Ground
       {...rootProps}
       ground='/static/blogs/paraglide-js-context/grounds/u35.webp'
-      label={gt('Four passes that trace a message to where it is called')}
+      label={t`Four passes that trace a message to where it is called`}
       testId='tracing-steps'
     >
       <div className='mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4' role='group'>

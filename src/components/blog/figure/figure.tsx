@@ -9,6 +9,9 @@ export type CodeToken = { text: string; color?: string };
 export const CODE =
   'font-mono text-[13px] leading-[22px] sm:text-[15px] sm:leading-[26px]';
 
+/** Inline padding for figure content; on phones it matches the prose gutter plus the rail's 1px border. */
+export const FIG_X = 'px-[calc(var(--blog-gutter,12px)+1px)] sm:px-10';
+
 // The figures keep the article graphics' dark palette in both site themes; a post may set its own accent through `palette`.
 const PALETTE = {
   '--fig-ground': '#070707',
@@ -37,6 +40,9 @@ type GroundProps = {
   source?: React.ReactNode;
   /** Overrides for the palette's `--fig-*` values, such as a post's own accent. */
   palette?: React.CSSProperties;
+  /** Draws `ground` at this many CSS px per image pixel, placed at `groundAt`, without the dimming wash. */
+  cell?: number;
+  groundAt?: React.CSSProperties['backgroundPosition'];
   ref?: React.Ref<HTMLElement>;
 } & Omit<React.HTMLAttributes<HTMLElement>, 'children'>;
 
@@ -48,6 +54,8 @@ export function Ground({
   children,
   source,
   palette,
+  cell,
+  groundAt = 'center',
   ...rest
 }: GroundProps) {
   return (
@@ -60,16 +68,21 @@ export function Ground({
     >
       <div
         aria-hidden='true'
-        className='absolute inset-0 bg-cover bg-center [image-rendering:pixelated]'
+        className={`absolute inset-0 [image-rendering:pixelated] ${cell ? 'bg-no-repeat' : 'bg-cover'}`}
         style={{
-          backgroundImage: `url(${ground})`,
+          backgroundImage: cell
+            ? `image-set(url(${ground}) ${1 / cell}x)`
+            : `url(${ground})`,
+          backgroundPosition: groundAt,
         }}
       />
-      <div
-        aria-hidden='true'
-        className='absolute inset-0 bg-(--fig-ground)/64'
-      />
-      <div className='relative px-3 py-8 sm:px-10 sm:py-12'>{children}</div>
+      {cell ? null : (
+        <div
+          aria-hidden='true'
+          className='absolute inset-0 bg-(--fig-ground)/64'
+        />
+      )}
+      <div className={`relative py-8 sm:py-12 ${FIG_X}`}>{children}</div>
       {source}
     </figure>
   );
@@ -82,6 +95,24 @@ export function stacked(active: boolean, rise = false): React.CSSProperties {
     visibility: active ? 'visible' : 'hidden',
     translate: rise ? (active ? '0 0' : '0 6px') : undefined,
     transitionDuration: active ? undefined : '0ms',
+  };
+}
+
+/** The name over an unboxed block of code, such as a file path, on the code's line height. */
+export const LABEL =
+  'font-mono text-[13px] leading-[22px] text-(--fig-muted) sm:text-[14px] sm:leading-[26px]';
+
+/** Pair with `enter`: opacity and a short rise, which composite reliably in WebKit, where an animated clip-path leaves text unpainted. */
+export const ENTER =
+  'transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-none';
+
+/** Brings the active state's block in after `delayMs`, and hides it at once when the state leaves. */
+export function enter(active: boolean, delayMs = 0): React.CSSProperties {
+  return {
+    opacity: active ? 1 : 0,
+    translate: active ? '0 0' : '0 6px',
+    transitionDuration: active ? undefined : '0ms',
+    transitionDelay: active ? `${delayMs}ms` : '0ms',
   };
 }
 
@@ -157,7 +188,9 @@ export function Source({
   links: { href: string; text: string; icon?: React.ReactNode }[];
 }) {
   return (
-    <div className='relative flex flex-wrap gap-x-3 gap-y-1 border-t border-(--fig-hair) bg-(--fig-ground) px-3 py-3 font-mono text-[12px] text-(--fig-muted) sm:px-10 sm:text-[13px]'>
+    <div
+      className={`relative flex flex-wrap gap-x-3 gap-y-1 border-t border-(--fig-hair) bg-(--fig-ground) py-3 font-mono text-[12px] text-(--fig-muted) sm:text-[13px] ${FIG_X}`}
+    >
       <span>{label}</span>
       {links.map((link) => (
         <a

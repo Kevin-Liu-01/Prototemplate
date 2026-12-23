@@ -9,13 +9,18 @@ import type { FormatId, Line } from '@/components/blog/icu-strings/claims';
 const FULL = 280;
 const COMPACT = 200;
 const LABEL_GAP = 20;
+/** How close, in px, the pointer must be to a line to pick it. */
+const REACH = 16;
 
 type Props = {
   lines: readonly Line[];
   sizes: readonly number[];
   /** The catalog size the post's numbers are read at; drawn as a guide with a dot on every line. */
   at: number;
-  atLabel: string;
+  /** Names a catalog size for the guide, which follows the pointer on hover. */
+  atLabel: (n: number) => string;
+  /** Names the plot for screen readers, which step through sizes with the arrow keys. */
+  plotLabel: string;
   xLabel: string;
   scale: 'linear' | 'log';
   ticks: readonly number[];
@@ -52,6 +57,7 @@ export default function LineChart({
   sizes,
   at,
   atLabel,
+  plotLabel,
   xLabel,
   scale,
   ticks,
@@ -63,6 +69,7 @@ export default function LineChart({
   compact,
 }: Props) {
   const [hot, setHot] = useState<FormatId | null>(null);
+  const [scrub, setScrub] = useState<number | null>(null);
   const H = compact ? COMPACT : FULL;
   const lo = ticks[0]!;
   const hi = ticks.at(-1)!;
@@ -76,6 +83,49 @@ export default function LineChart({
   const x1 = Math.log10(sizes.at(-1)!);
   const xOf = (n: number) => round((Math.log10(n) - x0) / (x1 - x0));
   const atIndex = sizes.indexOf(at);
+  /** Sizes the tick column, so the chart starts flush with the text above it. */
+  const widestTick = ticks
+    .map(showTick)
+    .reduce((a, b) => (b.length > a.length ? b : a), '');
+  const focus = scrub ?? atIndex;
+  const focusX = xOf(sizes[focus]!);
+  const clear = () => {
+    setScrub(null);
+    setHot(null);
+  };
+  /** Snaps the pointer to the nearest catalog size, and picks the line within reach of it, if any. */
+  const track = (e: React.PointerEvent<HTMLDivElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const fx = (e.clientX - box.left) / box.width;
+    const fy = (e.clientY - box.top) / box.height;
+    let i = 0;
+    sizes.forEach((n, k) => {
+      if (Math.abs(xOf(n) - fx) < Math.abs(xOf(sizes[i]!) - fx)) i = k;
+    });
+    const near = [...lines].sort(
+      (a, b) =>
+        Math.abs(yRaw(a.values[i]!) - fy) - Math.abs(yRaw(b.values[i]!) - fy)
+    )[0];
+    setScrub(i);
+    setHot(
+      near && Math.abs(yRaw(near.values[i]!) - fy) * H < REACH ? near.id : null
+    );
+  };
+  const step = (e: React.KeyboardEvent) => {
+    const to =
+      e.key === 'ArrowRight' || e.key === 'ArrowUp'
+        ? focus + 1
+        : e.key === 'ArrowLeft' || e.key === 'ArrowDown'
+          ? focus - 1
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? sizes.length - 1
+              : null;
+    if (to === null) return;
+    e.preventDefault();
+    setScrub(Math.min(Math.max(to, 0), sizes.length - 1));
+  };
   const labelY = relax(
     lines.map((l) => yOf(l.values.at(-1)!) * H),
     H
@@ -84,7 +134,7 @@ export default function LineChart({
   const others = lines.length - legend.length;
 
   const tone = (id: FormatId) => {
-    if (hot) return id === hot ? 'var(--fig-ink)' : 'var(--fig-hair)';
+    if (hot) return id === hot ? 'var(--fig-accent-line)' : 'var(--fig-hair)';
     if (id === OURS) return 'var(--fig-accent-line)';
     return named.includes(id) ? 'var(--fig-ink)' : 'var(--fig-muted)';
   };
@@ -94,13 +144,18 @@ export default function LineChart({
   return (
     <div
       data-testid={testId}
-      className={
-        compact
-          ? 'grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-2'
-          : 'grid grid-cols-[2.5rem_minmax(0,1fr)_8.75rem] gap-x-2 sm:grid-cols-[3.25rem_minmax(0,1fr)_11rem] sm:gap-x-3'
-      }
+      className={`grid gap-x-2 ${compact ? '' : 'sm:gap-x-3 sm:[--legend:11rem]'}`}
+      style={{
+        // Inline so the columns never depend on a generated class.
+        gridTemplateColumns: compact
+          ? 'auto minmax(0, 1fr)'
+          : 'auto minmax(0, 1fr) var(--legend, 8.75rem)',
+      }}
     >
       <div aria-hidden='true' className='relative' style={{ height: H }}>
+        <span className='invisible block h-0 overflow-hidden font-mono text-[12px] tabular-nums sm:text-[13px]'>
+          {widestTick}
+        </span>
         {ticks.map((t) => (
           <span
             key={t}
@@ -112,7 +167,25 @@ export default function LineChart({
         ))}
       </div>
 
-      <div className='relative' style={{ height: H }}>
+      <div
+        role='slider'
+        tabIndex={active ? 0 : -1}
+        aria-label={plotLabel}
+        aria-valuemin={0}
+        aria-valuemax={sizes.length - 1}
+        aria-valuenow={focus}
+        aria-valuetext={`${atLabel(sizes[focus]!)}: ${lines
+          .map((l) => `${NAMES[l.id]} ${showTick(l.values[focus]!)}`)
+          .join(', ')}`}
+        className='relative cursor-crosshair touch-pan-y focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--fig-ink)'
+        style={{ height: H }}
+        onPointerMove={track}
+        onPointerDown={track}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && clear()}
+        onKeyDown={step}
+        onBlur={clear}
+        data-testid={`${testId}-plot`}
+      >
         <svg
           aria-hidden='true'
           viewBox='0 0 1000 1000'
@@ -132,21 +205,22 @@ export default function LineChart({
             />
           ))}
           <line
-            x1={xOf(at) * 1000}
-            x2={xOf(at) * 1000}
+            x1={focusX * 1000}
+            x2={focusX * 1000}
             y1={0}
             y2={1000}
             stroke='var(--fig-accent-line)'
             strokeWidth={1}
-            strokeDasharray='4 4'
+            strokeDasharray={scrub === null ? '4 4' : undefined}
             vectorEffect='non-scaling-stroke'
           />
         </svg>
         <span
-          className='absolute top-0 -translate-x-full pr-2 text-[12px] whitespace-nowrap text-(--fig-accent-line) sm:text-[13px]'
-          style={{ left: `${xOf(at) * 100}%` }}
+          aria-hidden='true'
+          className={`pointer-events-none absolute top-0 text-[12px] whitespace-nowrap text-(--fig-accent-line) sm:text-[13px] ${focusX < 0.3 ? 'pl-2' : '-translate-x-full pr-2'}`}
+          style={{ left: `${focusX * 100}%` }}
         >
-          {atLabel}
+          {atLabel(sizes[focus]!)}
         </span>
 
         <div
@@ -188,8 +262,8 @@ export default function LineChart({
               key={l.id}
               className='absolute size-2 -translate-1/2 rounded-full transition-colors duration-200'
               style={{
-                left: `${xOf(at) * 100}%`,
-                top: yOf(l.values[atIndex]!) * H,
+                left: `${focusX * 100}%`,
+                top: yOf(l.values[focus]!) * H,
                 background: tone(l.id),
               }}
             />
@@ -212,10 +286,15 @@ export default function LineChart({
                 onPointerLeave={() => setHot(null)}
                 onFocus={() => setHot(l.id)}
                 onBlur={() => setHot(null)}
-                className='block w-full truncate text-left text-[12px] leading-5 transition-colors duration-200 sm:text-[14px]'
+                className='flex w-full items-baseline gap-2 text-left text-[12px] leading-5 transition-colors duration-200 sm:text-[14px]'
                 style={{ color: tone(l.id) }}
               >
-                {NAMES[l.id]}
+                <span className='min-w-0 truncate'>{NAMES[l.id]}</span>
+                {scrub === null ? null : (
+                  <span className='ml-auto shrink-0 font-mono text-[12px] tabular-nums sm:text-[13px]'>
+                    {showTick(l.values[focus]!)}
+                  </span>
+                )}
               </button>
             </li>
           ))}

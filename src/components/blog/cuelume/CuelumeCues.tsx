@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useGT } from '@/components/plate/shims/gt-next';
+import { useGT } from 'gt-next';
 
 import type { SoundName } from 'cuelume';
 
@@ -45,7 +45,7 @@ const GLYPHS = Object.fromEntries(
 
 /** Cuelume's fourteen cues in its two groups, each beside its loudness over its own length; a row plays its cue. */
 export default function CuelumeCues() {
-  const gt = useGT();
+  const t = useGT();
   const [active, setActive] = useState<{ cue: SoundName; n: number } | null>(
     null
   );
@@ -66,7 +66,7 @@ export default function CuelumeCues() {
           <li key={cue}>
             <button
               type='button'
-              aria-label={gt('Play {cue}', { cue })}
+              aria-label={t`Play ${{ cue }}`}
               {...hoverPlay(() => start(cue))}
               className='grid h-11 w-full cursor-pointer grid-cols-[5.5rem_1fr] items-center gap-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fig-ink)'
               data-testid={`cuelume-cue-${cue}`}
@@ -105,9 +105,7 @@ export default function CuelumeCues() {
   return (
     <Ground
       ground='/static/blogs/daniel-white/grounds/cues.webp'
-      label={gt(
-        'Cuelume’s fourteen cues, each beside its loudness over its own length'
-      )}
+      label={t`Cuelume’s fourteen cues, each beside its loudness over its own length`}
       palette={CUELUME_PALETTE}
       testId='cuelume-cues'
       source={
@@ -122,8 +120,8 @@ export default function CuelumeCues() {
       }
     >
       <div className='grid gap-x-12 gap-y-8 sm:grid-cols-2'>
-        {column(gt('Interactions'), INTERACTIONS)}
-        {column(gt('States'), STATES)}
+        {column(t`Interactions`, INTERACTIONS)}
+        {column(t`States`, STATES)}
       </div>
     </Ground>
   );

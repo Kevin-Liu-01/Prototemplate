@@ -1,6 +1,8 @@
 import { msg } from 'gt-next';
 
-import { isBlogPost, type Story } from './content';
+import { markdownInlineText as plain } from '@generaltranslation/ui/lib/markdown-inline-text';
+
+import { isBlogPost, storyLocales, type Story } from './content';
 import {
   ATLAS,
   DEFAULT_LOCALE,
@@ -9,7 +11,6 @@ import {
   SITE,
   storyHref,
 } from './links';
-import { plain } from './plain';
 
 /* What Atlas tells search engines and answer engines about its pages: the
    front page's address in each locale, each story's description, its
@@ -29,6 +30,12 @@ export function atlasUrl(locale: string, path?: string): string {
 /** Atlas's address with no locale, which the site sends to the reader's (proxy.ts). */
 export const ATLAS_HOME = `${SITE}${ATLAS}`;
 
+/** A share card in public/atlas/og; raise the version whenever a card changes, as X keeps the image it first saw at an
+    address. */
+export function shareImage(name: string): string {
+  return `${ATLAS_HOME}/og/${name}.png?v=2`;
+}
+
 /** The front page in every locale, for its hreflang alternates and the sitemap; the default is the address with no
     locale, as it is for every page of the site (apps/landing/src/lib/locale-alternates.ts). */
 export function frontPageLanguages(): Record<string, string> {
@@ -40,8 +47,7 @@ export function frontPageLanguages(): Record<string, string> {
 
 /** The summary when it reads as one; otherwise the opening paragraph, cut at a word inside 160 characters. */
 export function describeStory(story: Story): string {
-  if (story.summary.length >= 50 && story.summary.length <= 160)
-    return story.summary;
+  if (story.summary.trim() && story.summary.length <= 160) return story.summary;
   const first = story.blocks.find((b) => b.kind === 'para');
   const text = first?.kind === 'para' ? plain(first.inline) : story.summary;
   if (text.length <= 160) return text;
@@ -56,13 +62,19 @@ export function blogUrl(slug: string): string {
 }
 
 /** A story that is a post on the GT blog takes the post as its canonical page; a story only Atlas carries takes its own. */
-export function canonicalOf(slug: string): string {
-  return isBlogPost(slug)
-    ? blogUrl(slug)
-    : atlasUrl(DEFAULT_LOCALE, storyHref(slug));
+export function canonicalOf(slug: string, locale = DEFAULT_LOCALE): string {
+  return isBlogPost(slug) ? blogUrl(slug) : atlasUrl(locale, storyHref(slug));
 }
 
-/** The story as schema.org Article data, for its page in `locale`'s JSON-LD; the article itself is in the source locale. */
+export function storyLanguages(slug: string) {
+  const locales = storyLocales(slug);
+  if (locales.length < 2) return undefined;
+  return Object.fromEntries([
+    ...locales.map((locale) => [locale, canonicalOf(slug, locale)]),
+    ['x-default', ATLAS_HOME + '/' + slug],
+  ]);
+}
+
 export function articleJsonLd(story: Story, locale: string) {
   return {
     '@context': 'https://schema.org',
@@ -76,10 +88,10 @@ export function articleJsonLd(story: Story, locale: string) {
       name: 'General Translation',
       url: SITE,
     },
-    image: `${ATLAS_HOME}/og/${story.slug}.png`,
+    image: shareImage(story.slug),
     url: atlasUrl(locale, storyHref(story.slug)),
-    mainEntityOfPage: canonicalOf(story.slug),
+    mainEntityOfPage: canonicalOf(story.slug, story.bodyLocale),
     isPartOf: { '@type': 'Periodical', name: 'Atlas', url: atlasUrl(locale) },
-    inLanguage: DEFAULT_LOCALE,
+    inLanguage: story.bodyLocale,
   };
 }

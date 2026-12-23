@@ -1,10 +1,11 @@
 'use client';
 
 import { T, useGT, Var } from 'gt-next';
-import { useState } from 'react';
+import { memo, useState } from 'react';
+
+import type { MarkdownInline as InlineNode } from '@generaltranslation/ui/lib/markdown-inline-text';
 
 import type { PlateFigure } from '../content';
-import type { Inline as InlineNode } from '../parse';
 import type { LiveKind } from '../stories';
 import StopSlider, { type Stop } from '../ui/StopSlider';
 import FrameView from './FrameView';
@@ -44,7 +45,7 @@ type Props = {
 /* A figure on the stage: the media, and under it the figure's number, the
    caption of the view shown and, when the figure has more than one recorded
    frame, a slider across them. A live demo shows alone. */
-export default function Plate({
+export default memo(function Plate({
   figure,
   hitItems,
   active,
@@ -127,7 +128,7 @@ export default function Plate({
       </footer>
     </section>
   );
-}
+});
 
 function LiveView({
   kind,

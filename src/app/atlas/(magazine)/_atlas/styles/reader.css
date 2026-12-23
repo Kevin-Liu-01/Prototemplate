@@ -67,10 +67,10 @@
 }
 .gtp-rail-home { display: grid; place-items: center; width: 48px; height: 48px; margin-top: 24px; color: var(--gtp-ink); transition: color 0.2s var(--gtp-ease); }
 .gtp-rail-home:hover { color: var(--gtp-signal); }
-.gtp-rail-track { position: relative; width: 100%; margin: 24px 0; cursor: ns-resize; touch-action: none; }
+.gtp-rail-track { position: relative; container-type: size; width: 100%; margin: 24px 0; cursor: ns-resize; touch-action: none; }
 .gtp-rail-lines { position: absolute; top: 0; bottom: 0; left: 31px; width: 10px; background: repeating-linear-gradient(to bottom, var(--gtp-ink-3) 0 1px, transparent 1px 7px); opacity: 0.45; pointer-events: none; }
 .gtp-rail-lit { background: repeating-linear-gradient(to bottom, var(--gtp-ink) 0 1px, transparent 1px 7px); opacity: 0.9; clip-path: inset(0 0 calc((1 - var(--p, 0)) * 100%) 0); transition: clip-path 0.5s var(--gtp-ease); }
-.gtp-rail-now { position: absolute; left: 25px; width: 22px; height: 2px; top: calc(var(--p, 0) * 100%); margin-top: -1px; background: var(--gtp-ink); pointer-events: none; transition: top 0.5s var(--gtp-ease); }
+.gtp-rail-now { position: absolute; left: 25px; width: 22px; height: 2px; top: 0; transform: translateY(calc(var(--p, 0) * 100cqh)); margin-top: -1px; background: var(--gtp-ink); pointer-events: none; transition: transform 0.5s var(--gtp-ease); }
 .gtp-reader .gtp-rail-lit,
 .gtp-reader .gtp-rail-now { transition: none; }
 .gtp-rail-major { position: absolute; left: 0; right: 0; height: 0; }
@@ -93,6 +93,21 @@
 /* one column, centred: every block in it (the title, the heads, the paragraphs, the lists) takes the same measure and
    the same two edges, so their rules below set only the space above and below them */
 .gtp-text > * { max-width: 600px; margin-left: auto; margin-right: auto; }
+
+/* Keep the cover visible while the title and byline settle. The delay expires even if hydration fails. */
+@media (scripting: enabled) {
+  .gtp-reader:not([data-title-font]) :is(.gtp-head-title, .gtp-title) > :not(.gtp-phone-cover) {
+    /* This zero-duration visibility switch also applies with reduced motion. */
+    animation: gtp-wait-title 0s 2s backwards !important;
+  }
+  .gtp-reader[data-title-font] :is(.gtp-head-title, .gtp-title) > :not(.gtp-phone-cover) {
+    animation: gtp-show-title .16s ease-out;
+  }
+}
+@keyframes gtp-wait-title { from { visibility: hidden; } }
+@keyframes gtp-show-title { from { opacity: 0; } }
+.gtp-reader[data-title-font='fallback'] .gtp-head-title { --gtm-head: 'Atlas Text Fallback', Georgia, serif; font-family: var(--gtm-head); }
+.gtp-reader[data-title-font='fallback'] .gtp-title { --gtp-sans: 'Katagami Text Fallback', system-ui, sans-serif; font-family: var(--gtp-sans); }
 
 .gtp-title { margin-bottom: 112px; }
 .gtp-title h1 { margin: 0; font-size: clamp(40px, 4.4vw, 68px); line-height: 0.98; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
@@ -145,6 +160,8 @@
 
 .gtp-end { margin-top: 128px; }
 .gtp-design-credit { color: var(--gtp-ink-2); }
+.gtp-reader .gtp-author { color: inherit; text-decoration: none; }
+.gtp-reader .gtp-author:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
 .gtp-text .gtp-end .gtp-design-credit { margin: 0 0 40px; font-size: 14px; line-height: 1.4; }
 .gtp-print-page p.gtp-design-credit { margin: 72px 0 0; font-size: 15px; line-height: 1.45; text-indent: 0; }
 .gtp-text .gtp-end a { display: block; margin-top: 10px; color: var(--gtp-ink); text-decoration: none; font-size: 34px; line-height: 1.05; font-weight: 500; letter-spacing: -0.03em; }
@@ -180,6 +197,37 @@
 /* The article opens on its full-bleed cover. */
 .gtp-plate-cover { padding: 0; display: block; }
 .gtp-article-image { object-fit: cover; object-position: center 42%; }
+.gtp-plate-cover, .gtp-print-stage-cover { background-color: var(--gtp-paper); }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @media (scripting: enabled) {
+    .gtp-article-image[data-loaded='false'], .gtp-wipe[data-loaded='false'] { opacity: 0; }
+  }
+  .gtp-article-image[data-loaded='true'], .gtp-reader-cover {
+    animation: gtp-open-cover .78s cubic-bezier(.22, .61, .25, 1) backwards;
+  }
+  .gtp-print-media[data-loaded='true'], .gtp-picture img[data-loaded='true'], .gtp-wipe[data-loaded='true'] {
+    animation: gtp-develop .36s ease-out backwards;
+  }
+}
+@keyframes gtp-open-cover {
+  from { opacity: 0; transform: scale(1.035); }
+  60% { opacity: 1; }
+}
+@keyframes gtp-develop { from { opacity: 0; } }
+
+/* On narrow screens the picture and its caption enter together at the foot of the page. */
+@media screen and (prefers-reduced-motion: no-preference) and (max-width: 999px) {
+  @supports (animation-timeline: view()) {
+    .gtp-print-page .gtp-print-fig, .gtp-inline-plate {
+      animation: gtp-figure-entry auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 32%;
+    }
+  }
+}
+@keyframes gtp-figure-entry { from { opacity: 0; translate: 0 12px; } }
+
 
 
 /* ---------- narrow screens ---------- */
@@ -405,6 +453,7 @@
 
 .gtp-print-page h2 { margin: 64px 0 24px; font-size: 30px; line-height: 1.2; font-weight: 400; letter-spacing: -0.01em; scroll-margin-top: 80px; }
 .gtp-print-page p, .gtp-print-page li { margin: 0 0 1.5em; font-size: 18px; line-height: 1.5; text-wrap: pretty; word-break: keep-all; overflow-wrap: anywhere; }
+.gtp-reader[data-story='the-nutcracker']:is(:lang(zh), :lang(ja)) .gtp-print-page :is(p, li) { word-break: normal; }
 .gtp-print-page em { font-style: italic; }
 .gtp-print-page a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--gtp-ink-3); }
 .gtp-print-page a:hover { text-decoration-color: currentColor; }
@@ -413,31 +462,31 @@
 .gtp-print-quote { margin: 0 0 1.5em 1.5em; }
 .gtp-print-quote p { font-size: 18px; }
 
-/* BookBody changes the opening at scroll thresholds. The frame stays pinned through the epigraph.
-   The same quote heads the story in the single column layout and with reduced motion. */
+/* The opening's slides lie over the top of the story and take no room in the page, so turning one moves nothing
+   (BookBody). The same quote heads the story in the single column layout and with reduced motion. */
 .gtp-print-opening-next { display: none; }
-@media (min-width: 1250px) and (prefers-reduced-motion: no-preference) {
-  .gtp-print-opening[data-armed] { --step: 36dvh; --hold: 0px; height: calc(100dvh + var(--hold) + var(--step)); }
-  .gtp-print-opening[data-armed]:has(.gtp-print-opening-next) { --hold: 46dvh; }
-  .gtp-print-opening[data-armed] .gtp-print-opening-frame { position: sticky; top: 0; display: grid; height: 100dvh; }
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  :root:has(.gtp-print-opening[data-armed]) { overscroll-behavior-y: none; }
+  .gtp-print-opening[data-armed] { position: relative; height: 0; }
+  .gtp-print-opening[data-armed] .gtp-print-opening-frame { position: absolute; inset: 0 0 auto; display: grid; height: 100dvh; }
   .gtp-print-opening[data-armed] .gtp-print-opening-frame > * { grid-area: 1 / 1; }
-  .gtp-print-opening[data-armed] .gtp-head-title { transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.3s; }
-  .gtp-print-opening[data-armed]:not([data-slide='0']) .gtp-head-title { opacity: 0; transition: opacity 0.18s cubic-bezier(0.55, 0, 1, 0.45); }
+  .gtp-print-opening[data-armed] .gtp-head-title { transition: opacity .45s ease-out .95s; }
+  .gtp-print-opening[data-armed]:not([data-slide='0']) .gtp-head-title { opacity: 0; transition: opacity .2s ease-out; }
   .gtp-print-opening[data-armed] .gtp-print-opening-next {
+    position: fixed; inset: 0 var(--gtp-cover-width) 0 var(--gtp-print-gutter);
     display: grid; align-content: center;
-    padding-inline: max(48px, (100% - var(--gtp-print-measure)) / 2);
+    padding-inline: clamp(28px, 3.85vw, 48px);
     opacity: 0; visibility: hidden; pointer-events: none;
-    transition: opacity 0.18s cubic-bezier(0.55, 0, 1, 0.45);
+    transition: opacity .3s ease-in-out, visibility 0s linear .3s;
   }
-  .gtp-print-opening[data-armed][data-slide='1'] .gtp-print-opening-next { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.18s; }
+  .gtp-print-opening[data-armed][data-slide='1'] .gtp-print-opening-next { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .5s ease-out .25s, visibility 0s; }
   .gtp-print-opening-next .gtp-print-epigraph { margin: 0; }
-  /* the story starts a window up, over the pinned frame, and fades in at the top of the window on the last stop */
   .gtp-print-opening[data-armed] ~ .gtp-print-page {
-    position: relative; z-index: 1; margin-top: -100dvh; padding-top: 24dvh;
+    position: relative; z-index: 1; padding-top: 24dvh;
     opacity: 0; pointer-events: none;
-    transition: opacity 0.28s cubic-bezier(0.55, 0, 1, 0.45);
+    transition: opacity .2s ease-out;
   }
-  .gtp-print-opening[data-armed][data-slide='2'] ~ .gtp-print-page { opacity: 1; pointer-events: auto; transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.18s; }
+  .gtp-print-opening[data-armed][data-slide='2'] ~ .gtp-print-page { opacity: 1; pointer-events: auto; transition: opacity .5s ease-out .2s; }
   .gtp-print-opening[data-armed] ~ .gtp-print-page .gtp-print-epigraph { display: none; }
 }
 /* without scripts nothing turns the slides, so the opening lies flat and the story shows */
@@ -445,7 +494,7 @@
   .gtp-print-opening[data-armed] { height: auto; }
   .gtp-print-opening[data-armed] .gtp-print-opening-frame { position: static; height: auto; }
   .gtp-print-opening[data-armed] .gtp-print-opening-next { display: none; }
-  .gtp-print-opening[data-armed] ~ .gtp-print-page { margin-top: 0; opacity: 1; pointer-events: auto; }
+  .gtp-print-opening[data-armed] ~ .gtp-print-page { opacity: 1; pointer-events: auto; }
   .gtp-print-opening[data-armed] ~ .gtp-print-page .gtp-print-epigraph { display: block; }
 }
 
@@ -460,7 +509,6 @@
 .gtp-print-fig { width: min(940px, calc(100vw - 40px)); margin: 40px 0 48px 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 14px; }
 .gtp-print-media { display: block; max-width: 100%; max-height: 78vh; width: auto; height: auto; border-radius: 3px; }
 /* a scan shows once it has decoded, never in halves */
-.gtp-print-media { transition: opacity 0.4s var(--gtp-ease); }
 .gtp-print-media[data-loaded='false'] { opacity: 0; }
 /* a picture's caption small and muted, as the margin's captions were, and centred under its picture */
 .gtp-print-caption { width: min(30em, 100%); display: grid; gap: 4px; font-size: 14px; line-height: 1.45; color: var(--gtp-ink-2); text-align: center; text-wrap: pretty; }
@@ -504,14 +552,14 @@
 /* the marks that hold each picture's place for the stage (BookBody, stageAt), and the stage itself, wide screens only */
 .gtp-print-at { display: block; height: 0; }
 .gtp-print-stage { display: none; }
-@media (min-width: 1250px) {
+@media (min-width: 900px) {
   .gtp-print-m { position: absolute; top: auto; left: calc(100% + 48px); width: min(210px, (100vw - 100%) / 2 - 88px); }
   /* the text keeps to the left, clear of the rail, and the stage holds the right at the window's height,
      as the press's other stories set their figures, the two in the golden section (61.8 to 38.2);
      the pictures show on the stage, not in the text */
   .gtp-print-body { display: grid; grid-template-columns: minmax(0, 61.8fr) minmax(0, 38.2fr); }
-  .gtp-print-text { min-width: 0; padding-left: 44px; }
-  .gtp-print-text .gtp-print-page { width: 100%; padding-inline: max(48px, (100% - var(--gtp-print-measure)) / 2); }
+  .gtp-print-text { --gtp-print-gutter: 44px; min-width: 0; padding-left: var(--gtp-print-gutter); }
+  .gtp-print-text .gtp-print-page { width: 100%; padding-inline: max(clamp(28px, 3.85vw, 48px), (100% - var(--gtp-print-measure)) / 2); }
   .gtp-print-text .gtp-print-fig { display: none; }
   /* the line that leads into a live figure reads only where the figure follows it in the text */
   .gtp-print-text .gtp-print-page p:has(+ .gtp-print-at[data-live]) { display: none; }
@@ -530,7 +578,7 @@
 
 /* light paper is printed flat: no shadow under the home button */
 :root[data-theme='light'] .gtp-reader[data-look='book'] .gtp-float-home { box-shadow: 0 0 0 1px var(--gtp-rule); }
-@media (max-width: 1249.98px) {
+@media (max-width: 899.98px) {
   .gtp-print-note { margin: -18px 0 24px; }
   .gtp-print-note + .gtp-print-note { margin-top: -18px; }
 }
@@ -579,12 +627,31 @@
 .gtp-reader[data-edition='magazine'] .gtp-print-stage { background: var(--gtp-paper); }
 /* Fuma's card opens out into the page */
 .gtp-reader[data-edition='magazine'][data-look='fuma'] .gtp-stage { top: 0; height: 100dvh; margin: 0; border: 0; border-radius: 0; }
-/* a figure changes on the stage once its paragraph is reached: the one leaving fades out first and quickly, then the
-   one arriving fades in where it stands, so two captions never show at once (BookBody, timed; the plates the same) */
-.gtp-reader[data-edition='magazine'] .gtp-print-stage-item { transition: opacity 0.25s cubic-bezier(0.55, 0, 1, 0.45); }
-.gtp-reader[data-edition='magazine'] .gtp-print-stage-item[data-shown='true'] { transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.28s; }
-.gtp-reader[data-edition='magazine'] .gtp-plate:not(.gtp-plate-cover) { transition: opacity 0.25s cubic-bezier(0.55, 0, 1, 0.45), visibility 0s linear 0.25s; }
-.gtp-reader[data-edition='magazine'] .gtp-plate:not(.gtp-plate-cover)[data-on='true'] { transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.28s, visibility 0s; }
+/* Overlap the two pictures briefly so bare paper never flashes between them. */
+.gtp-reader[data-edition='magazine'] .gtp-print-stage-item,
+.gtp-reader[data-edition='magazine'] .gtp-stage .gtp-plate:not(.gtp-plate-cover) {
+  transition: opacity .3s ease-in-out, visibility 0s linear .3s;
+}
+.gtp-reader[data-edition='magazine'] .gtp-print-stage-item[data-shown='true'],
+.gtp-reader[data-edition='magazine'] .gtp-stage .gtp-plate:not(.gtp-plate-cover)[data-on='true'] {
+  transition: opacity .42s ease-out .08s, visibility 0s;
+}
+/* Keep the first figure behind the sliding cover when scrolling back to the top. */
+.gtp-stage .gtp-plate-cover[data-on='true'] + .gtp-plate,
+.gtp-print-stage .gtp-print-stage-cover[data-shown='true'] + .gtp-print-stage-item {
+  opacity: 1; visibility: visible;
+}
+.gtp-print-stage-item[data-shown='false'] .gtp-print-caption { visibility: hidden; transition: visibility 0s linear .2s; }
+/* A figure stays put while the cover comes down over it, and changes once it is out of sight. */
+@media (prefers-reduced-motion: no-preference) {
+  .gtp-reader[data-edition='magazine'] .gtp-stage .gtp-plate-cover[data-on='true'] ~ .gtp-plate:not(.gtp-plate-cover),
+  .gtp-reader[data-edition='magazine'] .gtp-print-stage .gtp-print-stage-cover[data-shown='true'] ~ .gtp-print-stage-item,
+  .gtp-reader[data-edition='magazine'] .gtp-print-text:has(.gtp-print-stage-cover[data-shown='true']) + .gtp-print-stage .gtp-print-stage-item:not(.gtp-print-stage-cover) {
+    transition: opacity 0s linear .9s, visibility 0s linear .9s;
+  }
+  .gtp-print-text:has(.gtp-print-stage-cover[data-shown='true']) + .gtp-print-stage .gtp-print-caption,
+  .gtp-print-stage-cover[data-shown='true'] ~ .gtp-print-stage-item .gtp-print-caption { transition: visibility 0s linear .9s; }
+}
 /* the text carries no figure stubs and no figure numbers: the stage changes by itself as the reader reaches each one */
 @media (min-width: 1000px) {
   .gtp-reader[data-edition='magazine'] .gtp-text .gtp-stub { display: none; }
@@ -600,7 +667,7 @@
 .gtp-reader[data-edition='magazine'] .gtp-plate.gtp-plate-cover[data-on='true'] { transition: translate 0.9s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s; }
 .gtp-reader[data-edition='magazine'] .gtp-plate.gtp-plate-cover[data-on='false'] { translate: 0 -101%; }
 :root:not([data-theme='light']) .gtp-reader[data-edition='magazine'] :is(.gtp-plate.gtp-plate-cover, .gtp-print-stage-item.gtp-print-stage-cover) { box-shadow: 0 1px 0 rgb(255 255 255 / 0.1), 0 18px 40px rgb(0 0 0 / 0.5); }
-@media (min-width: 1250px) {
+@media (min-width: 900px) {
   .gtp-reader[data-edition='magazine'] { --gtp-cover-duration: .9s; }
   .gtp-reader[data-edition='magazine'] .gtp-print-stage-item.gtp-print-stage-cover { z-index: 2; overflow: hidden; padding: 0; opacity: 1; translate: 0 0; box-shadow: 0 1px 0 var(--gtp-rule); transition: translate var(--gtp-cover-duration) cubic-bezier(.7, 0, .2, 1); }
   .gtp-reader[data-edition='magazine'] .gtp-print-stage-cover[data-shown='false'] { translate: 0 -101%; pointer-events: none; }
@@ -615,11 +682,14 @@
 
 /* the stage's own pictures larger */
 .gtp-reader[data-edition='magazine'] .gtp-plate:not(.gtp-plate-cover) { padding: 28px 40px 28px 32px; }
-@media (min-width: 1250px) {
+@media (min-width: 900px) {
   /* Euclid's book: the text column a little narrower than the plain book's, the text centred in it */
   .gtp-reader[data-edition='magazine'][data-look='book'] { --gtp-cover-width: 44%; }
   .gtp-reader[data-edition='magazine'] .gtp-print-body { grid-template-columns: minmax(0, 1fr) var(--gtp-cover-width); }
-  .gtp-reader[data-edition='magazine'] .gtp-print-stage-item:not(.gtp-print-stage-cover) { padding: 56px 44px 44px; }
+  .gtp-reader[data-edition='magazine'] .gtp-print-stage-item:not(.gtp-print-stage-cover) { padding: 56px clamp(24px, 3.05vw, 44px) 44px; }
+  /* the docked player keeps to the stage's foot, and each picture and its caption stand clear above it */
+  .gtp-reader[data-story='the-nutcracker'] .gtp-print-stage { --gtp-stage-room: 300px; --gtp-upright: 1; }
+  .gtp-reader[data-edition='magazine'][data-story='the-nutcracker'] .gtp-print-stage-item:not(.gtp-print-stage-cover) { padding-bottom: 170px; }
   .gtp-reader[data-edition='magazine'] .gtp-print-stage .gtp-versions-map { width: min(420px, 100%); }
   .gtp-reader[data-edition='magazine'] .gtp-print-stage .gtp-versions-globe { width: 100%; }
 }

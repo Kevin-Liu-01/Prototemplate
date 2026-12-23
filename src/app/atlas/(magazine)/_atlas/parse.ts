@@ -12,20 +12,16 @@ import remarkGfm from 'remark-gfm';
 import remarkMdx from 'remark-mdx';
 import { parse as parseYaml } from 'yaml';
 
+import {
+  joinMarkdownInlineNodes as joined,
+  markdownInlineFromNodes as inline,
+  parseMarkdownInline,
+} from '@generaltranslation/ui/lib/markdown-inline';
+import {
+  markdownInlineText as plain,
+  type MarkdownInline as Inline,
+} from '@generaltranslation/ui/lib/markdown-inline-text';
 import { openSourceGrantsMarkdown } from '@generaltranslation/ui/lib/open-source-grants';
-
-import { plain } from './plain';
-
-export type Inline =
-  | { t: 'text'; v: string }
-  | { t: 'strong'; c: Inline[] }
-  | { t: 'em'; c: Inline[] }
-  | { t: 'code'; v: string }
-  | { t: 'link'; href: string; c: Inline[] }
-  /** A note's number in the text, [^1]; the note itself is a 'footnote' block. */
-  | { t: 'fn'; n: string }
-  /** A line break inside a paragraph: a line that ends in a backslash, as Markdown writes one. */
-  | { t: 'br' };
 
 /** width and height, when the MDX gives them, let the page hold the picture's place before it loads. */
 export type Frame = {
@@ -149,70 +145,6 @@ function framer(media: (src: string) => string | undefined): MakeFrame {
       ...(width && height ? { width, height } : {}),
     };
   };
-}
-
-/** Appends inline nodes, running a text into the text before it. */
-function push(out: Inline[], nodes: Inline[]): Inline[] {
-  for (const node of nodes) {
-    const last = out[out.length - 1];
-    if (node.t === 'text' && last?.t === 'text') last.v += node.v;
-    else if (node.t !== 'text' || node.v) out.push(node);
-  }
-  return out;
-}
-
-/** Bold, italics, code, links, note numbers and line breaks; a line that runs on reads as a space. */
-function inline(nodes: readonly RootContent[]): Inline[] {
-  const out: Inline[] = [];
-  for (const node of nodes) {
-    switch (node.type) {
-      case 'text':
-        push(out, [
-          { t: 'text', v: node.value.replace(/[ \t]*\n[ \t]*/g, ' ') },
-        ]);
-        break;
-      case 'html':
-        push(out, [{ t: 'text', v: node.value }]);
-        break;
-      case 'strong':
-        out.push({ t: 'strong', c: inline(node.children) });
-        break;
-      case 'emphasis':
-        out.push({ t: 'em', c: inline(node.children) });
-        break;
-      case 'inlineCode':
-        out.push({ t: 'code', v: node.value });
-        break;
-      case 'link':
-        out.push({ t: 'link', href: node.url, c: inline(node.children) });
-        break;
-      case 'footnoteReference':
-        out.push({ t: 'fn', n: node.label ?? node.identifier });
-        break;
-      case 'break':
-        out.push({ t: 'br' });
-        break;
-      // struck text and a component inside a line keep their words
-      case 'delete':
-      case 'mdxJsxTextElement':
-        push(out, inline(node.children));
-        break;
-      default:
-        break;
-    }
-  }
-  return out;
-}
-
-/** Paragraphs and headings run together as one line of text, a space between them. */
-function joined(nodes: readonly RootContent[]): Inline[] {
-  const out: Inline[] = [];
-  for (const node of nodes) {
-    if (node.type !== 'paragraph' && node.type !== 'heading') continue;
-    if (out.length) push(out, [{ t: 'text', v: ' ' }]);
-    push(out, inline(node.children));
-  }
-  return out;
 }
 
 /**
@@ -360,7 +292,7 @@ function component(
           id: figureId(drawn.src),
           label: null,
           frames: [frame(drawn.src, drawn.alt, node)],
-          caption: parseInline(drawn.caption),
+          caption: parseMarkdownInline(drawn.caption),
         },
       },
     ];
@@ -480,11 +412,6 @@ export function parseBody(
 ): Block[] {
   const root = mdx.parse(body);
   return read(root.children, { frame: framer(media), headings: 0 });
-}
-
-/** A line of Markdown, a title or a caption, as inline text. */
-export function parseInline(source: string): Inline[] {
-  return joined(md.parse(source).children);
 }
 
 /** A heading that opens a story's list of sources: everything under it, to the next heading, is not read. */

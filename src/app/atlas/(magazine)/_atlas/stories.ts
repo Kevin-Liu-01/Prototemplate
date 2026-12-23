@@ -132,8 +132,8 @@ export type StoryEntry = {
   slug: string;
   /** The issue number, fixed when the story is published: a new story takes the next one and no other changes. */
   n: number;
-  /** The English title, as a message the GT CLI translates. */
-  title: string;
+  /** A blog post's English title, as a message the GT CLI translates; a story only Atlas publishes has its title in cards.json. */
+  title?: string;
   /** Figure id -> the live demo that opens its stops. */
   live?: Record<string, LiveKind>;
   look?: Look;
@@ -143,13 +143,11 @@ export const STORIES: readonly StoryEntry[] = [
   {
     slug: 'the-nutcracker',
     n: 5,
-    title: msg('The translation history of The Nutcracker'),
     look: 'book',
   },
   {
     slug: 'translating-euclid',
     n: 1,
-    title: msg('The first translation of Euclid’s Elements into Chinese'),
     live: { 'the-first-definitions-city-by-city': 'stops' },
     look: 'book',
   },
@@ -306,6 +304,12 @@ export const AUTHORS: Record<string, string> = {
   'kevin-wu': 'Kevin Wu',
   gt: 'General Translation',
 };
+
+/** An author's page on the site, by the name a byline prints; the company itself has none. */
+export function authorPath(name: string) {
+  const slug = Object.keys(AUTHORS).find((key) => AUTHORS[key] === name);
+  return slug && slug !== 'gt' ? (`/blog/authors/${slug}` as const) : undefined;
+}
 
 /** Who designed every story: the line that closes each article. */
 export const DESIGNED_BY = 'Kevin Liu';

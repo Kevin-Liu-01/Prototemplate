@@ -32,6 +32,8 @@ const KEEP_LINES = 3;
 const BLEED = 0.84;
 /** The most of a picture's height or width a bleed may crop, so a scanned page never loses its text. */
 const MAX_CROP = 0.12;
+/** How long, in milliseconds, pages are set before the browser gets a turn to paint and answer the reader. */
+const SLICE = 8;
 /** How many pictures may wait for the text before a page of them goes out. */
 const BACKLOG = 3;
 
@@ -71,7 +73,7 @@ function markup(piece: Part): string {
       ]
         .filter(Boolean)
         .join(' ');
-      return `<p${cls ? ` class="${cls}"` : ''}>${piece.words.join(' ')}</p>`;
+      return `<p${cls ? ` class="${cls}"` : ''}>${piece.words.join('')}</p>`;
     }
     case 'h':
       return piece.minor ? `<h4>${piece.html}</h4>` : `<h3>${piece.html}</h3>`;
@@ -349,15 +351,18 @@ function gallery(
  * on the first only, a band or a column picture opening the others), and
  * picture pages between them. `stage` is where the hidden page is measured,
  * inside the magazine view, so its stylesheet applies; `width` and `height`
- * are a page's.
+ * are a page's. The pages are set in short slices, so the reader's clicks and
+ * the page's motion never wait for the whole story; aborting `signal` drops the
+ * rest and resolves to null.
  */
-export function paginate(
+export async function paginate(
   stage: HTMLElement,
   width: number,
   height: number,
   head: string,
-  pieces: Piece[]
-): Laid[] {
+  pieces: Piece[],
+  signal: AbortSignal
+): Promise<Laid[] | null> {
   const page = document.createElement('div');
   page.className = 'mag-page gtr-paper';
   // the measuring page is its own layout: setting a word in it never lays out the page around it
@@ -377,7 +382,13 @@ export function paginate(
     const away: Part[] = [];
     let first = true;
     let galleries = 0;
+    let since = performance.now();
     while (queue.length || away.length) {
+      if (performance.now() - since > SLICE) {
+        await new Promise((resolve) => setTimeout(resolve));
+        if (signal.aborted) return null;
+        since = performance.now();
+      }
       const next = away[0];
       // a page of pictures goes out as one is meant to, and once the text has run out
       if (

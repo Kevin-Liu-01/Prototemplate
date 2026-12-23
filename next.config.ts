@@ -124,6 +124,8 @@ const nextConfig: NextConfig = {
       // /raise moved onto the viewer shell on 2026-11-20 with the run of
       // show as its first section, so the old finals page lands there.
       { source: '/raise/finals', destination: '/raise', permanent: true },
+      // gt-cloud #6775 published the ICU post under a new slug
+      { source: '/blog/rethinking-icu-strings-in-typescript', destination: '/blog/typescript-native-icu', permanent: true },
       // The armillary and gimbal files moved from /marks/ascii to their own
       // page, /marks/gimbal, on 2026-11-28 (Kevin: "a special marks/gimbal
       // for gimbal stuff"); the films' shared links land on the same file.

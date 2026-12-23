@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { useGT, useLocale } from '@/components/plate/shims/gt-next';
+import { useGT, useLocale } from 'gt-next';
 
 import { useMountEffect } from '@/lib/use-mount-effect';
 
@@ -35,7 +35,7 @@ const fill = (env: readonly number[], force: number) => {
 
 /** Eight plays of tap, each struck a little harder or softer, over eight of success at one level; a play plays its cue, and a name plays all eight. */
 export default function CuelumeRepeats() {
-  const gt = useGT();
+  const t = useGT();
   const locale = useLocale();
   const [lit, setLit] = useState<{ cue: Cue; play: number } | null>(null);
   const timers = useRef<number[]>([]);
@@ -100,7 +100,7 @@ export default function CuelumeRepeats() {
       >
         <button
           type='button'
-          aria-label={gt('Play {cue} eight times', { cue })}
+          aria-label={t`Play ${{ cue }} eight times`}
           {...hoverPlay(() => all(cue))}
           className={`cursor-pointer text-right text-[16px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fig-ink) sm:text-[18px] ${accent ? 'text-(--fig-accent)' : 'text-(--fig-ink)'}`}
           data-testid={`cuelume-repeats-${cue}`}
@@ -126,7 +126,7 @@ export default function CuelumeRepeats() {
                 <button
                   key={play}
                   type='button'
-                  aria-label={gt('Play {cue}', { cue })}
+                  aria-label={t`Play ${{ cue }}`}
                   {...hoverPlay(() => one(cue, play))}
                   className={`relative cursor-pointer transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fig-ink) motion-reduce:transition-none ${dim ? 'opacity-35' : 'opacity-100'}`}
                   data-testid={`cuelume-repeats-${cue}-${play + 1}`}
@@ -169,9 +169,7 @@ export default function CuelumeRepeats() {
   return (
     <Ground
       ground='/static/blogs/daniel-white/grounds/repeats.webp'
-      label={gt(
-        'Eight plays of tap with varied peaks over eight plays of success at one level'
-      )}
+      label={t`Eight plays of tap with varied peaks over eight plays of success at one level`}
       palette={CUELUME_PALETTE}
       testId='cuelume-repeats'
       source={

@@ -52,8 +52,7 @@
    first line's capitals to the third line's baseline, flush with the column's left edge and half a line from the
    text; a box is square, its letter centred in it. Each is floated rather than an initial letter (Chrome sets an
    initial letter's text tight against it), and none takes the initial letter's letter spacing, which would push its
-   letter off centre. The story's text bodies are never translated, so each cap's letter is known, and its width and
-   where its ink sits are the face's own (measured at 1000px).
+   letter off centre. The illustrated seals are specific to the original initials. Translations use their own first letter.
 
    The measure is the paragraph's, worked out on the paragraph so that lh and em are the text's rather than the
    letter's: the side, two lines and a cap height; the gap; and how far under the paragraph's top the first line's
@@ -79,9 +78,9 @@
    screen readers. Katagami Serif's N is 0.717em wide, so the padding either side of it makes the box square. */
 .gtp-reader[data-story='translating-euclid'] { --initial-width: .717em; }
 .gtp-reader[data-story='the-nutcracker'] { --gtm-seal: url('/atlas/nutcracker/initial.svg'); --initial-width: .345em; }
-.gtp-reader[data-edition='magazine'][data-look='book'] .gtm-lead::first-letter {
+.gtp-reader[data-edition='magazine'][data-look='book']:is(:lang(en), [data-story='translating-euclid']) .gtm-lead::first-letter {
   float: left; margin: var(--gtm-cap-top) var(--gtm-gap) 0 0; padding: 0 calc((var(--gtm-side) - var(--initial-width)) / 2); -webkit-initial-letter: normal; initial-letter: normal;
-  font-family: 'Katagami Serif', Georgia, serif; font-size: 3.07em; line-height: var(--gtm-side); font-weight: 500; font-style: normal; letter-spacing: 0;
+  font-family: 'Katagami Serif', 'Katagami Serif Fallback', Georgia, serif; font-size: 3.07em; line-height: var(--gtm-side); font-weight: 500; font-style: normal; letter-spacing: 0;
   color: transparent; background: var(--gtm-seal) center / 100% 100% no-repeat;
 }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useGT } from '@/components/plate/shims/gt-next';
+import { useGT } from 'gt-next';
 
 import { Ground } from '@/components/blog/figure/figure';
 import {
@@ -54,12 +54,12 @@ const HARMONICS = Array.from(
 
 /** A sine, a square and a sawtooth at tap's pitch beside their frequencies to 10 kHz; a row plays its wave with tap's envelope. */
 export default function CuelumeSine() {
-  const gt = useGT();
+  const t = useGT();
   const [lit, setLit] = useState<Shape>('sine');
   const names: Record<Shape, string> = {
-    sine: gt('Sine'),
-    square: gt('Square'),
-    sawtooth: gt('Sawtooth'),
+    sine: t`Sine`,
+    square: t`Square`,
+    sawtooth: t`Sawtooth`,
   };
 
   const start = (shape: Shape) => {
@@ -74,9 +74,7 @@ export default function CuelumeSine() {
   return (
     <Ground
       ground='/static/blogs/daniel-white/grounds/sine.webp'
-      label={gt(
-        'A sine, a square and a sawtooth wave at tap’s pitch, with their frequencies'
-      )}
+      label={t`A sine, a square and a sawtooth wave at tap’s pitch, with their frequencies`}
       palette={CUELUME_PALETTE}
       testId='cuelume-sine'
       source={
@@ -95,7 +93,7 @@ export default function CuelumeSine() {
         <div className={cols}>
           <div className='relative col-start-3 h-8'>
             <span className='absolute bottom-2 left-1/2 -translate-x-1/2 text-[14px] text-(--fig-ink) tabular-nums sm:text-[15px]'>
-              {gt('{n} kHz', { n: CEILING / 1000 })}
+              {t`${{ n: CEILING / 1000 }} kHz`}
             </span>
           </div>
         </div>
@@ -104,9 +102,7 @@ export default function CuelumeSine() {
           <button
             key={shape}
             type='button'
-            aria-label={gt('Play a {shape} wave at tap’s pitch', {
-              shape: names[shape],
-            })}
+            aria-label={t`Play a ${{ shape: names[shape] }} wave at tap’s pitch`}
             {...hoverPlay(() => start(shape))}
             className={`${cols} h-24 w-full cursor-pointer items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fig-ink) sm:h-28`}
             data-testid={`cuelume-sine-${shape}`}
@@ -159,7 +155,7 @@ export default function CuelumeSine() {
           <div className='relative col-start-3 h-9 text-[14px] text-(--fig-muted) tabular-nums sm:text-[15px]'>
             <span className='absolute top-2 left-0 -translate-x-1/2'>0</span>
             <span className='absolute top-2 left-full -translate-x-1/2 whitespace-nowrap'>
-              {gt('{n} kHz', { n: SPAN / 1000 })}
+              {t`${{ n: SPAN / 1000 }} kHz`}
             </span>
           </div>
         </div>

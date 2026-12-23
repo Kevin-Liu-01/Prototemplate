@@ -1,5 +1,5 @@
 import React from 'react';
-import { useGT } from '@/components/plate/shims/gt-next';
+import { useGT } from 'gt-next';
 import { DocumentTextIcon, EnvelopeIcon } from '@heroicons/react/16/solid';
 
 import SlackLogo from '@/components/blog/fluidvoice/icons/SlackLogo';
@@ -48,16 +48,14 @@ function Waveform() {
 
 /** One dictated phrase cleaned up three ways, one style per app. */
 export default function CleanupStyles() {
-  const gt = useGT();
+  const t = useGT();
   return (
     <Ground
       ground='/static/blogs/fluidvoice/grounds/u34.webp'
-      label={gt(
-        'One dictated phrase cleaned up in a different style for each app'
-      )}
+      label={t`One dictated phrase cleaned up in a different style for each app`}
       source={
         <Source
-          label={gt('Source')}
+          label={t`Source`}
           links={[
             {
               href: CLEANUP.source,
@@ -71,7 +69,7 @@ export default function CleanupStyles() {
     >
       <div className='grid items-stretch gap-6 sm:grid-cols-[minmax(0,1fr)_64px_minmax(0,1.05fr)] sm:gap-0'>
         <div className='flex flex-col justify-center gap-4'>
-          <div className='text-[14px] text-(--fig-muted)'>{gt('Heard')}</div>
+          <div className='text-[14px] text-(--fig-muted)'>{t`Heard`}</div>
           <Waveform />
           <div lang='en' className='text-[20px] text-(--fig-muted)'>
             “

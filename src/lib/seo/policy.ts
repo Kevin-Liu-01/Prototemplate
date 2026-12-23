@@ -78,7 +78,6 @@ export function isPrivatePath(path: string): boolean {
 
 /** Posts /blog carries from an open pull request before generaltranslation.com publishes them, by slug: where each is in review. */
 export const POSTS_IN_REVIEW: Readonly<Record<string, string>> = {
-  'rethinking-icu-strings-in-typescript': 'gt-cloud #6574',
   'shopify-hydrogen': 'gt-cloud #6078 and content #785',
 };
 

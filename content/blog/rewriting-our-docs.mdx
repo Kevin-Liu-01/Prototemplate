@@ -17,7 +17,7 @@ Docs communicate a product and its scaffolding. They should help a user **build 
 
 **There’s also a new reader.** Agents are rapidly overtaking human users as first-class citizens, and they need specialized architecture to discover, read, and parse docs.
 
-[Our docs](https://generaltranslation.com/en-US/docs/overview/get-started) grew organically as our platform expanded to support new frameworks and integrations. But structure, ordering, and language started to drift.
+[Our docs](https://generaltranslation.com/en-US/docs/overview/get-started) grew organically as our localization infrastructure expanded to support new frameworks and integrations. But structure, ordering, and language started to drift.
 
 We decided to rebuild our docs from scratch with a deliberate eye to the reader experience for both humans and agents. **The initial refactor touched 900 files** (+31,868 / −32,249 lines). We created a 13,000-word style guide with rules for audience, page anatomy, and style and grammar. The docs are now maintained by a daily cloud agent that lints against the style guide.
 
@@ -68,7 +68,7 @@ Docs should help the user build a mental model of the product and how it works. 
 
 ## Simple language
 
-Given the many different user personas on our platform, the language itself focuses on simplicity and clarity. Each page **orients the reader first with what it covers and when to use it, before diving into how it works**. Each section is also a **focused and self-contained chunk**, which, as it turns out, is easier for both humans and agents to read.
+People use our localization infrastructure in different ways, so we keep the language simple and clear. Each page **orients the reader first with what it covers and when to use it, before diving into how it works**. Each section is also a **focused and self-contained chunk**, which, as it turns out, is easier for both humans and agents to read.
 
 Each page is directed at and tailored for a specific audience. From our docs style guide:
 
@@ -129,7 +129,7 @@ I first ran a comprehensive discovery pass to return an **inventory of all exist
 
 A fascinating part of the process was writing directly in Cursor, making good use of the Markdown preview panel. This meant my exact changes were tracked with version history, so I could then easily ask an agent to **generalize my changes (and even thought process) into guidelines and rules, add them to our docs style guide, and apply them across every page.** Every time we make edits to our docs, whether in structure or content, we generalize and apply these changes with the style guide.
 
-This process means our [docs style guide](https://github.com/generaltranslation/content/blob/main/DOCS-SKILL.md) is extremely detailed and **specific to our exact docs preferences**, covering a variety of edge cases and user goals, with over 830 lines and 13,000 words. The style guide is a set of operating procedures that are enforced in CI and can easily be applied by agents, covering both meta writing principles as well as very specific rules and skills. **A cloud agent also runs daily and syncs docs with shipped behavior.** The agent looks for coverage gaps, inaccuracies, and stale examples. It spins up a fresh project and tests features locally, and also lints prose according to the style guide.
+This process means our [docs style guide](https://github.com/generaltranslation/gt/blob/main/docs/DOCS-SKILL.md) is extremely detailed and **specific to our exact docs preferences**, covering a variety of edge cases and user goals, with over 830 lines and 13,000 words. The style guide is a set of operating procedures that are enforced in CI and can easily be applied by agents, covering both meta writing principles as well as very specific rules and skills. **A cloud agent also runs daily and syncs docs with shipped behavior.** The agent looks for coverage gaps, inaccuracies, and stale examples. It spins up a fresh project and tests features locally, and also lints prose according to the style guide.
 
 The style guide rules are similar to the [context and custom prompt rules](https://generaltranslation.com/en-US/docs/platform/dashboard/guides/defining-context-for-translations) we enforce for translation quality for our customers.
 

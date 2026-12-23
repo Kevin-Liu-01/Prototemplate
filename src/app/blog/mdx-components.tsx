@@ -24,14 +24,14 @@ import GitHubLink from '@/components/blog/GitHubLink';
 import HitList, { HitItem } from '@/components/blog/HitList';
 import ContextVenn from '@/components/blog/icu-strings/ContextVenn';
 import IcuBenchmarks from '@/components/blog/icu-strings/IcuBenchmarks';
+import IcuIntlVenn from '@/components/blog/icu-strings/IcuIntlVenn';
 import IntlFormatters from '@/components/blog/icu-strings/IntlFormatters';
-import IntlMapVenn from '@/components/blog/icu-strings/IntlMapVenn';
-import MessageFlow from '@/components/blog/icu-strings/MessageFlow';
+import MeaningSplit from '@/components/blog/icu-strings/MeaningSplit';
+import MessageParts from '@/components/blog/icu-strings/MessageParts';
 import NombreCheck from '@/components/blog/icu-strings/NombreCheck';
-import PluralTrace from '@/components/blog/icu-strings/PluralTrace';
 import RoundTrip from '@/components/blog/icu-strings/RoundTrip';
 import SyntaxCatches from '@/components/blog/icu-strings/SyntaxCatches';
-import TranslatorSees from '@/components/blog/icu-strings/TranslatorSees';
+import TagSplit from '@/components/blog/icu-strings/TagSplit';
 import OpenSourceGrants from '@/components/blog/OpenSourceGrants';
 import CallSiteDiff from '@/components/blog/paraglide/CallSiteDiff';
 import ContextWindow from '@/components/blog/paraglide/ContextWindow';
@@ -39,6 +39,9 @@ import OrderSenses from '@/components/blog/paraglide/OrderSenses';
 import TracingSteps from '@/components/blog/paraglide/TracingSteps';
 import Spotlight from '@/components/blog/Spotlight';
 import Tweet from '@/components/blog/Tweet';
+import DefaultResults from '@/components/blog/v12/DefaultResults';
+import OptInResults from '@/components/blog/v12/OptInResults';
+import V12TryIt from '@/components/blog/v12/V12TryIt';
 import Video from '@/components/blog/Video';
 import { BLOG_COLUMN_SIZES, isGif } from '@/lib/blog-image-sizes';
 import { PREVIOUS_MARK_PICTURE_NOTE, showsPreviousMark } from '@/lib/previous-mark';
@@ -123,27 +126,30 @@ export const mdxComponents: Components = {
   CuelumeSine,
   CuelumeStrike,
   CuelumeThemes,
+  DefaultResults,
   FleursLanguages,
   FumadocsArchitecture,
   GitHub: GitHubLink,
   HitItem,
   HitList,
   IcuBenchmarks,
+  IcuIntlVenn,
   IntlFormatters,
-  IntlMapVenn,
   LeaderboardRank,
-  MessageFlow,
+  MeaningSplit,
+  MessageParts,
   NombreCheck,
   OpenSourceGrants,
+  OptInResults,
   OrderSenses,
-  PluralTrace,
   RoundTrip,
   Spotlight,
   StarHistory,
   SyntaxCatches,
+  TagSplit,
   TracingSteps,
-  TranslatorSees,
   Tweet,
+  V12TryIt,
   Video,
   X,
 };

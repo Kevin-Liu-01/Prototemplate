@@ -56,6 +56,25 @@ export function useMountEffect(effect: () => void | (() => void)) {
   }, []);
 }
 
+/** Long enough for hydration and a reload's restored scroll, and too short for a reader to act in. */
+const SETTLE_MS = 250;
+
+/** Marks the page's root once it has settled: until then it shows its state at once, with no transition (tokens.css). */
+export function useSettled() {
+  const root = useRef<HTMLDivElement>(null);
+  useMountEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (root.current) root.current.dataset.settled = '';
+    }, SETTLE_MS);
+    return () => window.clearTimeout(timer);
+  });
+  return root;
+}
+
+export function isSettled(el: Element | null) {
+  return Boolean(el?.closest('.gtp[data-settled]'));
+}
+
 type LayoutWork = () => void | (() => void);
 
 type LayoutWorkOptions = {

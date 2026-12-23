@@ -6,7 +6,7 @@
 /* ---------- pictures and loops ---------- */
 
 .gtp-picture { position: relative; display: block; max-width: 100%; max-height: 100%; line-height: 0; cursor: zoom-in; }
-.gtp-picture img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; transition: opacity 0.4s var(--gtp-ease); }
+.gtp-picture img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
 /* a picture shows once it has decoded, never in halves */
 .gtp-picture img[data-loaded='false'] { opacity: 0; }
 /* the picture wraps its image, centred in the plate; the image fits the plate's box */
@@ -19,6 +19,8 @@
 .gtp-picture[data-loupe='on'] .gtp-lens { opacity: 1; }
 
 .gtp-loop { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 14px; width: 100%; height: 100%; }
+/* the plate's height, not the recording's, so the bar under it stays put as the recording's size arrives */
+.gtp-plate-view > .gtp-loop { height: 100cqh; }
 .gtp-loop video { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .gtp-loop-bar { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 .gtp-loop-play { width: 30px; height: 30px; display: grid; place-items: center; background: var(--gtp-stage-fill); }
@@ -105,6 +107,7 @@
 .gtp-versions-globe { width: min(300px, 100%); }
 .gtp-versions-globe > .gtp-globe-pin { display: none; }
 .gtp-globe-mark { position: absolute; z-index: 2; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--gtp-ink-2); box-shadow: 0 0 0 2px var(--gtp-paper); transition: transform 0.25s var(--gtp-ease), background 0.25s var(--gtp-ease); }
+.gtp-globe-mark:not([data-hidden]) { visibility: hidden; }
 .gtp-globe-mark[data-hidden='true'] { opacity: 0; }
 .gtp-globe-mark[data-on='true'] { z-index: 3; background: var(--gtp-ink); transform: scale(1.5); }
 /* the versions' dots are buttons, each with a wider hit than its dot; one on the far side cannot be pressed */
@@ -131,15 +134,6 @@ button.gtp-globe-mark[data-hidden='true'] { pointer-events: none; }
 .gtp-version-n { color: var(--gtp-ink-3); font-variant-numeric: tabular-nums; }
 /* the Arabic carries no numbering: its lines take the full width and read from the right edge */
 .gtp-version-text:only-child { grid-column: 1 / -1; }
-/* the first time the figure is shown it comes in part by part, as the opening's slides do: the globe, then its name
-   and coordinates, then the switch, then the definitions (Live.tsx, VersionsDemo) */
-.gtp-versions[data-shown='false'] :is(.gtp-versions-globe, .gtp-version-meta, .gtp-versions-coords, .gtp-stops, .gtp-version-lines) { opacity: 0; }
-.gtp-versions[data-shown='true'] :is(.gtp-versions-globe, .gtp-version-meta, .gtp-versions-coords, .gtp-stops, .gtp-version-lines) { animation: gtp-version-in 0.9s ease-in-out both; }
-.gtp-versions[data-shown='true'] :is(.gtp-version-meta, .gtp-versions-coords) { animation-delay: 0.35s; }
-.gtp-versions[data-shown='true'] .gtp-stops { animation-delay: 0.7s; }
-.gtp-versions[data-shown='true'] .gtp-version-lines { animation-delay: 1.05s; }
-@keyframes gtp-version-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .gtp-versions[data-shown='true'] :is(.gtp-versions-globe, .gtp-version-meta, .gtp-versions-coords, .gtp-stops, .gtp-version-lines) { animation: none; } }
 /* in the book's page and on its stage, the page's own sizes for paragraphs and lists give way to the figure's */
 :is(.gtp-print-page, .gtp-print-stage) .gtp-versions p { margin: 0; }
 :is(.gtp-print-page, .gtp-print-stage) :is(.gtp-versions-coords, .gtp-version-meta) { font-size: 12px; line-height: 1.4; }
@@ -167,33 +161,65 @@ button.gtp-globe-mark[data-hidden='true'] { pointer-events: none; }
   .gtp-versions { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 }
 
+/* 0 on the stage, 1 in the dock: every size below is a mix of the two, so the sheet goes from one to the other as one
+   movement and turns back from wherever it is */
+@property --dock { syntax: '<number>'; inherits: true; initial-value: 1; }
 .gtp-score-sheet {
-  position: fixed;
-  z-index: 12;
-  right: max(24px, env(safe-area-inset-right));
-  bottom: max(24px, env(safe-area-inset-bottom));
+  --dock: 1;
   --score-inset: 8px;
   --score-bar: 46px;
-  width: min(408px, 100vw - 72px);
-  height: calc(80px + var(--score-bar) + var(--score-inset));
+  --edge-right: max(24px, env(safe-area-inset-right));
+  --edge-bottom: max(24px, env(safe-area-inset-bottom));
+  --player-w: min(408px, 100vw - 72px);
+  --player-h: calc(80px + var(--score-bar) + var(--score-inset));
+  --dock-w: var(--player-w);
+  --dock-h: var(--player-h);
+  --dock-radius: 14px;
+  --margin: clamp(30px, 2.7vw, 66px);
+  --stage-bar: clamp(100px, 21dvh, 240px);
+  position: fixed;
+  z-index: 12;
+  /* Keep the layout origin fixed while the sheet folds into the corner. */
+  top: 0; left: 100%;
+  transform: translate(
+    calc(-100% - var(--edge-right) * var(--dock)),
+    calc(100dvh - 100% - var(--edge-bottom) * var(--dock))
+  );
+  width: calc(var(--stage-w) + (var(--dock-w) - var(--stage-w)) * var(--dock));
+  height: calc(100dvh + (var(--dock-h) - 100dvh) * var(--dock));
   overflow: hidden;
-  border-radius: 14px;
-  background: #241310;
+  border-radius: calc(var(--dock-radius) * var(--dock));
+  background: url('/atlas/paper/paper-grain.webp') 0 0 / 160px, linear-gradient(118deg, #692524, #451b1c 56%, #2e1417);
+  background-blend-mode: multiply;
   color: #ffefd0;
-  box-shadow: 0 1px 3px #1808004d, 0 8px 26px #18080040;
+  box-shadow:
+    0 1px 3px rgb(24 8 0 / calc(.3 * var(--dock))), 0 8px 26px rgb(24 8 0 / calc(.25 * var(--dock))),
+    inset 0 0 0 1px #351014, inset 0 0 0 2px #eac184a8, inset 0 0 0 4px #451516, inset 0 0 0 5px #d7aa6d42;
+}
+.gtp-score-sheet:is([data-view='stage'], [data-view='hidden']) { --dock: 0; }
+/* the stage's own ground keeps its size, so it is painted once and only fades and is cut as the sheet shrinks */
+.gtp-score-sheet::before {
+  content: ''; position: absolute; top: 0; left: 0; width: var(--stage-w); height: 100dvh;
+  transform: translateX(calc((var(--dock-w) - var(--stage-w)) * var(--dock)));
+  opacity: calc(1 - var(--dock)); will-change: opacity;
+  background:
+    url('/atlas/paper/paper-grain.webp') 0 0 / 160px,
+    linear-gradient(90deg, #19020a88, transparent 1.2%, #fc9b8812 2%, transparent 4%, transparent 96%, #23060733),
+    radial-gradient(ellipse at 42% 8%, #972e3c, #641b27 54%, #390d19);
+  background-blend-mode: multiply, normal, normal;
+  box-shadow: inset 0 0 48px #25000966;
 }
 .gtp-listen {
   position: relative;
   display: grid;
-  grid-template-rows: var(--score-bar) minmax(0, 1fr);
+  --inset: calc(var(--margin) + (var(--score-inset) - var(--margin)) * var(--dock));
+  --bar: calc(var(--stage-bar) + (var(--score-bar) - var(--stage-bar)) * var(--dock));
+  grid-template-rows: var(--bar);
   grid-template-columns: minmax(0, 1fr);
-  padding: 0 var(--score-inset) var(--score-inset);
-  border-radius: inherit;
+  padding: 0 var(--inset) var(--inset);
   container-type: inline-size;
   width: 100%; height: 100%;
-  background: url('/atlas/paper/paper-grain.webp') 0 0 / 160px, linear-gradient(118deg, #692524, #451b1c 56%, #2e1417);
-  background-blend-mode: multiply;
-  box-shadow: inset 0 0 0 1px #351014, inset 0 0 0 2px #eac184a8, inset 0 0 0 4px #451516, inset 0 0 0 5px #d7aa6d42;
+  --own-w: calc(var(--player-w) - 2 * var(--score-inset));
 }
 .gtp-listen-bar { display: flex; align-items: center; }
 .gtp-listen-heading {
@@ -205,32 +231,32 @@ button.gtp-globe-mark[data-hidden='true'] { pointer-events: none; }
 .gtp-listen-heading span { flex: none; display: inline-flex; gap: 7px; align-items: center; color: #e7c18d; font: 14px/1 var(--gtp-euclid); }
 .gtp-listen-heading:hover span { text-decoration: underline; text-underline-offset: 4px; }
 .gtp-listen-notes { flex: none; width: 35px; color: #efc486; transform: translateY(-1px); }
-.gtp-listen iframe {
-  display: block; border: 0; width: 100%; height: 100%; min-height: 0;
-  color-scheme: normal; background: #1f1f1f; border-radius: 8px;
+.gtp-listen-card {
+  position: absolute; top: 0; left: 0; overflow: hidden;
+  transform: translate(var(--inset), var(--bar));
+  width: calc(100% - 2 * var(--inset));
+  height: calc(100% - var(--bar) - var(--inset));
+  background: #1f1f1f; border-radius: 8px;
   box-shadow: 0 0 0 1px #eac18455;
 }
-.gtp-listen[data-loaded='false'] iframe { opacity: 0; pointer-events: none; }
-.gtp-score-sheet[data-view='minimized'] { width: 50px; height: 50px; border-radius: 50%; }
-.gtp-listen [inert] { visibility: hidden; }
-.gtp-score-sheet[data-view='library'] { height: min(528px, 86dvh); }
-.gtp-listen[data-view='library'] iframe { background: #121212; }
-.gtp-score-sheet[data-view='hidden'] { visibility: hidden; pointer-events: none; }
-.gtp-score-sheet:is([data-view='stage'], [data-view='hidden']) {
-  right: 0; bottom: 0; width: var(--gtp-cover-width); height: 100dvh;
-  border-radius: 0; box-shadow: none;
+.gtp-listen iframe {
+  position: absolute; top: 0; left: 0; border: 0;
+  width: var(--own-w);
+  height: calc(var(--player-h) - var(--score-bar) - var(--score-inset));
+  color-scheme: normal; background: inherit;
 }
+.gtp-listen[data-featured] iframe {
+  height: calc(100dvh - var(--stage-bar) - var(--margin));
+}
+.gtp-listen[data-loaded='false'] iframe { visibility: hidden; }
+.gtp-score-sheet[data-view='minimized'] { --dock-w: 50px; --dock-h: 50px; --dock-radius: 25px; }
+.gtp-listen [inert] { visibility: hidden; }
+.gtp-score-sheet[data-view='library'] { --player-h: min(528px, 86dvh); }
+.gtp-listen[data-view='library'] .gtp-listen-card { background: #121212; }
+.gtp-score-sheet[data-view='hidden'] { visibility: hidden; pointer-events: none; }
 .gtp-listen[data-featured] {
-  --margin: clamp(30px, 2.7vw, 66px);
   --gilt: clamp(10px, 1vw, 24px);
-  padding: 0 var(--margin) var(--margin);
-  grid-template-rows: clamp(100px, 21dvh, 240px) minmax(0, 1fr);
-  background:
-    url('/atlas/paper/paper-grain.webp') 0 0 / 160px,
-    linear-gradient(90deg, #19020a88, transparent 1.2%, #fc9b8812 2%, transparent 4%, transparent 96%, #23060733),
-    radial-gradient(ellipse at 42% 8%, #972e3c, #641b27 54%, #390d19);
-  background-blend-mode: multiply, normal, normal;
-  box-shadow: inset 0 0 48px #25000966;
+  --own-w: calc(var(--stage-w) - 2 * var(--margin));
 }
 .gtp-listen[data-featured]::before {
   content: ''; position: absolute; pointer-events: none;
@@ -250,8 +276,8 @@ button.gtp-globe-mark[data-hidden='true'] { pointer-events: none; }
   gap: min(.7dvh, 8px); padding: var(--gilt) 0 0;
   text-shadow: 0 2px 4px #31030b73;
 }
-.gtp-listen[data-featured] .gtp-listen-notes { width: min(11cqw, 6dvh, 76px); }
-.gtp-listen[data-featured] .gtp-listen-heading i { font-size: min(9cqw, 6.1dvh, 76px); max-width: 95%; }
+.gtp-listen[data-featured] .gtp-listen-notes { width: min(var(--own-w) * .11, 6dvh, 76px); }
+.gtp-listen[data-featured] .gtp-listen-heading i { flex: none; font-size: min(var(--own-w) * .09, 6.1dvh, 76px); max-width: calc(var(--own-w) * .95); }
 .gtp-listen[data-featured] .gtp-listen-heading span { font-size: clamp(14px, 2dvh, 21px); }
 .gtp-listen[data-featured] .gtp-listen-heading span::before,
 .gtp-listen[data-featured] .gtp-listen-heading span::after {
@@ -259,11 +285,12 @@ button.gtp-globe-mark[data-hidden='true'] { pointer-events: none; }
   background: linear-gradient(to right, transparent, #edbe80);
 }
 .gtp-listen[data-featured] .gtp-listen-heading span::after { scale: -1 1; }
-.gtp-score-sheet[data-view='inline'] { position: relative; inset: auto; width: 100%; height: 100%; }
+.gtp-score-sheet[data-view='inline'] { position: absolute; inset: 0; transform: none; width: auto; height: auto; }
+.gtp-listen[data-view='inline'] iframe { width: 100%; height: 100%; }
 .gtp-listen[data-view='inline'] { --score-bar: 66px; --score-inset: clamp(8px, 2vw, 16px); }
 .gtp-listen[data-view='inline'] .gtp-listen-heading { padding-inline: 6px; }
 .gtp-listen[data-view='inline'] .gtp-listen-heading i { flex: 1; font-size: clamp(22px, 7cqw, 32px); }
-.gtp-listen:is([data-view='stage'], [data-view='hidden'], [data-view='inline']) iframe {
+.gtp-listen:is([data-view='stage'], [data-view='hidden'], [data-view='inline']) .gtp-listen-card {
   border-radius: 10px; background: #121212;
   box-shadow: 0 0 0 1px #edc28caa, 0 2px 8px #20000880, 0 8px 20px #20000855;
 }
@@ -278,6 +305,7 @@ button.gtp-globe-mark[data-hidden='true'] { pointer-events: none; }
 .gtp-listen-library + .gtp-listen-toggle::before { content: ''; position: absolute; inset-inline-start: 0; height: 16px; width: 1px; background: #eac18459; }
 .gtp-listen[data-view='minimized'] { grid-template-rows: 100% 0; padding: 0; }
 .gtp-listen[data-view='minimized'] .gtp-listen-heading { display: none; }
+.gtp-listen[data-view='minimized'] .gtp-listen-card { visibility: hidden; }
 .gtp-listen[data-view='minimized'] .gtp-listen-toggle { width: 100%; border-radius: 50%; }
 .gtp-listen-toggle .gtp-listen-notes { width: 32px; }
 @container (max-width: 359px) {
@@ -287,55 +315,43 @@ button.gtp-globe-mark[data-hidden='true'] { pointer-events: none; }
 @container (max-width: 286px) {
   .gtp-listen-heading .gtp-listen-notes { display: none; }
 }
-@media (max-width: 1249.98px) {
+@media (min-width: 900px) {
+  .gtp-score-sheet { --player-w: min(408px, 44vw - 48px); }
+}
+@media (max-width: 899.98px) {
   .gtp-score-slot .gtp-print-stage-cover, .gtp-score-sheet[data-view='hidden'] { display: none; }
-  .gtp-score-slot { height: min(66svh, 540px); width: clamp(316px, 100% - 48px, 620px); max-width: 100%; margin: 0 auto; }
+  .gtp-score-slot { position: relative; height: min(66svh, 540px); width: clamp(316px, 100% - 48px, 620px); max-width: 100%; margin: 0 auto; }
 }
 @media (max-width: 600px) {
-  .gtp-score-sheet:not([data-view='inline']) { right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); }
+  .gtp-score-sheet { --edge-right: 10px; --edge-bottom: max(10px, env(safe-area-inset-bottom)); }
   .gtp-reader[data-story='the-nutcracker'] .gtp-print-page { padding-bottom: calc(164px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 387px) {
-  .gtp-score-sheet:is([data-view='player'], [data-view='library']) {
-    --edge: clamp(2px, 50vw - 158px, 10px);
-    right: var(--edge); width: calc(100vw - 2 * var(--edge));
-  }
-  .gtp-reader:has(.gtp-score-sheet:is([data-view='player'], [data-view='library'])) .gtp-theme { top: 72px; bottom: auto; }
-  .gtp-score-sheet[data-view='library'] { height: min(528px, 100dvh - 140px - env(safe-area-inset-bottom)); }
+  .gtp-score-sheet { --edge-right: clamp(2px, 50vw - 158px, 10px); --player-w: calc(100vw - 2 * var(--edge-right)); }
+  .gtp-reader[data-story='the-nutcracker'] .gtp-theme { top: 72px; bottom: auto; }
+  .gtp-score-sheet[data-view='library'] { --player-h: min(528px, 100dvh - 140px - env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .gtp-score-sheet {
-    --score-motion: .68s cubic-bezier(.45,0,.16,1);
-  }
-  .gtp-score-sheet:not([data-view='minimized']) {
-    transition: width var(--score-motion), height var(--score-motion),
-      right var(--score-motion), bottom var(--score-motion), border-radius var(--score-motion);
-  }
-  .gtp-listen:not([data-view='minimized']) {
-    transition: padding var(--score-motion), grid-template-rows var(--score-motion);
-  }
-  @starting-style {
-    .gtp-score-sheet[data-view='inline'] { opacity: 0; }
-  }
-  .gtp-listen[data-loaded='true'] iframe {
-    animation: gtp-score-unfold .98s cubic-bezier(.22,.63,.2,1) .14s backwards;
-  }
-  .gtp-score-sheet[data-view='hidden'] { transition: visibility 0s var(--gtp-cover-duration, 0s); }
-  .gtp-score-sheet[data-view='inline'] { transition: opacity .48s; }
-  .gtp-listen[data-view='stage'] .gtp-listen-bar { animation: gtp-score-heading .34s .17s backwards; }
+  /* the words fade, the empty panel moves, and they come back once it has stopped; Spotify, which Safari lays out on the
+     page's own thread, is resized only while the panel is still */
+  .gtp-score-sheet { --fold: --dock .44s cubic-bezier(.4, 0, .15, 1) .08s; transition: var(--fold); }
+  .gtp-listen::before, .gtp-listen iframe { transition: opacity .22s .46s; }
+  .gtp-listen-bar { transition: opacity .22s .46s, visibility 0s .46s; }
+  .gtp-listen[data-featured] iframe { transition: width 0s .54s, height 0s .54s, opacity .22s .6s; }
+  .gtp-listen-card { transition: background-color .44s .08s; }
+  [data-turning] .gtp-listen :is(.gtp-listen-bar, iframe), [data-turning] .gtp-listen::before { opacity: 0; transition: opacity .14s; }
+  [data-turning] .gtp-listen .gtp-listen-bar { visibility: hidden; transition: opacity .1s, visibility 0s .1s; }
+  .gtp-score-sheet[data-view='library'] { animation: gtp-library-in .32s var(--gtp-ease) both; }
+  .gtp-score-sheet[data-view='minimized'] { animation: gtp-score-heading .2s ease-out; }
+  .gtp-score-sheet[data-view='hidden'] { transition: var(--fold), visibility 0s var(--gtp-cover-duration, 0s); }
   .gtp-listen-bar button { transition: color .2s; }
-  .gtp-listen[data-view='player'] .gtp-listen-bar { animation: gtp-score-heading .26s .08s backwards; }
   .gtp-listen-notes, .gtp-listen-library svg:last-child { transition: rotate .45s var(--gtp-ease); }
   .gtp-listen-bar :is(button, a):hover .gtp-listen-notes { rotate: -12deg; }
 }
-@media (max-width: 1249.98px) and (prefers-reduced-motion: no-preference) {
-  .gtp-score-sheet[data-view='player'] { animation: gtp-dock-in .48s var(--gtp-ease) both; }
-  .gtp-score-sheet:is([data-view='player'], [data-view='library']) { transition-property: height; }
+@media (max-width: 899.98px) and (prefers-reduced-motion: no-preference) {
+  .gtp-score-sheet[data-view='player'] { animation: gtp-player-in .28s var(--gtp-ease); }
 }
+@keyframes gtp-player-in { from { opacity: 0; translate: 0 16px; } }
 @keyframes gtp-score-heading { from { opacity: 0; } }
-@keyframes gtp-score-unfold {
-  from { opacity: 0; translate: 0 24px; clip-path: inset(0 0 85% round 12px); }
-  to { opacity: 1; translate: 0 0; clip-path: inset(0 round 12px); }
-}
-@keyframes gtp-dock-in { from { opacity: 0; translate: 0 24px; } }
+@keyframes gtp-library-in { from { translate: 0 calc(100% - 134px); } }
 @media print { .gtp-listen, .gtp-score-slot { display: none; } }

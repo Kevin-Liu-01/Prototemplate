@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useGT } from '@/components/plate/shims/gt-next';
+import { useGT } from 'gt-next';
 
 import {
   CODE,
@@ -58,7 +58,7 @@ export default function ContextWindowLive({
   code,
   calls,
 }: Props) {
-  const gt = useGT();
+  const t = useGT();
   const { index, go, rootProps } = useStepper(
     calls.length,
     3200,
@@ -71,7 +71,7 @@ export default function ContextWindowLive({
     <Ground
       {...rootProps}
       ground='/static/blogs/paraglide-js-context/grounds/u38.webp'
-      label={gt('The lines recorded around a message call')}
+      label={t`The lines recorded around a message call`}
       testId='context-window'
     >
       <div className='grid gap-4'>
@@ -113,7 +113,7 @@ export default function ContextWindowLive({
                   className={`${ROW} w-full cursor-pointer text-left hover:[background-image:linear-gradient(var(--fig-hover),var(--fig-hover))] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--fig-ink)`}
                   style={band(kind)}
                   aria-pressed={call === index}
-                  aria-label={`${gt('Show the context recorded for')} m.${calls[call]!.id}`}
+                  aria-label={`${t`Show the context recorded for`} m.${calls[call]!.id}`}
                   onClick={() => go(call)}
                   data-testid={`context-window-call-${calls[call]!.id}`}
                 >

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useGT, useLocale } from '@/components/plate/shims/gt-next';
+import { useGT, useLocale } from 'gt-next';
 
 import type { ThemeName } from 'cuelume';
 
@@ -31,7 +31,7 @@ const BANDS = Object.fromEntries(
 
 /** Tap in Cuelume's four themes over the same 0.2 s, its clicks above the line and its pitch below; a row plays tap in that theme. */
 export default function CuelumeThemes() {
-  const gt = useGT();
+  const t = useGT();
   const locale = useLocale();
   const [active, setActive] = useState<{ theme: ThemeName; n: number }>({
     theme: 'default',
@@ -49,9 +49,7 @@ export default function CuelumeThemes() {
   return (
     <Ground
       ground='/static/blogs/daniel-white/grounds/themes.webp'
-      label={gt(
-        'The tap cue in Cuelume’s four themes over the same 0.2 seconds'
-      )}
+      label={t`The tap cue in Cuelume’s four themes over the same 0.2 seconds`}
       palette={CUELUME_PALETTE}
       testId='cuelume-themes'
       source={
@@ -69,7 +67,7 @@ export default function CuelumeThemes() {
           <button
             key={theme}
             type='button'
-            aria-label={gt('Play tap in the {theme} theme', { theme })}
+            aria-label={t`Play tap in the ${{ theme }} theme`}
             {...hoverPlay(() => start(theme))}
             className={`${cols} h-20 w-full cursor-pointer items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fig-ink) sm:h-24`}
             data-testid={`cuelume-themes-${theme}`}
@@ -101,8 +99,8 @@ export default function CuelumeThemes() {
             </span>
             {i === 0 ? (
               <span className='flex flex-col items-start gap-2 text-[14px] text-(--fig-muted) sm:text-[15px]'>
-                <span>{gt('Noise')}</span>
-                <span>{gt('Pitch')}</span>
+                <span>{t`Noise`}</span>
+                <span>{t`Pitch`}</span>
               </span>
             ) : (
               <span />
@@ -125,7 +123,7 @@ export default function CuelumeThemes() {
             0
           </span>
           <span className='absolute top-4 left-full -translate-x-1/2 text-[14px] whitespace-nowrap text-(--fig-muted) tabular-nums sm:text-[15px]'>
-            {gt('{n} s', { n: SECONDS.toLocaleString(locale) })}
+            {t`${{ n: SECONDS.toLocaleString(locale) }} s`}
           </span>
         </div>
       </div>

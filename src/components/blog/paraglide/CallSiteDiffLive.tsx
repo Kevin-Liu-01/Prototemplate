@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useGT } from '@/components/plate/shims/gt-next';
+import { useGT } from 'gt-next';
 
 import { CODE, commonPairs, Ground, Panel, Tokens } from '@/components/blog/figure/figure';
 import useStepper from '@/components/blog/figure/useStepper';
@@ -60,7 +60,7 @@ const SEGMENT =
   'h-8 rounded-md px-3.5 font-sans text-[16px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fig-ink) motion-reduce:transition-none';
 
 export default function CallSiteDiffLive({ before, after, changed }: Props) {
-  const gt = useGT();
+  const t = useGT();
   const { index, go, rootProps } = useStepper(2, 2600);
   const isAfter = index === 1;
   const morph = pieces(before[changed] ?? [], after[changed] ?? []);
@@ -72,7 +72,7 @@ export default function CallSiteDiffLive({ before, after, changed }: Props) {
     <Ground
       {...rootProps}
       ground='/static/blogs/paraglide-js-context/grounds/u31.webp'
-      label={gt('Header.tsx before and after it calls m.greeting')}
+      label={t`Header.tsx before and after it calls m.greeting`}
       testId='call-site-diff'
     >
       <Panel
@@ -80,7 +80,7 @@ export default function CallSiteDiffLive({ before, after, changed }: Props) {
           <>
             <span>src/Header.tsx</span>
             <span className='ml-auto flex gap-1' role='group'>
-              {[gt('Before'), gt('After')].map((name, i) => (
+              {[t`Before`, t`After`].map((name, i) => (
                 <button
                   key={name}
                   type='button'

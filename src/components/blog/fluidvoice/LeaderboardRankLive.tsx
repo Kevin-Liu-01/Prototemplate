@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useGT, useLocale } from '@/components/plate/shims/gt-next';
+import { useGT, useLocale } from 'gt-next';
 
 import { Ground, pct, Source, stacked } from '@/components/blog/figure/figure';
 import Picker from '@/components/blog/figure/Picker';
-import { DITHER_MUTED } from '@/components/blog/fluidvoice/dither';
+import { DITHER_MUTED } from '@/components/blog/figure/dither';
 import { FLUIDVOICE_PALETTE } from '@/components/blog/fluidvoice/palette';
 import {
   MAKER_MARKS,
@@ -31,9 +31,9 @@ export default function LeaderboardRankLive({
   highlight,
   cleanMode,
 }: Props) {
-  const gt = useGT();
+  const t = useGT();
   const locale = useLocale();
-  const views = [gt('Average'), ...sets];
+  const views = [t`Average`, ...sets];
   const [index, go] = useState(0);
 
   const score = (m: AsrModel) => (index === 0 ? m.average : m.sets[index - 1]!);
@@ -44,17 +44,15 @@ export default function LeaderboardRankLive({
     m.name === cleanMode.model && views[index] === cleanMode.set;
   const notes = [
     {
-      text: gt('Average over the seven public and two private test sets.'),
+      text: t`Average over the seven public and two private test sets.`,
       active: index === 0,
     },
     {
-      text: gt(
-        '* In clean mode, which matches the edited references of this set.'
-      ),
+      text: t`* In clean mode, which matches the edited references of this set.`,
       active: views[index] === cleanMode.set,
     },
     {
-      text: gt('Lower is better.'),
+      text: t`Lower is better.`,
       active: index !== 0 && views[index] !== cleanMode.set,
     },
   ];
@@ -70,15 +68,13 @@ export default function LeaderboardRankLive({
   return (
     <Ground
       ground='/static/blogs/fluidvoice/grounds/u41.webp'
-      label={gt(
-        'Open models on the Open ASR Leaderboard ranked by word error rate'
-      )}
-      source={<Source label={gt('Source')} links={[MODEL_CARD_LINK]} />}
+      label={t`Open models on the Open ASR Leaderboard ranked by word error rate`}
+      source={<Source label={t`Source`} links={[MODEL_CARD_LINK]} />}
       palette={FLUIDVOICE_PALETTE}
       testId='leaderboard-rank'
     >
       <div className='text-[22px] leading-tight font-medium tracking-[-0.02em] text-(--fig-ink) sm:text-[26px]'>
-        {gt('Word error rate, %')}
+        {t`Word error rate, %`}
       </div>
       <div className='mt-1 grid text-[14px] text-(--fig-muted)'>
         {notes.map((note, i) => (
@@ -96,7 +92,7 @@ export default function LeaderboardRankLive({
           items={views}
           index={index}
           onPick={go}
-          label={gt('Pick a test set')}
+          label={t`Pick a test set`}
           testId='leaderboard-set'
         />
       </div>

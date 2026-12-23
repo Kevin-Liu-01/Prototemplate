@@ -41,10 +41,34 @@ export type BlogRelease = {
 /** Every post, newest first. */
 export const BLOG_POSTS: readonly BlogPostMeta[] = [
   {
-    slug: 'rethinking-icu-strings-in-typescript',
-    title: 'Rethinking ICU strings in TypeScript',
-    summary: 'We kept ICU MessageFormat and rebuilt how a message is written and stored. Messages are typed tagged templates, the app ships no ICU parser, and a translation cannot change how a value is formatted.',
-    date: '2026-12-10',
+    slug: 'v12-release',
+    title: 'Announcing gt v12',
+    summary: 'Runtime and CLI performance improvements, a new syntax with type-safe messages, Svelte support, and TanStack Start updates',
+    date: '2026-12-17',
+    authors: [
+      {
+        slug: 'ernest',
+        name: 'Ernest McCarter',
+        occupation: 'Software Engineer',
+        company: 'General Translation',
+        avatar: '/static/avatars/ernest.png',
+      },
+      {
+        slug: 'taylor',
+        name: 'Taylor Fang',
+        occupation: 'Writer',
+        company: 'General Translation',
+        avatar: '/static/avatars/taylor.png',
+      },
+    ],
+    tags: ['release', 'v12', 'performance', 'benchmarks', 'gt-next', 'gt-react'],
+    image: '/static/blogs/v12-release/cover.webp?v=20261217-1530',
+  },
+  {
+    slug: 'typescript-native-icu',
+    title: 'A TypeScript-native approach to ICU',
+    summary: 'Designing a type-safe message format for coding agents',
+    date: '2026-12-15',
     authors: [
       {
         slug: 'cyan',
@@ -53,10 +77,17 @@ export const BLOG_POSTS: readonly BlogPostMeta[] = [
         company: 'General Translation',
         avatar: '/static/avatars/cyan.jpg',
       },
+      {
+        slug: 'taylor',
+        name: 'Taylor Fang',
+        occupation: 'Writer',
+        company: 'General Translation',
+        avatar: '/static/avatars/taylor.png',
+      },
     ],
     tags: ['engineering', 'i18n', 'icu', 'typescript', 'intl', 'performance'],
-    image: '/static/blogs/rethinking-icu-strings-in-typescript/cover.webp?v=20261210-2200',
-    imageLight: '/static/blogs/rethinking-icu-strings-in-typescript/cover-light.webp?v=20261210-2200',
+    image: '/static/blogs/typescript-native-icu/cover.webp?v=20261215-1830',
+    imageLight: '/static/blogs/typescript-native-icu/cover-light.webp?v=20261215-1830',
   },
   {
     slug: 'fluidvoice',
@@ -98,7 +129,7 @@ export const BLOG_POSTS: readonly BlogPostMeta[] = [
     ],
     tags: ['engineering', 'paraglide', 'i18n', 'context', 'developers'],
     image: '/static/blogs/paraglide-js-context/cover.webp?v=20261118-1200',
-    imageLight: '/static/blogs/paraglide-js-context/cover-light.webp?v=20261118-1200',
+    imageLight: '/static/blogs/paraglide-js-context/cover-light.webp?v=20261210-2000',
   },
   {
     slug: 'shopify-hydrogen',
@@ -168,7 +199,7 @@ export const BLOG_POSTS: readonly BlogPostMeta[] = [
   {
     slug: 'supporting-slash-companies',
     title: 'Supporting Slash companies',
-    summary: 'General Translation is giving $2,000 in translation credits to help companies that bank with Slash localize their products and scale to global markets.',
+    summary: 'General Translation is giving $2,000 in credits to help companies that bank with Slash localize their products and scale to global markets.',
     date: '2026-10-07',
     authors: [
       {
@@ -270,6 +301,12 @@ export const BLOG_POSTS: readonly BlogPostMeta[] = [
 
 /** Every release of the changelog, newest first. */
 export const BLOG_RELEASES: readonly BlogRelease[] = [
+  {
+    slug: 'gt-sanity_v4_1_0',
+    title: 'gt-sanity@4.1.0',
+    headline: 'Localized images and files survive re-imports',
+    date: '2026-12-10',
+  },
   {
     slug: 'gt_v2_23_0_generaltranslation-api_v0_5_0',
     title: 'gt@2.23.0 / @generaltranslation/api@0.5.0',

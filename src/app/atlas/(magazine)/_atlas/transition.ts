@@ -1,10 +1,6 @@
-/* The move between the shelf and a story, as a view transition: a short
-   crossfade, the page arriving a few pixels low and settling (parts.css,
-   ::view-transition). The same move runs going home.
-
-   The leaving page starts the transition; the arriving page calls landed()
-   once it has mounted, which lets the transition capture it. Without view
-   transitions, or under reduced motion, it is a plain navigation. */
+/* The shelf and reader share a page transition (parts.css). Navigation
+   starts under the outgoing snapshot, and landed() releases it when the
+   next page can paint. */
 
 import { prefersReducedMotion } from './motion';
 
@@ -12,7 +8,7 @@ type Navigate = (href: string) => void;
 
 let arrive: (() => void) | null = null;
 
-/** How long the leaving page waits for the arriving one before the transition runs without it: short, so a move never holds the reader. */
+/** A slow cover must not hold up navigation indefinitely. */
 const WAIT_MS = 700;
 
 function canTransition(): boolean {
@@ -23,33 +19,38 @@ function canTransition(): boolean {
   );
 }
 
-/** Moves to `href` through the press's crossfade. */
 export function move(navigate: Navigate, href: string): void {
   if (!canTransition()) {
     navigate(href);
     return;
   }
   const html = document.documentElement;
-  // parts.css scopes the crossfade to this attribute, so no other view transition on the site takes it
   html.dataset.gtpVt = '';
+  let finish: () => void;
   const ready = new Promise<void>((resolve) => {
+    finish = resolve;
     arrive = resolve;
-    window.setTimeout(resolve, WAIT_MS);
   });
+  const timer = window.setTimeout(() => finish(), WAIT_MS);
   const transition = document.startViewTransition(() => {
     navigate(href);
     return ready;
   });
   void transition.finished.finally(() => {
+    window.clearTimeout(timer);
+    if (arrive !== finish) return;
     delete html.dataset.gtpVt;
     arrive = null;
   });
 }
 
-/** Called by the arriving page once it has mounted: the transition can capture it now. */
+/** Keep the outgoing page in place until the cover can paint, within the navigation deadline. */
 export function landed(): void {
-  arrive?.();
-  arrive = null;
+  const finish = arrive;
+  if (!finish) return;
+  const cover = document.querySelector<HTMLImageElement>('.gtp-article-image');
+  if (cover) void cover.decode().then(finish, finish);
+  else finish();
 }
 
 /** A plain left click: the kind a transition may take over; a modified click opens a tab as usual. */

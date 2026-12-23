@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback } from 'react';
-import { useGT } from '@/components/plate/shims/gt-next';
+import { useGT } from 'gt-next';
 
 import { Source } from '@/components/blog/figure/figure';
 import { audioRunning } from '@/components/blog/cuelume/sound';
@@ -96,10 +96,10 @@ export function CuelumeSource({
   files: { path: string; text: string }[];
   extra?: { href: string; text: string }[];
 }) {
-  const gt = useGT();
+  const t = useGT();
   return (
     <Source
-      label={gt('Source')}
+      label={t`Source`}
       links={[
         ...files.map(({ path, text }) => ({
           href: `${CUELUME_SRC}/${path}`,

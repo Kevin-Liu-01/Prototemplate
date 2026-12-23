@@ -1,0 +1,51 @@
+---
+title: gt-sanity@4.1.0
+headline: Localized images and files survive re-imports
+date: 2026-12-10
+authors: [fernando]
+tags: ['gt-sanity', 'v4.1.0', 'sanity', 'cms', 'translation', 'minor']
+---
+
+## Overview
+
+`gt-sanity` v4.1.0 changes what `ignoreFields` does when a translation is imported over an existing translated document, and adds `preserveFields` for the previous behavior. See the [field matcher reference](/docs/integrations/sanity/reference/plugin-configuration#field-matchers) for the full comparison.
+
+The change applies to document-level translation.
+
+---
+
+## What changed
+
+### `ignoreFields` keeps the translated document's value
+
+Before v4.1.0, an ignored field was reset to the source document's value on every import. An image or file swapped in for one locale reverted to the source's the next time translations were imported.
+
+From v4.1.0, an ignored field is copied from the source only where the translated document has no value yet: on a new translated document, or in a block added to the source after the last import. Once the translated document has a value, imports leave it alone.
+
+```ts
+gtPlugin({
+  // ...
+  ignoreFields: [{ fields: [{ property: '$..asset', type: 'reference' }] }],
+});
+```
+
+This rule keeps each locale's own images and files. It matches the asset reference inside every image and file, including custom image types, so alt text is still translated.
+
+### `preserveFields` copies the source on every import
+
+`preserveFields` takes the same matchers and does what `ignoreFields` did before: the field is not sent for translation and is copied from the source document on every import.
+
+```ts
+gtPlugin({
+  // ...
+  preserveFields: [{ fields: [{ property: '$.category' }] }],
+});
+```
+
+---
+
+## Upgrading
+
+If an existing `ignoreFields` rule relies on source edits replacing the value on translated documents, rename that rule's option to `preserveFields`. Rules for values each locale can replace need no change.
+
+`skipFields` and `dedupeFields` are unchanged.

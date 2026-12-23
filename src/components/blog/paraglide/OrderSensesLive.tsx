@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useGT } from '@/components/plate/shims/gt-next';
+import { useGT } from 'gt-next';
 
 import {
   CODE,
@@ -38,17 +38,15 @@ const LANG = { de: 'de', es: 'es', zh: 'zh-Hans' } as const;
 type Props = { json: CodeToken[][]; uses: CodeToken[][] };
 
 export default function OrderSensesLive({ json, uses }: Props) {
-  const gt = useGT();
+  const t = useGT();
   const { index, go, rootProps } = useStepper(uses.length, 2800);
-  const senses = [gt('Verb'), gt('Noun'), gt('Sequence')];
+  const senses = [t`Verb`, t`Noun`, t`Sequence`];
 
   return (
     <Ground
       {...rootProps}
       ground='/static/blogs/paraglide-js-context/grounds/u10.webp'
-      label={gt(
-        'One message, order, translated three ways by where it is used'
-      )}
+      label={t`One message, order, translated three ways by where it is used`}
       testId='order-senses'
     >
       <div className='grid gap-4'>

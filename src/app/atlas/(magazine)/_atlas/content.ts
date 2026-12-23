@@ -8,19 +8,23 @@ import path from 'node:path';
 
 import { cache } from 'react';
 
+import { readAtlasCards } from '@generaltranslation/ui/lib/atlas-cards';
+import { parseMarkdownInline } from '@generaltranslation/ui/lib/markdown-inline';
+import {
+  markdownInlineText as plain,
+  type MarkdownInline as Inline,
+} from '@generaltranslation/ui/lib/markdown-inline-text';
+
 import { HOME, type LatLon } from './coords';
-import { DEFAULT_LOCALE, isLocalPath, SITE, storyHref } from './links';
+import { DEFAULT_LOCALE, LOCALES, isLocalPath, SITE, storyHref } from './links';
 import {
   parseBody,
-  parseInline,
   splitFrontmatter,
   wordCount,
   type Block,
   type Figure,
   type Frame,
-  type Inline,
 } from './parse';
-import { plain } from './plain';
 import {
   AUTHORS,
   HOME_SHEET,
@@ -32,10 +36,11 @@ import {
 } from './stories';
 
 /* Prototemplate keeps gt-cloud's posts in content/blog and the Atlas
-   exclusives in content/atlas (scripts/lint/copies.json mirrors both from
-   apps/landing/publications/<blog|atlas>/en-US). */
-const POSTS = path.join(process.cwd(), 'content/blog');
-const EXCLUSIVES = path.join(process.cwd(), 'content/atlas');
+   stories in content/atlas/<locale> (scripts/lint/copies.json mirrors both
+   from apps/landing/publications). */
+const PUBLICATIONS = path.join(process.cwd(), 'content');
+const POSTS = path.join(PUBLICATIONS, 'blog');
+const EXCLUSIVES = path.join(PUBLICATIONS, 'atlas', DEFAULT_LOCALE);
 const PUBLIC = path.join(process.cwd(), 'public');
 /** Where Atlas's files are, on the site and in the public folder. */
 const BASE = '/atlas';
@@ -73,13 +78,12 @@ export type PlateFigure = Figure & {
 };
 
 export type Story = {
+  bodyLocale: string;
   slug: string;
   n: number;
   title: string;
   /** The title as the frontmatter writes it, with any **bold** or *italics* it marks, for the page's own heading; `title` is its plain text, for the page's name, its metadata and every list. */
   titleInline: Inline[];
-  /** The title as a gt-next message (stories.ts), which a page in another locale reads in its own (inLocale). */
-  titleMessage: string;
   look: Look;
   summary: string;
   date: string;
@@ -213,15 +217,65 @@ function storyFile(slug: string): string | null {
   return file;
 }
 
-/** A story from its MDX, read and parsed once per request however many times a page asks for it. */
-const load = cache((slug: string): Story | null => {
+/** Which stories have one is set by the MDX files in gt.config.json. */
+function translatedFile(slug: string, locale: string) {
+  if (locale === DEFAULT_LOCALE || !LOCALES.includes(locale)) return null;
+  const file = path.join(PUBLICATIONS, 'atlas', locale, `${slug}.mdx`);
+  return fs.existsSync(file) ? file : null;
+}
+
+export function storyLocales(slug: string) {
+  return LOCALES.filter(
+    (locale) => locale === DEFAULT_LOCALE || translatedFile(slug, locale)
+  );
+}
+
+// Here “Sources” means a bibliography. The standalone heading otherwise translates as “origins” or “source code”.
+const bibliographyTitles: Record<string, string> = {
+  es: 'Fuentes',
+  it: 'Fonti',
+  ja: '参考文献',
+  zh: '参考文献',
+};
+
+/** Keep section links and the Russian epigraph stable across translations. */
+function translatedBlocks(file: string, source: Block[], locale: string) {
+  const { body } = splitFrontmatter(fs.readFileSync(file, 'utf8'));
+  const blocks = parseBody(body, videoFor);
+  const headings = source.filter((b) => b.kind === 'heading');
+  let index = 0;
+  for (const block of blocks) {
+    if (block.kind === 'heading') {
+      const original = headings[index++];
+      if (!original) throw new Error(`Extra heading in ${file}`);
+      block.id = original.id;
+      if (block.id === 'sources')
+        block.text = bibliographyTitles[locale] ?? block.text;
+    }
+    if (block.kind === 'note' && block.name === 'Epigraph') {
+      const original = source[0];
+      if (original?.kind === 'note' && original.paras[0])
+        block.paras[0] = original.paras[0];
+    }
+  }
+  if (index !== headings.length) throw new Error(`Missing headings in ${file}`);
+  return blocks;
+}
+
+const atlasCards = cache((locale: string) =>
+  readAtlasCards(PUBLICATIONS, locale, DEFAULT_LOCALE)
+);
+
+const load = cache((slug: string, locale = DEFAULT_LOCALE): Story | null => {
   const entry = STORIES.find((s) => s.slug === slug);
   const file = storyFile(slug);
   if (!entry || !file) return null;
   const { data, body } = splitFrontmatter(fs.readFileSync(file, 'utf8'));
-  const blocks = parseBody(body, videoFor).map((block) =>
-    relinkBlock(block, relink)
-  );
+  const source = parseBody(body, videoFor);
+  const translation = translatedFile(slug, locale);
+  const blocks = (
+    translation ? translatedBlocks(translation, source, locale) : source
+  ).map((block) => relinkBlock(block, relink));
 
   let count = 0;
   const figures: PlateFigure[] = [];
@@ -249,17 +303,20 @@ const load = cache((slug: string): Story | null => {
       ? firstBlock.figure.frames[0]?.src
       : undefined) ??
     '';
-  const words = wordCount(blocks);
+  const words = wordCount(source);
   const authors = listOf(data.authors).map((a) => AUTHORS[a] ?? a);
-  const titleInline = parseInline(String(data.title ?? entry.title));
+  const card = atlasCards(DEFAULT_LOCALE).get(slug);
+  const title = card?.title ?? data.title;
+  if (!title) throw new Error(`No title for ${slug}`);
+  const titleInline = parseMarkdownInline(String(title));
   return {
     slug,
+    bodyLocale: translation ? locale : DEFAULT_LOCALE,
     n: entry.n,
     title: plain(titleInline),
     titleInline,
-    titleMessage: entry.title,
     look: entry.look ?? 'docs',
-    summary: String(data.summary ?? ''),
+    summary: card?.summary ?? String(data.summary ?? ''),
     date: String(data.date ?? ''),
     authors,
     cover: served(cover.split('?')[0] ?? cover),
@@ -278,21 +335,23 @@ const load = cache((slug: string): Story | null => {
   };
 });
 
-export function getStory(slug: string): Story | null {
-  return load(slug);
+export function getStory(slug: string, locale = DEFAULT_LOCALE): Story | null {
+  return load(slug, locale);
 }
 
-export function getCatalog(): StoryCard[] {
+export function getCatalog(locale = DEFAULT_LOCALE): StoryCard[] {
   return STORIES.map((entry) => load(entry.slug))
     .filter((story): story is Story => story !== null)
-    .map(({ blocks: _blocks, figures: _figures, ...card }) => card);
+    .map(({ blocks: _blocks, figures: _figures, ...card }) => ({
+      ...card,
+      bodyLocale: translatedFile(card.slug, locale) ? locale : DEFAULT_LOCALE,
+    }));
 }
 
 /**
  * A story, or its card, as a page in `locale` shows it: its title as gt-next
- * translates it (`m`, from getMessages), as plain text. The default locale
- * keeps the frontmatter's title with its marks; the story's text stays as
- * written in every locale.
+ * translates it (`m`, from getMessages), with its marks. The default locale
+ * keeps the frontmatter's title. The reader loads the body separately.
  */
 export function inLocale<T extends StoryCard>(
   story: T,
@@ -300,8 +359,19 @@ export function inLocale<T extends StoryCard>(
   locale: string
 ): T {
   if (locale === DEFAULT_LOCALE) return story;
-  const title = m(story.titleMessage);
-  return { ...story, title, titleInline: [{ t: 'text', v: title }] };
+  const card = atlasCards(locale).get(story.slug);
+  const message = STORIES.find((s) => s.slug === story.slug)?.title;
+  const titleInline = card
+    ? parseMarkdownInline(card.title)
+    : message
+      ? parseMarkdownInline(m(message))
+      : story.titleInline;
+  return {
+    ...story,
+    title: plain(titleInline),
+    titleInline,
+    summary: card?.summary ?? story.summary,
+  };
 }
 
 /** Whether a story is a post on the GT blog, which is then its canonical page. */

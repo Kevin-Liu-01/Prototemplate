@@ -23,7 +23,7 @@ export const CHECKS = [
   },
   {
     id: 'fr-missing-many',
-    label: 'Plural categories',
+    label: 'Plurals',
     mayNot: 'leave out a plural category its locale needs, or invent one',
     locale: 'fr',
     source: '{n, plural, one {# file} other {# files}}',
@@ -59,7 +59,7 @@ export const CHECKS = [
   },
   {
     id: 'count-in-words',
-    label: 'The count',
+    label: 'Count',
     mayNot:
       'write the count in words in a category its locale uses for more than one number',
     locale: 'ru',
@@ -98,7 +98,7 @@ export const CHECKS = [
   },
   {
     id: 'dropped-exact',
-    label: 'Exact branches',
+    label: 'Exact',
     mayNot: 'drop an exact branch such as `=0`',
     locale: 'fr',
     source: '{n, plural, =0 {No files} one {# file} other {# files}}',
@@ -119,7 +119,7 @@ export const CHECKS = [
   },
   {
     id: 'translated-keys',
-    label: 'Select keys',
+    label: 'Select',
     mayNot: 'translate a select key',
     locale: 'es',
     source: '{g, select, male {He} female {She} other {They}}',
@@ -230,23 +230,38 @@ export const ROUND_TRIP = {
   bracesIcu: "Use '{curly braces}' here",
   bracesTree: 'Use {curly braces} here',
   bracesBack: "Use '{curly braces}' here",
+  /** The post's Inbox plural as @generaltranslation/icu 12.0.0-samsara.20 compiles it and prints it back; do not edit by hand. */
   plural: {
     tree: [
-      ['count', 'number'],
-      ' ',
+      'You have ',
       [
         'count',
         'plural',
         {
-          one: 'new message',
-          other: 'new messages',
+          one: [0, ' new message'],
+          other: [0, ' new messages'],
         },
       ],
     ],
-    back: '{count, number} {count,plural,one{new message} other{new messages}}',
+    back: 'You have {count,plural,one{# new message} other{# new messages}}',
   },
-  usdWhole: {
-    icu: 'Total: {price, number, ::currency/USD .00}',
-    formats: {},
+  /** Exact outputs of @generaltranslation/icu and generaltranslation 12.0.0-samsara.20, run 2026-12-14; do not edit by hand. */
+  price: {
+    tree: ['Total: ', ['price', 'number', 'currency']],
+    key: { USD: 'd0a156bbfb4a8267', EUR: 'd0a156bbfb4a8267' },
+  },
+  date: {
+    tree: [
+      'See you ',
+      [
+        'when',
+        'date',
+        { hour: 'numeric', timeZoneName: 'short', weekday: 'long' },
+      ],
+    ],
+    back: {
+      icu: 'See you {when, date, ::EEEEjz}',
+      formats: { when: { timeZone: 'America/New_York' } },
+    },
   },
 } as const;

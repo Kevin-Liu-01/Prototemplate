@@ -15,15 +15,18 @@ import type { MagazineIssue, StoryCard } from '../content';
 import Cover from '../ui/Cover';
 import { useLayoutWork, useMountEffect } from '../hooks';
 import { plainClick } from '../transition';
-import { magazineName } from '../stories';
+import { landingHref } from '../links';
+import { authorPath, DESIGNED_BY, magazineName } from '../stories';
 import { CloseIcon } from '../ui/icons';
 import ThemeSwitch from '../ui/ThemeSwitch';
 import MapSheet from '../ui/MapSheet';
 import type { Piece } from './article';
 import { issuePages, openerOf, openingHead, type Words } from './pages';
+import { escapeHtml } from './html';
 import { paginate } from './paginate';
 import { Flip } from './flip';
-import { BASE, issueMonth, pad } from './print';
+import { loadArticle } from './loadArticle';
+import { issueMonth, pad } from './print';
 
 type Props = {
   story: StoryCard;
@@ -53,36 +56,6 @@ const WHEEL_REST = 300;
    opens past its cover, on the map sheet the rack's lifted corner showed. Esc or
    the close control goes back to the rack; "Read the story" opens the web
    page. */
-
-/** Each story's article, fetched once for the visit (issue/[slug]), by its slug. */
-const ARTICLES = new Map<string, Promise<Piece[]>>();
-
-/** A story's article, the same in every locale; it rejects when the fetch fails, and a failed fetch is not kept, so
-    the next opening asks again. */
-function loadArticle(slug: string): Promise<Piece[]> {
-  let article = ARTICLES.get(slug);
-  if (!article) {
-    const url = `${BASE}/issue/${slug}`;
-    article = fetch(url)
-      .then((response) =>
-        response.ok
-          ? (response.json() as Promise<Piece[]>)
-          : Promise.reject(new Error(`${url}: ${response.status}`))
-      )
-      .catch((error) => {
-        ARTICLES.delete(slug);
-        throw error;
-      });
-    ARTICLES.set(slug, article);
-  }
-  return article;
-}
-
-/** Fetches a story's article ahead, as a corner lifts, so the magazine opens at once; one that fails is fetched again
-    when the magazine opens, which then shows the failure. */
-function prefetchArticle(slug: string): void {
-  loadArticle(slug).catch(() => undefined);
-}
 
 /** The least width and height, in pixels, a page is set at. */
 const MIN_PAGE = 160;
@@ -124,7 +97,7 @@ const loadFaces = (look: StoryCard['look']) =>
 
 /** Readies one magazine as its corner lifts: its article, if not fetched yet, and the faces its pages are set in. */
 export function prepareMagazine(story: StoryCard) {
-  prefetchArticle(story.slug);
+  void loadArticle(story).catch(() => undefined);
   void loadFaces(story.look);
 }
 
@@ -177,21 +150,22 @@ export default function MagazineView({
     const el = host.current;
     if (!el) return;
     let sheet: Flip | null = null;
-    let gone = false;
     const sync = () => {
       if (sheet) setAt({ state: sheet.state, max: sheet.max });
     };
     // the page size the article was set for; a resize to another sets it again, at the same place in the story
     let size = '';
-    // each setting counts, so a slower one that finishes after a newer one never replaces its pages
-    let made = 0;
+    // a newer setting, or the magazine closing, drops the one under way
+    let setting = new AbortController();
     const make = async (place = 0) => {
-      const mine = ++made;
+      setting.abort();
+      setting = new AbortController();
+      const { signal } = setting;
       const loaded = await Promise.all([
-        loadArticle(story.slug),
+        loadArticle(story),
         loadFaces(story.look),
       ]).catch(() => null);
-      if (gone || mine !== made) return;
+      if (signal.aborted) return;
       if (!loaded) {
         setFailed(true);
         return;
@@ -211,14 +185,26 @@ export default function MagazineView({
         spread && cover?.kind === 'cover' && cover.ratio
           ? openerOf(cover.src, cover.ratio, box.width, box.height)
           : null;
-      const body = pieces.filter((p) => p.kind !== 'cover');
-      const laid = paginate(
+      const body: Piece[] = pieces.filter((p) => p.kind !== 'cover');
+      body.push({
+        kind: 'p',
+        words: [
+          escapeHtml(t`Designed by ${{ name: DESIGNED_BY }}`).replace(
+            DESIGNED_BY,
+            `<a href="${landingHref(locale, authorPath(DESIGNED_BY) ?? '/home', location.hostname)}" target="_blank" rel="noreferrer">${DESIGNED_BY}</a>`
+          ),
+        ],
+        cls: 'ref',
+      });
+      const laid = await paginate(
         el.closest<HTMLElement>('.gtp-riffle') ?? el,
         box.width,
         box.height,
         opener ? '' : openingHead(story, words),
-        body
+        body,
+        signal
       );
+      if (!laid || signal.aborted) return;
       sheet?.destroy();
       sheet = new Flip(el, {
         pages: issuePages(
@@ -301,7 +287,7 @@ export default function MagazineView({
     addEventListener('keydown', onKey);
     addEventListener('resize', onResize);
     return () => {
-      gone = true;
+      setting.abort();
       sheet?.destroy();
       turner.current = null;
       stage?.removeEventListener('wheel', onWheel);

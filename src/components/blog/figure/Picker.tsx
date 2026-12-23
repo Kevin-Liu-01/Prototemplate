@@ -18,7 +18,7 @@ export default function Picker({
     <div
       role='group'
       aria-label={label}
-      className='flex flex-wrap gap-x-4 gap-y-1 border-b border-(--fig-hair)'
+      className='flex flex-wrap gap-x-3 gap-y-1 border-b border-(--fig-hair) sm:gap-x-4'
     >
       {items.map((item, i) => (
         <button
@@ -26,7 +26,7 @@ export default function Picker({
           type='button'
           aria-pressed={i === index}
           onClick={() => onPick(i)}
-          className={`-mb-px cursor-pointer border-b-2 pt-1 pb-2 text-[14px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fig-ink) motion-reduce:transition-none ${
+          className={`-mb-px cursor-pointer border-b-2 pt-1 pb-2 text-[13px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--fig-ink) motion-reduce:transition-none sm:text-[14px] ${
             i === index
               ? 'border-(--fig-accent-line) text-(--fig-ink)'
               : 'border-transparent text-(--fig-muted) hover:text-(--fig-ink)'

@@ -34,6 +34,7 @@
 .gtp-globe { position: relative; aspect-ratio: 1; }
 .gtp-globe-canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .gtp-globe-pin { position: absolute; width: 0; height: 0; transition: opacity 0.2s; }
+.gtp-globe-pin:not([data-hidden]) { visibility: hidden; }
 .gtp-globe-pin[data-hidden='true'] { opacity: 0; }
 .gtp-globe-pin::before { content: ''; position: absolute; left: -3px; top: -3px; width: 7px; height: 7px; background: var(--gtp-signal); box-shadow: 0 0 0 3px rgb(240 80 42 / 0.25); }
 .gtp-globe-label { position: absolute; top: 10px; left: 10px; display: grid; gap: 2px; padding: 6px 8px; background: var(--gtp-signal); color: #fff; white-space: nowrap; }
@@ -59,12 +60,23 @@
 
 /* ---------- the move between the shelf and a story ---------- */
 
-/* a short crossfade (transition.ts): the old page fades out, the new one fades in 6px low and settles; no part
-   of either page moves on its own */
-html[data-gtp-vt]::view-transition-old(root) { animation: gtp-vt-out 0.18s cubic-bezier(0.4, 0, 1, 1) both; }
-html[data-gtp-vt]::view-transition-new(root) { animation: gtp-vt-in 0.36s cubic-bezier(0, 0, 0.2, 1) 0.06s both; }
-@keyframes gtp-vt-out { to { opacity: 0; } }
-@keyframes gtp-vt-in { from { opacity: 0; transform: translateY(6px); } }
+/* Reveal the article over the shelf and lift it away on return. */
+html[data-gtp-vt]::view-transition-old(root),
+html[data-gtp-vt]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+html[data-gtp-vt]:has(.gtp-reader)::view-transition-new(root) {
+  animation: gtp-open-leaf .6s cubic-bezier(.65, 0, .16, 1) both;
+}
+html[data-gtp-vt]:has(.gtp-landing)::view-transition-old(root) {
+  z-index: 1;
+  animation: gtp-open-leaf .48s cubic-bezier(.55, 0, .25, 1) reverse both;
+}
+@keyframes gtp-open-leaf {
+  from { clip-path: inset(0 0 0 100%); transform: translateX(3%); }
+  to { clip-path: inset(0); transform: translateX(0); }
+}
 
 .gtp-cover { position: absolute; inset: 0; display: grid; place-items: center; container-type: size; isolation: isolate; overflow: hidden; user-select: none; }
 .gtp-art { position: relative; width: min(100cqw, 96cqh); aspect-ratio: 1; display: grid; place-items: center; }
@@ -79,12 +91,5 @@ html[data-gtp-vt]::view-transition-new(root) { animation: gtp-vt-in 0.36s cubic-
 .gtp-cover[data-print='designing-docs-for-humans'] .gtp-art { width: min(89cqw, 90cqh); }
 .gtp-cover[data-print='rewriting-our-docs'] { background-image: linear-gradient(153deg, #2c2527, #101011 60%); }
 .gtp-cover[data-print='fuma-nama'] { background-image: radial-gradient(circle at 68% 47%, #ffb259, transparent 53%); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .gtp-reader :is(.gtp-head-title, .gtp-title) > :is(h1, .gtm-byline, .gtp-head-by) { animation: gtp-print-in .55s var(--gtp-ease) backwards; }
-  .gtp-reader :is(.gtp-head-title, .gtp-title) h1 { animation-delay: .06s; }
-  .gtp-reader :is(.gtp-head-title, .gtp-title) > :is(.gtm-byline, .gtp-head-by) { animation-delay: .14s; }
-}
-@keyframes gtp-print-in { from { opacity: 0; translate: 0 10px; } }
 
 .gtr-cover[data-story='the-nutcracker'] .gtp-cover::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 13 / 6; background: url('/atlas/winter/bough.avif') center / contain no-repeat; pointer-events: none; }
