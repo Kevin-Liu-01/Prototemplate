@@ -515,17 +515,17 @@ repeats it safely.
 ```ts
 // Bad: a failed alias leaves the org with no billing customer.
 const org = await db.org.create({ data });
-await metronome.addIngestAlias(org.id);
+await billing.addIngestAlias(org.id);
 // Good
 await db.$transaction(async (tx) => {
   const org = await tx.org.create({ data });
-  await metronome.addIngestAlias(org.id);
+  await billing.addIngestAlias(org.id);
 });
 ```
 
 **Sources:** the
 [#5091](https://github.com/generaltranslation/gt-cloud/pull/5091#pullrequestreview-5397925272)
-review: "do all of the metronome ingest alias stuff in the same transaction".
+review, which asked for the billing alias calls to run in the same transaction.
 
 
 ## M16. No regex in the code this work owns, except over a format a third party owns
