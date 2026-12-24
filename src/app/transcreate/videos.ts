@@ -41,15 +41,15 @@ export type PairFilm = {
 
 /**
  * A featured film: Profound's launch film and its Japanese version. The
- * Japanese picture is the free agent's run of 2026-11-21, with frames 9 to 160
- * and 385 to 426 taken from its rerun of 2026-11-24, and the dub its
- * ElevenLabs pass. The poster is frame 552 of the packed picture.
+ * Japanese picture and the dub are the free agent's run of 2026-12-24, with
+ * the narrator's voice cloned through ElevenLabs. The poster is frame 552 of
+ * the packed picture.
  */
 export const PROFOUND: PairFilm & { owner: string; seconds: number } = {
   slug: 'profound',
   name: 'Introducing Profound',
   owner: 'Profound',
-  file: 'profound-pair-2',
+  file: 'profound-pair-3',
   language: 'Japanese',
   panel: { width: 1280, height: 720 },
   frames: 2406,
