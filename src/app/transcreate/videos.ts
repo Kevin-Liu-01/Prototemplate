@@ -49,7 +49,7 @@ export const PROFOUND: PairFilm & { owner: string; seconds: number } = {
   slug: 'profound',
   name: 'Introducing Profound',
   owner: 'Profound',
-  file: 'profound-pair-3',
+  file: 'profound-pair-4',
   language: 'Japanese',
   panel: { width: 1280, height: 720 },
   frames: 2406,
