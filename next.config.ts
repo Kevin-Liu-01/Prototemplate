@@ -102,6 +102,9 @@ const nextConfig: NextConfig = {
       // /deck is the built deck itself (scripts/build/deck.mjs); its relative
       // deck-assets/ paths resolve from / at either address
       { source: '/deck', destination: '/brand-deck.html' },
+      // Atlas's magazine asks for its pictures at the address gt-cloud's Atlas
+      // app gives the image optimizer (_atlas/riffle/article.ts)
+      { source: '/atlas/_next/image', destination: '/_next/image' },
       // The Markdown twins (src/app/md/[...path]/route.ts): a docs page plus
       // .md or .mdx answers its processed Markdown
       ...TWIN_REWRITES,
