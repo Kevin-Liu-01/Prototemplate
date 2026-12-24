@@ -179,7 +179,8 @@
 .gtp-riffle .gtr-col p.lead { text-indent: 0; }
 .gtp-riffle .gtr-col p.lead::first-letter { float: left; margin: 0.06em 0.08em 0 0; font-family: var(--gtm-display); font-size: 3.2em; line-height: 0.82; font-weight: 700; color: var(--accent); }
 .gtp-riffle[data-story='the-nutcracker']:lang(en) .gtr-col p.lead::first-letter {
-  padding-inline: .29em; margin: .07em .17em 0 0; font: 500 3.07em/1 'Katagami Serif', Georgia, serif;
+  /* Chrome ignores padding-inline on a first letter */
+  padding: 0 .29em; margin: .07em .17em 0 0; font: 500 3.07em/1 'Katagami Serif', Georgia, serif;
   color: transparent; background: url('/atlas/nutcracker/initial.svg') center / contain no-repeat;
 }
 /* Euclid's issue opens on the web page's seal (decorations.css), in the ink that prints on the page's white, sized and
