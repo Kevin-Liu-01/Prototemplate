@@ -966,7 +966,9 @@ const PrintFigure = memo(function PrintFigure({
       data-live={figure.live ? true : undefined}
     >
       {figure.live === 'stops' ? <VersionsDemo /> : null}
-      {frame ? <PrintPicture key={frame.src} frame={frame} tallest={tallest} /> : null}
+      {frame ? (
+        <PrintPicture key={frame.src} frame={frame} tallest={tallest} />
+      ) : null}
       {many ? (
         <ol
           className='gtp-print-multiples'

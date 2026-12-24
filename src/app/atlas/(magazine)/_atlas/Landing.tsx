@@ -321,7 +321,9 @@ export default function Landing({
         Math.abs(lean) < 0.002 && Math.abs(speed) < 0.0002 && !distance;
       // Keep the snap targets and pointer hit areas still while the covers settle.
       books.forEach((book, i) => {
-        book.style.translate = rest ? '' : `${(lean * (i ? 9 : 6)).toFixed(2)}px`;
+        book.style.translate = rest
+          ? ''
+          : `${(lean * (i ? 9 : 6)).toFixed(2)}px`;
       });
       if (distance && chart && moving)
         chart.style.translate = `${(-5 * progress).toFixed(3)}%`;
@@ -344,7 +346,11 @@ export default function Landing({
     };
     const selectNearest = () => {
       const nearest = Math.round((n - 1) * progress);
-      if (state.current.mode === 'row' && range && nearest !== state.current.active)
+      if (
+        state.current.mode === 'row' &&
+        range &&
+        nearest !== state.current.active
+      )
         setActive(nearest);
     };
     const resize = new ResizeObserver(() => {
@@ -352,6 +358,7 @@ export default function Landing({
       const nextRange = scrollRange();
       if (nextRange !== range) {
         cancelAnimationFrame(glide.current);
+        if (range === 0) progress = state.current.active / Math.max(1, n - 1);
         range = nextRange;
         el.scrollTo({ left: progress * range, behavior: 'instant' });
         last = el.scrollLeft;

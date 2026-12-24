@@ -108,6 +108,8 @@
 @keyframes gtp-show-title { from { opacity: 0; } }
 .gtp-reader[data-title-font='fallback'] .gtp-head-title { --gtm-head: 'Atlas Text Fallback', Georgia, serif; font-family: var(--gtm-head); }
 .gtp-reader[data-title-font='fallback'] .gtp-title { --gtp-sans: 'Katagami Text Fallback', system-ui, sans-serif; font-family: var(--gtp-sans); }
+/* Language-specific rules also set a face on the inline text. */
+.gtp-reader[data-title-font='fallback'] :is(.gtp-head-title, .gtp-title) :where(h1, p, h1 *, p *) { font-family: inherit; }
 
 .gtp-title { margin-bottom: 112px; }
 .gtp-title h1 { margin: 0; font-size: clamp(40px, 4.4vw, 68px); line-height: 0.98; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }

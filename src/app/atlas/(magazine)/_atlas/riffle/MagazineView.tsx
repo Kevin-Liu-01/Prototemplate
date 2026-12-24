@@ -61,7 +61,7 @@ const WHEEL_REST = 300;
 const MIN_PAGE = 160;
 
 /** The width from which two pages show at once. */
-const SPREAD = 760;
+const SPREAD = '(min-width: 760px)';
 
 /**
  * The faces the pages are set in, the italics too, loaded before the pages are measured, so the measured page is the
@@ -154,12 +154,13 @@ export default function MagazineView({
       if (sheet) setAt({ state: sheet.state, max: sheet.max });
     };
     // the page size the article was set for; a resize to another sets it again, at the same place in the story
-    let size = '';
+    const layout = matchMedia(SPREAD);
+    const pageSize = () =>
+      `${el.offsetWidth}x${el.offsetHeight}:${layout.matches}`;
+    let size = pageSize();
     // a newer setting, or the magazine closing, drops the one under way
     let setting = new AbortController();
-    const make = async (place = 0) => {
-      setting.abort();
-      setting = new AbortController();
+    const make = async () => {
       const { signal } = setting;
       const loaded = await Promise.all([
         loadArticle(story),
@@ -172,14 +173,13 @@ export default function MagazineView({
       }
       setFailed(false);
       const [pieces] = loaded;
-      size = `${el.offsetWidth}x${el.offsetHeight}`;
       // the page's exact size, fractions and all, so the measured lines break where the shown ones do; a page with no
       // room yet (a hidden window) waits for the resize that gives it some, rather than setting a word a page
       const box = el.getBoundingClientRect();
       if (box.width < MIN_PAGE || box.height < MIN_PAGE) return;
       // on a spread the story opens on its own picture across the gutter, with the head under it; one page at a time, the
       // head sits over the first page's columns
-      const spread = innerWidth >= SPREAD;
+      const spread = layout.matches;
       const cover = pieces.find((p) => p.kind === 'cover');
       const opener =
         spread && cover?.kind === 'cover' && cover.ratio
@@ -204,7 +204,8 @@ export default function MagazineView({
         body,
         signal
       );
-      if (!laid || signal.aborted) return;
+      if (!laid || signal.aborted || size !== pageSize()) return;
+      const previous = sheet && { state: sheet.state, max: sheet.max };
       sheet?.destroy();
       sheet = new Flip(el, {
         pages: issuePages(
@@ -216,16 +217,11 @@ export default function MagazineView({
           artwork.current?.innerHTML ?? '',
           words
         ),
-        breakpoint: SPREAD,
+        spread,
         dur: 480,
-        // the cover turned, on the map sheet under it
-        start: 1,
+        previous,
         onChange: sync,
       });
-      if (place) {
-        sheet.state = Math.round(place * sheet.max);
-        sheet.build();
-      }
       turner.current = sheet;
       // every picture the pages hold is fetched and decoded now, while the magazine is set ahead or its cover shows,
       // so no page is drawn with a picture still arriving (pages out of reach sit in hidden leaves, where a lazy
@@ -238,8 +234,16 @@ export default function MagazineView({
 
     const wheel = { sum: 0, last: 0 };
     const onWheel = (e: WheelEvent) => {
-      // a pinch or Ctrl and the wheel zooms the page, as everywhere else
-      if (!shown.current || e.ctrlKey) return;
+      // A magnified viewport owns the wheel for panning across the spread.
+      if (
+        !shown.current ||
+        e.ctrlKey ||
+        e.metaKey ||
+        (window.visualViewport?.scale ?? 1) > 1
+      ) {
+        wheel.sum = 0;
+        return;
+      }
       e.preventDefault();
       wheel.sum +=
         Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
@@ -272,20 +276,20 @@ export default function MagazineView({
     };
     let settle = 0;
     const onResize = () => {
+      const next = pageSize();
+      if (next === size) return;
+      size = next;
+      setting.abort();
+      setting = new AbortController();
       window.clearTimeout(settle);
-      settle = window.setTimeout(() => {
-        if (`${el.offsetWidth}x${el.offsetHeight}` !== size)
-          void make(sheet?.max ? sheet.state / sheet.max : 0);
-        else {
-          sheet?.build();
-          sync();
-        }
-      }, 200);
+      settle = window.setTimeout(() => void make(), 200);
     };
+    const resize = new ResizeObserver(onResize);
+    resize.observe(el);
+    layout.addEventListener('change', onResize);
     const stage = el.parentElement;
     stage?.addEventListener('wheel', onWheel, { passive: false });
     addEventListener('keydown', onKey);
-    addEventListener('resize', onResize);
     return () => {
       setting.abort();
       sheet?.destroy();
@@ -293,7 +297,8 @@ export default function MagazineView({
       stage?.removeEventListener('wheel', onWheel);
       window.clearTimeout(settle);
       removeEventListener('keydown', onKey);
-      removeEventListener('resize', onResize);
+      resize.disconnect();
+      layout.removeEventListener('change', onResize);
     };
   });
 

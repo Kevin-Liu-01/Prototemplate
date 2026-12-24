@@ -12,8 +12,10 @@
   --paper-folds: url('/atlas/paper/paper-folds.webp');
   --paper-specks: url('/atlas/paper/paper-specks.webp');
   --grain: url('/atlas/paper/paper-grain.webp');
-  position: fixed;
+  /* Anchor the spread to the shelf's layout box as the browser pans the visual viewport. */
+  position: absolute;
   inset: 0;
+  padding-bottom: max(0px, 100dvh - 100svh);
   z-index: 60;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;

@@ -24,7 +24,7 @@
         "repo": "gt-cloud",
         "path": "apps/landing/publications/blog/en-US",
         "exclude": ["a.mdx"],
-        "commit": "2f014de4842db5413904a4ab1edd32c79fbe3b59"
+        "commit": "9290d57d06ed7c8c958d04246b2eb05d92bf6cf2"
       },
       "reason": "the posts /blog renders, as generaltranslation.com serves them; the Series A post (a.mdx) stays out while it is embargoed",
       "sha256": "207e7749f34e55230eb8f5c4898602957b800d14fea1ff6509b7c5080e03704c"
@@ -47,7 +47,7 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/landing/publications/atlas",
-        "commit": "e2b363bf3455ba52b0d0ce8e80767043bb12d7f8"
+        "commit": "9290d57d06ed7c8c958d04246b2eb05d92bf6cf2"
       },
       "reason": "the stories only Atlas publishes and their cards, by locale as apps/landing/publications/atlas keeps them; /atlas reads them",
       "sha256": "0e4ff47db33c6f20a6d1bc40e1056badef751cfa607b6e6042dbb6debaa118a6"
@@ -58,7 +58,7 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/atlas/public/atlas",
-        "commit": "e2b363bf3455ba52b0d0ce8e80767043bb12d7f8"
+        "commit": "9290d57d06ed7c8c958d04246b2eb05d92bf6cf2"
       },
       "keep": ["directions/**", "covers/designing-docs-for-humans.webp", "covers/fuma-nama.webp", "covers/rewriting-our-docs.webp", "flags/ae.svg", "flags/ao.svg", "flags/at.svg", "flags/br.svg", "flags/de.svg", "flags/eg.svg", "flags/in.svg", "flags/kr.svg", "flags/ma.svg", "flags/pt.svg", "flags/sa.svg"],
       "reason": "Atlas's own art, fonts, recordings and encodes of the posts' pictures, served under /atlas as generaltranslation.com serves them; directions/ is the /atlas/directions studies; the old covers and flags kept here are the /atlas/shelf snapshot's",
@@ -75,9 +75,8 @@
       "mode": "mirror",
       "source": {
         "repo": "gt-cloud",
-        "ref": "codex/atlas-image-entrance",
         "path": "packages/ui/src/lib/markdown-inline-text.ts",
-        "commit": "a6391116f803535bfe9797cc83873976d03e6df4"
+        "commit": "9290d57d06ed7c8c958d04246b2eb05d92bf6cf2"
       },
       "reason": "@generaltranslation/ui/lib/markdown-inline-text, which the Atlas mirror imports; tsconfig paths point the import here",
       "sha256": "e78492153a92b2e6a8d9ed1cc0df0632f89f9bc1b65bb99f82998191f8d9be9d"
@@ -87,9 +86,8 @@
       "mode": "mirror",
       "source": {
         "repo": "gt-cloud",
-        "ref": "codex/atlas-image-entrance",
         "path": "packages/ui/src/lib/markdown-inline.ts",
-        "commit": "a6391116f803535bfe9797cc83873976d03e6df4"
+        "commit": "9290d57d06ed7c8c958d04246b2eb05d92bf6cf2"
       },
       "reason": "@generaltranslation/ui/lib/markdown-inline, which the Atlas mirror imports; tsconfig paths point the import here",
       "sha256": "2d4fae46aad7f39a10aa999b9fd2d20866ed37878599da79d2c58b954809181a"
@@ -99,9 +97,8 @@
       "mode": "mirror",
       "source": {
         "repo": "gt-cloud",
-        "ref": "codex/atlas-image-entrance",
         "path": "packages/ui/src/lib/atlas-cards.ts",
-        "commit": "a6391116f803535bfe9797cc83873976d03e6df4"
+        "commit": "9290d57d06ed7c8c958d04246b2eb05d92bf6cf2"
       },
       "reason": "@generaltranslation/ui/lib/atlas-cards, which the Atlas mirror imports; tsconfig paths point the import here",
       "sha256": "cd7f88d7fe3b316fb1de2671a247402dd7c0bd1c89058530a48deec4cc39e165"
@@ -111,9 +108,8 @@
       "mode": "mirror",
       "source": {
         "repo": "gt-cloud",
-        "ref": "codex/atlas-image-entrance",
         "path": "packages/ui/src/components/MarkdownInline.tsx",
-        "commit": "a6391116f803535bfe9797cc83873976d03e6df4"
+        "commit": "9290d57d06ed7c8c958d04246b2eb05d92bf6cf2"
       },
       "reason": "@generaltranslation/ui/components/MarkdownInline, which the Atlas mirror imports; it keeps packages/ui/src's layout so its relative import of lib/markdown-inline-text resolves",
       "sha256": "2359a51ca99a0b9b77da21cdbc2a441e980e299aaa3dbcd601291640e72d0bb5"
@@ -125,11 +121,10 @@
         "repo": "gt-cloud",
         "path": "apps/atlas/src/app/_atlas",
         "exclude": ["__tests__/**", "content.ts", "links.ts"],
-        "commit": "a6391116f803535bfe9797cc83873976d03e6df4",
-        "ref": "codex/atlas-image-entrance"
+        "commit": "9290d57d06ed7c8c958d04246b2eb05d92bf6cf2"
       },
-      "reason": "Atlas as generaltranslation.com runs it, byte for byte; tsconfig.json points gt-next and the @generaltranslation packages at the English-only stand-ins in src/lib/gt-shim; it follows gt-cloud #6968 (codex/atlas-image-entrance) until that merges, when this entry, its ports and the src/lib/gt-ui mirrors go back to main",
-      "sha256": "be99070c9abe752be319f918fb36193f82f7584c1370810441f3f05a6e405390"
+      "reason": "Atlas as generaltranslation.com runs it, byte for byte; tsconfig.json points gt-next and the @generaltranslation packages at the English-only stand-ins in src/lib/gt-shim",
+      "sha256": "e394fb79cdda53b5a4c4b35294637e5b81ba374370ed5ddc12be95378756584f"
     },
     {
       "path": "src/app/atlas/(magazine)/_atlas/content.ts",
@@ -137,8 +132,7 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/atlas/src/app/_atlas/content.ts",
-        "commit": "a6391116f803535bfe9797cc83873976d03e6df4",
-        "ref": "codex/atlas-image-entrance"
+        "commit": "9290d57d06ed7c8c958d04246b2eb05d92bf6cf2"
       },
       "reason": "reads the stories from content/blog and content/atlas instead of gt-cloud's publications folder"
     },
@@ -148,8 +142,7 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/atlas/src/app/_atlas/links.ts",
-        "commit": "a6391116f803535bfe9797cc83873976d03e6df4",
-        "ref": "codex/atlas-image-entrance"
+        "commit": "9290d57d06ed7c8c958d04246b2eb05d92bf6cf2"
       },
       "reason": "Prototemplate serves Atlas at /atlas with no locale, so a page's address is its path"
     },
@@ -159,7 +152,7 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/landing/publications/authors",
-        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e"
+        "commit": "9290d57d06ed7c8c958d04246b2eb05d92bf6cf2"
       },
       "transform": {
         "frontmatter": ["name", "occupation", "company", "avatar"]
@@ -173,7 +166,7 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/landing/publications/devlog/en-US",
-        "commit": "2f014de4842db5413904a4ab1edd32c79fbe3b59"
+        "commit": "9290d57d06ed7c8c958d04246b2eb05d92bf6cf2"
       },
       "reason": "the release notes /d/production/devlog renders",
       "sha256": "45167d622d84314ee37f094f7edf016668b176fc17af19ad84e2b3ca6fa5b29a"
@@ -206,7 +199,7 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/landing/public/static/avatars",
-        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e",
+        "commit": "9290d57d06ed7c8c958d04246b2eb05d92bf6cf2",
         "exclude": ["logo.png"]
       },
       "transform": {
@@ -223,7 +216,7 @@
         "repo": "gt-cloud",
         "path": "apps/landing/public/static/blogs",
         "exclude": ["series-a-*"],
-        "commit": "2f014de4842db5413904a4ab1edd32c79fbe3b59"
+        "commit": "9290d57d06ed7c8c958d04246b2eb05d92bf6cf2"
       },
       "keep": ["designing-docs-H0-*", "designing-docs-H1-*", "paraglide-js-context/call-site.webp", "paraglide-js-context/context-window.webp", "paraglide-js-context/order-in-context.webp", "paraglide-js-context/tracing.webp", "paraglide-js-context/og-light.png"],
       "reason": "the posts' covers and figures; the Series A images stay out while it is embargoed, and keep lists the stills /graphics shows that the live site no longer serves",
@@ -247,7 +240,7 @@
       "source": {
         "repo": "gt-cloud",
         "path": "apps/landing/public/static/videos",
-        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e"
+        "commit": "9290d57d06ed7c8c958d04246b2eb05d92bf6cf2"
       },
       "reason": "the clips the posts and /d/production play",
       "sha256": "0089114548c01f9c62c27561090dd304757ef009ade9b0d6d38350886ef0dfdb"
@@ -268,7 +261,7 @@
       "source": {
         "repo": "gt-cloud",
         "path": "packages/ui/src/lib/glyph-field.ts",
-        "commit": "09e84a4119636ce65bcdb6461b4e867b655bdd0e"
+        "commit": "9290d57d06ed7c8c958d04246b2eb05d92bf6cf2"
       },
       "reason": "the glyph field the production mirror draws, byte for byte",
       "sha256": "2720e5089e0dc5da64510408e60b2d12b68e35c74a88a501dbbcf8e267464d43"

@@ -13,12 +13,10 @@ import { prefersReducedMotion } from '../motion';
 
 type Options = {
   pages: PageSpec[];
-  /** From this window width two pages show at once. */
-  breakpoint: number;
+  spread: boolean;
   /** One turn, in milliseconds. */
   dur: number;
-  /** How many leaves lie turned as it opens. */
-  start?: number;
+  previous: Pick<Flip, 'state' | 'max'> | null;
   onChange?: (state: number) => void;
 };
 
@@ -44,9 +42,8 @@ export class Flip {
   state = 0;
   max = 0;
   private readonly o: Options;
-  private readonly pages: HTMLElement[];
-  private leaves: Leaf[] = [];
-  private spread = false;
+  private readonly leaves: Leaf[];
+  private readonly spread: boolean;
   /** The timer for rest(), once no turn is in flight. */
   private reveal = 0;
 
@@ -60,44 +57,29 @@ export class Flip {
         ariaHidden: 'true',
       })
     );
-    this.pages = o.pages.map((p, i) => makePage(p, i));
-    this.state = o.start ?? 0;
+    this.spread = o.spread;
+    el.classList.toggle('is-spread', this.spread);
     el.addEventListener('click', this.onClick);
-    // the first layout lands where it is, open or closed: the spread's move over (magazine-view.css, .fl translate)
-    // is for turns, not for a magazine appearing already open
-    el.style.transition = 'none';
-    this.build();
-    void el.offsetWidth;
-    el.style.removeProperty('transition');
-  }
+    const pages = o.pages.map((p, i) => makePage(p, i));
+    this.leaves = [];
+    for (let i = 0; i < pages.length; i += this.spread ? 2 : 1) {
+      const back = this.spread ? pages[i + 1] : null;
+      this.leaves.push(this.leaf(pages[i]!, back ?? null));
+    }
 
-  /** Lays the leaves out for the window: two pages a leaf on a spread, one page and a blank back on a phone. */
-  build() {
-    const was = this.spread;
-    const first = !this.leaves.length;
-    this.stop();
-    this.spread = innerWidth >= this.o.breakpoint;
-    this.el.classList.toggle('is-spread', this.spread);
-    this.leaves.forEach((leaf) => leaf.el.remove());
-    const pairs: [HTMLElement, HTMLElement | null][] = [];
-    if (this.spread)
-      for (let i = 0; i < this.pages.length; i += 2)
-        pairs.push([this.pages[i]!, this.pages[i + 1] ?? null]);
-    else this.pages.forEach((p) => pairs.push([p, null]));
-    this.leaves = pairs.map(([front, back]) => this.leaf(front, back));
-    // on a spread the last leaf turns too, to close the magazine on its back cover; on a phone the back cover is the last page
+    // The last spread closes on its back cover. On a single page the cover is itself the last page.
     this.max = this.spread ? this.leaves.length : this.leaves.length - 1;
-    if (!first && was !== this.spread)
-      this.state = this.spread
-        ? Math.ceil(this.state / 2)
-        : Math.max(0, 2 * this.state - 1);
-    this.state = Math.min(Math.max(this.state, 0), this.max);
+    // The cover, map and opening page have the same positions in both layouts.
+    const { state, max } = o.previous ?? { state: 1, max: this.max };
+    this.state = state <= 2 ? state : Math.round((state / max) * this.max);
+    el.style.transition = 'none';
     this.leaves.forEach((leaf, i) => {
       leaf.el.style.transform = i < this.state ? OVER : FLAT;
       leaf.fwd = i < this.state;
     });
     this.settle(true);
-    this.o.onChange?.(this.state);
+    void el.offsetWidth;
+    el.style.removeProperty('transition');
   }
 
   private leaf(front: HTMLElement, back: HTMLElement | null): Leaf {
@@ -128,6 +110,9 @@ export class Flip {
     const n = this.leaves.length;
     this.leaves.forEach((leaf, i) => {
       const moving = leaf.turns.length > 0;
+      // WebKit can paint a mirrored back through the front when it redraws a zoomed spread.
+      leaf.faces[0].hidden = !moving && leaf.fwd;
+      leaf.faces[1].hidden = !moving && !leaf.fwd;
       // the turning leaf over everything; then the nearest turned leaf on the left and the nearest unturned on the right
       leaf.el.style.zIndex = String(
         moving ? 3 * n : leaf.fwd ? n + i : 2 * n - i
@@ -251,13 +236,6 @@ export class Flip {
     this.turn(this.state, false);
     this.settle();
     this.o.onChange?.(this.state);
-  }
-
-  /** Ends every turn where it was going and lets go of the clicks. */
-  stop() {
-    this.leaves.forEach((leaf) => {
-      leaf.turns.forEach((a) => a.finish());
-    });
   }
 
   /** Lets go of the clicks and drops any turn in flight without landing it, so nothing writes to the host after a new
