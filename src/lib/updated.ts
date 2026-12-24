@@ -103,7 +103,7 @@ export const UPDATED: Readonly<Record<string, PageUpdated>> = {
   '/docs/craft/svg-motion': { day: '2026-12-23', at: '2026-12-23T15:26:17-08:00', commit: 'ceb12e3', src: '703f1fbe' },
   '/docs/craft/type': { day: '2026-12-23', at: '2026-12-23T15:26:17-08:00', commit: 'ceb12e3', src: '0d9b8a95' },
   '/docs/craft/writing': { day: '2026-12-23', at: '2026-12-23T15:26:17-08:00', commit: 'ceb12e3', src: '600e676b' },
-  '/docs/engineering/dev-servers': { day: '2026-12-23', at: '2026-12-23T15:26:17-08:00', commit: 'ceb12e3', src: '819f6f44' },
+  '/docs/engineering/dev-servers': { day: '2026-12-24', at: '2026-12-24T11:08:16-08:00', commit: 'fa004d5', src: '819f6f44' },
   '/docs/engineering/docs-traps': { day: '2026-12-23', at: '2026-12-23T15:26:17-08:00', commit: 'ceb12e3', src: '66eb781e' },
   '/docs/engineering/engines': { day: '2026-12-23', at: '2026-12-23T15:26:17-08:00', commit: 'ceb12e3', src: '0ce912ef' },
   '/docs/engineering/i18n-routing': { day: '2026-12-23', at: '2026-12-23T15:26:17-08:00', commit: 'ceb12e3', src: 'bf9cf4e9' },
