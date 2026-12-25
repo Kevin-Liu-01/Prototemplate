@@ -219,6 +219,10 @@ See "Sound: music and an Australian narrator" at the top. The picture must still
 
 Each film's brief is the direction; you design the beats, the timing and every frame. Write `films/<slug>/STORYBOARD.md` first (beats with start and end times on the 0.5 s grid, the on-screen copy word for word, the visual, the motion and easing, the transition out), then build to it, then render. A film the site has not published keeps here only the title, length and summary that /motion shows; its full brief is in `MOTION.local.md` beside this file, which git ignores.
 
+### hello-world: Hello, world (56 s)
+
+One line of code, `<h1>Hello, world</h1>`, is wrapped in the `<T>` component and appears in six languages, then in a wall of code in 40 languages.
+
 ### brand-film: Every product in every language (45 to 50 s)
 
 The company in one breath.

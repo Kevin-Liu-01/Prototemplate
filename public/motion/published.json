@@ -1,6 +1,16 @@
 {
   "about": "The cut of each film the site publishes. film and poster are the web copies under public/media; cut and length are the cut's label and length as its script states them (null when the cut was made before the scripts); streams are the SHA-256 of its video and audio streams, from ffmpeg's streamhash with the streams copied. scripts/build-motion.mjs publishes a film's credits, contact sheet and script only from the folder in motion/out whose render has these streams, and lists any other cut in motion/out as in review. Replace a web copy, then run node scripts/build-motion.mjs --pin <slug>. offSite lists roster films the site leaves out entirely.",
   "films": {
+    "hello-world": {
+      "cut": "v8",
+      "length": "56.0 s",
+      "film": "/media/hello-world-film.mp4",
+      "poster": "/media/hello-world-poster.jpg",
+      "streams": {
+        "video": "192d7d90bf19f98e8baa1813ca4ab5556c30b4abefb2585aacee98f8abe0beca",
+        "audio": "6f41108488d5f198308530b23bb89fe6eeb814f400eb2b5e688992af0228b9d1"
+      }
+    },
     "blog-designing-docs": {
       "cut": "v9",
       "length": "56.7 s",

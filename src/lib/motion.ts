@@ -111,7 +111,7 @@ export type MotionFilm = MotionCutFields & {
 
 /** The three sections of /motion in page order, with their labels and leads. */
 export const MOTION_SECTIONS: readonly { id: MotionSectionId; label: string; lead: string }[] = [
-  { id: 'motion-films', label: 'Films', lead: 'The brand film, the mark sting, the blog films, the Lottie film, the release board, the Slash announcement with its German, Spanish and Japanese cuts, How General Translation works and the showreel, in the order of the roster.' },
+  { id: 'motion-films', label: 'Films', lead: 'The "Hello, world" film, the brand film, the mark sting, the blog films, the Lottie film, the release board, the Slash announcement with its German, Spanish and Japanese cuts, How General Translation works and the showreel, in the order of the roster.' },
   { id: 'motion-series', label: 'Translation series', lead: 'Six films about how a translation made the words a language uses. Each one has a research package with a script, a post, a vocabulary table, sources and a fact-check list.' },
   { id: 'motion-kb', label: 'Knowledge base', lead: 'Short films that each answer one question about General Translation, in the order of the roster: choosing a tool, setting up i18n in each framework, translating text in code, reviewing and shipping translations, and translating docs, CMS content, slides, subtitles and animations.' },
 ];
@@ -122,9 +122,37 @@ export const MOTION_BODY_DIR = 'public/motion';
 /** Every film on the roster, in page order. */
 export const MOTION_FILMS: readonly MotionFilm[] = [
   {
+    slug: 'hello-world',
+    id: 'film-hello-world',
+    n: '01',
+    title: 'Hello, world',
+    length: '56 s',
+    runtime: '0:56',
+    status: 'rendered',
+    section: 'motion-films',
+    summary: 'One line of code, `<h1>Hello, world</h1>`, is wrapped in the `<T>` component and appears in six languages, then in a wall of code in 40 languages.',
+    media: {
+      video: '/media/hello-world-film.mp4',
+      poster: '/media/hello-world-poster.jpg',
+    },
+    cut: {
+      label: 'v8',
+      length: '56.0 s',
+    },
+    sheet: {
+      src: '/motion/sheets/hello-world.webp',
+      width: 3093,
+      height: 3063,
+      bytes: 755146,
+      frames: 112,
+      png: '/motion/sheets/hello-world.png',
+      pngBytes: 2341742,
+    },
+  },
+  {
     slug: 'brand-film',
     id: 'film-brand-film',
-    n: '01',
+    n: '02',
     title: 'Every product in every language',
     length: '45 to 50 s',
     status: 'planned',
@@ -134,7 +162,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'blog-designing-docs',
     id: 'film-blog-designing-docs',
-    n: '02',
+    n: '03',
     title: 'Designing docs for humans',
     length: '50 to 55 s',
     runtime: '0:57',
@@ -178,7 +206,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'blog-rewriting-docs',
     id: 'film-blog-rewriting-docs',
-    n: '03',
+    n: '04',
     title: 'Rewriting docs for humans and agents',
     length: '20 to 24 s',
     runtime: '0:25',
@@ -222,7 +250,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'blog-fuma-nama',
     id: 'film-blog-fuma-nama',
-    n: '04',
+    n: '05',
     title: 'Fuma Nama, the philosophy of an open-sourcerer',
     length: '55 to 60 s',
     runtime: '1:01',
@@ -265,7 +293,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'blog-open-source',
     id: 'film-blog-open-source',
-    n: '05',
+    n: '06',
     title: 'Supporting open-source software',
     length: '14 to 18 s',
     status: 'planned',
@@ -276,7 +304,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'lottie-translation',
     id: 'film-lottie-translation',
-    n: '06',
+    n: '07',
     title: 'Translated Lottie animations',
     length: '18 to 22 s',
     runtime: '0:19',
@@ -293,7 +321,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'release-board',
     id: 'film-release-board',
-    n: '07',
+    n: '08',
     title: 'The release board',
     length: '14 to 18 s',
     runtime: '0:16',
@@ -336,7 +364,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'slash-announcement',
     id: 'film-slash-announcement',
-    n: '08',
+    n: '09',
     title: 'Supporting Slash companies',
     length: '35 to 40 s',
     runtime: '0:36',
@@ -515,7 +543,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'gif-how-gt-works',
     id: 'film-gif-how-gt-works',
-    n: '09',
+    n: '10',
     title: 'How General Translation works',
     length: '15 to 18 s',
     runtime: '0:21',
@@ -548,7 +576,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'showreel',
     id: 'film-showreel',
-    n: '10',
+    n: '11',
     title: 'Showreel',
     length: '40 to 50 s',
     note: 'assembled last',
@@ -559,7 +587,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'jihe-yuanben',
     id: 'film-jihe-yuanben',
-    n: '11',
+    n: '12',
     title: 'Ricci, Xu Guangqi, and the Chinese vocabulary of Euclid',
     length: '60 to 100 s',
     runtime: '1:15',
@@ -615,7 +643,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'journey-to-the-west',
     id: 'film-journey-to-the-west',
-    n: '12',
+    n: '13',
     title: 'Waley, Hu Shih, and the English names of Journey to the West',
     length: '60 to 100 s',
     runtime: '1:13',
@@ -670,7 +698,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'modern-hebrew',
     id: 'film-modern-hebrew',
-    n: '13',
+    n: '14',
     title: 'Ben-Yehuda, Pines, and the vocabulary of Modern Hebrew',
     length: '60 to 100 s',
     runtime: '1:10',
@@ -725,7 +753,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'nishi-amane',
     id: 'film-nishi-amane',
-    n: '14',
+    n: '15',
     title: 'Nishi Amane and the Japanese vocabulary of philosophy',
     length: '60 to 100 s',
     runtime: '1:38',
@@ -778,7 +806,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'tyndale',
     id: 'film-tyndale',
-    n: '15',
+    n: '16',
     title: 'Tyndale, More, and the English vocabulary of the Bible',
     length: '60 to 100 s',
     runtime: '1:40',
@@ -831,7 +859,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'hunayn',
     id: 'film-hunayn',
-    n: '16',
+    n: '17',
     title: 'Ḥunayn, Ḥubaysh, and the Arabic vocabulary of Galen',
     length: '60 to 100 s',
     runtime: '1:42',
@@ -884,7 +912,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-best-localization-software',
     id: 'film-kb-best-localization-software',
-    n: '17',
+    n: '18',
     title: 'What is the best localization software for developers?',
     length: '40 to 52 s',
     runtime: '0:46',
@@ -927,7 +955,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-what-is-locadex',
     id: 'film-kb-what-is-locadex',
-    n: '18',
+    n: '19',
     title: 'What does the Locadex agent do?',
     length: '40 to 52 s',
     runtime: '0:51',
@@ -970,7 +998,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-i18n-without-translation-files',
     id: 'film-kb-i18n-without-translation-files',
-    n: '19',
+    n: '20',
     title: 'Can I do i18n without translation files?',
     length: '40 to 52 s',
     runtime: '0:49',
@@ -1013,7 +1041,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-add-i18n-to-nextjs',
     id: 'film-kb-add-i18n-to-nextjs',
-    n: '20',
+    n: '21',
     title: 'How do I add i18n to a Next.js app?',
     length: '40 to 52 s',
     runtime: '0:53',
@@ -1056,7 +1084,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-translate-react-app',
     id: 'film-kb-translate-react-app',
-    n: '21',
+    n: '22',
     title: 'How do I translate a React app?',
     length: '40 to 52 s',
     runtime: '0:51',
@@ -1099,7 +1127,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-translate-vue-app',
     id: 'film-kb-translate-vue-app',
-    n: '22',
+    n: '23',
     title: 'How do I translate a Vue app?',
     length: '40 to 52 s',
     runtime: '0:50',
@@ -1142,7 +1170,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-translate-react-native-app',
     id: 'film-kb-translate-react-native-app',
-    n: '23',
+    n: '24',
     title: 'How do I translate a React Native app?',
     length: '40 to 52 s',
     runtime: '0:49',
@@ -1185,7 +1213,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-translate-tanstack-start-app',
     id: 'film-kb-translate-tanstack-start-app',
-    n: '24',
+    n: '25',
     title: 'How do I translate a TanStack Start app?',
     length: '40 to 52 s',
     runtime: '0:51',
@@ -1228,7 +1256,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-translate-node-app',
     id: 'film-kb-translate-node-app',
-    n: '25',
+    n: '26',
     title: 'How do I translate a Node.js app?',
     length: '40 to 52 s',
     runtime: '0:51',
@@ -1271,7 +1299,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-translate-conditional-jsx',
     id: 'film-kb-translate-conditional-jsx',
-    n: '26',
+    n: '27',
     title: 'How do I translate conditional text in JSX?',
     length: '40 to 52 s',
     runtime: '0:48',
@@ -1314,7 +1342,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-translate-strings-outside-jsx',
     id: 'film-kb-translate-strings-outside-jsx',
-    n: '27',
+    n: '28',
     title: 'How do I translate strings outside JSX?',
     length: '40 to 52 s',
     runtime: '0:51',
@@ -1357,7 +1385,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-how-to-handle-plurals-in-react',
     id: 'film-kb-how-to-handle-plurals-in-react',
-    n: '28',
+    n: '29',
     title: 'How do I handle plurals in React?',
     length: '40 to 52 s',
     runtime: '0:51',
@@ -1400,7 +1428,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-format-numbers-dates-currencies',
     id: 'film-kb-format-numbers-dates-currencies',
-    n: '29',
+    n: '30',
     title: 'How do I format numbers, dates and currencies for each locale?',
     length: '40 to 52 s',
     runtime: '0:47',
@@ -1443,7 +1471,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-multilingual-nextjs-seo',
     id: 'film-kb-multilingual-nextjs-seo',
-    n: '30',
+    n: '31',
     title: 'How do I set up SEO for a multilingual Next.js app?',
     length: '40 to 52 s',
     runtime: '0:52',
@@ -1486,7 +1514,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-ai-agent-i18n-setup',
     id: 'film-kb-ai-agent-i18n-setup',
-    n: '31',
+    n: '32',
     title: 'Can an AI coding agent set up i18n for me?',
     length: '40 to 52 s',
     runtime: '0:48',
@@ -1529,7 +1557,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-review-translations',
     id: 'film-kb-review-translations',
-    n: '32',
+    n: '33',
     title: 'How do I review and edit translations?',
     length: '40 to 52 s',
     runtime: '0:47',
@@ -1572,7 +1600,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-translations-in-ci',
     id: 'film-kb-translations-in-ci',
-    n: '33',
+    n: '34',
     title: 'How do I keep translations up to date on every deploy?',
     length: '40 to 52 s',
     runtime: '0:50',
@@ -1615,7 +1643,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-translate-mintlify-docs',
     id: 'film-kb-translate-mintlify-docs',
-    n: '34',
+    n: '35',
     title: 'How do I translate a Mintlify docs site?',
     length: '40 to 52 s',
     runtime: '0:49',
@@ -1658,7 +1686,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-translate-sanity-content',
     id: 'film-kb-translate-sanity-content',
-    n: '35',
+    n: '36',
     title: 'How do I translate content in Sanity?',
     length: '40 to 52 s',
     runtime: '0:49',
@@ -1701,7 +1729,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-translate-storyblok-content',
     id: 'film-kb-translate-storyblok-content',
-    n: '36',
+    n: '37',
     title: 'How do I translate content in Storyblok?',
     length: '40 to 52 s',
     runtime: '0:52',
@@ -1744,7 +1772,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-translate-google-slides',
     id: 'film-kb-translate-google-slides',
-    n: '37',
+    n: '38',
     title: 'How do I translate Google Slides?',
     length: '40 to 52 s',
     runtime: '0:53',
@@ -1787,7 +1815,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-translate-srt-subtitles',
     id: 'film-kb-translate-srt-subtitles',
-    n: '38',
+    n: '39',
     title: 'How do I translate SRT subtitles?',
     length: '40 to 52 s',
     runtime: '0:54',
@@ -1830,7 +1858,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-translate-product-walkthroughs',
     id: 'film-kb-translate-product-walkthroughs',
-    n: '39',
+    n: '40',
     title: 'How do I show a product walkthrough in every language?',
     length: '40 to 52 s',
     runtime: '0:50',
@@ -1873,7 +1901,7 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
   {
     slug: 'kb-translate-lottie-animations',
     id: 'film-kb-translate-lottie-animations',
-    n: '40',
+    n: '41',
     title: 'How do I translate a Lottie animation?',
     length: '40 to 52 s',
     runtime: '0:51',

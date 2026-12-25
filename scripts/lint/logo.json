@@ -2462,6 +2462,26 @@
   ],
   "checked": [
     {
+      "path": "public/media/hello-world-film.mp4",
+      "reason": "ends on the logo; every frame of the contact sheet and the end card checked by eye: the logo, nothing earlier",
+      "sha256": "bd40fe39f39fc987588385614cd5e5c80497fd0a622a9ee8af0fd38dd2a421e6"
+    },
+    {
+      "path": "public/media/hello-world-poster.jpg",
+      "reason": "the film's frame at 41.0 s, lines of code; no mark",
+      "sha256": "feb7992509458eac16776ce51c58aee525c692ff48f1d3dcb67c97a880c9afdc"
+    },
+    {
+      "path": "public/motion/sheets/hello-world.png",
+      "reason": "every frame checked by eye: the logo, nothing earlier",
+      "sha256": "53d3e1f7c20e9a0be452595489970e66c9d33f96c40284a4e57a41593e685b0d"
+    },
+    {
+      "path": "public/motion/sheets/hello-world.webp",
+      "reason": "every frame checked by eye: the logo, nothing earlier",
+      "sha256": "b359fbeddfbfc3b59577ed3cee6886393f6f4124fc7a81a4574ec49028ede69c"
+    },
+    {
       "path": "public/media/jihe-yuanben-film.mp4",
       "reason": "a translation series film that shows no GT mark; checked on its contact sheet and end frame",
       "sha256": "aaccb2d025e708983bdeb1290017028e5d8ab38f151e78af9a4bea56729429e2"

@@ -115,7 +115,7 @@ const SECTIONS = [
   {
     id: 'motion-films',
     label: 'Films',
-    lead: 'The brand film, the mark sting, the blog films, the Lottie film, the release board, the Slash announcement with its German, Spanish and Japanese cuts, How General Translation works and the showreel, in the order of the roster.',
+    lead: 'The "Hello, world" film, the brand film, the mark sting, the blog films, the Lottie film, the release board, the Slash announcement with its German, Spanish and Japanese cuts, How General Translation works and the showreel, in the order of the roster.',
   },
   {
     id: 'motion-series',
