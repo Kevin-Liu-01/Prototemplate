@@ -2464,22 +2464,22 @@
     {
       "path": "public/media/hello-world-film.mp4",
       "reason": "ends on the logo; every frame of the contact sheet and the end card checked by eye: the logo, nothing earlier",
-      "sha256": "bd40fe39f39fc987588385614cd5e5c80497fd0a622a9ee8af0fd38dd2a421e6"
+      "sha256": "13cc1b260b54d7ed023aedb8bb827523f8880b61336cbce9954b981339492251"
     },
     {
       "path": "public/media/hello-world-poster.jpg",
       "reason": "the film's frame at 41.0 s, lines of code; no mark",
-      "sha256": "feb7992509458eac16776ce51c58aee525c692ff48f1d3dcb67c97a880c9afdc"
+      "sha256": "4402824a51f68a405f157f9570f2fa6b2126c19b4a3e855bb9a0322dd969a7cc"
     },
     {
       "path": "public/motion/sheets/hello-world.png",
       "reason": "every frame checked by eye: the logo, nothing earlier",
-      "sha256": "53d3e1f7c20e9a0be452595489970e66c9d33f96c40284a4e57a41593e685b0d"
+      "sha256": "cd76fefc9099232136b9c80cc71a5372da8cbf72d98ad2be034fceb9ecaadcec"
     },
     {
       "path": "public/motion/sheets/hello-world.webp",
       "reason": "every frame checked by eye: the logo, nothing earlier",
-      "sha256": "b359fbeddfbfc3b59577ed3cee6886393f6f4124fc7a81a4574ec49028ede69c"
+      "sha256": "85124becb42ea1f4dcdc3e0594e85c113890dff60a23952d9f78ca45c85a5735"
     },
     {
       "path": "public/media/jihe-yuanben-film.mp4",

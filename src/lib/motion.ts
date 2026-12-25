@@ -136,17 +136,17 @@ export const MOTION_FILMS: readonly MotionFilm[] = [
       poster: '/media/hello-world-poster.jpg',
     },
     cut: {
-      label: 'v8',
+      label: 'v9',
       length: '56.0 s',
     },
     sheet: {
       src: '/motion/sheets/hello-world.webp',
       width: 3093,
       height: 3063,
-      bytes: 755146,
+      bytes: 761806,
       frames: 112,
       png: '/motion/sheets/hello-world.png',
-      pngBytes: 2341742,
+      pngBytes: 2356272,
     },
   },
   {
