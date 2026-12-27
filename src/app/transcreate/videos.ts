@@ -1,6 +1,6 @@
 /**
  * The videos the /transcreate pages show, newest first, and the web copies
- * under public/media/transcreate: the six featured films, each one file that
+ * under public/media/transcreate: the eight featured films, each one file that
  * packs its original and its translation; the Transcreate film and the grid of
  * the eight; the four Databricks videos with their grid and each translation
  * alone and stacked; the OpenAI and Anthropic videos, each translation alone
@@ -156,8 +156,49 @@ export const THEO: PairFilm & { owner: string; seconds: number } = {
   back: '/transcreate#theo-hacked',
 };
 
+/**
+ * A featured film: the Asana clip of the eight and its newest Japanese version. The Japanese picture and the dub are
+ * the free agent's run of 2026-12-26, with the narrator's voice cloned through ElevenLabs. The eight keep the clip's
+ * Japanese version of October, so the film's original is the eight's Asana (`clip`). The poster is frame 126 of the
+ * packed picture.
+ */
+export const ASANA: PairFilm & { owner: string; seconds: number; clip: string } = {
+  slug: 'asana-ja',
+  name: 'Asana',
+  owner: 'Asana',
+  file: 'asana-ja-pair',
+  language: 'Japanese',
+  panel: { width: 1280, height: 720 },
+  frames: 720,
+  fps: 24,
+  seconds: 30,
+  sound: 'dub',
+  back: '/transcreate#asana-ja',
+  clip: 'asana',
+};
+
+/**
+ * A featured film: the Linear Agents clip of the eight and its newest Japanese version, the free agent's run of
+ * 2026-12-26. The clip has music and no speech, so the file holds the original's stereo and the film has no dub. The
+ * eight keep the clip's Japanese version of October (`clip`). The poster is frame 200 of the packed picture.
+ */
+export const LINEAR: PairFilm & { owner: string; seconds: number; clip: string } = {
+  slug: 'linear-agents-ja',
+  name: 'Linear Agents',
+  owner: 'Linear',
+  file: 'linear-agents-ja-pair',
+  language: 'Japanese',
+  panel: { width: 1280, height: 720 },
+  frames: 900,
+  fps: 30,
+  seconds: 30,
+  sound: 'original',
+  back: '/transcreate#linear-agents-ja',
+  clip: 'linear-agents',
+};
+
 /** The featured films in page order, newest run first. */
-export const FEATURED: readonly (PairFilm & { owner: string; seconds: number; clip?: string })[] = [THEO, GENIE, VISUAL, CANVA, PROFOUND, STRIPE];
+export const FEATURED: readonly (PairFilm & { owner: string; seconds: number; clip?: string })[] = [ASANA, LINEAR, PROFOUND, THEO, GENIE, VISUAL, CANVA, STRIPE];
 
 /** The featured films whose original is not one of the eight's, each an original of its own. */
 const FEATURED_ORIGINALS = FEATURED.filter((film) => !film.clip);
@@ -295,7 +336,7 @@ export const DATABRICKS_TRANSLATIONS: readonly DatabricksTranslation[] = DATABRI
 /** The grid of the four Databricks videos as columns, English on top and Japanese below: 2560 by 720, 125 seconds, no sound. A shorter video holds its last frame. */
 export const DATABRICKS_GRID = { file: 'databricks-grid', width: 2560, height: 720, seconds: 125 } as const;
 
-/** Ramp Procurement: one Ramp video with no sound, each version 1280 by 1280, 15 seconds at 60 fps. */
+/** Ramp Procurement: one Ramp video with no sound, each version 1280 by 1280, 15 seconds at 60 fps. Both translations are the free agent's run of 2026-12-24. */
 export const RAMP = { slug: 'ramp-procurement', name: 'Ramp Procurement', owner: 'Ramp', seconds: 15, panel: 1280, frames: 923, fps: 60 } as const;
 
 /** The English original, the Spanish version and the Japanese version of Ramp Procurement as columns: 2556 by 852. */
@@ -431,13 +472,13 @@ export const OWNERS: readonly string[] = [
 ];
 
 /**
- * Every original on the pages: the four featured films with originals of their own, the eight, the four Databricks
- * videos, Ramp Procurement and the OpenAI and Anthropic videos. Stripe Sessions' Spanish film shows the eight's
- * original and is not counted again.
+ * Every original on the pages: the five featured films with originals of their own, the eight, the four Databricks
+ * videos, Ramp Procurement and the OpenAI and Anthropic videos. The featured Asana, Linear Agents and Stripe Sessions
+ * films show the eight's originals and are not counted again.
  */
 export const VIDEO_COUNT = FEATURED_ORIGINALS.length + VIDEOS.length + DATABRICKS.length + 1 + LABS.reduce((sum, lab) => sum + lab.videos.length, 0);
 
-/** Every film the compare viewer opens, by its slug: the six featured films, the eight, the five Databricks translations, the two Ramp translations and each OpenAI and Anthropic translation. */
+/** Every film the compare viewer opens, by its slug: the eight featured films, the eight, the five Databricks translations, the two Ramp translations and each OpenAI and Anthropic translation. */
 export const PAIR_FILMS: readonly PairFilm[] = [
   ...FEATURED,
   ...VIDEOS.map((video) => ({
