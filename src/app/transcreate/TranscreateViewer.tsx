@@ -291,7 +291,7 @@ const HEAD: Readonly<Record<TranscreateRoute, { lead: string; facts: readonly [B
     ],
   },
   openai: {
-    lead: 'Three OpenAI launch videos play from English to Japanese and Spanish with their original sound.',
+    lead: 'Four OpenAI launch videos play from English to Japanese and Spanish with their original sound.',
     facts: [
       { icon: 'film', key: 'Translations', value: OPENAI_ENTRIES.length },
       { icon: 'language', key: 'Languages', value: 'Japanese, Spanish' },

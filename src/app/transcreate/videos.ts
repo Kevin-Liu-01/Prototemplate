@@ -402,9 +402,10 @@ export type LabVideo = {
 export type Lab = { route: 'openai' | 'anthropic'; owner: string; videos: readonly LabVideo[] };
 
 /**
- * Three OpenAI launch videos with the original's sound. ChatGPT Images 2.6 and GPT-6.1 Terra are each in Japanese,
+ * Four OpenAI launch videos with the original's sound. ChatGPT Images 2.6 and GPT-6.1 Terra are each in Japanese,
  * from the free agent's runs of 2026-12-27, and in Spain's Spanish, from gt-cloud's video translation API on
- * 2026-12-10. Dots for Plus is in Japanese, from a run of 2026-12-10 that Kevin supplied.
+ * 2026-12-10. ChatGPT Work is in Japanese, from the free agent's run of 2026-12-28. Dots for Plus is in Japanese,
+ * from a run of 2026-12-10 that Kevin supplied.
  */
 export const OPENAI: Lab = {
   route: 'openai',
@@ -427,6 +428,15 @@ export const OPENAI: Lab = {
       fps: 24,
       keys: ['ja', 'es'],
       source: { title: 'GPT-6.1 Terra is now in orbit', url: 'https://www.youtube.com/watch?v=tTuk4pGnT0A' },
+    },
+    {
+      slug: 'openai-work-moving',
+      name: 'ChatGPT Work',
+      seconds: 46,
+      frames: 1371,
+      fps: 30,
+      keys: ['ja'],
+      source: { title: 'You can just keep the work moving | ChatGPT Work', url: 'https://www.youtube.com/watch?v=wIf9yMGalPU' },
     },
     {
       slug: 'openai-dots',
