@@ -1,6 +1,6 @@
 /**
  * The videos the /transcreate pages show, newest first, and the web copies
- * under public/media/transcreate: the eight featured films, each one file that
+ * under public/media/transcreate: the nine featured films, each one file that
  * packs its original and its translation; the Transcreate film and the grid of
  * the eight; the four Databricks videos with their grid and each translation
  * alone and stacked; the OpenAI and Anthropic videos, each translation alone
@@ -197,8 +197,28 @@ export const LINEAR: PairFilm & { owner: string; seconds: number; clip: string }
   clip: 'linear-agents',
 };
 
+/**
+ * A featured film: the first 89 seconds of Cognition's Introducing Devin and its Spanish version. The Spanish picture is
+ * the free agent's run of 2026-12-27, the dub is Scott Wu's own voice cloned through ElevenLabs, and fal Sync 3 moves his
+ * lips to the dub. Both pictures cover a site token that the original's opening shot shows. The poster is frame 140 of
+ * the packed picture.
+ */
+export const DEVIN: PairFilm & { owner: string; seconds: number } = {
+  slug: 'devin-intro-es',
+  name: 'Introducing Devin',
+  owner: 'Cognition',
+  file: 'devin-intro-es-pair',
+  language: 'Spanish',
+  panel: { width: 1280, height: 720 },
+  frames: 2140,
+  fps: 24000 / 1001,
+  seconds: 89,
+  sound: 'dub',
+  back: '/transcreate#devin-intro-es',
+};
+
 /** The featured films in page order, newest run first. */
-export const FEATURED: readonly (PairFilm & { owner: string; seconds: number; clip?: string })[] = [ASANA, LINEAR, PROFOUND, THEO, GENIE, VISUAL, CANVA, STRIPE];
+export const FEATURED: readonly (PairFilm & { owner: string; seconds: number; clip?: string })[] = [DEVIN, ASANA, LINEAR, PROFOUND, THEO, GENIE, VISUAL, CANVA, STRIPE];
 
 /** The featured films whose original is not one of the eight's, each an original of its own. */
 const FEATURED_ORIGINALS = FEATURED.filter((film) => !film.clip);
@@ -472,13 +492,13 @@ export const OWNERS: readonly string[] = [
 ];
 
 /**
- * Every original on the pages: the five featured films with originals of their own, the eight, the four Databricks
+ * Every original on the pages: the six featured films with originals of their own, the eight, the four Databricks
  * videos, Ramp Procurement and the OpenAI and Anthropic videos. The featured Asana, Linear Agents and Stripe Sessions
  * films show the eight's originals and are not counted again.
  */
 export const VIDEO_COUNT = FEATURED_ORIGINALS.length + VIDEOS.length + DATABRICKS.length + 1 + LABS.reduce((sum, lab) => sum + lab.videos.length, 0);
 
-/** Every film the compare viewer opens, by its slug: the eight featured films, the eight, the five Databricks translations, the two Ramp translations and each OpenAI and Anthropic translation. */
+/** Every film the compare viewer opens, by its slug: the nine featured films, the eight, the five Databricks translations, the two Ramp translations and each OpenAI and Anthropic translation. */
 export const PAIR_FILMS: readonly PairFilm[] = [
   ...FEATURED,
   ...VIDEOS.map((video) => ({
