@@ -402,9 +402,9 @@ export type LabVideo = {
 export type Lab = { route: 'openai' | 'anthropic'; owner: string; videos: readonly LabVideo[] };
 
 /**
- * Three OpenAI launch videos with the original's sound. ChatGPT Images 2.6 and GPT-6.1 Terra are each in Japanese
- * and in Spain's Spanish, from gt-cloud's video translation API on 2026-12-10. Dots for Plus is in Japanese, from a
- * run of 2026-12-10 that Kevin supplied.
+ * Three OpenAI launch videos with the original's sound. ChatGPT Images 2.6 and GPT-6.1 Terra are each in Japanese,
+ * from the free agent's runs of 2026-12-27, and in Spain's Spanish, from gt-cloud's video translation API on
+ * 2026-12-10. Dots for Plus is in Japanese, from a run of 2026-12-10 that Kevin supplied.
  */
 export const OPENAI: Lab = {
   route: 'openai',
