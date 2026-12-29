@@ -80,7 +80,7 @@
   var i = 0, digits = '', digitTimer = null, mode = 'slide', reduced = false;
   try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
-  var SECTIONS = [[1, 'Brand'], [24, 'Design system'], [39, 'Website'], [50, 'Documentation'], [54, 'Blog and content'], [64, 'Developer experience'], [68, 'Prototemplate and Glyphfield'], [87, 'Status and plan']];
+  var SECTIONS = [[1, 'Brand'], [24, 'Design system'], [39, 'Website'], [50, 'Documentation'], [54, 'Blog'], [64, 'Developer experience'], [68, 'Prototemplate'], [87, 'Status']];
   function sectionOf(k) { var name = SECTIONS[0][1]; SECTIONS.forEach(function (s) { if (s[0] <= k + 1) name = s[1]; }); return name; }
   function sectionRange(idx) { return [SECTIONS[idx][0], idx + 1 < SECTIONS.length ? SECTIONS[idx + 1][0] - 1 : slides.length]; }
 
@@ -89,6 +89,8 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function titleOf(slide, k) {
     var el = slide.querySelector('h1, h2, .big');
+    /* a line break in a heading is a space in the list */
+    if (el && el.querySelector('br')) { el = el.cloneNode(true); Array.prototype.forEach.call(el.querySelectorAll('br'), function (b) { b.replaceWith(' '); }); }
     var t = el ? el.textContent.replace(/\s+/g, ' ').trim() : 'Slide ' + (k + 1);
     return t.length > 72 ? t.slice(0, 69).replace(/\s+\S*$/, '') + '...' : t;
   }
@@ -208,9 +210,116 @@
     }
     ctx.putImageData(out, 0, 0);
   }
+
+  /* the lit pictures: a relief map (data-relief, cut by deck/relief) or a tone grid (data-tone with data-lit) under a moving
+     raking light, printed through the same 8x8 Bayer screen as the mood pictures. One WebGL context draws every canvas and
+     each canvas takes a copy, so a page of thumbnails never runs out of contexts. The slide on stage moves; every other copy,
+     and every copy under reduced motion, holds the light at rest. */
+  var lit = (function () {
+    var gl = null, gcan = null, prog = null, u = {}, tex = {}, raf = 0, last = 0, t0 = performance.now(), aim = null, at = [-0.62, -0.42];
+    var still = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
+    var FS = 'precision highp float;uniform sampler2D map,screen;uniform vec2 res,img;uniform vec4 box;uniform float sheet;uniform vec3 light;uniform vec4 clear;uniform vec3 pool;uniform float mode,dark;uniform vec3 ink;uniform float alpha;' +
+      'float shade(vec2 uv,out float d){vec2 a=vec2(box.z/box.w,1.);vec4 s=texture2D(map,uv);vec3 n;float base=1.;' +
+      'if(mode<.5){vec2 q=s.rg*2.-1.;n=vec3(q,sqrt(max(0.,1.-dot(q,q))));d=s.b;}' +
+      'else{vec2 e=1.6/img;float l=texture2D(map,uv-vec2(e.x,0.)).r,r=texture2D(map,uv+vec2(e.x,0.)).r,t=texture2D(map,uv-vec2(0.,e.y)).r,b=texture2D(map,uv+vec2(0.,e.y)).r;n=normalize(vec3(l-r,t-b,mode>1.5?.42:9.));base=s.r;d=0.;}' +
+      'vec3 p=vec3((uv-.5)*a,-d*.055),v=light-p;float far=length(v);v/=far;float k=max(dot(n,v),0.),sh=1.;' +
+      'if(mode<.5){vec2 st=v.xy/max(v.z,.05);float h=-d*.055;for(int i=1;i<=18;i++){float w=float(i)*.0032;vec2 q=uv+st*w/a;float g=-texture2D(map,q).b*.055;if(g>h+w+.0016)sh=0.;}}' +
+      'float flat_=max(light.z/length(light-vec3((uv-.5)*a,0.)),.001),fall=1./(1.+far*far*1.5);' +
+      'if(mode<.5){float rel=k*mix(.1,1.,sh)/flat_;vec2 o=((uv-.5)*a-pool.xy)/vec2(1.25,1.);float glow=exp(-dot(o,o)*pool.z);' +
+      'float cut=smoothstep(.045,.1,d);if(dark>.5)return clamp(cut*mix(.2,.98,smoothstep(.15,1.7,rel))*(.62+.38*glow),0.,.985);return clamp(1.-cut*max((1.-smoothstep(.02,.72,rel))*(.72+.28*glow),.2),0.,1.);}' +
+      'float wash=clamp(.34+fall*1.25,0.,1.15);float o=clamp(base*wash*(mode>1.5?mix(.55,1.5,k):1.),0.,1.);if(mode>1.5&&dark<.5)return mix(0.,1.-clamp(o*1.25,0.,1.),smoothstep(.4,.6,texture2D(map,uv).b));return o;}' +
+      'void main(){vec2 c=vec2(floor(gl_FragCoord.x),res.y-1.-floor(gl_FragCoord.y));vec2 uv=(c+.5)/res;' +
+      'vec2 suv=(c+.5-box.xy)/box.zw;float d;float t=shade(suv,d);if(suv.x<0.||suv.y<0.||suv.x>1.||suv.y>1.)t=mode<.5&&dark<.5?1.:0.;' +
+      'vec2 z=smoothstep(clear.xy,clear.zw,sheet>.5?suv:uv);float open_=clamp(max(z.x,1.-z.y),0.,1.);open_=clear.z>0.?open_:1.;' +
+      't=mode<.5&&dark<.5?1.-(1.-t)*open_:t*open_;' +
+      'float m=texture2D(screen,(mod(c,8.)+.5)/8.).r*255.;m=(m+.5)/64.;bool on=mode<.5&&dark<.5?t<=m:t>m;if(t<.012&&!(mode<.5&&dark<.5))on=false;' +
+      'gl_FragColor=on?vec4(ink*alpha,alpha):vec4(0.);}';
+    function boot() {
+      if (gl !== null) return gl;
+      gcan = document.createElement('canvas');
+      gl = gcan.getContext('webgl', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false }) || false;
+      if (!gl) return gl;
+      var sh = function (type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+      prog = gl.createProgram();
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(prog); gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'a'); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      ['map', 'screen', 'res', 'img', 'box', 'sheet', 'light', 'clear', 'pool', 'mode', 'dark', 'ink', 'alpha'].forEach(function (n) { u[n] = gl.getUniformLocation(prog, n); });
+      var b = new Uint8Array(64); for (var k = 0; k < 64; k += 1) b[k] = bayer8(k >> 3, k & 7);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 8, 8, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, b);
+      wrapTex(gl.NEAREST); gl.uniform1i(u.screen, 1); gl.uniform1i(u.map, 0); gl.activeTexture(gl.TEXTURE0);
+      return gl;
+    }
+    function wrapTex(f) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
+    function load(src) {
+      if (!tex[src]) tex[src] = new Promise(function (ok, no) {
+        var im = new Image();
+        im.onload = function () { try { var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); wrapTex(gl.LINEAR); ok({ t: t, w: im.naturalWidth, h: im.naturalHeight }); } catch (e) { no(e); } };
+        im.onerror = function () { no(new Error('could not load a lit picture')); };
+        im.src = src;
+      });
+      return tex[src];
+    }
+    function hex(name) { var h = getComputedStyle(document.documentElement).getPropertyValue(name).trim().replace('#', ''); return [0, 2, 4].map(function (k) { return parseInt(h.slice(k, k + 2), 16) / 255; }); }
+    function source(c) { return c.getAttribute('data-relief') || c.getAttribute('data-tone'); }
+    function draw(c, g, light) {
+      var r = c.getBoundingClientRect(), relief = c.hasAttribute('data-relief');
+      /* on the stage a carved word keeps the sheet's own place and size, so it is whole and clear of its heading in any window; a wall
+         (data-bleed) fills a wide window and falls back to the sheet in a tall one, and every other picture covers the area */
+      var s = relief && c === backTone && !(c.hasAttribute('data-bleed') && r.width > r.height * 1.2) ? sheet.getBoundingClientRect() : null;
+      var px = relief ? Math.max(1, Math.round(2 * (s || r).width / 1600)) : 1, W = Math.round(r.width / px), H = Math.round(r.height / px);
+      if (W < 2 || H < 2) return;
+      if (gcan.width !== W || gcan.height !== H) { gcan.width = W; gcan.height = H; }
+      gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, g.t);
+      var dark = isDark(), z = (c.getAttribute('data-clear') || '0 0 0 0').split(' ').map(Number), ink = hex('--ink');
+      var k = Math.max(W / g.w, H / g.h), b = s ? [(s.left - r.left) / px, (s.top - r.top) / px, s.width / px, s.height / px] : [(W - g.w * k) / 2, (H - g.h * k) / 2, g.w * k, g.h * k];
+      gl.uniform4f(u.box, b[0], b[1], b[2], b[3]); gl.uniform1f(u.sheet, s ? 1 : 0);
+      gl.uniform2f(u.res, W, H); gl.uniform2f(u.img, g.w, g.h); var f = (c.getAttribute('data-pool') || '0.2 -0.05 2.6').split(' ').map(Number), q = Math.max(0.001, Math.hypot(light[0], light[1]));
+      /* a relief takes its light from beyond the frame, so every cut is raked and none sits under the lamp */
+      if (relief) gl.uniform3f(u.light, light[0] / q * 2.2, light[1] / q * 2.2, 1.15); else gl.uniform3f(u.light, light[0], light[1], 0.5);
+      gl.uniform3f(u.pool, f[0] + light[0] * 0.18, f[1] + light[1] * 0.18, f[2]);
+      gl.uniform4f(u.clear, z[0], z[1], z[2], z[3]); gl.uniform1f(u.mode, relief ? 0 : c.getAttribute('data-lit') === 'carved' ? 2 : 1);
+      gl.uniform1f(u.dark, dark ? 1 : 0); gl.uniform3f(u.ink, ink[0], ink[1], ink[2]); gl.uniform1f(u.alpha, relief ? 0.92 : dark ? 0.8 : 0.85);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+      var x = c.getContext('2d'); x.clearRect(0, 0, W, H); x.drawImage(gcan, 0, 0);
+    }
+    var REST = [-0.62, -0.42];
+    function live() { return mode === 'slide' && backTone && !backTone.hidden && backTone.lit ? backTone : null; }
+    function tick(now) {
+      raf = 0; var c = live(); if (!c || document.hidden || still.matches) return;
+      raf = requestAnimationFrame(tick);
+      if (now - last < 30) return; last = now;
+      var t = (now - t0) / 1000, to = aim || [Math.sin(t * 0.42 - 0.8) * 0.86, -0.46 + Math.cos(t * 0.31) * 0.16];
+      at[0] += (to[0] - at[0]) * 0.07; at[1] += (to[1] - at[1]) * 0.07;
+      draw(c, c.lit, at);
+    }
+    window.addEventListener('pointermove', function (e) {
+      var c = live(); if (!c) return; var r = c.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { aim = null; return; }
+      aim = [((e.clientX - r.left) / r.width - 0.5) * r.width / r.height, (e.clientY - r.top) / r.height - 0.5];
+      clearTimeout(lit_.back); lit_.back = setTimeout(function () { aim = null; }, 2500);
+    }, { passive: true });
+    var lit_ = {
+      is: function (c) { return !!c && (c.hasAttribute('data-relief') || c.hasAttribute('data-lit')); },
+      /* draws one canvas once with the light at rest, and starts the loop when it is the one on stage */
+      show: function (c, light) {
+        if (!boot()) return false; var src = source(c);
+        load(src).then(function (g) { if (source(c) !== src) return; c.lit = g; draw(c, g, light || REST); if (c === backTone && !raf) raf = requestAnimationFrame(tick); }, function () {});
+        return true;
+      },
+      warm: function (c) { if (boot()) load(source(c)).catch(function () {}); }
+    };
+    return lit_;
+  })();
+
   /* draws one mood canvas at its size on screen in the current theme, unless it already shows that */
   function drawMood(canvas) {
-    var src = canvas.getAttribute('data-tone');
+    var src = canvas.getAttribute('data-relief') || canvas.getAttribute('data-tone');
     if (!src) return;
     var r = canvas.getBoundingClientRect();
     var W = Math.round(r.width / MOOD_CELL_PX), H = Math.round(r.height / MOOD_CELL_PX);
@@ -222,13 +331,15 @@
     var key = W + 'x' + H + ' ' + ink.join(',') + ' ' + src;
     if (canvas.moodKey === key) return;
     canvas.moodKey = key;
+    if (lit.is(canvas) && lit.show(canvas)) return;
+    if (canvas.hasAttribute('data-relief')) return;
     loadMoodGrid(src).then(function (g) {
       if (canvas.moodKey === key) paintMood(canvas, g, W, H, ink);
     }, function () {
       if (canvas.moodKey === key) canvas.moodKey = '';
     });
   }
-  function drawMoods() { Array.prototype.forEach.call(document.querySelectorAll('canvas[data-tone]'), drawMood); }
+  function drawMoods() { Array.prototype.forEach.call(document.querySelectorAll('canvas[data-tone], canvas[data-relief]'), drawMood); }
   /* one redraw pass per frame, after the layout that asked for it */
   function scheduleMoods() {
     if (moodRaf) return;
@@ -323,7 +434,7 @@
     var head = document.createElement('div'); head.className = 'book-head';
     head.innerHTML = '<div><h1>General Translation brand deck</h1><p></p></div><div class="meta"></div>';
     head.querySelector('p').textContent = 'The General Translation brand in ' + slides.length + ' slides: the thesis, the design system, the shipped site, the documentation, the blog, developer experience, Prototemplate and Glyphfield, and the current plan. Read it top to bottom, or click a page to open it as a slide.';
-    head.querySelector('.meta').innerHTML = SECTIONS.length + ' sections<br>' + slides.length + ' slides<br>September 2026';
+    head.querySelector('.meta').innerHTML = SECTIONS.length + ' sections<br>' + slides.length + ' slides<br>December 2026';
     bookIn.appendChild(head);
     var toc = document.createElement('nav'); toc.className = 'book-toc'; toc.setAttribute('aria-label', 'Contents');
     SECTIONS.forEach(function (sec, idx) {
@@ -405,13 +516,20 @@
     var cur = slides[i];
     var pic = cur ? cur.querySelector('.opener-img, .mood-img') : null;
     var on = !!pic && mode === 'slide';
-    var tone = on ? pic.getAttribute('data-tone') : null;
+    var tone = on ? pic.getAttribute('data-relief') || pic.getAttribute('data-tone') : null;
     wrap.classList.toggle('is-picture', on);
     if (backImg) backImg.hidden = !!tone;
     if (backTone) {
       backTone.hidden = !tone;
       /* a new picture clears the backdrop first, so the last one never shows under this slide's plate while it loads */
-      if (tone) { if (backTone.getAttribute('data-tone') !== tone) { backTone.setAttribute('data-tone', tone); backTone.width = 0; } drawMood(backTone); }
+      if (tone) {
+        if ((backTone.getAttribute('data-relief') || backTone.getAttribute('data-tone')) !== tone) {
+          backTone.lit = null;
+          ['data-tone', 'data-relief', 'data-lit', 'data-clear', 'data-pool', 'data-bleed'].forEach(function (n) { var v = pic.getAttribute(n); if (v === null) backTone.removeAttribute(n); else backTone.setAttribute(n, v); });
+          backTone.width = 0;
+        }
+        drawMood(backTone);
+      }
     }
     if (on && !tone && backImg) { var src = pic.getAttribute('src'); if (backImg.getAttribute('src') !== src) { backImg.removeAttribute('src'); backImg.setAttribute('src', src); } }
   }
@@ -420,7 +538,7 @@
   function warm(k) {
     var s = slides[k]; if (!s) return;
     Array.prototype.forEach.call(s.querySelectorAll('img[loading="lazy"]'), function (im) { im.loading = 'eager'; });
-    var c = s.querySelector('canvas[data-tone]'); if (c) loadMoodGrid(c.getAttribute('data-tone'));
+    var c = s.querySelector('canvas[data-tone], canvas[data-relief]'); if (c) { if (lit.is(c)) lit.warm(c); else loadMoodGrid(c.getAttribute('data-tone')); }
   }
   function show(n, opts) {
     opts = opts || {};

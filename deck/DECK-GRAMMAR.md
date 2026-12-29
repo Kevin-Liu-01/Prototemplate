@@ -3,7 +3,7 @@
 The deck builds to one HTML page, `public/brand-deck.html`, with its pictures as files beside it under `public/deck-assets`; `scripts/build/deck.mjs --out` writes the same deck as one self-contained file for the artifact copy. Source lives in this directory:
 
 - `parts/head.html`: tokens, slide CSS, viewer CSS, viewer markup up to the stage. Do not edit unless told to.
-- Full-picture slides (`.s-opener`, `.s-mood`): the image sits at `inset: -57px` under the rails at object-fit cover, and in slide mode the viewer also paints it across the whole stage area through the `.backdrop` layer (`syncBackdrop()` in `parts/tail.html`), so on any viewport the picture fills the space edge to edge and only the plate, the rails and the chrome sit on the sheet. An opener's plate is lower left (section title, one sentence on what the section covers, credit); a mood slide's plate is lower right (the picture's title at 44px, one or two sentences on why the picture is in the deck, credit). Keep the picture's important region clear of its plate; the Blue Marble is fit to its plate, see `shots/OPENERS.md`.
+- Full-picture slides (`.opener`, `.s-mood`): the image sits at `inset: -57px` under the rails at object-fit cover, and in slide mode the viewer also paints it across the whole stage area through the `.backdrop` layer (`syncBackdrop()` in `parts/tail.html`), so on any viewport the picture fills the space edge to edge and only the plate, the rails and the chrome sit on the sheet. An opener holds its heading at the lower left and nothing else (Kevin, 2026-12-29). A mood slide's plate is lower right and holds the picture's title and its credit. Keep the picture's important region clear of its plate; the Blue Marble is fit to its plate, see `shots/OPENERS.md`.
 - Mood pictures are artifact pictures and follow the standard in `docs/ARTIFACT-PICTURES.md`: a mood slide's `<canvas class="mood-img" data-tone="shots/tone/mood-<name>.jpg">` names a tone grid that `scripts/media/mood-tone` cut and `shots/tone/manifest.json` records, the engine in `parts/tail.html` screens it live at 1 CSS px cells, and `node scripts/lint/pictures.mjs` holds all three to the standard.
 - `slides/NN-slug.html`: one file per slide, in order. Each file is exactly one `<section class="slide"><div class="in"> ... </div></section>` preceded by an HTML comment naming the slide. Edit only your assigned slide files.
 - `parts/tail.html`: closing markup, surfaces panel, help, script. Do not edit.
@@ -18,11 +18,11 @@ The deck builds to one HTML page, `public/brand-deck.html`, with its pictures as
 
 ## Type
 
-- The brand face is Katagami Text. Until its switch the deck renders everything in Inter (`--display` and `--text` both resolve to Inter). Headings use weight 500 at most. Never bold beyond 500 for display text; `<b>` inside rows and scales is weight 500.
+- The brand face is Katagami Text. `--display` and `--text` both resolve to it. Headings use weight 500 at most. Never bold beyond 500 for display text; `<b>` inside rows and scales is weight 500.
 - Sizes: `h1` 88px, `h2` 44px, `.big` 72px, `p` 22px at line-height 1.5, `.lead` 26px, `.cap` 15px in titanium, `.rows` 20px. SVG labels: 20px in `--ink-2` minimum, `.lab` 26px in ink; never smaller than 18px (`.sm`). Text below 15px on the sheet is a defect.
 - Headings have no trailing period. Sentences in body copy do. Headings are plain nouns or plain statements in sentence case: a capital first letter, proper nouns capitalized (General Translation, Prototemplate, Glyphfield, Locadex), product tokens in their exact form (gt-next, gt, npx, CLI, API) and never as the first word, and a heading is a name, not a URL (Prototemplate, not prototemplate.com; the domain belongs in the body). Title Case only on buttons.
 - Copy register: straight technical English. No metaphors, no "X, not Y" contrast pairs, no fragment rhythm, no noun-phrase-with-comma-tail headings, no em dashes, no exclamation marks, no eyebrow labels above headings. Full sentences even in captions. Title Case only for button labels.
-- Until its switch to Katagami Text, Inter is the only typeface the deck renders; the type specimen on the Typography slide shows its weights.
+- The Typography slide shows the weights of Katagami Text.
 
 ## Color
 

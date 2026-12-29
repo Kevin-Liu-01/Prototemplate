@@ -14,6 +14,7 @@ import { ROOT } from '../lib/root.mjs';
 const FIXTURE_PATHS = [
   'scripts/media/mood-tone',
   PATHS.deckGrids,
+  PATHS.deckLit,
   PATHS.deckSlides,
   PATHS.deckHead,
   PATHS.deckTail,
@@ -101,16 +102,16 @@ describe('helpers', () => {
 describe('grids and manifests', () => {
   test('a grid changed after the cut', () => {
     const root = fixture();
-    const file = join(root, PATHS.deckGrids, 'mood-wave.jpg');
+    const file = join(root, PATHS.deckGrids, 'mood-scroll.jpg');
     const bytes = readFileSync(file);
     bytes[bytes.length - 3] ^= 0xff;
     writeFileSync(file, bytes);
-    reports(lintPictures(root), 'wave', 'sha256');
+    reports(lintPictures(root), 'scroll', 'sha256');
   });
 
   test('a grid with no entry, and an entry with no grid', () => {
     const root = fixture();
-    cpSync(join(root, PATHS.deckGrids, 'mood-wave.jpg'), join(root, PATHS.deckGrids, 'mood-extra.jpg'));
+    cpSync(join(root, PATHS.deckGrids, 'mood-scroll.jpg'), join(root, PATHS.deckGrids, 'mood-extra.jpg'));
     rmSync(join(root, PATHS.plateGrids, 'mood-codex.jpg'));
     const problems = lintPictures(root);
     reports(problems, 'mood-extra.jpg', 'no manifest entry');
@@ -121,8 +122,8 @@ describe('grids and manifests', () => {
     const root = fixture();
     // SOI, then a baseline frame header: 8 bits, 900 by 1600, three components
     const color = Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x03, 0x84, 0x06, 0x40, 0x03]);
-    writeFileSync(join(root, PATHS.deckGrids, 'mood-cable.jpg'), color);
-    reports(lintPictures(root), 'cable', '3 components');
+    writeFileSync(join(root, PATHS.deckGrids, 'mood-hangul.jpg'), color);
+    reports(lintPictures(root), 'hangul', '3 components');
   });
 
   test('house settings and quality off the standard', () => {
@@ -152,19 +153,19 @@ describe('grids and manifests', () => {
 
   test('region stats outside the windows', () => {
     const root = fixture();
-    editManifest(root, PATHS.deckGrids, 'lighthouse', (e) => {
+    editManifest(root, PATHS.deckGrids, 'rosetta', (e) => {
       e.region.mean = 0.5;
       e.region.std = 0.2;
     });
-    editManifest(root, PATHS.deckGrids, 'compass', (e) => {
+    editManifest(root, PATHS.deckGrids, 'codex', (e) => {
       e.region.blackShare = 0.3;
       e.region.mean = 0.4;
     });
     const problems = lintPictures(root);
-    reports(problems, 'lighthouse', 'mean 0.5', 'scene window');
-    reports(problems, 'lighthouse', 'std 0.2', 'scene window');
-    reports(problems, 'compass', 'marks minimum 0.5');
-    reports(problems, 'compass', 'marks maximum 0.35');
+    reports(problems, 'rosetta', 'mean 0.5', 'scene window');
+    reports(problems, 'rosetta', 'std 0.2', 'scene window');
+    reports(problems, 'codex', 'marks minimum 0.5');
+    reports(problems, 'codex', 'marks maximum 0.35');
   });
 
   test('writing must be allowed, and text lines must be artistic', () => {
@@ -187,7 +188,7 @@ describe('retired names', () => {
     editManifest(root, PATHS.plateGrids, 'tablet', (e) => {
       e.name = 'dictionary';
     });
-    editManifest(root, PATHS.deckGrids, 'cable', (e) => {
+    editManifest(root, PATHS.deckGrids, 'hangul', (e) => {
       e.name = 'oxford';
     });
     cpSync(join(root, PATHS.plateGrids, 'mood-codex.jpg'), join(root, PATHS.craftGrids, 'mood-johnson.jpg'));
@@ -224,21 +225,21 @@ describe('the plate registry', () => {
 describe('the deck slides', () => {
   test('a slide on a missing grid, a bitmap slide, an unused grid and a two-tone file', () => {
     const root = fixture();
-    const slide = `${PATHS.deckSlides}/80-mood-wave.html`;
-    editText(root, slide, 'data-tone="shots/tone/mood-wave.jpg"', 'data-tone="shots/tone/mood-surf.jpg"');
+    const slide = `${PATHS.deckSlides}/59-mood-devanagari.html`;
+    editText(root, slide, 'data-tone="shots/tone/mood-devanagari.jpg"', 'data-tone="shots/tone/mood-surf.jpg"');
     editText(
       root,
-      `${PATHS.deckSlides}/91-mood-compass.html`,
-      '<canvas class="mood-img" data-tone="shots/tone/mood-compass.jpg"',
-      '<img class="mood-img" src="shots/mood-compass-light.jpg" alt=""><canvas class="mood-img" data-tone="shots/tone/mood-compass.jpg"'
+      `${PATHS.deckSlides}/91-mood-codex.html`,
+      '<canvas class="mood-img" data-tone="shots/tone/mood-codex.jpg"',
+      '<img class="mood-img" src="shots/mood-codex-light.jpg" alt=""><canvas class="mood-img" data-tone="shots/tone/mood-codex.jpg"'
     );
-    cpSync(join(root, PATHS.deckGrids, 'mood-wave.jpg'), join(root, PATHS.deckShots, 'mood-wave.jpg'));
+    cpSync(join(root, PATHS.deckGrids, 'mood-devanagari.jpg'), join(root, PATHS.deckShots, 'mood-devanagari.jpg'));
     const problems = lintPictures(root);
     reports(problems, slide, 'mood-surf.jpg, which is not in');
-    reports(problems, slide, 'needs <canvas class="mood-img" data-tone="shots/tone/mood-wave.jpg">');
-    reports(problems, 'wave is on no mood slide');
-    reports(problems, '91-mood-compass.html', 'shows a bitmap');
-    reports(problems, 'deck/shots/mood-wave.jpg', 'pre-screened');
+    reports(problems, slide, 'needs <canvas class="mood-img" data-tone="shots/tone/mood-devanagari.jpg">');
+    reports(problems, 'devanagari is on no mood slide');
+    reports(problems, '91-mood-codex.html', 'shows a bitmap');
+    reports(problems, 'deck/shots/mood-devanagari.jpg', 'pre-screened');
   });
 
   test('a built deck whose grid files are stale', () => {
@@ -261,10 +262,10 @@ describe('the deck slides', () => {
 describe('credits', () => {
   test('a mood slide with no credit, and a demo whose text drops a credit', () => {
     const root = fixture();
-    editText(root, `${PATHS.deckSlides}/46-mood-lighthouse.html`, '<div class="credit">Photograph: Ken Heaton, CC BY-SA 4.0</div>', '');
+    editText(root, `${PATHS.deckSlides}/46-mood-papyrus.html`, '<div class="credit">Thebes, about 1050 BC. The Metropolitan Museum of Art, public domain</div>', '');
     editText(root, PATHS.craftArticle, 'photograph by Hans Hillewaert, CC BY-SA 4.0', 'photograph by Hans Hillewaert');
     const problems = lintPictures(root);
-    reports(problems, '46-mood-lighthouse.html', 'no credit');
+    reports(problems, '46-mood-papyrus.html', 'no credit');
     reports(problems, PATHS.craftArticle, 'shows rosetta', 'Hans Hillewaert, CC BY-SA 4.0');
   });
 });
@@ -313,7 +314,7 @@ describe('the screen constants', () => {
     const root = fixture();
     writeFileSync(join(root, PATHS.plateCss), `${readFileSync(join(root, PATHS.plateCss), 'utf8')}\n.brand-field-stack { --tc-picture-ink: #ff0000; --field-picture-opacity: 1; }\n`);
     editText(root, PATHS.deckHead, '  * { box-sizing: border-box; }', '  :root[data-theme="dark"] { --mood-opacity: 1; }\n  * { box-sizing: border-box; }');
-    editText(root, `${PATHS.deckSlides}/80-mood-wave.html`, '<style>', '<style>\n        .s-mood { --mood-ink: #ff0000; }');
+    editText(root, `${PATHS.deckSlides}/80-mood-scroll.html`, '<div class="in">', '<style>.s-mood { --mood-ink: #ff0000; }</style>\n      <div class="in">');
     editText(
       root,
       PATHS.cutter,
@@ -326,7 +327,7 @@ describe('the screen constants', () => {
     reports(problems, PATHS.plateCss, 'light --tc-picture-ink is #ff0000');
     reports(problems, PATHS.plateCss, 'light --field-picture-opacity is 1');
     reports(problems, PATHS.deckHead, 'dark --mood-opacity is 1');
-    reports(problems, '80-mood-wave.html', '--mood-ink is set under .s-mood');
+    reports(problems, '80-mood-scroll.html', '--mood-ink is set under .s-mood');
     reports(problems, PATHS.cutter, 'threshold');
     reports(problems, PATHS.deckTail, 'MOOD_CELL_PX is declared or assigned 2 times');
     reports(problems, PATHS.craftDemo, 'CELL is declared or assigned 2 times');
@@ -348,7 +349,7 @@ describe('the screen constants', () => {
     editText(root, PATHS.craftDemo, 'const DISC = { cx: 420.1, cy: 450.1, r: 409.4 };', 'const DISC = { cx: 420, cy: 450, r: 410 };');
     editText(root, PATHS.craftCss, '--ptc-picture-opacity: 0.62;', '--ptc-picture-opacity: 1;');
     const grid = join(root, PATHS.craftGrids, 'mood-rosetta.jpg');
-    writeFileSync(grid, readFileSync(join(root, PATHS.deckGrids, 'mood-wave.jpg')));
+    writeFileSync(grid, readFileSync(join(root, PATHS.deckGrids, 'mood-scroll.jpg')));
     const problems = lintPictures(root);
     reports(problems, PATHS.craftDemo, 'CELL is 2');
     reports(problems, PATHS.craftDemo, 'DISC 420, 450, 410');

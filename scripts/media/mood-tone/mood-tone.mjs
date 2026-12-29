@@ -7,8 +7,9 @@
  * Usage: node scripts/media/mood-tone/mood-tone.mjs <sources dir> [--set deck|plate]
  *                                             [--out <dir>] [--preview <dir>] [--check]
  *
- * - `deck` (the default) cuts the brand deck's ten mood pictures into
- *   deck/shots/tone at 1600 by 900, measured over the full sheet.
+ * - `deck` (the default) cuts six of the brand deck's pictures into
+ *   deck/shots/tone at 1600 by 900, measured over the full sheet, and copies
+ *   five more from the plate set.
  * - `plate` cuts the plate port's ten field pictures into public/brand/mood,
  *   measured over the part of each picture the field shows at 1440 by 900.
  *   These recipes are gt-cloud's (apps/dashboard/scripts/mood-tone), so the
@@ -65,25 +66,9 @@ export const SOURCES = {
     url: 'https://images.metmuseum.org/CRDImages/an/original/DP293245.jpg',
     sha256: 'fa975c43b50532786b5f7c57edb1b6e105496f8a1e9a92465d7fa896fa183aec',
   },
-  'lighthouse.jpg': {
-    url: 'https://commons.wikimedia.org/wiki/File:Louisbourg_Lighthouse,_waves_breaking_in_a_fall_storm_1.jpg',
-    sha256: '1dfb1e670e2de3fb09723f52e2aa6fe8bb29d26f7b4fac556d46aac84fe83361',
-  },
   'devanagari.jpg': {
     url: 'https://commons.wikimedia.org/wiki/File:Prashna_Upanishad_sample_manuscript_page,_Sanskrit,_Devanagari_script.jpg',
     sha256: '5f8077777cb1eb181b422b59c02959cd0249265f89c441a12d0c5491412585ef',
-  },
-  'cable.png': {
-    url: 'https://commons.wikimedia.org/wiki/File:1901_Eastern_Telegraph_cables.png',
-    sha256: '9ab9d44eb7332b2d9352f446083a6f2f3ece75eb3d1a3ebc263f6cb39756df51',
-  },
-  'wave.jpg': {
-    url: 'https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg',
-    sha256: '30c170260de393f51bd592adacc6f0714b60f157c09744e9c5b6d46e6a613718',
-  },
-  'compass.jpg': {
-    url: "https://commons.wikimedia.org/wiki/File:1748_Bowen_Mariner%27s_Compass_and_Armillary_Sphere_-_Geographicus_-_CircleofWinds-bowen-1747.jpg",
-    sha256: '9b656f50affeec8cf569548aaf79ac9fa6531c07a3e4f407ef2e0730d6d6077f',
   },
   'met-39919-DP118649.jpg': {
     url: 'https://www.metmuseum.org/art/collection/search/39919',
@@ -195,18 +180,6 @@ const DECK = [
     placement: centred,
   },
   {
-    // Louisbourg Lighthouse, waves breaking in a fall storm; Ken Heaton, CC BY-SA 4.0.
-    name: 'lighthouse',
-    source: 'lighthouse.jpg',
-    ...COVER,
-    crop: { kind: 'box', onLongSide: 1800, box: [300, 330, 1800, 1174] },
-    channel: 'red',
-    invert: false,
-    kind: 'scene',
-    writing: 'none',
-    placement: centred,
-  },
-  {
     // A Prashna Upanishad manuscript page in Devanagari; Ms Sarah Welch, CC BY-SA 4.0.
     name: 'devanagari',
     source: 'devanagari.jpg',
@@ -226,42 +199,6 @@ const DECK = [
     ...COVER,
     crop: { kind: 'box', onLongSide: 1920, box: [300, 160, 1640, 914] },
     channel: 'gray',
-    invert: true,
-    kind: 'marks',
-    writing: 'artistic',
-    placement: centred,
-  },
-  {
-    // The Eastern Telegraph Company's chart of its submarine cables, 1901, public domain.
-    name: 'cable',
-    source: 'cable.png',
-    ...COVER,
-    crop: { kind: 'box', onLongSide: 1800, box: [500, 470, 1060, 785] },
-    channel: 'gray',
-    invert: true,
-    kind: 'marks',
-    writing: 'artistic',
-    placement: centred,
-  },
-  {
-    // Katsushika Hokusai, The Great Wave off Kanagawa, about 1831, public domain.
-    name: 'wave',
-    source: 'wave.jpg',
-    ...COVER,
-    crop: { kind: 'box', onLongSide: 1800, box: [0, 90, 1800, 1102] },
-    channel: 'red',
-    invert: true,
-    kind: 'scene',
-    writing: 'artistic',
-    placement: centred,
-  },
-  {
-    // Emanuel Bowen, A Circle of Winds (the mariner's compass), 1748, public domain.
-    name: 'compass',
-    source: 'compass.jpg',
-    ...COVER,
-    crop: { kind: 'box', onLongSide: 1800, box: [40, 90, 1040, 652] },
-    channel: 'red',
     invert: true,
     kind: 'marks',
     writing: 'artistic',
@@ -389,6 +326,34 @@ const PLATE = [
   },
 ];
 
+/** Plate grids the deck also shows, byte for byte, with their region measured over the deck's sheet. */
+const SHARED = ['papyrus', 'kana', 'scroll', 'tibetan', 'codex'];
+
+const REGION = `import json, sys
+sys.path.insert(0, sys.argv[1])
+import mood_tone as mt
+from PIL import Image
+view, floor = json.loads(sys.argv[2]), int(sys.argv[3])
+placement = {'kind': 'cover', 'focusX': 0.5, 'focusY': 0.5}
+for path in sys.argv[4:]:
+    histogram, sampled, region = mt.region_histogram(Image.open(path).convert('L'), placement, view, None)
+    lit = mt.dither(sampled).convert('L').histogram(mask=region)
+    print(json.dumps({**mt.stats(histogram, floor), 'litShare': round(lit[255] / sum(lit), 4)}))`;
+
+/** Copies the shared plate grids into the deck's folder and returns their manifest entries. */
+function shareFromPlate(outDir) {
+  const from = SETS.plate.outDir;
+  const plate = JSON.parse(readFileSync(join(from, 'manifest.json'), 'utf8')).pictures;
+  const entries = SHARED.map((name) => plate.find((e) => e.name === name));
+  const run = spawnSync('python3', ['-c', REGION, HERE, JSON.stringify(VIEWS.deck), String(STANDARD.screen.toneFloor), ...entries.map((e) => join(from, e.file))]);
+  if (run.status !== 0) throw new Error(`mood-tone: the shared grids could not be measured: ${run.stderr.toString()}`);
+  const regions = run.stdout.toString().trim().split('\n').map((line) => JSON.parse(line));
+  return entries.map((e, i) => {
+    writeFileSync(join(outDir, e.file), readFileSync(join(from, e.file)));
+    return { ...e, placement: centred, region: regions[i] };
+  });
+}
+
 const SETS = {
   deck: { pictures: DECK, outDir: join(ROOT, 'deck/shots/tone') },
   plate: { pictures: PLATE, outDir: join(ROOT, 'public/brand/mood') },
@@ -431,6 +396,7 @@ export function cut({ set, sourcesDir, outDir, previewDir }) {
     .trim()
     .split('\n')
     .map((line) => JSON.parse(line));
+  if (set === 'deck') pictures.push(...shareFromPlate(outDir));
   const manifest = { view: VIEWS[set], pictures };
   writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   return manifest;

@@ -24,7 +24,9 @@
 //                           tone grids (shots/tone/*), continuous-tone 8-bit gray
 //                           JPEGs that the engine in parts/tail.html screens live
 //                           at 1 CSS px cells, so their bytes stay the ones
-//                           shots/tone/manifest.json records
+//                           shots/tone/manifest.json records, and the lit crops and
+//                           relief maps (shots/lit/*, shots/relief/*) that the same
+//                           engine lights
 //
 // Each encoded image is written to public/deck-assets/<name>.<sha8>.<ext>,
 // once per distinct content, and the page names it by that relative path, so
@@ -158,7 +160,7 @@ const ICON_LINKS = '<link rel="icon" href="/brand/gt-globe-logo.ico" sizes="48x4
 const CANONICAL = `${SITE_URL}/deck`;
 const OG_IMAGE = `${SITE_URL}${cardPath({ title: 'Brand deck', section: 'Deck', description: DESCRIPTION, kind: 'page', path: '/deck' })}`;
 const attr = (value) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-const IMAGE_REF = /(src|data-dark|data-light|data-tone)="(shots\/[^"]+)"/g;
+const IMAGE_REF = /(src|data-dark|data-light|data-tone|data-relief)="(shots\/[^"]+)"/g;
 const IMAGE = /\.(jpg|jpeg|png|webp|gif)$/i;
 const MIME = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif' };
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
@@ -178,6 +180,7 @@ let natives = 0;
 let twoTones = 0;
 let thumbs = 0;
 let tones = 0;
+let lights = 0;
 
 /** One encoded image: a data URI in the --out copy, else a content-hashed file under public/deck-assets. */
 function toUri(rel, abs, mime) {
@@ -207,6 +210,11 @@ function dataUri(rel) {
     if (!/\.jpg$/.test(rel)) throw new Error(`build-deck: deck/${rel} is not a tone grid JPEG`);
     tones += 1;
     return toUri(rel, abs, 'image/jpeg');
+  }
+  if (rel.startsWith('shots/lit/') || rel.startsWith('shots/relief/')) {
+    /* a lit crop or a relief map is data for the light in parts/tail.html, so its bytes stay as they are */
+    lights += 1;
+    return toUri(rel, abs, MIME[extname(abs).toLowerCase()]);
   }
   if (rel.startsWith('shots/thumb/')) {
     const mime = MIME[extname(abs).toLowerCase()];
@@ -254,7 +262,7 @@ try {
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }
-if (/(src|data-dark|data-light|data-tone)="shots\//.test(source)) {
+if (/(src|data-dark|data-light|data-tone|data-relief)="shots\//.test(source)) {
   throw new Error('build-deck: an image path was not encoded');
 }
 
@@ -309,7 +317,7 @@ if (!OUT_OVERRIDE) {
 }
 
 const mb = (n) => `${(n / 1024 / 1024).toFixed(2)}MB`;
-const images = `${photographs} photographs resampled, ${twoTones} two-tone images as PNG, ${natives} continuous-tone images at native size, ${tones} tone grids and ${thumbs} thumbnails`;
+const images = `${photographs} photographs resampled, ${twoTones} two-tone images as PNG, ${natives} continuous-tone images at native size, ${tones} tone grids, ${lights} lit maps and ${thumbs} thumbnails`;
 console.log(
   OUT_OVERRIDE
     ? `build:deck  ${SLIDE_COUNT} slides, ${images} inlined (${mb(imageBytes)}) -> ${OUT_OVERRIDE} (${mb(Buffer.byteLength(html))})`

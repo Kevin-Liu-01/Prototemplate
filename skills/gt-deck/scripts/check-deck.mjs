@@ -81,7 +81,7 @@ function elementText(html, from, tag) {
 
 /** The viewer's title for a slide: querySelector('h1, h2, .big'), the first of those in document order. */
 function titleOf(html) {
-  const body = html.replace(/<style[\s\S]*?<\/style>/gi, (m) => ' '.repeat(m.length)).replace(/<!--[\s\S]*?-->/g, (m) => ' '.repeat(m.length));
+  const body = html.replace(/<br>/gi, '    ').replace(/<style[\s\S]*?<\/style>/gi, (m) => ' '.repeat(m.length)).replace(/<!--[\s\S]*?-->/g, (m) => ' '.repeat(m.length));
   const re = /<(h1|h2|[a-z][a-z0-9]*)\b[^>]*?(\bclass="([^"]*)")?[^>]*>/gi;
   for (let m = re.exec(body); m; m = re.exec(body)) {
     const tag = m[1].toLowerCase();
@@ -119,7 +119,7 @@ const slides = files.map((file, k) => {
   const html = readFileSync(join(DECK, 'slides', file), 'utf8');
   const sections = html.match(/<section\b[^>]*>/gi) || [];
   const classes = ((sections[0] || '').match(/\bclass="([^"]*)"/) || [, ''])[1].split(/\s+/).filter(Boolean);
-  const kind = classes.includes('s-mood') ? 'mood' : classes.includes('s-opener') && !classes.includes('s-closing') ? 'opener' : classes.includes('s-closing') ? 'closing' : 'content';
+  const kind = classes.includes('s-mood') ? 'mood' : classes.includes('opener') && !classes.includes('s-closing') ? 'opener' : classes.includes('s-closing') ? 'closing' : 'content';
   return { n: k + 1, file, html, sections, classes, kind, title: titleOf(html) };
 });
 
@@ -128,7 +128,7 @@ for (const s of slides) {
   if (!/^\s*<!--/.test(s.html)) warnings.push(`${s.file}: no leading <!-- name --> comment`);
   if (/<script\b/i.test(s.html)) errors.push(`${s.file}: carries a <script>; build-deck refuses it`);
   if (!s.title) errors.push(`${s.file}: no h1, h2 or .big, so the slide list and the book show "Slide ${s.n}"`);
-  for (const m of s.html.matchAll(/(?:src|data-dark|data-tone)="(shots\/[^"]+)"/g)) {
+  for (const m of s.html.matchAll(/(?:src|data-dark|data-tone|data-relief)="(shots\/[^"]+)"/g)) {
     if (!existsSync(join(DECK, m[1]))) errors.push(`${s.file}: names deck/${m[1]}, which does not exist`);
   }
   const scope = s.classes.filter((c) => c !== 'slide');
@@ -183,7 +183,7 @@ for (const kind of ['opener', 'mood']) {
   const tally = new Map();
   for (const [, css] of blocks) tally.set(css, (tally.get(css) || 0) + 1);
   const common = [...tally.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-  for (const [file, css] of blocks) if (css !== common) warnings.push(`${file}: its <style> block differs from the shared .s-${kind} block the other ${kind} slides carry`);
+  for (const [file, css] of blocks) if (css !== common) warnings.push(`${file}: its <style> block differs from the shared ${kind} block the other ${kind} slides carry`);
 }
 
 /* ---------- DECK_SLIDES in the search index ---------- */

@@ -62,6 +62,7 @@ export const PATHS = {
   standard: 'scripts/media/mood-tone/standard.json',
   cutter: 'scripts/media/mood-tone/mood_tone.py',
   deckGrids: 'deck/shots/tone',
+  deckLit: 'deck/shots/lit',
   deckShots: 'deck/shots',
   deckSlides: 'deck/slides',
   deckHead: 'deck/parts/head.html',
@@ -382,9 +383,32 @@ function lintRegistry(text, plate, standard, problems) {
   }
 }
 
+/** Lints the deck's lit crops: each is listed by its bytes and names the deck grid it was cut from. */
+function lintLit(root, deck, problems) {
+  const file = join(PATHS.deckLit, 'manifest.json');
+  if (!existsSync(join(root, file))) {
+    problems.push(`${file}: missing; run deck/relief/mask.py`);
+    return [];
+  }
+  const { pictures } = JSON.parse(readFileSync(join(root, file), 'utf8'));
+  for (const e of pictures) {
+    const path = join(root, PATHS.deckLit, e.file);
+    if (!existsSync(path)) problems.push(`${file}: ${e.file} does not exist`);
+    else if (sha256(readFileSync(path)) !== e.sha256) problems.push(`${file}: ${e.file}: the crop's sha256 differs from the manifest; cut it again with deck/relief/mask.py`);
+    if (!deck.pictures.some((p) => p.name === e.from)) problems.push(`${file}: ${e.file} is cut from ${e.from}, which is not in ${PATHS.deckGrids}/manifest.json`);
+  }
+  for (const rel of listFiles(root, PATHS.deckLit)) {
+    const name = rel.slice(PATHS.deckLit.length + 1);
+    if (name !== 'manifest.json' && !pictures.some((e) => e.file === name)) problems.push(`${rel}: no manifest entry; every lit crop is cut by deck/relief/mask.py`);
+  }
+  return pictures;
+}
+
 /** Lints the deck's mood slides against the deck manifest; returns each mood slide's credit by picture name. */
 function lintSlides(root, deck, built, problems) {
   const used = new Set();
+  const grids = new Set();
+  const lit = lintLit(root, deck, problems);
   const credits = {};
   const names = deck.pictures.map((e) => e.name);
   for (const rel of listFiles(root, PATHS.deckSlides)) {
@@ -393,12 +417,20 @@ function lintSlides(root, deck, built, problems) {
     for (const m of text.matchAll(/data-tone="shots\/tone\/([^"]+)"/g)) {
       const entry = deck.pictures.find((e) => e.file === m[1]);
       if (!entry) problems.push(`${rel}: data-tone names ${m[1]}, which is not in ${PATHS.deckGrids}/manifest.json`);
-      else used.add(entry.name);
+      else {
+        used.add(entry.name);
+        grids.add(entry.name);
+      }
+    }
+    for (const m of text.matchAll(/data-tone="shots\/lit\/([^"]+)"/g)) {
+      const entry = lit.find((e) => e.file === m[1]);
+      if (!entry) problems.push(`${rel}: data-tone names ${m[1]}, which is not in ${PATHS.deckLit}/manifest.json`);
+      else used.add(entry.from);
     }
     if (/<img[^>]*class="[^"]*mood-img/.test(text)) problems.push(`${rel}: a mood slide shows a bitmap; it screens its tone grid on <canvas class="mood-img" data-tone>`);
     if (slide) {
       if (!names.includes(slide[1])) problems.push(`${rel}: ${slide[1]} is not a picture in ${PATHS.deckGrids}/manifest.json`);
-      else if (!text.includes(`<canvas class="mood-img" data-tone="shots/tone/mood-${slide[1]}.jpg"`)) {
+      else if (![`tone/mood-${slide[1]}.jpg`, `lit/carved-${slide[1]}.webp`].some((f) => text.includes(`<canvas class="mood-img" data-tone="shots/${f}"`))) {
         problems.push(`${rel}: needs <canvas class="mood-img" data-tone="shots/tone/mood-${slide[1]}.jpg">`);
       }
       const credit = stripComments(text, 'html').match(/<div class="credit">([^<]*)<\/div>/)?.[1].trim();
@@ -423,10 +455,11 @@ function lintSlides(root, deck, built, problems) {
   if (built !== null) {
     const named = [...built.matchAll(/data-tone="([^"]+)"/g)].map((m) => {
       const file = join(root, dirname(PATHS.builtDeck), m[1]);
-      return /^deck-assets\/[^/]+\.jpg$/.test(m[1]) && existsSync(file) ? sha256(readFileSync(file)) : null;
+      return /^deck-assets\/[^/]+\.(jpg|webp)$/.test(m[1]) && existsSync(file) ? sha256(readFileSync(file)) : null;
     });
-    const unknown = named.filter((sha) => !deck.pictures.some((e) => e.sha256 === sha)).length;
-    if (unknown || named.length !== used.size) {
+    const unknown = named.filter((sha) => ![...deck.pictures, ...lit].some((e) => e.sha256 === sha)).length;
+    const shown = named.filter((sha) => deck.pictures.some((e) => e.sha256 === sha)).length;
+    if (unknown || shown !== grids.size) {
       problems.push(`${PATHS.builtDeck}: its tone grids differ from ${PATHS.deckGrids} (${named.length} named, ${unknown} unknown); run pnpm build:deck`);
     }
   }

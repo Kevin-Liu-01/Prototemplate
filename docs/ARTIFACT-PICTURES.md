@@ -7,7 +7,7 @@ places:
 | Surface                                   | Pictures                                                                                   |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------ |
 | The plate port's field (`src/components/plate`) | earth, rosetta, calligraphy, tablet, scroll, kana, hangul, papyrus, tibetan, codex |
-| The brand deck's mood slides (`deck/`)    | earth, rosetta, tablet, calligraphy, lighthouse, devanagari, hangul, cable, wave, compass   |
+| The brand deck's mood slides (`deck/`)    | earth, rosetta, tablet, calligraphy, papyrus, devanagari, hangul, kana, scroll, codex, and tibetan on the Scripts slide |
 | The transition demo on /docs/handbook/libraries (`src/app/craft`) | earth and rosetta, the deck's grids                                                 |
 
 On the plate port, the onboarding steps show earth, rosetta, calligraphy and
@@ -74,9 +74,8 @@ from the form beside it.
 
 Writing is welcome when it is the artistic or design subject of the object:
 carved inscriptions (the Rosetta Stone), calligraphy, manuscripts in other
-scripts (Devanagari, Hangul, kana, Tibetan, Maya glyphs), signs pressed in clay (the
-tablet), and the lettering engraved on a historical chart or instrument (the
-cable chart, the compass rose).
+scripts (Devanagari, Hangul, kana, Tibetan, Maya glyphs), and signs pressed in clay
+(the tablet).
 
 Each recipe declares `writing: 'none' | 'artistic'`. The cutter's text-line
 detector counts rows of six or more letter-sized marks and records the count

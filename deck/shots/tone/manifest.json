@@ -222,58 +222,6 @@
       "textLines": 0
     },
     {
-      "name": "lighthouse",
-      "file": "mood-lighthouse.jpg",
-      "sha256": "e2faa09fe64077e3a9e49d1d7f1078a3d53968b374d2b04c31997838b331e9f6",
-      "width": 1600,
-      "height": 900,
-      "bytes": 79849,
-      "quality": 82,
-      "source": "lighthouse.jpg",
-      "sourceBox": [
-        648,
-        713,
-        3888,
-        2536
-      ],
-      "crop": {
-        "kind": "box",
-        "onLongSide": 1800,
-        "box": [
-          300,
-          330,
-          1800,
-          1174
-        ]
-      },
-      "channel": "red",
-      "invert": false,
-      "kind": "scene",
-      "placement": {
-        "kind": "cover",
-        "focusX": 0.5,
-        "focusY": 0.5
-      },
-      "writing": "none",
-      "levels": {
-        "black": 155,
-        "white": 255
-      },
-      "house": {
-        "blur": 0,
-        "gamma": 1.2,
-        "autocontrastCutoff": 0.005
-      },
-      "region": {
-        "mean": 0.3343,
-        "std": 0.3974,
-        "whiteShare": 0.0923,
-        "blackShare": 0.5462,
-        "litShare": 0.3341
-      },
-      "textLines": 0
-    },
-    {
       "name": "devanagari",
       "file": "mood-devanagari.jpg",
       "sha256": "5044a672f595d1ddcf2df84187c22b5b569fc5bc9aaa0a4aa597cb8ff709d6cc",
@@ -378,28 +326,28 @@
       "textLines": 11
     },
     {
-      "name": "cable",
-      "file": "mood-cable.jpg",
-      "sha256": "93bfc59b954afa307319e558c77353f49597b9527db752687f1d7b833221a74b",
+      "name": "papyrus",
+      "file": "mood-papyrus.jpg",
+      "sha256": "a4626220ef73f5a702c33900b32542ef9e58a7fee9ce3b03784d993e34ab7926",
       "width": 1600,
       "height": 900,
-      "bytes": 186327,
+      "bytes": 324193,
       "quality": 82,
-      "source": "cable.png",
+      "source": "met-548344-DT11633.jpg",
       "sourceBox": [
-        500,
-        470,
-        1060,
-        785
+        0,
+        340,
+        3811,
+        2484
       ],
       "crop": {
         "kind": "box",
-        "onLongSide": 1800,
+        "onLongSide": 3811,
         "box": [
-          500,
-          470,
-          1060,
-          785
+          0,
+          340,
+          3811,
+          2484
         ]
       },
       "channel": "gray",
@@ -412,8 +360,8 @@
       },
       "writing": "artistic",
       "levels": {
-        "black": 91,
-        "white": 214
+        "black": 122,
+        "white": 244
       },
       "house": {
         "blur": 0,
@@ -421,92 +369,40 @@
         "autocontrastCutoff": 0.005
       },
       "region": {
-        "mean": 0.1211,
-        "std": 0.254,
-        "whiteShare": 0.0272,
-        "blackShare": 0.7388,
-        "litShare": 0.1214
+        "mean": 0.0996,
+        "std": 0.2402,
+        "whiteShare": 0.0174,
+        "blackShare": 0.7965,
+        "litShare": 0.0999
       },
-      "textLines": 2
+      "textLines": 0
     },
     {
-      "name": "wave",
-      "file": "mood-wave.jpg",
-      "sha256": "a871b19af03f5d463c784567762870db473b02b91c06130cef4a58d371a660a6",
+      "name": "kana",
+      "file": "mood-kana.jpg",
+      "sha256": "4fc47617d2a459f820bacce15d180e5b840f8c4f0de74d7d92c5ad6f1875de10",
       "width": 1600,
       "height": 900,
-      "bytes": 427881,
+      "bytes": 96187,
       "quality": 82,
-      "source": "wave.jpg",
+      "source": "met-670938-DP-12232-291.jpg",
       "sourceBox": [
-        0,
-        193,
-        3859,
-        2363
+        760,
+        1200,
+        2600,
+        2235
       ],
       "crop": {
         "kind": "box",
-        "onLongSide": 1800,
+        "onLongSide": 4000,
         "box": [
-          0,
-          90,
-          1800,
-          1102
+          760,
+          1200,
+          2600,
+          2235
         ]
       },
-      "channel": "red",
-      "invert": true,
-      "kind": "scene",
-      "placement": {
-        "kind": "cover",
-        "focusX": 0.5,
-        "focusY": 0.5
-      },
-      "writing": "artistic",
-      "levels": {
-        "black": 0,
-        "white": 115
-      },
-      "house": {
-        "blur": 0,
-        "gamma": 1.2,
-        "autocontrastCutoff": 0.005
-      },
-      "region": {
-        "mean": 0.3576,
-        "std": 0.4012,
-        "whiteShare": 0.2215,
-        "blackShare": 0.2606,
-        "litShare": 0.3583
-      },
-      "textLines": 2
-    },
-    {
-      "name": "compass",
-      "file": "mood-compass.jpg",
-      "sha256": "ca3e40c2ddf7e817270f6e1cda7c4f5bf6942aa3789e531a22849b6015971ca1",
-      "width": 1600,
-      "height": 900,
-      "bytes": 299527,
-      "quality": 82,
-      "source": "compass.jpg",
-      "sourceBox": [
-        86,
-        193,
-        2234,
-        1400
-      ],
-      "crop": {
-        "kind": "box",
-        "onLongSide": 1800,
-        "box": [
-          40,
-          90,
-          1040,
-          652
-        ]
-      },
-      "channel": "red",
+      "channel": "gray",
       "invert": true,
       "kind": "marks",
       "placement": {
@@ -516,8 +412,8 @@
       },
       "writing": "artistic",
       "levels": {
-        "black": 90,
-        "white": 235
+        "black": 133,
+        "white": 255
       },
       "house": {
         "blur": 0,
@@ -525,11 +421,167 @@
         "autocontrastCutoff": 0.005
       },
       "region": {
-        "mean": 0.1033,
-        "std": 0.2443,
-        "whiteShare": 0.0197,
-        "blackShare": 0.792,
-        "litShare": 0.1036
+        "mean": 0.0371,
+        "std": 0.1675,
+        "whiteShare": 0.0059,
+        "blackShare": 0.9446,
+        "litShare": 0.0371
+      },
+      "textLines": 0
+    },
+    {
+      "name": "scroll",
+      "file": "mood-scroll.jpg",
+      "sha256": "f47de0b0f471fb2b4ea8043b960ef79aa3b6b3accc0c08959d31e5859d2cb8a7",
+      "width": 1600,
+      "height": 900,
+      "bytes": 159770,
+      "quality": 82,
+      "source": "met-39919-DP118649.jpg",
+      "sourceBox": [
+        0,
+        0,
+        1493,
+        840
+      ],
+      "crop": {
+        "kind": "box",
+        "onLongSide": 1941,
+        "box": [
+          0,
+          0,
+          1493,
+          840
+        ]
+      },
+      "channel": "gray",
+      "invert": true,
+      "kind": "marks",
+      "placement": {
+        "kind": "cover",
+        "focusX": 0.5,
+        "focusY": 0.5
+      },
+      "writing": "artistic",
+      "levels": {
+        "black": 131,
+        "white": 247
+      },
+      "house": {
+        "blur": 0,
+        "gamma": 1.2,
+        "autocontrastCutoff": 0.005
+      },
+      "region": {
+        "mean": 0.074,
+        "std": 0.2155,
+        "whiteShare": 0.0118,
+        "blackShare": 0.8661,
+        "litShare": 0.0739
+      },
+      "textLines": 0
+    },
+    {
+      "name": "tibetan",
+      "file": "mood-tibetan.jpg",
+      "sha256": "8079962d1530e19a64e0db4d19f3237d7870165a3d2810c438ba001c25a5ede3",
+      "width": 1600,
+      "height": 900,
+      "bytes": 289411,
+      "quality": 82,
+      "source": "met-838011-DP-22235-001.jpg",
+      "sourceBox": [
+        0,
+        200,
+        3352,
+        2085
+      ],
+      "crop": {
+        "kind": "box",
+        "onLongSide": 3352,
+        "box": [
+          0,
+          200,
+          3352,
+          2085
+        ]
+      },
+      "channel": "gray",
+      "invert": true,
+      "kind": "marks",
+      "placement": {
+        "kind": "cover",
+        "focusX": 0.5,
+        "focusY": 0.5
+      },
+      "writing": "artistic",
+      "levels": {
+        "black": 119,
+        "white": 247
+      },
+      "house": {
+        "blur": 0,
+        "gamma": 1.2,
+        "autocontrastCutoff": 0.005
+      },
+      "region": {
+        "mean": 0.1371,
+        "std": 0.2729,
+        "whiteShare": 0.0151,
+        "blackShare": 0.7419,
+        "litShare": 0.1372
+      },
+      "textLines": 17
+    },
+    {
+      "name": "codex",
+      "file": "mood-codex.jpg",
+      "sha256": "f26f7523b2a8374379d6ecf6480e904b62c9c61daa758d0dfa27d44be81026e4",
+      "width": 1600,
+      "height": 900,
+      "bytes": 317966,
+      "quality": 82,
+      "source": "Dresden_Codex_p09.jpg",
+      "sourceBox": [
+        0,
+        2100,
+        1552,
+        2973
+      ],
+      "crop": {
+        "kind": "box",
+        "onLongSide": 3332,
+        "box": [
+          0,
+          2100,
+          1552,
+          2973
+        ]
+      },
+      "channel": "gray",
+      "invert": true,
+      "kind": "marks",
+      "placement": {
+        "kind": "cover",
+        "focusX": 0.5,
+        "focusY": 0.5
+      },
+      "writing": "artistic",
+      "levels": {
+        "black": 116,
+        "white": 233
+      },
+      "house": {
+        "blur": 0,
+        "gamma": 1.2,
+        "autocontrastCutoff": 0.005
+      },
+      "region": {
+        "mean": 0.1138,
+        "std": 0.2568,
+        "whiteShare": 0.025,
+        "blackShare": 0.7761,
+        "litShare": 0.1138
       },
       "textLines": 0
     }

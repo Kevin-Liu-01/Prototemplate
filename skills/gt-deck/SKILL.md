@@ -36,7 +36,7 @@ Paths are relative to a Prototemplate checkout (`$PROTOTEMPLATE`). The two scrip
 
 ## 3. Type
 
-- Katagami Text is the brand's one typeface (Kevin, 2026-11-09, `gt-brand`). The deck still renders Inter until prototemplate.com's switch: `--display` and `--text` resolve to `'Inter'`, the rsms InterVariable roman registered by `deck/fonts/deck-fonts.css`, with `font-optical-sizing: auto`. No italic face is inlined, so the sheet sets no italic or `<em>`.
+- Katagami Text is the brand's one typeface (Kevin, 2026-11-09, `gt-brand`). `--display` and `--text` in `head.html` resolve to it. No italic face is inlined, so the sheet sets no italic or `<em>`.
 - `h1`, `h2` and `.big` share one rule in `head.html` (weight 500, -0.025em, balanced, `cv11` and `ss01`), and slide CSS never restates the features or the tracking. Weight 500 is the ceiling and running text is 400, except the specimen on the Typography slide.
 - Sizes: `h1` 88, `.big` 72, `h2` 44, `.lead` 26, `p` 22, `.rows` 20, `.cap` 15; SVG text never under 18. Text under 15px on the sheet is a defect.
 - Copy follows the deck's register and gt-voice: plain sentence-case headings with no trailing period, full sentences in the body, and the company written out as General Translation in every sentence, never as the letters GT or the logo inline (Kevin, 2026-11-08). A slide that draws the mark references it from an `<svg>` sized in the mark's aspect with no viewBox of its own.
@@ -113,19 +113,18 @@ All are defined in `head.html`; check there before writing slide CSS.
 
 - A slide lane adds no image files. A new visual is inline SVG. New captures, crops and pictures come from a round that is assigned them, through the pipelines recorded in `deck/shots/OPENERS.md` and `docs/ARTIFACT-PICTURES.md`.
 - A screenshot names its light file in `src` and its dark twin in `data-dark`, for example `<img class="shot" src="shots/<name>-light.jpg" data-dark="shots/<name>-dark.jpg" alt="...">`. Page twins are `site-<page>-{light,dark}.jpg`, 1440 wide from 2x captures. Detail crops are `detail-<name>-{light,dark}.jpg` at native 2x pixels. `proto-*` and `glyph-*` files are Prototemplate and Glyphfield captures. A screenshot is never stretched or cropped through content, and it keeps its 1 px `--hair` border.
-- Section openers (eight) are two-tone shader dithers or gem smoke renders behind a lower-left plate: the section name in `.big`, one sentence that starts "This section covers", and a credit.
-- Mood slides (ten) are artifact pictures. Each is a tone grid on a `<canvas class="mood-img" data-tone="...">`, screened live by the viewer at 1 CSS px cells, behind a lower-right plate with the picture's title at 44 px, one or two sentences on why it is in the deck, and the credit.
+- Section openers (eight), the cover and the closing slide hold a heading and no other text. Each shows writing carved in stone: a relief map on `<canvas class="mood-img" data-relief="shots/relief/<name>.webp">`, lit and dithered live by the viewer.
+- Mood slides (ten) are artifact pictures. Each is a tone grid on `<canvas class="mood-img" data-tone="...">`, screened live by the viewer at 1 CSS px cells, behind a lower-right plate with the picture's title at 44 px and the credit.
 - A mood slide follows a dense content slide, and at least one content slide separates it from the next opener.
 - The ramp on the Dither slide is a `canvas.dither` that the viewer redraws per theme at 2 px cells.
 - `references/full-picture-slides.md` has the markup, the plate geometry, the credit formats, the image rules and the steps for adding a mood picture.
 
 ## 9. Speed marks
 
-Slides 17 to 23 show the seven race-type marks Kevin chose on 2026-09-29 as the previous speed-mark system, built on the bar monogram (Kevin, 2026-11-13), in the past tense, each `.split` a `data-previous-mark` figure that names it (`DECK-GRAMMAR.md`). Each slide pastes its file from `public/marks`, and The lockup also pastes `bar-monogram.svg` at 375, 187 and 94 px on a paper and an ink ground:
+Slide 17 shows the previous mark, the doubled-line monogram. Slides 18 to 23 show six of the seven race-type marks Kevin chose on 2026-09-29 as the previous speed-mark system, built on the bar monogram (Kevin, 2026-11-13), in the past tense, each `.split` a `data-previous-mark` figure that names it (`DECK-GRAMMAR.md`). Each slide pastes its file from `public/marks`, and The lockup also pastes `bar-monogram.svg` at 375, 187 and 94 px on a paper and an ink ground:
 
 | Slide | File |
 | --- | --- |
-| 17 | `bar-monogram.svg` |
 | 18 | `bar-monogram-lockup.svg` |
 | 19 | `plate-inverted.svg` |
 | 20 | `double-cut.svg` |
@@ -134,7 +133,7 @@ Slides 17 to 23 show the seven race-type marks Kevin chose on 2026-09-29 as the 
 | 23 | `bar-monogram-ascii.svg` |
 
 - Paste the file's `<svg>` whole and add `width` and `height` in px before `xmlns`, keeping the viewBox's aspect. The monogram is 1100 by 282 for its 499.6 by 128 viewBox. The files fill with currentColor, so a mark takes the slide's ink in both themes.
-- A mark is never redrawn or edited by hand in a slide. To change one, edit `scripts/build/speed-marks.mjs`, run `pnpm build:marks`, paste the new markup over the old, re-crop the marks page capture for Skills and marks (slide 71, `deck/shots/proto-marks-speed-*.jpg`), and rebuild the deck.
+- A mark is never redrawn or edited by hand in a slide. To change one, edit `scripts/build/speed-marks.mjs`, run `pnpm build:marks`, paste the new markup over the old, and rebuild the deck.
 - `check-deck.mjs` fails when any mark pasted on these slides differs from every file in `public/marks`, and warns when a size breaks the file's aspect.
 
 ## 10. Slide-scoped CSS
@@ -142,7 +141,7 @@ Slides 17 to 23 show the seven race-type marks Kevin chose on 2026-09-29 as the 
 - A rule that `head.html` lacks goes in a `<style>` that is the first child of the slide's `<section>`. Every selector starts with a class you add to that section: `<section class="slide s08">`, then `.s08 .track { ... }`. An unscoped rule reaches every slide and every thumbnail.
 - A rule meant for the stage copy only, such as the openers' paper chips, starts `#stage > .<class>`, because the thumbnails clone slides without the viewer chrome.
 - The scope class is a name. It does not track the slide's position, and renumbering never renames it (`.s19a` is the Diagrams slide at position 33). Search the slides for a class before you take it.
-- Openers share one `.s-opener` block and mood slides one `.s-mood` block, repeated in each file. Keep the copies identical; `check-deck.mjs` warns on a copy that drifts.
+- Openers use the shared `.opener` rules in `head.html` and hold only their `<h1>` (Kevin, 2026-12-29). Mood slides use the shared `.s-mood` rules.
 - Slide CSS uses the tokens and obeys the 15 px floor. It does not restate the heading rule, the features or the tracking. The thumbnails drop every `id`, so style by class.
 - `check-deck.mjs` fails on any selector that does not start with a class on its section.
 
@@ -171,7 +170,7 @@ node scripts/lint/lines.mjs --shell --only /deck --width 1440 --theme dark   # t
 - Commit `public/brand-deck.html` and `public/deck-assets/` with the slides. The page is the file `/deck` serves, `pnpm build` runs `lint/pictures.mjs` against it and its grid files, and the line audit reads it.
 - `references/viewer-and-build.md` covers the build's image files and lazy loading, its macOS and Pillow requirements, the `deck/tmp/shots` symlink, the shooter's Chromium path, and the size-limited artifact copy.
 
-When a slide is added, removed, retitled or moved, nine places restate it: `SLIDE_COUNT` in `deck/assemble.mjs`, the `#bar-total` count, `SECTIONS` in `tail.html`, `DECK_SLIDES` in `src/lib/search-index.ts`, the slide count sentence on `/brand`, the `/deck` lines in README.md and `public/llms.txt`, `deck/shots/OPENERS.md`, and the section opener's "This section covers" sentence. The table with what changes in each, and what `check-deck.mjs` verifies, are in `references/viewer-and-build.md` ("The registries a slide touches").
+When a slide is added, removed, retitled or moved, eight places restate it: `SLIDE_COUNT` in `deck/assemble.mjs`, the `#bar-total` count, `SECTIONS` in `tail.html`, `DECK_SLIDES` in `src/lib/search-index.ts`, the slide count sentence on `/brand`, the `/deck` lines in README.md and `public/llms.txt`, `deck/shots/OPENERS.md`. The table with what changes in each, and what `check-deck.mjs` verifies, are in `references/viewer-and-build.md` ("The registries a slide touches").
 
 ## 13. What a defect is
 

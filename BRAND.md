@@ -153,7 +153,7 @@ logo's construction, its three states and the lockup numbers.
 The logo replaced the doubled-line GT monogram on 2026-11-08 in this
 site's chrome, the tab icon, `/brand` and the deck. The monogram, in
 which every stroke of the mark is two parallel lines, is the previous
-mark: `/marks` keeps it as a past pick, `/brand` and deck slide 16 show
+mark: `/marks` keeps it as a past pick, `/brand` and deck slide 17 show
 it as the previous mark, and generaltranslation.com and the dashboard
 draw the globe. Its old addresses (`/brand/gt-logo-light.svg`,
 `gt-logo-dark.svg`, `gt-logo-light.png`, the `no-bg-gt-logo-*` PNGs and

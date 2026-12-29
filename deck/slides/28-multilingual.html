@@ -1,24 +1,34 @@
     <!-- multilingual -->
-    <section class="slide s16">
+    <section class="slide s-scripts">
     <style>
-      .s16 .lang div small { font-size: 15px; }
-      .s16 .lang .ja, .s16 .lang .zh, .s16 .lang .ko { font-weight: 400; }
+      .s-scripts .lay { position: absolute; inset: 0; display: grid; grid-template-columns: 5fr 7fr; grid-template-rows: auto 1fr; gap: 44px 72px; }
+      .s-scripts h2 { grid-column: 1 / -1; }
+      .s-scripts .new { display: flex; flex-direction: column; border-top: 1px solid var(--hair); }
+      .s-scripts .new div { flex: 1 1 0; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--hair-soft); font-family: var(--display); font-weight: 500; font-size: 27px; letter-spacing: -0.012em; white-space: nowrap; }
+      .s-scripts .new small { font-family: var(--text); font-weight: 400; font-size: 17px; letter-spacing: 0; color: var(--titanium); }
+      .s-scripts .old { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 20px; min-height: 0; }
+      .s-scripts .old figure { margin: 0; display: flex; flex-direction: column; min-height: 0; }
+      .s-scripts .old canvas { flex: 1 1 0; display: block; width: 100%; min-height: 0; height: 0; image-rendering: pixelated; }
+      .s-scripts .old .cap { margin-top: 10px; }
     </style>
-    <div class="in">
-      <div class="split">
-        <div class="head"><h2>Scripts</h2>
-          <p class="max-p" style="margin-top:18px">Headlines, interface text, and marks have to hold up in CJK, RTL, and Indic scripts as well as Latin.</p></div>
-        <div class="body">
-          <div class="lang">
-            <div lang="en">Every product in every language.<small>English</small></div>
-            <div lang="ja" class="ja">全製品を、全言語で。<small>Japanese</small></div>
-            <div lang="de">Jedes Produkt in jeder Sprache.<small>German</small></div>
-            <div lang="zh-Hans" class="zh">每一个产品，每一种语言。<small>Chinese</small></div>
-            <div lang="es">Cada producto en cada idioma.<small>Spanish</small></div>
-            <div lang="ko" class="ko">모든 제품을 모든 언어로.<small>Korean</small></div>
-            <div lang="hi" class="hi">हर उत्पाद, हर भाषा में।<small>Hindi</small></div>
-            <div class="ar"><span lang="ar" dir="rtl" style="display:block;text-align:left">كل منتج بكل لغة.</span><small>Arabic</small></div>
-          </div>
-        </div>
+    <div class="in"><div class="lay">
+      <h2>Scripts</h2>
+      <div class="new">
+        <div lang="en">Every product in every language<small>English</small></div>
+        <div lang="ja"><span class="ja" style="font-family:var(--cjk)">全製品を、全言語で</span><small>Japanese</small></div>
+        <div lang="zh-Hans"><span style="font-family:var(--cjk)">每一个产品，每一种语言</span><small>Chinese</small></div>
+        <div lang="ko"><span style="font-family:var(--cjk)">모든 제품을 모든 언어로</span><small>Korean</small></div>
+        <div lang="de">Jedes Produkt in jeder Sprache<small>German</small></div>
+        <div lang="es">Cada producto en cada idioma<small>Spanish</small></div>
+        <div lang="hi"><span style="font-family:var(--indic)">हर उत्पाद, हर भाषा में</span><small>Hindi</small></div>
+        <div><span lang="ar" dir="rtl" style="font-family:var(--arabic)">كل منتج بكل لغة</span><small>Arabic</small></div>
       </div>
-    </div></section>
+      <div class="old">
+        <figure><canvas data-tone="shots/lit/detail-tablet.webp" data-lit="carved" role="img" aria-label="Proto-cuneiform signs pressed in clay"></canvas><div class="cap">Proto-cuneiform</div></figure>
+        <figure><canvas data-tone="shots/lit/detail-papyrus.jpg" data-lit="ink" role="img" aria-label="Hieroglyphs on a papyrus"></canvas><div class="cap">Hieroglyphs</div></figure>
+        <figure><canvas data-tone="shots/lit/detail-scroll.jpg" data-lit="ink" role="img" aria-label="Chinese running script"></canvas><div class="cap">Chinese running script</div></figure>
+        <figure><canvas data-tone="shots/lit/detail-kana.jpg" data-lit="ink" role="img" aria-label="Japanese kana written with a brush"></canvas><div class="cap">Kana</div></figure>
+        <figure><canvas data-tone="shots/lit/detail-tibetan.jpg" data-lit="ink" role="img" aria-label="Lines of Tibetan script from a manuscript"></canvas><div class="cap">Tibetan</div></figure>
+        <figure><canvas data-tone="shots/lit/detail-hangul.jpg" data-lit="ink" role="img" aria-label="The first printed explanation of Hangul"></canvas><div class="cap">Hangul</div></figure>
+      </div>
+    </div></div></section>

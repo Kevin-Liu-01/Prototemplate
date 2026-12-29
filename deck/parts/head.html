@@ -12,13 +12,13 @@
     --paper: #ffffff;
     --ink: #070707;
     --ink-2: #3a3d44;
-    --titanium: #8a8f98;
+    --titanium: #6e737c;
     --hair: rgba(7, 7, 7, 0.18);
     --hair-soft: rgba(7, 7, 7, 0.09);
     --plate: rgba(7, 7, 7, 0.035);
     --cross: rgba(7, 7, 7, 0.38);
-    --display: 'Inter', 'Helvetica Neue', Arial, sans-serif;
-    --text: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    --display: 'Katagami Text', 'Helvetica Neue', Arial, sans-serif;
+    --text: 'Katagami Text', 'Helvetica Neue', Arial, sans-serif;
     --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
     --cjk: 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'PingFang SC', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
     --arabic: 'Noto Naskh Arabic', 'Geeza Pro', 'Noto Sans Arabic', sans-serif;
@@ -58,26 +58,50 @@
   .slide > .in { position: relative; width: 100%; height: 100%; }
 
   /* type: the display face is capped at weight 500, the way the shipped site caps it */
-  h1, h2, .big { font-family: var(--display); margin: 0; letter-spacing: -0.025em; text-wrap: balance; font-weight: 500; font-feature-settings: 'cv11', 'ss01'; }
+  h1, h2, .big { font-family: var(--display); margin: 0; letter-spacing: -0.025em; text-wrap: balance; font-weight: 500; }
   h1 { font-size: 88px; line-height: 1.02; }
-  h2 { font-size: 44px; line-height: 1.1; margin-bottom: 18px; }
+  h2 { font-size: 72px; line-height: 1.02; letter-spacing: -0.034em; }
   .big { font-size: 72px; line-height: 1.06; }
-  p { margin: 0; font-size: 22px; line-height: 1.5; color: var(--ink); }
+  p { margin: 0; font-size: 25px; line-height: 1.44; color: var(--ink); text-wrap: pretty; }
   p + p { margin-top: 18px; }
-  .lead { font-size: 26px; line-height: 1.45; }
-  .cap { font-size: 15px; line-height: 1.45; color: var(--titanium); }
+  .lead { font-size: 32px; line-height: 1.36; letter-spacing: -0.008em; }
+  .cap { font-size: 17px; line-height: 1.45; color: var(--titanium); }
   .muted { color: var(--ink-2); }
   .max { max-width: 32ch; }
   .max-p { max-width: 56ch; }
+
+  /* a section opens on a sign cut in stone: the word for language or writing in one script, lit live by the engine in
+     parts/tail.html. The picture clears its own lower left corner (data-clear), so the type needs no plate */
+  .s-sign .mood-img, .s-cover .mood-img { position: absolute; inset: -57px; z-index: -1; width: 1600px; height: 900px; display: block; image-rendering: pixelated; }
+  .s-sign h1 { position: absolute; left: -6px; bottom: -8px; max-width: 1100px; font-size: 168px; line-height: 0.9; letter-spacing: -0.045em; }
+
+  /* an artifact picture fills the sheet under the rails; its plate, lower right, holds the title and the credit */
+  .s-mood .mood-img { position: absolute; inset: -57px; z-index: -1; width: 1600px; height: 900px; display: block; image-rendering: pixelated; }
+  #stage > .s-mood::after { content: ''; position: absolute; inset: -57px; z-index: -1; pointer-events: none; background: linear-gradient(var(--paper), var(--paper)) 66px 858px / 40px 30px no-repeat, linear-gradient(var(--paper), var(--paper)) 1474px 856px / 60px 28px no-repeat; }
+  .s-mood .mood-plate { position: absolute; right: -24px; bottom: -16px; width: fit-content; max-width: 720px; padding: 26px 30px 24px; background: var(--paper); color: var(--ink); }
+  .s-mood .mood-plate .title { font-size: 64px; line-height: 1; letter-spacing: -0.034em; }
+  .s-mood .mood-plate .credit { margin-top: 16px; font-size: 17px; line-height: 1.45; color: var(--titanium); }
 
   /* layouts */
   .center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
   .left-mid { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
   .split { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 56px; }
-  .split > .head { flex: 0 0 auto; }
+  .split > .head { flex: 0 0 auto; display: grid; grid-template-columns: 5fr 7fr; gap: 24px 72px; align-items: start; }
+  .split > .head > h2:only-child { grid-column: 1 / -1; }
   .split > .body { flex: 1 1 auto; display: grid; align-content: center; min-height: 0; }
   .split > .body.end { align-content: end; }
-  .cols { position: absolute; inset: 0; display: grid; grid-template-columns: 5fr 7fr; gap: 72px; align-items: center; }
+  .cols { position: absolute; inset: 0; display: grid; grid-template-columns: 5fr 7fr; gap: 72px; align-items: stretch; }
+  /* the head stands at the top left and its text at the foot, so every sheet reads from the same two corners */
+  .cols > .stack { height: 100%; min-height: 0; }
+  .cols > .stack > h2 + * { margin-top: auto; }
+  .cols > svg.dia { align-self: center; }
+  /* a ruled list fills the height of the sheet and shares it out by row */
+  .cols > .rows, .cols > .plain, .cols > .scales { height: 100%; }
+  .cols > .rows > div { flex: 1 1 0; min-height: 0; align-content: start; }
+  .cols > .plain > span { flex: 1 1 0; display: flex; align-items: center; min-height: 0; }
+  .cols > .plain > span:has(> .ic) { padding-left: 0; text-indent: 0; gap: 16px; }
+  .cols > .plain > span > .ic { flex: none; margin: 0; }
+  .cols > .scales { justify-content: space-between; }
   .cols.even { grid-template-columns: 1fr 1fr; }
   .cols.wide-right { grid-template-columns: 4fr 8fr; }
   .stack { display: flex; flex-direction: column; gap: 22px; }
@@ -88,15 +112,16 @@
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
   .pair figure { margin: 0; display: grid; gap: 12px; }
   .pair img { width: 100%; height: auto; border: 1px solid var(--hair); }
-  .pair figcaption { font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+  .pair figcaption { font-size: 18px; line-height: 1.45; color: var(--ink-2); }
 
   /* lists set as ruled rows, never bullets */
   .rows { display: flex; flex-direction: column; border-top: 1px solid var(--hair); --key: 240px; }
-  .rows > div { display: grid; grid-template-columns: var(--key) 1fr; gap: 32px; padding: 16px 0; border-bottom: 1px solid var(--hair); font-size: 20px; line-height: 1.45; }
+  .rows > div { display: grid; grid-template-columns: var(--key) 1fr; gap: 32px; padding: 18px 0; border-bottom: 1px solid var(--hair); font-size: 24px; line-height: 1.4; }
   .rows > div > b { font-family: var(--display); font-weight: 500; letter-spacing: -0.01em; }
   .rows.narrow { --key: 180px; }
-  .rows.tight > div { padding: 14px 0; font-size: 20px; }
-  .plain { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--hair); font-size: 24px; line-height: 1.4; font-family: var(--display); font-weight: 500; letter-spacing: -0.01em; }
+  .rows.tight > div { padding: 14px 0; font-size: 22px; }
+  .rows:not(.small):has(> :nth-child(-n + 4):last-child) > div { font-size: 28px; line-height: 1.32; letter-spacing: -0.008em; }
+  .plain { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--hair); font-size: 32px; line-height: 1.25; font-family: var(--display); font-weight: 500; letter-spacing: -0.018em; }
   .plain > span { display: block; padding: 12px 0; border-bottom: 1px solid var(--hair-soft); }
   .plain > span:last-child { border-bottom-color: var(--hair); }
   .plain .no { color: var(--ink-2); text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: var(--titanium); }
@@ -119,7 +144,7 @@
 
   /* scales */
   .scales { display: flex; flex-direction: column; gap: 26px; }
-  .scale { display: grid; grid-template-columns: 150px 1fr 150px; align-items: center; gap: 22px; font-size: 18px; color: var(--ink-2); }
+  .scale { display: grid; grid-template-columns: 150px 1fr 150px; align-items: center; gap: 22px; font-size: 26px; color: var(--ink-2); }
   .scale span:last-child { text-align: right; }
   .scale .bar { position: relative; height: 1px; background: var(--hair); }
   .scale .bar i { position: absolute; top: -5px; width: 11px; height: 11px; background: var(--ink); transform: translateX(-50%); }
@@ -142,7 +167,7 @@
 
   /* swatches drawn as plates, the deck itself stays two-tone */
   .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
-  .swatch { border: 1px solid var(--hair); height: 190px; padding: 18px; display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; }
+  .swatch { border: 1px solid var(--hair); height: var(--sw, 190px); padding: 18px; display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; }
   .swatch b { font-family: var(--display); font-weight: 500; font-size: 20px; }
   .swatch span { font-size: 15px; color: var(--titanium); font-variant-numeric: tabular-nums; }
   .swatch.ink { background: #070707; color: #ffffff; } .swatch.ink span { color: rgba(255,255,255,0.6); }

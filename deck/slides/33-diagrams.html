@@ -1,32 +1,20 @@
     <!-- diagrams -->
     <section class="slide s19a">
       <style>
-        .s19a .lay { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 40px; }
+        .s19a .lay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; }
         .s19a .lay > .head { flex: 0 0 auto; }
         /* the grammar as two ruled tables side by side; every row is the height of a two-line value so the rules align across the gutter */
         .s19a .rules { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; }
-        .s19a .rules .rows > div { padding: 10px 0; min-height: 79px; gap: 20px; }
+        .s19a .rules .rows > div { padding: 10px 0; min-height: 0; font-size: 22px; gap: 20px; }
         /* four examples at 300px each; the 300-unit viewBox renders 1:1, so 20px labels and 1px strokes are 20px and 1px on the sheet */
         .s19a .ex { display: grid; grid-template-columns: repeat(4, 300px); justify-content: space-between; }
         .s19a .ex svg.dia { width: 300px; }
       </style>
       <div class="in">
         <div class="lay">
-          <div class="head">
+          <div class="head" style="display:grid;grid-template-columns:5fr 7fr;gap:72px">
             <h2>Diagrams</h2>
-            <p>Every diagram is an inline SVG drawn in one grammar. The rows state the grammar, and the four examples below follow it.</p>
-          </div>
-          <div class="rules">
-            <div class="rows" style="--key:120px">
-              <div><b>Strokes</b><span>Lines are 1px or 1.5px in ink, the body text tone, or the hairline, with square caps and no rounded joins.</span></div>
-              <div><b>Labels</b><span>Labels are 20px in the body text tone or 26px in ink, always horizontal and 12px clear of any line.</span></div>
-              <div><b>Markers</b><span>A value on a scale or a step on a flow is marked with an 11px filled square in ink.</span></div>
-            </div>
-            <div class="rows" style="--key:120px">
-              <div><b>Arrowheads</b><span>Arrowheads are never drawn. Direction comes from reading order, a marker, or a short tick.</span></div>
-              <div><b>Objects</b><span>Objects use one isometric projection at 30 degrees, with faces shaded 4, 9, and 15 percent.</span></div>
-              <div><b>Links</b><span>Links between objects use the doubled connector. Flows, axes, and scales use a single 1px line.</span></div>
-            </div>
+            <p>Every diagram is an inline SVG drawn in one grammar.</p>
           </div>
           <div class="ex">
             <svg class="dia" viewBox="0 0 300 210" aria-label="A three-step flow: a line with three square markers labeled Source, Translate, and Deploy, with the words strings and translations between them">
@@ -49,13 +37,13 @@
               <text x="300" y="114" text-anchor="end">Playful</text>
               <text x="0" y="204">A scale with a marker</text>
             </svg>
-            <svg class="dia" viewBox="0 0 300 210" aria-label="A stacked layer model: customer apps above the open-source libraries above the platform, the two General Translation layers on a plate">
+            <svg class="dia" viewBox="0 0 300 210" aria-label="A stacked layer model: customer apps above the open-source libraries above the infrastructure, the two General Translation layers on a plate">
               <rect x="0.5" y="62.5" width="299" height="108" fill="var(--plate)"/>
               <rect x="0.5" y="8.5" width="299" height="162" fill="none" class="hair" stroke-width="1"/>
               <path d="M0.5 62.5 H299.5 M0.5 116.5 H299.5" class="hair" stroke-width="1" fill="none"/>
               <text x="16" y="42">Customer apps</text>
               <text x="16" y="96">Open-source libraries</text>
-              <text x="16" y="150">Platform</text>
+              <text x="16" y="150">Infrastructure</text>
               <text x="0" y="204">A stacked layer model</text>
             </svg>
             <svg class="dia" viewBox="0 0 300 210" aria-label="An isometric plate with three shaded faces and the mark seated in the top face">
@@ -67,6 +55,19 @@
               <g transform="translate(150 74) scale(1 0.5) rotate(45)"><svg width="84" height="54" x="-42" y="-27" fill="var(--ink)" fill-opacity="0.55"><use href="#gt-mark"/></svg></g>
               <text x="0" y="204">An isometric plate</text>
             </svg>
+          </div>
+
+          <div class="rules">
+            <div class="rows" style="--key:150px">
+              <div><b>Strokes</b><span>1 or 1.5 pixels, with square ends.</span></div>
+              <div><b>Labels</b><span>Horizontal, 12 pixels clear of any line.</span></div>
+              <div><b>Markers</b><span>An 11 pixel ink square marks a value or a step.</span></div>
+            </div>
+            <div class="rows" style="--key:150px">
+              <div><b>Arrowheads</b><span>None. A square marks the end of a flow.</span></div>
+              <div><b>Objects</b><span>One 30 degree projection with three shades.</span></div>
+              <div><b>Links</b><span>The doubled line joins two objects.</span></div>
+            </div>
           </div>
         </div>
       </div>

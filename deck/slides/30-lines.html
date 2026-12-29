@@ -3,8 +3,8 @@
       <div class="cols">
         <div class="stack">
           <h2>Line rules</h2>
-          <p class="max-p">Every line is drawn exactly once. Layout structure comes from 1px hairlines. The row draws every structural line, and a cell never draws a border parallel to a row seam, so no line is doubled. Where two hairlines cross, a small registration cross marks the intersection. It is the only decorative element allowed at a junction.</p>
-          <p class="cap max-p">A lint script reconstructs every rule from computed CSS and reports doubled lines, missing seams, self-stacked borders, and low-contrast seams before a page ships.</p>
+          <p>Every line is drawn once. The row draws each hairline, and a cell never draws a border beside it. A small cross marks each place where two lines meet.</p>
+          <p class="cap max-p">A script checks every page for doubled, missing and faint lines.</p>
         </div>
         <!-- The 731-unit viewBox renders 1:1 in the 7fr column, so 20px labels and 1px strokes are 20px and 1px on the sheet. -->
         <svg class="dia" viewBox="0 0 731 452" aria-label="Two figures. Cells that draw their own borders put two lines at every seam. Row seams drawn once put one line at every seam, with a registration cross where a seam meets a rail.">

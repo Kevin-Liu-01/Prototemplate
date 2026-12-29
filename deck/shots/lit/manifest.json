@@ -1,0 +1,53 @@
+{
+  "pictures": [
+    {
+      "file": "carved-tablet.webp",
+      "from": "tablet",
+      "sha256": "ad577164fba95e42c9968b7077f2135ab76fb079b50411b956067ad968546cad",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "file": "detail-hangul.jpg",
+      "from": "hangul",
+      "sha256": "bcbf76cfebd3518b7e1e25a8e13a9c4de002ddc2c488a2215b6ef449c33cbf10",
+      "width": 640,
+      "height": 504
+    },
+    {
+      "file": "detail-kana.jpg",
+      "from": "kana",
+      "sha256": "11f864e70cc37c95f4cada5c166352b9d0fb18d34e18992d8e54625f20b0ed1d",
+      "width": 640,
+      "height": 504
+    },
+    {
+      "file": "detail-papyrus.jpg",
+      "from": "papyrus",
+      "sha256": "6002637fd54b7d5f352557d40fe5b020e99a46767a9ba2392bc939e3e737f8c8",
+      "width": 640,
+      "height": 504
+    },
+    {
+      "file": "detail-scroll.jpg",
+      "from": "scroll",
+      "sha256": "f0443c95c9e7167c19a4e3374b174e9e999287cb17c8d3dab511828e5967b824",
+      "width": 640,
+      "height": 504
+    },
+    {
+      "file": "detail-tablet.webp",
+      "from": "tablet",
+      "sha256": "65b470a890b5fdc56ad1ba8e1658859584991284f927a542602fac0f29c68bc0",
+      "width": 640,
+      "height": 504
+    },
+    {
+      "file": "detail-tibetan.jpg",
+      "from": "tibetan",
+      "sha256": "5ade7e7d5ac1b769a43074bc014d3cca8a18617186c7474a49e127aca44e6e3f",
+      "width": 640,
+      "height": 504
+    }
+  ]
+}

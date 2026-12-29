@@ -105,7 +105,6 @@ When a slide is added, removed, retitled or moved, these places restate it:
 | `README.md` | the `/deck` route line (it read 52 on 2026-10-05) |
 | `public/llms.txt` | the Deck line (it read 52 on 2026-10-05) |
 | `deck/shots/OPENERS.md` | the opener or mood entry and a history line |
-| the section's opener | its "This section covers" sentence |
 
 `check-deck.mjs` verifies the first six rows and the OPENERS.md entries, and warns on a stale count in README.md or llms.txt. `--titles` prints every slide's position, file, kind and title, in the order `DECK_SLIDES` takes them. A mood picture also touches `scripts/media/mood-tone` and the files listed in `docs/ARTIFACT-PICTURES.md` under "Adding a picture".
 

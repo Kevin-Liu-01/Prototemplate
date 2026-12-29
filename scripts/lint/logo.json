@@ -245,43 +245,43 @@
       "path": "deck/shots/proto-brand-head-light.jpg",
       "generator": "node deck/shoot-proto.mjs (against a running server)",
       "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
-      "sha256": "0885dffb0cbc191ad7b435254727c379afb4ec62b510f2e1bb865ba50f70b511"
+      "sha256": "1b750d4a9054d8e4199de0f95a08d8bf7dd61d455b0c802097e659da3a526866"
     },
     {
       "path": "deck/shots/proto-brand-head-dark.jpg",
       "generator": "node deck/shoot-proto.mjs (against a running server)",
       "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
-      "sha256": "6bf027028b24bc65778c81ee0476b4fc5d1b01f3e30110ef70a862ac554d0448"
+      "sha256": "c500f4177bb12193c31e9d4f2168130e5859cc15a160411e1d3fe27542e06b3f"
     },
     {
       "path": "deck/shots/proto-present.jpg",
       "generator": "node deck/shoot-proto.mjs (against a running server)",
       "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
-      "sha256": "b11a240a025ebe9337fed4f2af68ad1060dcbf44bf309ce8870198635a555c90"
+      "sha256": "4009c5275e84c2859f30c9d000dadc0c75a05fce0b68e77542339bf6f73ce8ea"
     },
     {
       "path": "deck/shots/proto-brand-light.jpg",
       "generator": "node deck/shoot-proto.mjs (against a running server)",
       "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
-      "sha256": "2884a95041e8a3a0c175017b968644174696c49d5097ff00cd31569d1b400b98"
+      "sha256": "a9fce250e1f0bb99d0d36834f1d50379a17a2c6329c6e01ed66a4abf624fff80"
     },
     {
       "path": "deck/shots/proto-brand-dark.jpg",
       "generator": "node deck/shoot-proto.mjs (against a running server)",
       "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
-      "sha256": "a4474c3b37979fe17a7e7b116384a9c483c89800e97087b7e7aa1dac00bdaa13"
+      "sha256": "34b39535e2371a39e8b8a334874bdd3381e31b3e470eae1b8b806e8596351f59"
     },
     {
       "path": "deck/shots/thumb/proto-brand.jpg",
       "generator": "node deck/shoot-proto.mjs (against a running server)",
       "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
-      "sha256": "64f9715f3333fbce020f571b49db4148b9225e9b3cfc1cb37c650fd8cfd38e71"
+      "sha256": "4d9fbeba5152e977485af3a70ef6f22a7060aad5cdf6b91439e09fe3b695d65c"
     },
     {
       "path": "deck/shots/thumb/proto-production.jpg",
       "generator": "node deck/shoot-proto.mjs (against a running server)",
       "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
-      "sha256": "905a783753b266e264404fc4d7c24adeb312751f807b0f25f382b30b8fa7a4aa"
+      "sha256": "1544f969a60869874cd3477a285193e12ee5ba86effe1b77dc7ff02092d08fd7"
     },
     {
       "path": "deck/shots/thumb/proto-deck.jpg",
@@ -951,10 +951,6 @@
       "reason": "captures of the Dossier direction, a dated design study that draws the doubled-line monogram"
     },
     {
-      "path": "deck/shots/thumb/dir-*",
-      "reason": "thumbnails of the dated design studies under /d"
-    },
-    {
       "path": "deck/shots/proto-archive-record-*",
       "reason": "the archive record of a deleted direction, captured before the globe"
     },
@@ -983,19 +979,11 @@
       "reason": "the built deck's copy of a deck picture listed above (pnpm build:deck)"
     },
     {
-      "path": "public/deck-assets/dir-*",
-      "reason": "the built deck's copy of a deck picture listed above (pnpm build:deck)"
-    },
-    {
       "path": "public/shots/deck/dir-*",
       "reason": "the built deck's copy of a deck picture listed above (pnpm build:deck)"
     },
     {
       "path": "public/deck-assets/proto-archive-record-*",
-      "reason": "the built deck's copy of a deck picture listed above (pnpm build:deck)"
-    },
-    {
-      "path": "public/deck-assets/reel-poster.*",
       "reason": "the built deck's copy of a deck picture listed above (pnpm build:deck)"
     },
     {
@@ -1107,8 +1095,8 @@
       "reason": "figures of a dated blog post, captured from the docs before the globe; the docs sidebar shows the doubled-line monogram"
     },
     {
-      "path": "deck/slides/16-mark.html",
-      "reason": "slide 16 shows the doubled-line monogram as the previous mark"
+      "path": "deck/slides/17-previous-mark.html",
+      "reason": "slide 17 shows the doubled-line monogram as the previous mark"
     },
     {
       "path": "deck/parts/head.html",
@@ -1117,7 +1105,7 @@
         1,
         9
       ],
-      "reason": "the #gt-monogram symbol, which slide 16 draws as the previous mark; the waiver covers that symbol only"
+      "reason": "the #gt-monogram symbol, which slide 17 draws as the previous mark; the waiver covers that symbol only"
     },
     {
       "path": "public/brand-deck.html",
@@ -1126,14 +1114,14 @@
         1,
         9
       ],
-      "reason": "the built deck carries the #gt-monogram symbol for slide 16; the waiver covers that symbol only"
+      "reason": "the built deck carries the #gt-monogram symbol for slide 17; the waiver covers that symbol only"
     },
     {
       "path": "public/brand-deck.html",
       "rules": [
         9
       ],
-      "reason": "the built deck carries slide 16, which draws #gt-monogram as the previous mark",
+      "reason": "the built deck carries slide 17, which draws #gt-monogram as the previous mark",
       "count": 1
     },
     {
@@ -1160,7 +1148,15 @@
       "reason": "captures of glyphfield.com from before the globe, where its General Translation identity drew the doubled-line monogram; slide 84 and the surfaces grid say the capture shows the previous mark"
     },
     {
-      "path": "deck/shots/glyph-home*",
+      "path": "deck/shots/glyph-home.jpg",
+      "reason": "captures of glyphfield.com from before the globe, where its General Translation identity drew the doubled-line monogram; slide 84 and the surfaces grid say the capture shows the previous mark"
+    },
+    {
+      "path": "deck/shots/glyph-home-light.jpg",
+      "reason": "captures of glyphfield.com from before the globe, where its General Translation identity drew the doubled-line monogram; slide 84 and the surfaces grid say the capture shows the previous mark"
+    },
+    {
+      "path": "deck/shots/glyph-home-dark.jpg",
       "reason": "captures of glyphfield.com from before the globe, where its General Translation identity drew the doubled-line monogram; slide 84 and the surfaces grid say the capture shows the previous mark"
     },
     {
@@ -1178,10 +1174,6 @@
     {
       "path": "deck/shots/thumb/glyph-studio.jpg",
       "reason": "captures of glyphfield.com from before the globe, where its General Translation identity drew the doubled-line monogram; slide 84 and the surfaces grid say the capture shows the previous mark"
-    },
-    {
-      "path": "public/deck-assets/glyph-home-hero-*",
-      "reason": "the built deck's copy of a deck picture listed above (pnpm build:deck)"
     },
     {
       "path": "public/shots/deck/glyph-home.jpg",
@@ -2400,10 +2392,6 @@
       "reason": "the speed marks, the previous speed-mark system built on the bar monogram"
     },
     {
-      "path": "deck/slides/17-speed-monogram.html",
-      "reason": "the speed marks, the previous speed-mark system built on the bar monogram"
-    },
-    {
       "path": "deck/slides/18-speed-lockup.html",
       "reason": "the speed marks, the previous speed-mark system built on the bar monogram"
     },
@@ -2727,79 +2715,64 @@
       "sha256": "16ec5009cde7d86cc3ea7d5a1988e571dd08e34569f961c98c23d2be52395599"
     },
     {
-      "path": "deck/shots/tone/mood-lighthouse.jpg",
-      "reason": "a reference or mood picture on a deck slide; no GT mark; checked by eye on 2026-11-12",
-      "sha256": "e2faa09fe64077e3a9e49d1d7f1078a3d53968b374d2b04c31997838b331e9f6"
-    },
-    {
-      "path": "deck/shots/detail-nav-actions-light.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "7ee9d2e535708270afbca3264d228395b638970c9fb4ddeb4154c1e99179119d"
-    },
-    {
-      "path": "deck/shots/detail-nav-actions-dark.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "d27967b3ffce1dffa96487c26509dbeb5c599c29ab939d67c863840f4872cbc7"
-    },
-    {
       "path": "deck/shots/detail-pricing-seam-light.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "abde44b979e0c3e7bd0402e60a4f06e34532d1fadeedd674e6b6368b4a7c609e"
+      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-12-29",
+      "sha256": "8c33c9feff8302066326c63376f649b46a2d4e5c384538931df9d341ce7e89b3"
     },
     {
       "path": "deck/shots/detail-pricing-seam-dark.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "104129005cba8916d80f470a58b358a0bc5ac6c6b507489585744008301fe9e6"
+      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-12-29",
+      "sha256": "162fc1296c885a2b62a73a7432db38db0f97eaae92edb6d29bcc9f38f1a56c22"
     },
     {
       "path": "deck/shots/detail-logo-row-light.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "f776b7792e14e0f531a678511561d4ff473f332af02b5421142c5bbb7066f6e7"
+      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-12-29",
+      "sha256": "b502acd1a80445d81abaff1b8babd65be02ab80715fa974f14a045f7b72bb829"
     },
     {
       "path": "deck/shots/detail-logo-row-dark.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "ff972d87666b412c09cbb20cbea7b0fef252c09f23e1751c10fa387edab1b51e"
+      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-12-29",
+      "sha256": "cf4fd9c9c72a3f6b2f2b0aec71f11eb6171864c60f9ba3bbe223f612699985ca"
     },
     {
       "path": "deck/shots/detail-docs-toc-light.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "511a73688bbf33eb477074a8f591db576cc3e2beadd20141055b07cae2af279c"
+      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-12-29",
+      "sha256": "98112740700904cb079d82cc46af68474c3a4780d1dbb2c1b9a9f07e8f48b8ef"
     },
     {
       "path": "deck/shots/detail-docs-toc-dark.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "c10be75b2fc2c75bb013e1dbb5a4f51d0816b6bae54227e38ced6aa968b29982"
+      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-12-29",
+      "sha256": "6bbbbe6126a7647c574d5f8e2bd5a5313d95b288f412fad62dd323fa85082f53"
     },
     {
       "path": "deck/shots/detail-404-copy-light.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "3e278a00ba30769214c474380476085210970b024d982aed855104efe404be32"
+      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-12-29",
+      "sha256": "70e92b8a0c701c2ee4a519c361cca207d0bcb1789854769e37acfad5441f98ba"
     },
     {
       "path": "deck/shots/detail-404-copy-dark.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "75c92c6a3f527630ffef0e5aaa90565dff232ab3df20a538d151f466e3b66241"
+      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-12-29",
+      "sha256": "365f156ff8c2942919e152cbbd712aa944815ed34da13395eba6c2c45a453b66"
     },
     {
       "path": "deck/shots/detail-cross-light.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "caf044c165b21c2c95421110b87812724d5dcb36ef502eefaccdc8a93468687c"
+      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-12-29",
+      "sha256": "719433869f1cfe69c8f9cce83e60bd7b04019930b2855a707e6a59e6780c8ef3"
     },
     {
       "path": "deck/shots/detail-cross-dark.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "fc4f6eb117a9669c1ea22f80f2f6a3fe6bb8a6be9d33300767159ec99de42fa0"
+      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-12-29",
+      "sha256": "f5831f3337621de4e8d08f6e6735172d7dc3269634a155b7c3580e3383a31219"
     },
     {
       "path": "deck/shots/detail-code-panel-light.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "752387849678307f143e79062017b53f7523bf21ea5ba0d2a8c344b0263d37c0"
+      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-12-29",
+      "sha256": "5a290174b70a156c00c52dd6a38f319aa84801a73d689558647af86508a202b1"
     },
     {
       "path": "deck/shots/detail-code-panel-dark.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "cf658c730a990be75481f430e4f32af1be8f138ad0b2b6d7235cd65cb77c7aa3"
+      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-12-29",
+      "sha256": "951129cc769584c52da75e75dd0f9556c88c93958f5a8bfd65b58c52b300c919"
     },
     {
       "path": "deck/shots/opener-documentation-light.jpg",
@@ -2847,11 +2820,6 @@
       "sha256": "6c34e5a2d4cae61b06731139f60d099d7184d972eea56da9ca880d7a3bd5794e"
     },
     {
-      "path": "deck/shots/tone/mood-cable.jpg",
-      "reason": "a reference or mood picture on a deck slide; no GT mark; checked by eye on 2026-11-12",
-      "sha256": "93bfc59b954afa307319e558c77353f49597b9527db752687f1d7b833221a74b"
-    },
-    {
       "path": "deck/shots/opener-prototemplate-light.jpg",
       "reason": "a deck section opener, a dithered shader field; no GT mark; checked by eye on 2026-11-12",
       "sha256": "127b3000c5e5ae54b99e4370aa56d07688c66dbce97596d160ff1c3dd0d08dc8"
@@ -2863,43 +2831,43 @@
     },
     {
       "path": "deck/shots/proto-skills-rows-light.jpg",
-      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-11-12",
-      "sha256": "0b058e1459b7927e26229201a0e4f8f99db583956097b29dc068b4e4a0469a23"
+      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-12-29",
+      "sha256": "aa03e18fcdf624643d4b6144dafbe953eef269b78acf2857b040acc76548fb5e"
     },
     {
       "path": "deck/shots/proto-skills-rows-dark.jpg",
-      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-11-12",
-      "sha256": "4ac895d20b262e313e7f25000bc4fbe8a98118459d5150564226465f4983e0a9"
+      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-12-29",
+      "sha256": "0153c3bfce3ce6c64bf22471e2a68dc2a1c901c46591b5a4666bfb5f0e5d75e2"
     },
     {
       "path": "deck/shots/proto-index-panel-light.jpg",
-      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-11-12",
-      "sha256": "dfb268a542e5afd1abb89cff83fbb32295962acf30fc7c1979463d1d729a2fec"
+      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-12-29",
+      "sha256": "8aa13f333ac603330b179bc78472ecf5e2beaa7cd5b1ea3a92ec88e121d37a8b"
     },
     {
       "path": "deck/shots/proto-index-panel-dark.jpg",
-      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-11-12",
-      "sha256": "ff7e40be45b328c5c3a99bacd6c7781bd1b292307e1c93bd10c516ebec4f853a"
+      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-12-29",
+      "sha256": "d58d828427711915d4e5ef0e4d62ea2db8d197d85f0835c6af3d4a07e4a601e7"
     },
     {
       "path": "deck/shots/proto-search-card-light.jpg",
-      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-11-12",
-      "sha256": "7eade17fa51120acba629b561629e5a35cd6c9d5edda67a7e39334cdb08cc87a"
+      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-12-29",
+      "sha256": "0c0af9c3529d0fa166e5f578d842636ecef8d98401fdbdb91a43b751d0e83e1b"
     },
     {
       "path": "deck/shots/proto-search-card-dark.jpg",
-      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-11-12",
-      "sha256": "78a220e8ec8e507223d8937c74dc2089305c496877bbc5b5ae4d02e60a17798a"
+      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-12-29",
+      "sha256": "660877388f58b87730b2cb3cacc93e9e39f77ffffef163e014dbb335d0fcc444"
     },
     {
       "path": "deck/shots/proto-shell-corner-light.jpg",
-      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-11-12",
-      "sha256": "9fc4cb23c7b7f2c59587fb2a4421044108a5c2aefb4d23e5afd71b275411eda3"
+      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-12-29",
+      "sha256": "9daeec10a4291aa12ddc4a71b19c8c3510fe5a1e5e8b2159c8e3a6c22a91bd6d"
     },
     {
       "path": "deck/shots/proto-shell-corner-dark.jpg",
-      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-11-12",
-      "sha256": "aa0b4ef6fdb388fe03c441091ec1f26c0038e8c6438caaa915e4ffa64438bc4c"
+      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-12-29",
+      "sha256": "82590d8a5bfb078b75359f86b1afa85e6155b4e06417f51b4f9de581291730f2"
     },
     {
       "path": "deck/shots/proto-compare-list-light.jpg",
@@ -2930,11 +2898,6 @@
       "path": "deck/shots/proto-compare-view-dark.jpg",
       "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-11-12",
       "sha256": "4de67f4db8d889efbe99012fecc61e9cef6f3d685e123f0835e560d8fedacbeb"
-    },
-    {
-      "path": "deck/shots/tone/mood-wave.jpg",
-      "reason": "a reference or mood picture on a deck slide; no GT mark; checked by eye on 2026-11-12",
-      "sha256": "a871b19af03f5d463c784567762870db473b02b91c06130cef4a58d371a660a6"
     },
     {
       "path": "deck/shots/proto-engine-horizon-field-light.jpg",
@@ -3058,13 +3021,13 @@
     },
     {
       "path": "deck/shots/proto-docs-entry-light.jpg",
-      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-11-12",
-      "sha256": "5d9cb6ed0562cbef612ce3ac222abcc5e80a3d6187ca6e588588d89f7bb40ed8"
+      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-12-29",
+      "sha256": "30032bce7e37907bc0889b0a419b21ebd54dbe6b049229569d2b946f2ac4f691"
     },
     {
       "path": "deck/shots/proto-docs-entry-dark.jpg",
-      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-11-12",
-      "sha256": "9cd1f95fac154c6793c324c2572d3c2ea2210c00b1820b0d729951578bd73682"
+      "reason": "a capture of a Prototemplate control, engine or panel; no GT mark at a legible size; checked by eye on 2026-12-29",
+      "sha256": "9922a567d594e87805b8403447030042baa9395e8e1873984220c33f89dd9580"
     },
     {
       "path": "deck/shots/detail-glyph-animation-light.jpg",
@@ -3078,23 +3041,23 @@
     },
     {
       "path": "deck/shots/detail-glyph-book-bar-light.jpg",
-      "reason": "a Glyphfield capture or material; no GT mark (its sample brand is a four-point star); checked by eye on 2026-11-12",
-      "sha256": "73a19a62b99fcd19f06c981f2f4ad2e0949be7920edafb0fa985819a4ee7b492"
+      "reason": "a Glyphfield capture or material; no GT mark (its sample brand is a four-point star); checked by eye on 2026-12-29",
+      "sha256": "dd49f14e39753c605d7649ba07afb7ea8ce238f9e822e0a22f7b6907c737db0c"
     },
     {
       "path": "deck/shots/detail-glyph-book-bar-dark.jpg",
-      "reason": "a Glyphfield capture or material; no GT mark (its sample brand is a four-point star); checked by eye on 2026-11-12",
-      "sha256": "722bec1a7f8aa5d94a5707a7427941c669a960a7be5822e09f94d8aba9967fd8"
+      "reason": "a Glyphfield capture or material; no GT mark (its sample brand is a four-point star); checked by eye on 2026-12-29",
+      "sha256": "8618ad1192631b793820c4606c5a15b26e05f865e033d1d2e1746659060bd6a8"
     },
     {
       "path": "deck/shots/detail-glyph-book-light.jpg",
-      "reason": "a Glyphfield capture or material; no GT mark (its sample brand is a four-point star); checked by eye on 2026-11-12",
-      "sha256": "f6df6332874ceae659d30188b5cafac057f8645b8b953e3e2491ac58974c12c9"
+      "reason": "a Glyphfield capture or material; no GT mark (its sample brand is a four-point star); checked by eye on 2026-12-29",
+      "sha256": "54c000f3d922eaaa2037f2fdd255e35257c20fbc9f75e3d427d8fede07589f3b"
     },
     {
       "path": "deck/shots/detail-glyph-book-dark.jpg",
-      "reason": "a Glyphfield capture or material; no GT mark (its sample brand is a four-point star); checked by eye on 2026-11-12",
-      "sha256": "374d2ab06dc1c54935f939b4ba077660a435b7b046b44a717dd5808c62cbfa40"
+      "reason": "a Glyphfield capture or material; no GT mark (its sample brand is a four-point star); checked by eye on 2026-12-29",
+      "sha256": "15794db03290750044578f9d59114c518907116022168b371c4c4d60b6d65daa"
     },
     {
       "path": "deck/shots/detail-glyph-slides-bar-light.jpg",
@@ -3158,23 +3121,18 @@
     },
     {
       "path": "deck/shots/gh-gt.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "ba10f2662dae0061dd3994ccf86ff43bf4658ae8e95a8de7379d266eb6d92e0e"
-    },
-    {
-      "path": "deck/shots/tone/mood-compass.jpg",
-      "reason": "a reference or mood picture on a deck slide; no GT mark; checked by eye on 2026-11-12",
-      "sha256": "ca3e40c2ddf7e817270f6e1cda7c4f5bf6942aa3789e531a22849b6015971ca1"
+      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-12-29",
+      "sha256": "a17d3c66393fe2107abe073f6d64d46c191acf8f0c0faa1e5ce9160cf251f229"
     },
     {
       "path": "deck/shots/detail-docs-ja-light.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "b0b15879bec2520956a9d3d2052955a5ad059e282f4bd7e7eb48a65ba865af38"
+      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-12-29",
+      "sha256": "6265e3612f388bfac8822207dd0c383bb8f788390eec2ad3e7f6e5c5b8f946ef"
     },
     {
       "path": "deck/shots/detail-docs-ja-dark.jpg",
-      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-11-12",
-      "sha256": "267aefed36fbdcb35fb29c6da64ce6791893c24769fd41c165bf7b200592680e"
+      "reason": "a crop or capture with no GT mark (header actions, seams, customer logos, docs text, the 404 copy, the X banner, the GitHub page); checked by eye on 2026-12-29",
+      "sha256": "31ed3e2451511c88ac641b916b51dc7c6e09352f65fa2952126662b104b012d9"
     },
     {
       "path": "deck/shots/opener-closing-light.jpg",
@@ -3799,132 +3757,132 @@
     {
       "path": "deck/shots/detail-footer-corner-dark.jpg",
       "reason": "a detail crop of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "90b2470db66599f7aa886c62893c48ee74cd51d7d1a3b8b5100371e64cd3a794"
+      "sha256": "160613d3d7272b288f3fda302fb19279cb21e65a2a6a5517d3489167a2780e28"
     },
     {
       "path": "deck/shots/detail-footer-corner-light.jpg",
       "reason": "a detail crop of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "d4e10000fc4a89c71fc8ca02d5f6702e9bd5f4edde3fe0072f65c41ccff1e941"
+      "sha256": "b9df61dad71c6e72df937a3a68e0a4b90fc7c2a66bf3f1343d4b4816e5156511"
     },
     {
       "path": "deck/shots/detail-nav-mark-dark.jpg",
       "reason": "a detail crop of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "5914a20b213c98f029a3631c6eaed3a1c1aa5484b68a4eaef40228d6567c857d"
+      "sha256": "8af0a2abcedb98a71f7588b237e87ebdea6582de2ec29bba2faac5ccf68275ac"
     },
     {
       "path": "deck/shots/detail-nav-mark-light.jpg",
       "reason": "a detail crop of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "973228a4e4a5f92fb99c54a23f9d095bc81953708979896b8b5cb4d8916679d6"
+      "sha256": "18c328be56620b0e053ea24738000fadeb45673a4d58d6e59fcc22604e23e264"
     },
     {
       "path": "deck/shots/gt-careers-dark.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "7c78782636e4086e7d46bfd23c8d0c135af6f984ccf916dee988254fe893877c"
+      "sha256": "17ddc6a9120945165c0912616cd4ea16e2387052afe84efbd493883900828094"
     },
     {
       "path": "deck/shots/gt-careers.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "4ebd3aa7c5c1de78dd38f3a1d10e9d6562bb62f1fb6e6839c2f11e7a3a55299b"
+      "sha256": "9689a0197daae6259f15f235b2cc80e3cdbee1ced288fc98bae045a28c70cea7"
     },
     {
       "path": "deck/shots/site-blog-dark.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "9ce88518c9a8171c0f9e7da190f85c716d5bad3b21cd0a81e6738d1f036ceb2d"
+      "sha256": "52aa330598903e4adaf0520da3a3a53fa18b235081273bdb01718ac705c0ce07"
     },
     {
       "path": "deck/shots/site-blog-light.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "f7fbdb2b520660674d06d6b74f324f031a14ede05d4a883d7a917ce936b7d710"
+      "sha256": "8c2e6cc71d8cff4d743085a23299bfcde8974d31c12f9ccefc25ca4e010e3ea4"
     },
     {
       "path": "deck/shots/site-blog-oss-dark.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "68788a3f0c2491d4339b50d263053fffd9e6bda6d6986b6053c90c9060ad8b34"
+      "sha256": "c65d88caf7d8f92e16621f59be5d0ad425d3e0979355cc391e7fab5efae7c13d"
     },
     {
       "path": "deck/shots/site-blog-oss-light.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "ede03ea43cb3c24f5c4883f3f76894bb09aa1f6ccbc22d4342bf2b610950ff59"
+      "sha256": "ce389b322b169d7c628d32297091a5ed136a04bf5b571e431d22ab719af36600"
     },
     {
       "path": "deck/shots/site-blog-post-dark.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "6accc558a8f73772cbff56c1218d62b47a3ac5ae45f460b2356069fb26ad5d7b"
+      "sha256": "3d83f4f5745cfb1c2d358318da9f4cff9f25e589edd240b04062ba1cf4d8f77e"
     },
     {
       "path": "deck/shots/site-blog-post-light.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "470ad28c729bd89bb62c9349229919c853093e5423e3c704d30a089b8e555dd5"
+      "sha256": "b2702482e5d416ba140f9fac810e771f8c7aa3d71de87033840a7b57d40a12e9"
     },
     {
       "path": "deck/shots/site-contact-dark.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "5eb9beb31d63dcf5e3a6800acba27c02d5436b3e06fb0d00c32162ca3d84b9e7"
+      "sha256": "dd67e2fef6529239d418d2abb5071f7d11cae5c3441d8a956db7e3da0d11ca37"
     },
     {
       "path": "deck/shots/site-contact-light.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "a6fba871cb039699c78c5dcefebc74617c14e09cbae6fe3e62d48c6e50fc03b0"
+      "sha256": "f656f543abd4fc1f40af7aea6d9602125285d1c8f434996c70be76b236105abe"
     },
     {
       "path": "deck/shots/site-dash-dark.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "c9bcbb83a03657a4f3124e1f5f9d3c1df14b85bdcde387208a15dc5ce59243b8"
+      "sha256": "5bcbf161fa0e5d080fa14929eadb9ef9eb5abdee6d00b64985f344cf06424943"
     },
     {
       "path": "deck/shots/site-dash-light.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "938ea58be4525f72cf2a7aa806a76ca96163697e7fd00f4621a4d93c81deee23"
+      "sha256": "e9c655f67cb0d020e6b132bfa4af89410f640d0b1b6594327ebc8a5ea8257314"
     },
     {
       "path": "deck/shots/site-docs-dark.jpg",
       "reason": "a page capture of the live docs retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, after gt-cloud #5935 set the docs header's one-line lockup to LOCKUP (Katagami Text 400, -0.0496 em, the globe 1.9 cap heights, 0.5826 cap height to the G): the header draws the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "d427576267fb00ad08d5b146fd349add48e9c9241d7862c9628ae007edfe6b06"
+      "sha256": "191ff819eef00dc8589fcd8207a1d281af6e0093a80104de16be7d4cff99ba33"
     },
     {
       "path": "deck/shots/site-docs-light.jpg",
       "reason": "a page capture of the live docs retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, after gt-cloud #5935 set the docs header's one-line lockup to LOCKUP (Katagami Text 400, -0.0496 em, the globe 1.9 cap heights, 0.5826 cap height to the G): the header draws the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "27839b39b6d4b2c9efea3ef926e9f1bd258bfcdfa5eb24cc1b85a3b9e54f52f4"
+      "sha256": "31d8514723a9d6ea3350da71df4530212da31fb26da02707bb12d2b35ee25c4b"
     },
     {
       "path": "deck/shots/site-enterprise-dark.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "65ada159e1a38b9f1bbf1836cda12745574710ea014f7e40d608b3b5ed5bc832"
+      "sha256": "3672e6555196da397e2607c58f497c8abdb307f2a0122d555eccd9681af05dc0"
     },
     {
       "path": "deck/shots/site-enterprise-light.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "46739de8e49aea0a50a9f1870c626f8ce26dff94eb908a7f638567ac30c8d945"
+      "sha256": "98525a69d73af6f8cbf36d95e629e05d336070e494f996afefd6288a7b8dba00"
     },
     {
       "path": "deck/shots/site-home-dark.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "8600273987ce303ee60138cb748df5d98bb64efdb2f91baf7d7d01569198352b"
+      "sha256": "fe245a28eb6dac18df357238ff6f00a6e04b8ac8d109a6563658b554412617f0"
     },
     {
       "path": "deck/shots/site-home-light.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "aad8b8d579deb86422e2b002da927c140e779a5f6a8ebaafe8c72dfbfe2c8a7b"
+      "sha256": "beb94f7172157bf04a4a7ba2c0182a01da812e36c396bb50a8f9c34dfeae51fa"
     },
     {
       "path": "deck/shots/site-pricing-dark.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "221beb473750c5faf9646167edb51e910ee686bf19eed0111c2765e2a45fd468"
+      "sha256": "1128455c6a39c414794912eac04538e2c6a760b69177ec43176b735cae27aba5"
     },
     {
       "path": "deck/shots/site-pricing-light.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "1b0a0b25fa2149ca81ff4b46711baa3e836c95b36b32f9724620c42abdd16705"
+      "sha256": "4d73fb699145375d11798bfb225c91f3173a5e9b29dd2285c9d2659c8b9de507"
     },
     {
       "path": "deck/shots/site-report-card-dark.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "67fd281629c88fdddcc90862a4422cb2469203cf488ebbb5242e8cbeec6f1e7c"
+      "sha256": "0fa0d707a7dcebf38e89acefe2bc1de915af0532d4112d7ecfc6428d99215810"
     },
     {
       "path": "deck/shots/site-report-card-light.jpg",
       "reason": "a page capture of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "84773e4319d2af3ffd02aafe58d82fc9f4c910c1e7a9bde76e25017d90561777"
+      "sha256": "7d99e555efa33d73230220dc8ecc5c4a54b81c041fbe178d9a7a2c9f519c8f77"
     },
     {
       "path": "deck/shots/thumb/gt-blog.jpg",
@@ -4004,12 +3962,12 @@
     {
       "path": "deck/shots/proto-grid-tiles-light.jpg",
       "reason": "a crop of the gallery's grid view under Shipped, retaken on 2026-11-18 at 2x from the built site after the production captures were taken again: every tile draws the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "5fd5c9f6fc30a6287f603fc21375e6d60fed2f9838b001e53df7f40a9812e7d5"
+      "sha256": "875d05128cb2eac22b544b33b38c44dc82733a1a8277bc7ca4020ab00c34a220"
     },
     {
       "path": "deck/shots/proto-grid-tiles-dark.jpg",
       "reason": "a crop of the gallery's grid view under Shipped, retaken on 2026-11-18 at 2x from the built site after the production captures were taken again: every tile draws the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "2eddd0849130ebc72574f827348966074302c455e63560414e2a35d5ef457517"
+      "sha256": "d312862146a4e7dc8df80142305c105bef83ddca238bc78d107639f6b20164fa"
     },
     {
       "path": "public/atlas/og/atlas.png",
@@ -4040,6 +3998,421 @@
       "path": "public/atlas/og/translating-euclid.png",
       "reason": "an Atlas share card from gt-cloud #6953 (public/atlas/og mirrors it): the Atlas imprint and the lockup show the current logo; checked at full size on 2026-12-22",
       "sha256": "bf3bab1342cf72e284ab234be8127f948972c6aa2c599890c4c9bb1697081c7f"
+    },
+    {
+      "path": "deck/shots/detail-locale-chips-dark.jpg",
+      "reason": "a capture on a deck slide; it shows the logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "7860b7f51628ae88e510e2723d47d5572041da9754b5ada209f749eaef3734d8"
+    },
+    {
+      "path": "deck/shots/detail-locale-chips-light.jpg",
+      "reason": "a capture on a deck slide; it shows the logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "1b9ba3101c42830e5db93bf141993b7d1043e628196102430c1f0838b66e1c92"
+    },
+    {
+      "path": "deck/shots/lit/carved-tablet.webp",
+      "reason": "a crop or height map of an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "ad577164fba95e42c9968b7077f2135ab76fb079b50411b956067ad968546cad"
+    },
+    {
+      "path": "deck/shots/lit/detail-hangul.jpg",
+      "reason": "a crop or height map of an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "bcbf76cfebd3518b7e1e25a8e13a9c4de002ddc2c488a2215b6ef449c33cbf10"
+    },
+    {
+      "path": "deck/shots/lit/detail-kana.jpg",
+      "reason": "a crop or height map of an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "11f864e70cc37c95f4cada5c166352b9d0fb18d34e18992d8e54625f20b0ed1d"
+    },
+    {
+      "path": "deck/shots/lit/detail-papyrus.jpg",
+      "reason": "a crop or height map of an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "6002637fd54b7d5f352557d40fe5b020e99a46767a9ba2392bc939e3e737f8c8"
+    },
+    {
+      "path": "deck/shots/lit/detail-scroll.jpg",
+      "reason": "a crop or height map of an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "f0443c95c9e7167c19a4e3374b174e9e999287cb17c8d3dab511828e5967b824"
+    },
+    {
+      "path": "deck/shots/lit/detail-tablet.webp",
+      "reason": "a crop or height map of an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "65b470a890b5fdc56ad1ba8e1658859584991284f927a542602fac0f29c68bc0"
+    },
+    {
+      "path": "deck/shots/lit/detail-tibetan.jpg",
+      "reason": "a crop or height map of an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "5ade7e7d5ac1b769a43074bc014d3cca8a18617186c7474a49e127aca44e6e3f"
+    },
+    {
+      "path": "deck/shots/proto-compare-dark.jpg",
+      "reason": "a capture on a deck slide; it shows the logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "1c4b6f7fb150f5519fb74b7f8b0ec58e43439cd01a8b014a36b80b3b27c2f389"
+    },
+    {
+      "path": "deck/shots/proto-compare-light.jpg",
+      "reason": "a capture on a deck slide; it shows the logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "1e9e99c706162bc4e2216472ea5b6dc847b0dc50b51c9e19a3266e727fce381b"
+    },
+    {
+      "path": "deck/shots/proto-marks-dark.jpg",
+      "reason": "a capture on a deck slide; it shows the logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "56d4720b850a467349028d49e912e9449d34755eee7b8deb71e017c8b0f92756"
+    },
+    {
+      "path": "deck/shots/proto-marks-light.jpg",
+      "reason": "a capture on a deck slide; it shows the logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "90f019cd38f836aad555f616f0da0094c61a0c675e0468d6817b81cf58f9e7a0"
+    },
+    {
+      "path": "deck/shots/relief/blog.webp",
+      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "05805e610995a380998bd68158a4544ba3d4326fcf63c4ac5f1b567e5236e1de"
+    },
+    {
+      "path": "deck/shots/relief/brand.webp",
+      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "a1ca3b0d3b31bb71991ddfda0cf844ad5c5b4019684e39782ab5aa33471fbdec"
+    },
+    {
+      "path": "deck/shots/relief/closing.webp",
+      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "e3103613c5b255cd427108cf9f8f2e0ed3940e8e62ea41d72d1ee49ed6bc4ab1"
+    },
+    {
+      "path": "deck/shots/relief/design-system.webp",
+      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "62c999385dd9e3f603a81f27169eb652174faec8e61402181ad2d80c5540c048"
+    },
+    {
+      "path": "deck/shots/relief/developer-experience.webp",
+      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "6515580f6bfb652ebde112d06ebd69a25de0d5b08e5d8317c8169017390a03ee"
+    },
+    {
+      "path": "deck/shots/relief/documentation.webp",
+      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "f98de7f81dc452187e9c8eb2e50b8f6f3b2bed97f6018e1c5b1742b509f10c51"
+    },
+    {
+      "path": "deck/shots/relief/prototemplate.webp",
+      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "d8dc5756b2350d0786a3b8e91d78e42af50f96a2ca3a8ef8a755b7d258e1e437"
+    },
+    {
+      "path": "deck/shots/relief/status.webp",
+      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "cb63442805c263b254133e53681055fdeec9210fc867b5dcdebdae2da1b4b5ea"
+    },
+    {
+      "path": "deck/shots/relief/wall.webp",
+      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "5a467bddfc45378538529c1b55a3de12b1511c8b764f1089305f2fb284364fe9"
+    },
+    {
+      "path": "deck/shots/relief/website.webp",
+      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "4569a41344f92c90370d14efb644ce253d33e5281d9472ec9a58468986b1ac7d"
+    },
+    {
+      "path": "deck/shots/thumb/dir-apadana-grid-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "acff138327d5002b2f73b3dda3278b522aff0028a391a95bdbbd99aed55a78bd"
+    },
+    {
+      "path": "deck/shots/thumb/dir-apadana-grid.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "0b16fa62cc5bdcede0a2cc5f7c64607543d0b5c0c02f5519f0945e0db540369e"
+    },
+    {
+      "path": "deck/shots/thumb/dir-aurora-paper-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "3146813d5d58410221c63d889d8ea8ec09b9265f779b99a1d8304849632b5207"
+    },
+    {
+      "path": "deck/shots/thumb/dir-aurora-paper.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "a96fe75d460a8b67c0ac18dded64873efd5d3786d856c8126fd4b24a25615cff"
+    },
+    {
+      "path": "deck/shots/thumb/dir-brick-lattice-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "d9fe0c8bdeff3c2931da835c44aa4c9693f2d25e43a5b0dd3cf185071d4643be"
+    },
+    {
+      "path": "deck/shots/thumb/dir-brick-lattice.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "f3773795547ce32a7afa9151f4b80940bdb18bd1d707a9ed150adb1e4af494a0"
+    },
+    {
+      "path": "deck/shots/thumb/dir-calendar-rings-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "e7fb317695604ffeaeb1352ad51a99bab0be1d34afe4794c7713c964f7e44b14"
+    },
+    {
+      "path": "deck/shots/thumb/dir-calendar-rings.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "80a67e3683eb6a72d7bfaddd69b3cfbaf4837da3de93472ca85b4d5d78c3dd9a"
+    },
+    {
+      "path": "deck/shots/thumb/dir-chroma-flow-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "f878c3d426aface8fc1a623d0acfd50112c1d945bb05b63cc74097e3380f7992"
+    },
+    {
+      "path": "deck/shots/thumb/dir-chroma-flow.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "aeed299a96c49c497accdada0640134fc2af0f7f4ee34609e6e153d478280512"
+    },
+    {
+      "path": "deck/shots/thumb/dir-clay-tablet-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "76fb0fd002b0109715877f02ff179c4d65caba0a9f7e2bb63e7fefeba4b7f054"
+    },
+    {
+      "path": "deck/shots/thumb/dir-clay-tablet.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "574f5224be5835a08aeae87ce14e8237f9be23033ae0a6b3ed1503d564ae496c"
+    },
+    {
+      "path": "deck/shots/thumb/dir-dither-field-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "cd85d4f0bcf2ba84e8df939aeca8a0be0ff1278c61633bf6e7ed800a1631b769"
+    },
+    {
+      "path": "deck/shots/thumb/dir-dither-field.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "1a465f01d08ff40deb1271c000ff97dcc972f03698cc47a6e51835dbfdf39b21"
+    },
+    {
+      "path": "deck/shots/thumb/dir-event-horizon-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "813802c7873dc26480f9f04f251fbe6d748696117138450e85423f3740f505c8"
+    },
+    {
+      "path": "deck/shots/thumb/dir-event-horizon.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "462f9f46e3ee39c89f0f8ea67e7398724d57687df37bb2e9e41883728302ad06"
+    },
+    {
+      "path": "deck/shots/thumb/dir-glazed-bond-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "b19345b3207e5e59d003e1b565456898d15e726e096e46f38d1cd40818c320d2"
+    },
+    {
+      "path": "deck/shots/thumb/dir-glazed-bond.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "44d01d8582ff7be7067c334bc2b701d6462bae7c328cbe91dbf5f1153d1ef40c"
+    },
+    {
+      "path": "deck/shots/thumb/dir-glyph-rain-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "d27b3d5aab4190f9b0c435d11ef375a61e5937d6ffe4659751e80343971eb2d7"
+    },
+    {
+      "path": "deck/shots/thumb/dir-glyph-rain.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "3cdf77ee8b642948e714e705e678e60ba7023b835d09a0b3fb3c7b94ae3b2f4d"
+    },
+    {
+      "path": "deck/shots/thumb/dir-hourglass-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "efbecc6ca843836b904556886c65251c21b64864c496fae964842ae2bd210768"
+    },
+    {
+      "path": "deck/shots/thumb/dir-hourglass.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "efbecc6ca843836b904556886c65251c21b64864c496fae964842ae2bd210768"
+    },
+    {
+      "path": "deck/shots/thumb/dir-lens-gate-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "97d112a04f7f1c23e44027d16c61db1e88c0b0d0cc980ad388f9a44eb74a47d3"
+    },
+    {
+      "path": "deck/shots/thumb/dir-lens-gate.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "ca1dbba17a7f4e5bb24a715f45efacefadae19492b8a033ba71b65d8f9df9623"
+    },
+    {
+      "path": "deck/shots/thumb/dir-paper-foundry-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "128fa9f1700ba967f1a8b71c7335730f4a5bfd6a0fc71f59f82e4084129a198f"
+    },
+    {
+      "path": "deck/shots/thumb/dir-paper-foundry.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "8d45df5651df6c67ef4ae7ff31144b7ac883c0323bbcd68570b6fe002a2fa388"
+    },
+    {
+      "path": "deck/shots/thumb/dir-prism-light-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "12b91db61e9751189dcd7a1a034e552f0c293968146115d2576de90fe97c8560"
+    },
+    {
+      "path": "deck/shots/thumb/dir-prism-light.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "4025874c0885b5c5c5ac024d74e3dbf68d0237ecdef31afc12e1be526d4edf15"
+    },
+    {
+      "path": "deck/shots/thumb/dir-production-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "dcef85bec75e4c513257720d021a389d3cd2a791aafef5919938053cf2db381a"
+    },
+    {
+      "path": "deck/shots/thumb/dir-production.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "f9ab4070d9e225a200c1ead6d275319f41764ec4d906300708300cf7aa9284da"
+    },
+    {
+      "path": "deck/shots/thumb/dir-raking-relief-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "a24b297d061771d810d6252c1122e82d0cfb3ccca1f407dbbad53799170ab53e"
+    },
+    {
+      "path": "deck/shots/thumb/dir-raking-relief.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "8885321104a53a3c5bde3170c0c47d8a574423b7f10e817106cb4d09955d9a0e"
+    },
+    {
+      "path": "deck/shots/thumb/dir-screenfold-codex-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "8569c5cf33f18f19787cbec97708f87761d299634c25545fe0bb1af50440fda5"
+    },
+    {
+      "path": "deck/shots/thumb/dir-screenfold-codex.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "d65380fc15f0c463cd647c8c2aec4893c422800d8d8e176463a03d15b77d62ee"
+    },
+    {
+      "path": "deck/shots/thumb/dir-singularity-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "b44f0380b126068316133fe844a2475d943f4ea1f80887a6b535db28ca957706"
+    },
+    {
+      "path": "deck/shots/thumb/dir-singularity-dossier-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "ca23431a052c4f3441f1aae0f95a315234a283b4d490acfe18c41abf9a485f61"
+    },
+    {
+      "path": "deck/shots/thumb/dir-singularity-dossier.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "5382265f25eedc77b010a1849ef21b240aa276584ff5b1ded61539e37d24853d"
+    },
+    {
+      "path": "deck/shots/thumb/dir-singularity-orbit-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "fba6029cdc5b6c347307653406c3f083356f4a5dc88a35fbc583ce64359c73df"
+    },
+    {
+      "path": "deck/shots/thumb/dir-singularity-orbit.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "9efcf41e4670d4d9419a38584da6d6cb9e95f69dfef83ff63458d9ceb7f6c6b8"
+    },
+    {
+      "path": "deck/shots/thumb/dir-singularity-signal-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "59455a650f7c852c85ec2d772cdbc9f5690c8cbbe98de19548ad4dde381ecf2f"
+    },
+    {
+      "path": "deck/shots/thumb/dir-singularity-signal.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "a69885a716eed626434032d70c5023567e5bd00de1ae78696b1a9dc48dd062a8"
+    },
+    {
+      "path": "deck/shots/thumb/dir-singularity.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "38cbbfc45842013354d2cb8b7746d64f0d07651db966b5149375434498ffd463"
+    },
+    {
+      "path": "deck/shots/thumb/dir-stepped-fret-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "9586a0251cfc27cdcd93c62b6b35b123541859157545e4a91c7eead09d191174"
+    },
+    {
+      "path": "deck/shots/thumb/dir-stepped-fret.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "0048e1618c8a7e36145663ac59f91a1264f664696ad0a115557051da8f8a813d"
+    },
+    {
+      "path": "deck/shots/thumb/dir-talud-tablero-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "aff4fc062b8b3a3dd43ef7a6ea162da1df20a5cc68c2f2d7045861ce446d1f56"
+    },
+    {
+      "path": "deck/shots/thumb/dir-talud-tablero.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "d3d4250ce8c1c77eacdd0fa77d7483a1a014f14130e8e6a85e9faffddc6f6d88"
+    },
+    {
+      "path": "deck/shots/thumb/dir-terminus-board-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "144dc0aab2e9eb5a2d1fd83423546a16f27d07f1493177e08b0d4bc8484b5d84"
+    },
+    {
+      "path": "deck/shots/thumb/dir-terminus-board.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "09533957de8d7e6befb6705676e35cbc009a787884c9f6a2c902834730fd7593"
+    },
+    {
+      "path": "deck/shots/thumb/dir-textile-block-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "8440cb6cd3c1d2a52f81196db51dd78be929dd72e68a16233bf46ee409ea2c45"
+    },
+    {
+      "path": "deck/shots/thumb/dir-textile-block.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "a6505517abb78347da80da03ab9829eb5b32d7c33012574a310d4c7c30382370"
+    },
+    {
+      "path": "deck/shots/thumb/dir-toolchain-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "10ced53619d39648e4c86693a427b302c565e7bba3f512950a054d31d772146f"
+    },
+    {
+      "path": "deck/shots/thumb/dir-toolchain.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "82ea532d34f02705e4ab6ed23dbd14ee321c551fff96331a45ca83856e3c0045"
+    },
+    {
+      "path": "deck/shots/thumb/dir-wide-rule-dark.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "9c0be140b741e8d05db3ebe037983996bf2d080382e88b4458d4f988c4d2a5ec"
+    },
+    {
+      "path": "deck/shots/thumb/dir-wide-rule.jpg",
+      "reason": "a thumbnail of a direction page, which draws the logo; checked by eye on 2026-12-29",
+      "sha256": "6fbd07962bada0bb133202df5f964e73845a15f87a35e0b2a301e7491c0d5c45"
+    },
+    {
+      "path": "deck/shots/tone/mood-codex.jpg",
+      "reason": "an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "f26f7523b2a8374379d6ecf6480e904b62c9c61daa758d0dfa27d44be81026e4"
+    },
+    {
+      "path": "deck/shots/tone/mood-kana.jpg",
+      "reason": "an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "4fc47617d2a459f820bacce15d180e5b840f8c4f0de74d7d92c5ad6f1875de10"
+    },
+    {
+      "path": "deck/shots/tone/mood-papyrus.jpg",
+      "reason": "an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "a4626220ef73f5a702c33900b32542ef9e58a7fee9ce3b03784d993e34ab7926"
+    },
+    {
+      "path": "deck/shots/tone/mood-scroll.jpg",
+      "reason": "an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "f47de0b0f471fb2b4ea8043b960ef79aa3b6b3accc0c08959d31e5859d2cb8a7"
+    },
+    {
+      "path": "deck/shots/glyph-home-hero-dark.jpg",
+      "reason": "a capture on a deck slide; it shows the logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "a59d266f4acdf65d7b2a7f33592bfc4bdeff5e76468f7663ce1cba112bc7a603"
+    },
+    {
+      "path": "deck/shots/glyph-home-hero-light.jpg",
+      "reason": "a capture on a deck slide; it shows the logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "ec6a1d351f3673777dc6bae66cec4ed0d14b255e15baea05d3996c2f776362ae"
     }
   ],
   "external": [
