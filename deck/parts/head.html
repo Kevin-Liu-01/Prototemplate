@@ -73,6 +73,11 @@
   /* a section opens on a sign cut in stone: the word for language or writing in one script, lit live by the engine in
      parts/tail.html. The picture clears its own lower left corner (data-clear), so the type needs no plate */
   .s-sign .mood-img, .s-cover .mood-img { position: absolute; inset: -57px; z-index: -1; width: 1600px; height: 900px; display: block; image-rendering: pixelated; }
+  /* a shader opener: smoke and fire keep their own color in both themes, so their heading is white in both */
+  .s-sign .mood-img[data-shader="smoke"], .backdrop canvas[data-shader="smoke"] { image-rendering: auto; background: #2f5ce0; }
+  .s-sign .mood-img[data-shader="fire"], .backdrop canvas[data-shader="fire"] { image-rendering: auto; background: #000000; }
+  .s-sign .mood-img[data-shader="smoke"] + .in h1, .s-sign .mood-img[data-shader="fire"] + .in h1 { color: #ffffff; }
+  #stage:has(.is-on [data-shader="smoke"], .is-on [data-shader="fire"]), .mini:has([data-shader="smoke"], [data-shader="fire"]) { --hair: rgba(255, 255, 255, 0.3); --cross: rgba(255, 255, 255, 0.5); --titanium: #ffffff; }
   .s-sign h1 { position: absolute; left: -6px; bottom: -8px; max-width: 1100px; font-size: 168px; line-height: 0.9; letter-spacing: -0.045em; }
 
   /* an artifact picture fills the sheet under the rails; its plate, lower right, holds the title and the credit */

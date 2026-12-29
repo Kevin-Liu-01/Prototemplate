@@ -46,5 +46,6 @@ export function assemble(dir = DECK) {
   /* a function replacer, so nothing in the CSS is read as a replacement pattern */
   return (head.replace(LEADING_TITLE, '') + slides + read('parts/tail.html'))
     .replace('<!--FONTS-->', () => `<style>${read('fonts/deck-fonts.css')}</style>`)
+    .replace('/*SHADERS*/', () => read('parts/shaders.js').replace(/\s+$/, ''))
     .replace('/*ARMILLARY*/', armillary);
 }

@@ -3963,11 +3963,6 @@
       "sha256": "90f019cd38f836aad555f616f0da0094c61a0c675e0468d6817b81cf58f9e7a0"
     },
     {
-      "path": "deck/shots/relief/blog.webp",
-      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
-      "sha256": "05805e610995a380998bd68158a4544ba3d4326fcf63c4ac5f1b567e5236e1de"
-    },
-    {
       "path": "deck/shots/relief/brand.webp",
       "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
       "sha256": "a1ca3b0d3b31bb71991ddfda0cf844ad5c5b4019684e39782ab5aa33471fbdec"
@@ -3978,24 +3973,9 @@
       "sha256": "e3103613c5b255cd427108cf9f8f2e0ed3940e8e62ea41d72d1ee49ed6bc4ab1"
     },
     {
-      "path": "deck/shots/relief/design-system.webp",
-      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
-      "sha256": "62c999385dd9e3f603a81f27169eb652174faec8e61402181ad2d80c5540c048"
-    },
-    {
-      "path": "deck/shots/relief/developer-experience.webp",
-      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
-      "sha256": "6515580f6bfb652ebde112d06ebd69a25de0d5b08e5d8317c8169017390a03ee"
-    },
-    {
       "path": "deck/shots/relief/documentation.webp",
       "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
       "sha256": "f98de7f81dc452187e9c8eb2e50b8f6f3b2bed97f6018e1c5b1742b509f10c51"
-    },
-    {
-      "path": "deck/shots/relief/prototemplate.webp",
-      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
-      "sha256": "d8dc5756b2350d0786a3b8e91d78e42af50f96a2ca3a8ef8a755b7d258e1e437"
     },
     {
       "path": "deck/shots/relief/status.webp",

@@ -7,6 +7,7 @@ The deck builds to one HTML page, `public/brand-deck.html`, with its pictures as
 - Mood pictures are artifact pictures and follow the standard in `docs/ARTIFACT-PICTURES.md`: a mood slide's `<canvas class="mood-img" data-tone="shots/tone/mood-<name>.jpg">` names a tone grid that `scripts/media/mood-tone` cut and `shots/tone/manifest.json` records, the engine in `parts/tail.html` screens it live at 1 CSS px cells, and `node scripts/lint/pictures.mjs` holds all three to the standard.
 - `slides/NN-slug.html`: one file per slide, in order. Each file is exactly one `<section class="slide"><div class="in"> ... </div></section>` preceded by an HTML comment naming the slide. Edit only your assigned slide files.
 - `parts/tail.html`: closing markup, surfaces panel, help, script. Do not edit.
+- `parts/shaders.js`: the shaders behind four section openers, inlined into the script by `assemble.mjs`.
 - `node shoot-slide.mjs 8 15` renders slides 8 and 15 to `preview/s08-light.jpg`, `preview/s08-dark.jpg`, and so on, and prints any element that overflows the 1600x900 sheet. Safe to run concurrently. Look at both themes after every edit.
 - `shots/` holds the screenshots and images that slides reference with `src="shots/name.jpg"` and optional `data-dark="shots/name-dark.jpg"`. The build encodes them later. Do not add new image files; use inline SVG for any new visual.
 
@@ -27,7 +28,7 @@ The deck builds to one HTML page, `public/brand-deck.html`, with its pictures as
 ## Color
 
 - Light: paper `#ffffff`, ink `#070707`, ink-2 `#3a3d44`, titanium `#8a8f98`, hairlines at 18% and 9% ink, plate at 3.5% ink. Dark is a token remap (paper `#070707`, ink `#f2f2f0`). Use only the CSS variables `--paper`, `--ink`, `--ink-2`, `--titanium`, `--hair`, `--hair-soft`, `--plate`, `--cross`, `--edge`. Never hard-code a color except inside the swatch and code-panel rules that already exist.
-- No accent color on text, lines, or fills anywhere in the deck. The brand accent is only ever shown as an outlined, labeled swatch.
+- No accent color on text, lines, or fills anywhere in the deck, except the Blog and Developer experience openers, whose shaders keep their own color. The brand accent is only ever shown as an outlined, labeled swatch.
 - Semantic color appears only on icons: green for done or passing, amber for open or in review, red for excluded or rejected, General Translation blue for General Translation itself; text and lines stay monochrome. The four hues (`#12a37a`, `#f0a020`, `#e5484d`, `#2f5ce0`) are the same in both themes.
 - Code sits on the `#101010` panel (`.panel`) in white monospace. Nothing else uses monospace.
 

@@ -314,6 +314,7 @@
     return lit_;
   })();
 
+/*SHADERS*/
   /* the logo turning as an armillary sphere: src/components/brand/GtLogoArmillary.tsx's drawing, on the deck's own clock.
      It turns on the stage only; a thumbnail, the book, the grid and reduced motion show the still logo. */
   var arm = (function () {
@@ -338,9 +339,11 @@
     return { run: function () { if (!raf && host()) { t0 = 0; raf = requestAnimationFrame(tick); } } };
   })();
 
+  /* what a full-picture canvas draws: a relief, a tone grid or a shader */
+  function pictureOf(c) { return c.getAttribute('data-relief') || c.getAttribute('data-tone') || c.getAttribute('data-shader'); }
   /* draws one mood canvas at its size on screen in the current theme, unless it already shows that */
   function drawMood(canvas) {
-    var src = canvas.getAttribute('data-relief') || canvas.getAttribute('data-tone');
+    var src = pictureOf(canvas);
     if (!src) return;
     var r = canvas.getBoundingClientRect();
     var W = Math.round(r.width / MOOD_CELL_PX), H = Math.round(r.height / MOOD_CELL_PX);
@@ -353,6 +356,7 @@
     if (canvas.moodKey === key) return;
     canvas.moodKey = key;
     if (lit.is(canvas) && lit.show(canvas)) return;
+    if (canvas.hasAttribute('data-shader')) { ground.show(canvas); return; }
     if (canvas.hasAttribute('data-relief')) return;
     loadMoodGrid(src).then(function (g) {
       if (canvas.moodKey === key) paintMood(canvas, g, W, H, ink);
@@ -360,7 +364,7 @@
       if (canvas.moodKey === key) canvas.moodKey = '';
     });
   }
-  function drawMoods() { Array.prototype.forEach.call(document.querySelectorAll('canvas[data-tone], canvas[data-relief]'), drawMood); }
+  function drawMoods() { Array.prototype.forEach.call(document.querySelectorAll('canvas[data-tone], canvas[data-relief], canvas[data-shader]'), drawMood); }
   /* one redraw pass per frame, after the layout that asked for it */
   function scheduleMoods() {
     if (moodRaf) return;
@@ -537,16 +541,16 @@
     var cur = slides[i];
     var pic = cur ? cur.querySelector('.opener-img, .mood-img') : null;
     var on = !!pic && mode === 'slide';
-    var tone = on ? pic.getAttribute('data-relief') || pic.getAttribute('data-tone') : null;
+    var tone = on ? pictureOf(pic) : null;
     wrap.classList.toggle('is-picture', on);
     if (backImg) backImg.hidden = !!tone;
     if (backTone) {
       backTone.hidden = !tone;
       /* a new picture clears the backdrop first, so the last one never shows under this slide's plate while it loads */
       if (tone) {
-        if ((backTone.getAttribute('data-relief') || backTone.getAttribute('data-tone')) !== tone) {
+        if (pictureOf(backTone) !== tone) {
           backTone.lit = null;
-          ['data-tone', 'data-relief', 'data-lit', 'data-clear', 'data-pool', 'data-bleed'].forEach(function (n) { var v = pic.getAttribute(n); if (v === null) backTone.removeAttribute(n); else backTone.setAttribute(n, v); });
+          ['data-tone', 'data-relief', 'data-lit', 'data-clear', 'data-pool', 'data-bleed', 'data-shader', 'data-head'].forEach(function (n) { var v = pic.getAttribute(n); if (v === null) backTone.removeAttribute(n); else backTone.setAttribute(n, v); });
           backTone.width = 0;
         }
         drawMood(backTone);

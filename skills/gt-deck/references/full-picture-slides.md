@@ -21,7 +21,8 @@ Markup, from `01-opener-brand.html`:
 ```
 
 - An opener holds its `<h1>` and no other text (Kevin, 2026-12-29: "for the title slides keep only the headers"). The heading is the section's name, and SECTIONS in `deck/parts/tail.html` carries the same string.
-- The picture is one word for language or writing, in one script, carved in stone. The nine words are in `deck/shots/OPENERS.md`.
+- The picture is one word for language or writing, in one script, carved in stone. Four openers run a shader instead (Kevin, 2026-12-29: "make some title slides have the shadders in back like before"). `deck/shots/OPENERS.md` lists both.
+- A shader opener names `flow`, `smoke`, `fire` or `metal` in `data-shader` and its heading's box in `data-head` (x, y, width and height on the sheet). `deck/parts/shaders.js` draws it and keeps the box clear. Smoke and fire keep their own color in both themes, so their heading and frame marks are white.
 - `data-relief` names a map in `deck/shots/relief/`. It holds the direction and the depth of the surface. The engine in `deck/parts/tail.html` lights it, screens it with the 8 by 8 Bayer matrix and moves the light on the slide that is on stage.
 - `data-pool` places the light: its x, its y and its reach. `data-clear` names a rectangle that stays empty. On the stage a word keeps the sheet's place and size in any window. The cover's wall has `data-bleed`, so it fills a wide window.
 - Keep the word clear of the heading. The heading sits in the lower left.

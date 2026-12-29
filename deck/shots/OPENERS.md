@@ -1,24 +1,33 @@
 # Openers and artifact slides
 
-Two kinds of full-sheet picture sit in the deck: eight section openers with the closing slide, and ten artifact slides. Kevin asked for both on 2026-12-28 and 2026-12-29: the deck's pictures are dithered writing, and a title slide holds its heading and nothing else.
+Two kinds of full-sheet picture sit in the deck: eight section openers with the closing slide, and ten artifact slides. Kevin asked for both on 2026-12-28 and 2026-12-29: the deck's pictures are dithered writing, a title slide holds its heading and nothing else, and some title slides have a shader behind the heading.
 
 ## Openers
 
-Each opener shows one word for language or writing, in one script, carved into stone. `deck/relief/scenes.mjs` draws the words, `deck/relief/raster.mjs` rasterizes them, and `deck/relief/bake.py` writes a relief map to `deck/shots/relief/`. A map holds the surface direction and the depth. The light in `deck/parts/tail.html` moves across the map and prints it through the 8 by 8 Bayer screen. On ink only the cuts take light. On paper only the shadows take ink.
+Five openers show one word for language or writing, in one script, carved into stone. Four openers run a shader. `deck/relief/scenes.mjs` draws the words, `deck/relief/raster.mjs` rasterizes them, and `deck/relief/bake.py` writes a relief map to `deck/shots/relief/`. A map holds the surface direction and the depth. The light in `deck/parts/tail.html` moves across the map and prints it through the 8 by 8 Bayer screen. On ink only the cuts take light. On paper only the shadows take ink.
 
 | Section | Slide | Map | Word |
 | --- | --- | --- | --- |
 | Brand | `01-opener-brand` | `brand.webp` | eme, the Sumerian sign for tongue and language |
-| Design system | `24-opener-design-system` | `design-system.webp` | the Egyptian sign for writing: a palette, a water pot and a reed |
 | Website | `40-opener-website` | `website.webp` | the character for language in Chinese and Japanese |
 | Documentation | `51-opener-documentation` | `documentation.webp` | the Hindi word for language |
-| Blog | `56-opener-blog` | `blog.webp` | the Arabic word for language |
-| Developer experience | `66-opener-developer-experience` | `developer-experience.webp` | the Korean word for speech |
-| Prototemplate | `70-opener-prototemplate` | `prototemplate.webp` | the Thai word for language |
 | Status | `89-opener-status` | `status.webp` | the Hebrew word for language |
 | Closing | `95-closing` | `closing.webp` | the Japanese word for words |
 
 `wall.webp` is a wall of 36 letters. The cover and the Dither slide show it. To change a word, edit `scenes.mjs`, then run `node deck/relief/raster.mjs <name>` and `python deck/relief/bake.py <name>` (numpy, Pillow and scipy).
+
+### Shader openers
+
+`deck/parts/shaders.js` draws these four live. The canvas names its shader in `data-shader` and the heading's box in `data-head`, and the shader stays clear of that box.
+
+| Section | Slide | Shader | What it draws |
+| --- | --- | --- | --- |
+| Design system | `24-opener-design-system` | `flow` | the doubled line of the Chroma Flow direction, in ink dots, parting around the heading |
+| Blog | `56-opener-blog` | `smoke` | gem smoke, white on General Translation blue in both themes |
+| Developer experience | `66-opener-developer-experience` | `fire` | gem smoke, orange and yellow on black in both themes |
+| Prototemplate | `70-opener-prototemplate` | `metal` | a liquid metal diamond, in ink dots |
+
+Gem smoke and liquid metal are adapted from Paper Shaders 0.0.78, Copyright 2026 Paper, Apache-2.0.
 
 ## Artifact slides
 
@@ -42,5 +51,5 @@ The Scripts slide shows six crops from `deck/shots/lit/`: tablet, papyrus, scrol
 ## The light
 
 - The slide on stage moves its light. Thumbnails, the grid, the book and every copy under reduced motion hold the light at rest.
-- One WebGL context draws every canvas. Without WebGL an artifact slide shows its still dither.
+- One WebGL context draws every lit canvas and a second one draws the shader openers. Without WebGL an artifact slide shows its still dither, and a smoke or fire opener shows its plain color.
 - An opener holds its `<h1>` and no other text.
