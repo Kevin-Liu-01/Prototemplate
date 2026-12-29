@@ -666,7 +666,7 @@ function lintRetired(root, standard, built, problems) {
  * edits the file and this pin in the same commit, in both repositories, so an
  * edit to the windows or the retired names alone fails.
  */
-export const STANDARD_SHA256 = '2cffdb2ce624b5075a02e07fb8d2011039480f2b24d901afe8aa1e0fc896668e';
+export const STANDARD_SHA256 = 'a013542244015b50ec0287ec834214335e34d7db67a0246b02f264206c8b0b10';
 
 /** Every problem found under `root`, as `path: message` lines; [] when the pictures meet the standard. */
 export function lintPictures(root) {

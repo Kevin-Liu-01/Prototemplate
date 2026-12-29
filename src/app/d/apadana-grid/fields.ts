@@ -104,7 +104,6 @@ export function useDither(
     const inkOf = () => getComputedStyle(canvas).color || 'currentColor';
 
     let handle: DitherLoopHandle | null = createDitherLoop(canvas, factory(aspectOf()), {
-      scale: 3,
       fps: 24,
       ...loopOptions,
       ink: inkOf(),

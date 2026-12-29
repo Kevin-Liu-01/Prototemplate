@@ -1,3 +1,4 @@
+import DitherFit from '@/components/shared/DitherFit';
 import { BAYER_8 } from '@/lib/dither';
 
 /**
@@ -116,7 +117,7 @@ const RAMP: readonly { cover: number; width: number }[] = [
   { cover: 12, width: 38 },
 ];
 
-const CELL = 1;
+const CELL = 2;
 const TILE = CELL * 8;
 
 function tilePath(cover: number): string {
@@ -167,6 +168,7 @@ export default function BlogPostCover({
   return (
     <span className={`cpa-dither${className ? ` ${className}` : ''}`} aria-hidden='true'>
       <svg viewBox='0 0 400 225' preserveAspectRatio='xMidYMid slice'>
+        <DitherFit />
         <defs>
           {RAMP.map((tier) => (
             <pattern

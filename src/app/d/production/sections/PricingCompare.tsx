@@ -11,6 +11,7 @@ import {
 import { ArrowUpRight } from 'lucide-react';
 import type { ComponentType, ReactNode } from 'react';
 
+import DitherFit from '@/components/shared/DitherFit';
 import { useMountEffect } from '@/lib/use-mount-effect';
 
 import PricingHelp from './PricingHelp';
@@ -39,7 +40,7 @@ const RAMP: readonly ShineTier[] = [
   { cover: 1, width: 44 },
 ];
 
-const CELL = 3;
+const CELL = 2;
 const TILE = CELL * 4;
 
 function CompareDitherMotif() {
@@ -55,6 +56,7 @@ function CompareDitherMotif() {
   return (
     <span className='pricing-dither-type' aria-hidden='true'>
       <svg viewBox='0 0 400 150' preserveAspectRatio='xMidYMid meet'>
+        <DitherFit />
         <defs>
           {RAMP.map((tier) => (
             <pattern

@@ -52,7 +52,7 @@ const wallStrata = streakBands({
 const heroWall: FieldFn = (u, v, t) => wallRamp(u, v, t) * (0.55 + 0.45 * wallStrata(u, v, t));
 
 export function HeroWall() {
-  const ref = useReliefField(heroWall, { scale: 3, fps: 20, speed: 1 });
+  const ref = useReliefField(heroWall, { fps: 20, speed: 1 });
   return <canvas className='rr-hero-wall' ref={ref} aria-hidden='true' />;
 }
 
@@ -74,6 +74,6 @@ const floorStrata = streakBands({
 const recessFloor: FieldFn = (u, v, t) => floorStrata(1 - u, v, t) * 0.42;
 
 export function RecessFloor() {
-  const ref = useReliefField(recessFloor, { scale: 3, fps: 20, speed: 1 });
+  const ref = useReliefField(recessFloor, { fps: 20, speed: 1 });
   return <canvas className='rr-recess-canvas' ref={ref} aria-hidden='true' />;
 }

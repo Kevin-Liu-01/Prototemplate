@@ -60,7 +60,7 @@ export type TaludProps = {
   children?: ReactNode;
 };
 
-const STONE_CELL = 3;
+const STONE_CELL = 2;
 const CHEVRON = 16;
 const STEP = 18;
 const STAIR_W = 168;

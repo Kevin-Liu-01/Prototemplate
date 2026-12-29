@@ -1,3 +1,4 @@
+import DitherFit from '@/components/shared/DitherFit';
 import EdgeGlobe from '@/app/d/toolchain/diagrams/EdgeGlobe';
 
 /**
@@ -16,7 +17,7 @@ const BAYER4: readonly (readonly number[])[] = [
   [15, 7, 13, 5],
 ];
 
-const CELL = 1.25;
+const CELL = 2;
 const TILE = CELL * 4;
 const CX = 179;
 const CY = 126;
@@ -52,6 +53,7 @@ export default function GlobeDemo() {
   return (
     <div className='ptc-globe-stage'>
       <svg aria-hidden='true' className='ptc-globe-atmo' focusable='false' viewBox='0 0 384 240'>
+        <DitherFit />
         <defs>
           {RINGS.map(({ cover }) => (
             <pattern

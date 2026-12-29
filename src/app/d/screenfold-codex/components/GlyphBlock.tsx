@@ -80,7 +80,6 @@ export default function GlyphBlock({ tier, motif, tone = 'ink', size = 56, class
   return (
     <svg
       className={cn('sfc-glyph', `is-${tone}`, className)}
-      viewBox='0 0 40 40'
       width={size}
       height={size}
       role={label ? 'img' : undefined}
@@ -89,27 +88,30 @@ export default function GlyphBlock({ tier, motif, tone = 'ink', size = 56, class
       focusable='false'
       data-motif={motif}
     >
-      <rect className='sfc-glyph-fill' x={1} y={1} width={38} height={38} rx={2} fill={`url(#${patternId(tone, tier)})`} />
-      <path
-        className='sfc-glyph-motif'
-        d={MOTIF_PATH[motif]}
-        fill='none'
-        strokeWidth={2.6}
-        strokeLinecap='square'
-        strokeLinejoin='miter'
-      />
-      <rect
-        className='sfc-glyph-frame'
-        x={1}
-        y={1}
-        width={38}
-        height={38}
-        rx={2}
-        fill='none'
-        stroke='currentColor'
-        strokeWidth={1}
-        vectorEffect='non-scaling-stroke'
-      />
+      {/* outside the viewBox, so the shared screen prints in CSS px at every size */}
+      <rect className='sfc-glyph-fill' x='2.5%' y='2.5%' width='95%' height='95%' rx='5%' fill={`url(#${patternId(tone, tier)})`} />
+      <svg viewBox='0 0 40 40'>
+        <path
+          className='sfc-glyph-motif'
+          d={MOTIF_PATH[motif]}
+          fill='none'
+          strokeWidth={2.6}
+          strokeLinecap='square'
+          strokeLinejoin='miter'
+        />
+        <rect
+          className='sfc-glyph-frame'
+          x={1}
+          y={1}
+          width={38}
+          height={38}
+          rx={2}
+          fill='none'
+          stroke='currentColor'
+          strokeWidth={1}
+          vectorEffect='non-scaling-stroke'
+        />
+      </svg>
     </svg>
   );
 }

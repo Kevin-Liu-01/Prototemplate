@@ -134,7 +134,7 @@ const DITHER_SNIPPET = `import { createDitherLoop, gradientRamp, streakBands } f
 const loop = createDitherLoop(
   canvas,
   streakBands({ bands: 22, waviness: 0.13, taper: 0.5 }),
-  { scale: 3, paper: 'transparent', fps: 30 }
+  { paper: 'transparent', fps: 30 }
 );
 
 /* fields swap live; ink re-resolves on theme flips */
@@ -451,7 +451,7 @@ export const LIBRARIES: readonly Library[] = [
   {
     ...libraryEntry('dither'),
     body:
-      'Any continuous field fn(u, v, t) → 0..1, rendered as pure 1-bit ordered dither: each cell compares the field against the 8×8 Bayer matrix, an exact permutation of 0..63, so a flat field lights exactly k pixels per tile and the ramp has 65 tonally linear levels. It draws one device pixel per cell into a small buffer and lets CSS upscale it pixelated, writes every frame through one reused Uint32 view, and ships field factories (radial bursts, a lit globe, streak bands, ramps, a true text SDF) plus combinators to multiply, max and mix them. The loop caps at 30fps, pauses offscreen and on hidden tabs, and renders exactly one still under reduced motion.',
+      'Any continuous field fn(u, v, t) → 0..1, rendered as pure 1-bit ordered dither: each cell compares the field against the 8×8 Bayer matrix, an exact permutation of 0..63, so a flat field lights exactly k pixels per tile and the ramp has 65 tonally linear levels. It draws one buffer pixel per 2px cell into a small buffer and lets CSS upscale it pixelated, writes every frame through one reused Uint32 view, and ships field factories (radial bursts, a lit globe, streak bands, ramps, a true text SDF) plus combinators to multiply, max and mix them. The loop caps at 30fps, pauses offscreen and on hidden tabs, and renders exactly one still under reduced motion.',
     demo: {
       kind: 'dither',
       tag: 'createDitherLoop()',
@@ -464,7 +464,7 @@ export const LIBRARIES: readonly Library[] = [
   {
     ...libraryEntry('studio-field'),
     body:
-      'The GPU sibling of the CPU renderer above: the house Bayer looks themselves, codified. Ten variants live in one module as fragment shaders on a single session-singleton WebGL context, exported as the BAYER_PRESETS roster: slot 01 is the founder’s first-survey pick untouched, and the rest move along real axes: matrix order (2×2, 4×4, 8×8), cell scale from poster to near-grain, the tone field under the matrix (flow, contours, flank radials, sweeps, interference, breath), motion, and palette balance from ink-dominant to the one white-hot variant. Anything that shows or switches the family maps over that one list, the hero review rig and this plate included. Switching is a remount: programs compile lazily and cache for the session, destroy() keeps the shared context, so cycling never grows the context count.',
+      'The GPU sibling of the CPU renderer above: the house Bayer looks themselves, codified. Ten variants live in one module as fragment shaders on a single session-singleton WebGL context, exported as the BAYER_PRESETS roster: slot 01 is the founder’s first-survey pick untouched, and the rest move along real axes: matrix order (2×2, 4×4, 8×8), the tone field under the matrix (flow, contours, flank radials, sweeps, interference, breath), motion, and palette balance from ink-dominant to the one white-hot variant. Anything that shows or switches the family maps over that one list, the hero review rig and this plate included. Switching is a remount: programs compile lazily and cache for the session, destroy() keeps the shared context, so cycling never grows the context count.',
     demo: {
       kind: 'bayer',
       tag: '<StudioField preset={…} />',

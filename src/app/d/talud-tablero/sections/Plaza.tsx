@@ -13,7 +13,7 @@ import { Chip } from './deco/Chip';
  * by the dither engine with the stair axis continuing down its middle.
  */
 export default function Plaza() {
-  const floor = useDitherField(plazaFloor(), { scale: 3, fps: 20 });
+  const floor = useDitherField(plazaFloor(), { fps: 20 });
 
   return (
     <section className='tt-plaza' id='plaza'>

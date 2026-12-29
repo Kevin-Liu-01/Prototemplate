@@ -22,7 +22,6 @@ export default function Locator({ place, className }: Props) {
     <div className={['gtp-locator', className].filter(Boolean).join(' ')}>
       <Globe
         place={place}
-        cell={1}
         graticule
         label={false}
         className='gtp-locator-globe'

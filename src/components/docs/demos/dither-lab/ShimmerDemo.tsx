@@ -78,7 +78,7 @@ export default function ShimmerDemo() {
   const theme = useTheme();
   const source = usePictureSource('noise');
   const [rival, setRival] = useState<Rival>('floyd');
-  const [cellPx, setCellPx] = useState(3);
+  const [cellPx, setCellPx] = useState(2);
   const [playing, setPlaying] = useState(true);
 
   const canvas = useRef<HTMLCanvasElement>(null);

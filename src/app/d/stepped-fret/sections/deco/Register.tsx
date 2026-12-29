@@ -34,8 +34,8 @@ export default function Register({ k, id, className, children }: RegisterProps) 
       {k > 0 ? (
         <svg className='sf-reg-gutter' aria-hidden='true' focusable='false'>
           <defs>
-            <pattern id={patternId} patternUnits='userSpaceOnUse' width={12} height={12}>
-              <path d={bayerTile(k + 1, 3)} fill='currentColor' />
+            <pattern id={patternId} patternUnits='userSpaceOnUse' width={8} height={8}>
+              <path d={bayerTile(k + 1, 2)} fill='currentColor' />
             </pattern>
           </defs>
           <rect width='100%' height='100%' fill={`url(#${patternId})`} />

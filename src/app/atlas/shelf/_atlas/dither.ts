@@ -1,6 +1,6 @@
 /* Prints a story's cover into a folio's canvas in the press material: the
    picture's light cut to three inks (navy, cobalt, sky) through a 4x4
-   Bayer screen, one canvas pixel per cell. */
+   Bayer screen, two canvas pixels per cell. */
 
 /** The 4x4 Bayer threshold matrix, row by row: cell (x, y) is BAYER_4[(y & 3) * 4 + (x & 3)]. */
 export const BAYER_4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -26,9 +26,12 @@ export function ditherCover(
   img.decoding = 'async';
   img.onload = () => {
     if (!alive) return;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return;
-    const { width: w, height: h } = canvas;
+    const cells = document.createElement('canvas');
+    const w = (cells.width = Math.ceil(canvas.width / 2));
+    const h = (cells.height = Math.ceil(canvas.height / 2));
+    const ctx = cells.getContext('2d', { willReadFrequently: true });
+    const out = canvas.getContext('2d');
+    if (!ctx || !out) return;
     // cover-fit the picture into the canvas
     const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
     const sw = w / scale;
@@ -65,6 +68,8 @@ export function ditherCover(
       }
     }
     ctx.putImageData(image, 0, 0);
+    out.imageSmoothingEnabled = false;
+    out.drawImage(cells, 0, 0, w * 2, h * 2);
     done?.();
   };
   img.onerror = () => {

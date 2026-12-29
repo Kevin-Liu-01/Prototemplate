@@ -24,7 +24,7 @@ const ZOOMS = [
  * The tone grid and its screen at one framing, split by a seam. Left of
  * the seam is the grid as the cutter wrote it, an 8-bit gray JPEG drawn at
  * the theme's opacity (inverted in the light theme, where a lit cell is
- * ink on paper); right of it is the same grid screened at 1 CSS px cells.
+ * ink on paper); right of it is the same grid screened at 2 CSS px cells.
  * Drag across the stage or use the Seam control to move the seam, and
  * zoom to see the cells. Both layers zoom about the stage's centre inside
  * one clip, so the seam stays where the pointer put it.
@@ -53,7 +53,7 @@ export default function MoodCompareDemo() {
         const h = host.clientHeight;
         if (w < 2 || h < 2) return;
         setRect(fileRect(entry, w, h));
-        if (tone) screenPicture(el, tone, entry, w, h, 1, spec.ink);
+        if (tone) screenPicture(el, tone, entry, w, h, 2, spec.ink);
       };
       loadPictureTone(entry.src).then(
         (grid) => {

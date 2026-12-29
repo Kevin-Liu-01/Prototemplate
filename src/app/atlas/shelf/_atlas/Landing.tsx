@@ -531,7 +531,6 @@ export default function Landing({
       <Globe
         place={seen}
         className='gtp-instrument-globe'
-        cell={0.5}
         graticule
         label={false}
       />

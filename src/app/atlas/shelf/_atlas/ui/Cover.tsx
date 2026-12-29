@@ -133,7 +133,7 @@ export default function Cover({
       if (mode === 'gpu') void typeset();
       if (mode === 'cpu' && cpuCanvas.current) {
         const canvas = cpuCanvas.current;
-        // one dither cell per CSS pixel; client sizes ignore the 3D transforms around it
+        // one canvas pixel per CSS pixel; client sizes ignore the 3D transforms around it
         canvas.width = Math.max(64, canvas.clientWidth);
         canvas.height = Math.max(36, canvas.clientHeight);
         return ditherCover(canvas, picture, () => void typeset());

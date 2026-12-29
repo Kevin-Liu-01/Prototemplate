@@ -44,17 +44,8 @@ export type FieldStackProps = {
 const INK = 'rgb(47 92 224)';
 /** Picture ink fallback when --tc-picture-ink is unresolved; the stack's light value, as rgb for the same reason. */
 const PICTURE_INK = 'rgb(7 7 7)';
-/** The sign-in globe's cell in CSS px, the deck's. */
-const GLOBE_SCALE = 2;
-/**
- * The pictures' cell in CSS px. The tone grids are continuous tone, 1600
- * by 900 for the covers (scripts/media/mood-tone/mood-tone.mjs), so at one px
- * per cell a cover picture at 1440 wide reads one grid cell per loop cell
- * and the halftone is fine enough to read as a photograph. The loop draws
- * only on a step mix and its canvas covers only the region right of the
- * plate, so the grid stays inside the frame budget.
- */
-const PICTURE_SCALE = 1;
+/** The pictures' cell in CSS px, the artifact picture standard's (docs/ARTIFACT-PICTURES.md). */
+const PICTURE_SCALE = 2;
 /** The gamma the sign-in globe is drawn with. */
 const GLOBE_GAMMA = 1.15;
 /** Field time of the still frame under reduced motion. */
@@ -291,7 +282,6 @@ function mountScene0(
   globeCanvas: HTMLCanvasElement
 ): () => void {
   const loop = makeLoop(globeCanvas, makeGlobe(), {
-    scale: GLOBE_SCALE,
     ink: resolveInk(stack),
     gamma: GLOBE_GAMMA,
     reducedMotionTime: REDUCED_MOTION_TIME,
@@ -575,7 +565,7 @@ function FieldScene({ scene, pictureRef, register }: FieldSceneProps) {
 /**
  * The field behind every auth and onboarding surface. Scene 0 draws the
  * halftone globe, turning, on a canvas of the globe box at 2px cells in
- * the sign-in ink (--tc-ink). Scene 1 draws one picture at 1px cells on
+ * the sign-in ink (--tc-ink). Scene 1 draws one picture at 2px cells on
  * one canvas that covers the region right of the plate's edge, in the
  * picture ink (--tc-picture-ink) at --field-picture-opacity, and when
  * the step's picture changes mixes the tone on the same grid over 150 ms

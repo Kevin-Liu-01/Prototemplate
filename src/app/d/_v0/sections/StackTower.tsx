@@ -485,9 +485,8 @@ const MARK_PLANE = plane(THICK + CHIP_H, CAP_CHIP_X + CAP_CHIP_SIZE / 2, CAP_CHI
    subset of the next tier's), so the overlap composes exactly the ramp,
    and because the glint ink is opaque the doubled cells never brighten.
    The mark's plane transform sits INSIDE the mask so all of this lives
-   in slab screen space: the dither cells stay square screen cells (~1.9px
-   at the resting width — founder: "each dot smaller") instead of
-   foreshortened rhombi, and crispEdges keeps them 1-bit under zoom.
+   in slab screen space: the dither cells stay square 2px screen cells
+   instead of foreshortened rhombi, and crispEdges keeps them 1-bit under zoom.
    TWO bands ride the loop (founder: "more animated than static"): the
    primary and a slimmer counter-sheen half a lap behind — each tier's
    clipPath is the UNION of both windows — so a band is crossing the

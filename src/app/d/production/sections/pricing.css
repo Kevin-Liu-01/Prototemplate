@@ -207,10 +207,10 @@
   background: var(--pc-emph);
   opacity: 0.32;
   mask-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 0h3v3H0zM6 0h3v3H6zM6 6h3v3H6z' fill='%23fff'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 0h2v2H0zM4 0h2v2H4zM4 4h2v2H4z' fill='%23fff'/%3E%3C/svg%3E"),
     linear-gradient(225deg, #000, transparent 52%);
   mask-size:
-    12px 12px,
+    8px 8px,
     100% 100%;
   mask-repeat: repeat, no-repeat;
   mask-composite: intersect;
@@ -510,7 +510,7 @@
   display: block;
   width: 100%;
   height: auto;
-  translate: 50% 0;
+  translate: round(50%, 1px);
 }
 
 .pricing-root .pricing-dither-type pattern path {

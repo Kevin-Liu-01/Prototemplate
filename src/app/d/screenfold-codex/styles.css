@@ -598,6 +598,7 @@
 .screenfold-codex-root .sfc-band .sfc-glyph {
   width: 100%;
   height: auto;
+  aspect-ratio: 1;
 }
 
 /* the margin: the count in bar and dot, the figure, one caption */

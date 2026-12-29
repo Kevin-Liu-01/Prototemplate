@@ -21,7 +21,7 @@ export type FoldHingeProps = {
 };
 
 const TROUGH: readonly number[] = [1, 2, 3, 4, 6, 8, 10, 8, 6, 4, 3, 2, 1];
-const ROW = 3;
+const ROW = 2;
 
 export default function FoldHinge({ fold, seat }: FoldHingeProps) {
   const tone: Tone = fold === 'valley' ? 'ink' : 'orn';

@@ -31,7 +31,7 @@ const FIRST = EVERY[0] ?? { text: 'language', lang: 'en' };
 export default function Hero() {
   const root = useRef<HTMLDivElement>(null);
   const word = useRef<HTMLSpanElement>(null);
-  const plate = useDitherField(platformDawn({ aspect: 0.8 }), { scale: 3, fps: 24 });
+  const plate = useDitherField(platformDawn({ aspect: 0.8 }), { fps: 24 });
 
   useGSAP(
     () => {

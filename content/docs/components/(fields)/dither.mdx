@@ -7,6 +7,7 @@ sources:
   - src/lib/dither.ts
   - src/lib/studio-field.ts
   - src/components/shared/StudioField.tsx
+  - src/components/shared/DitherFit.tsx
   - src/app/d/toolchain/diagrams/DitheredMark.tsx
   - skills/gt-dither/references/engines.md
   - skills/gt-motion/references/traps.md
@@ -39,7 +40,7 @@ import { BAYER4 } from '@/app/d/toolchain/diagrams/DitheredMark'; // 4 by 4, thr
 | 8 by 8 | 65 | The CPU dither loop, the picture cutter, the deck's ramp, studio presets 02 and 10 and `bayerSphere` |
 | 2 by 2 | 5 | Studio preset 07, `bayer-chunk`, only |
 
-Cells are square screen pixels. A canvas engine writes one buffer pixel per cell and lets CSS upscale the buffer with `image-rendering: pixelated`, and an SVG dither sets `shape-rendering: crispEdges`.
+Cells are squares 2 CSS px wide. A canvas engine writes one buffer pixel per cell and lets CSS upscale the buffer with `image-rendering: pixelated`. An SVG dither sets `shape-rendering: crispEdges`, and one drawn under a scaling viewBox also mounts `DitherFit` beside its `<defs>`, so its patterns keep the size.
 
 ## The dither loop
 
@@ -63,7 +64,7 @@ import {
   streakBands,
 } from '@/lib/dither';
 
-const loop = createDitherLoop(canvas, globe({ aspect: 2 }), { scale: 3, ink: 'rgb(7, 7, 7)', paper: 'transparent' });
+const loop = createDitherLoop(canvas, globe({ aspect: 2 }), { ink: 'rgb(7, 7, 7)', paper: 'transparent' });
 loop.setOptions({ bias: 0.1 });
 loop.destroy();
 ```
@@ -72,7 +73,7 @@ A field is a function `(u, v, t) => number` that returns 0 to 1 for a position i
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `scale` | number | `3` | Width of one cell in CSS pixels. It sets both the look and the cost. |
+| `scale` | number | `2` | Width of one cell in CSS pixels. It sets both the look and the cost. |
 | `ink` | CSS color | `'#fff'` | Color of a lit cell. |
 | `paper` | CSS color | `'#000'` | Color of an unlit cell. `'transparent'` composites over the page. |
 | `bias` | number | `0` | Added to the field before thresholding: lighter or darker without a new field. |
@@ -97,11 +98,11 @@ Under `prefers-reduced-motion: reduce` the loop draws one frame at `reducedMotio
 
 ## The studio field
 
-The plate runs `createStudioField` with the ten presets of `BAYER_PRESETS`. Grain, strength, rotation and brightness go to the running engine through `setParams`. A preset or speed change remounts the engine, and Still pauses it and draws its static frame.
+The plate runs `createStudioField` with the ten presets of `BAYER_PRESETS`. Cell, strength, rotation and brightness go to the running engine through `setParams`. A preset or speed change remounts the engine, and Still pauses it and draws its static frame.
 
 <StudioFieldDemo />
 
-The presets vary the matrix order (2 by 2, 4 by 4 or 8 by 8), the cell scale, the tone field under the screen, the motion and the balance of ink and blue. Preset 02, `bayer-8x8`, is the default and the material of the landing hero.
+The presets vary the matrix order (2 by 2, 4 by 4 or 8 by 8), the tone field under the screen, the motion and the balance of ink and blue. Preset 02, `bayer-8x8`, is the default and the material of the landing hero.
 
 ### Import and props
 
@@ -111,7 +112,7 @@ import { BAYER_PRESETS, createStudioField } from '@/lib/studio-field';
 
 <StudioField className='hero-field' preset='bayer8' speed={1} />;
 
-const field = createStudioField(canvas, { preset: 'bayerHot', params: { grain: 40 } });
+const field = createStudioField(canvas, { preset: 'bayerHot', params: { strength: 0.5 } });
 field?.setParams({ rotation: 30 });
 field?.destroy();
 ```
@@ -119,9 +120,9 @@ field?.destroy();
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `preset` | `StudioPreset` | `'bayer'` | One of the eleven shaders: the ten in `BAYER_PRESETS` and `bayerSphere`. |
-| `params` | `Partial<StudioParams>` | the preset's | Overrides at mount: `colorA`, `colorB`, `colorC`, `strength`, `detail`, `frequency`, `grain`, `amplitude`, `brightness`, `rotation`. |
+| `params` | `Partial<StudioParams>` | the preset's | Overrides at mount: `colorA`, `colorB`, `colorC`, `strength`, `detail`, `frequency`, `cell` (CSS px, 2), `amplitude`, `brightness`, `rotation`. |
 | `speed` | number | `1` | Multiplier on the shader clock. |
-| `dpr` | number | `min(devicePixelRatio, 2)` | The device pixel cap. The cells are per device pixel, so the cap stays at 2. |
+| `dpr` | number | `min(devicePixelRatio, 2)` | The buffer's pixels per CSS pixel. The cell stays 2 CSS px at any value. |
 | `className` | string | none | The canvas's class. The caller positions it and keeps a dark plate behind it. |
 
 `createStudioField` returns `setParams`, `pause`, `resume`, `renderStatic` and `destroy`, or null when WebGL is missing. The wrapper takes its options once, so a change of preset is a remount with a new `key`.
@@ -146,8 +147,8 @@ The CPU loop calls the field once per cell per frame, so its cost is linear in t
 | `streakBands` | 5.3 |
 | `radialBurst` | 15.1 |
 
-- The same box at `scale` 1 is 1.3 million field calls a frame, so a full-bleed field never animates at scale 1. The artifact pictures run at scale 1 because they are stills between short mixes.
-- `radialBurst` animates at `scale` 4 or more, which costs about 8 ms, or it renders once. Its dials are `layers` and `warpOctaves`; the globe's are `graticule` and `landmass`.
+- The default `scale` 2 is 324k cells on that box, 2.25 times these figures. At `scale` 1 it is 1.3 million field calls a frame, so a full-bleed field never animates there.
+- `radialBurst` animates in a box of about 100k cells, or it renders once. Its dials are `layers` and `warpOctaves`; the globe's are `graticule` and `landmass`.
 - The loop writes every cell through one reused `ImageData` with a `Uint32Array` view and blits once with `putImageData`. That costs about 1 ms, where a `fillRect` per cell on 144k cells costs tens of milliseconds, so `src/lib/dither.ts` has no per-cell `fillRect`.
 
 ## Dither on a moving sprite

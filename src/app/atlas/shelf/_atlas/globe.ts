@@ -1,10 +1,9 @@
 /* The press globe: an orthographic Earth printed in the house 1-bit
-   material, one canvas pixel per cell and a 4x4 Bayer screen, the cells as
-   small as a device pixel so the dither reads as a tone, not as squares;
-   over it the coordinate lines and the limb are stroked as clean vector
-   lines. It draws once per camera and only animates while it turns to a
-   new place. Inks come from the canvas's CSS custom properties, so a theme
-   change repaints it in the new colors. */
+   material on a 4x4 Bayer screen; over it the coordinate lines and the limb
+   are stroked as clean vector lines at the screen's own resolution. It draws
+   once per camera and only animates while it turns to a new place. Inks come
+   from the canvas's CSS custom properties, so a theme change repaints it in
+   the new colors. */
 
 import type { LatLon } from './coords';
 import { landAt } from './geo/land';
@@ -13,6 +12,8 @@ import { prefersReducedMotion } from './motion';
 import { BAYER_4 } from './dither';
 
 const RAD = Math.PI / 180;
+/** CSS pixels per dither cell. */
+const CELL = 2;
 /* light from the upper left, in view space (x right, y up, z toward the reader) */
 const LIGHT = (() => {
   const v = [-0.55, 0.6, 0.58];
@@ -98,14 +99,17 @@ export function mountGlobe(
   canvas: HTMLCanvasElement,
   pin: HTMLElement | null,
   start: LatLon,
-  cell = 3,
   tilt = 14,
   graticule = false
 ): GlobeHandle {
   const ctx = canvas.getContext('2d');
+  // the dither, one pixel per cell, drawn up onto the canvas in whole device pixels
+  const cells = document.createElement('canvas');
+  const cellCtx = cells.getContext('2d');
   let camera = cameraFor(start, tilt);
   let target = start;
   let size = 0;
+  let scale = 1;
   let image: ImageData | null = null;
   // the image's pixels, one 32-bit word each
   let pixels = new Uint32Array(0);
@@ -143,13 +147,14 @@ export function mountGlobe(
     const css = canvas.parentElement?.clientWidth ?? canvas.clientWidth;
     // each cell a whole number of device pixels, so the screen prints evenly at any pixel ratio
     const ratio = window.devicePixelRatio || 1;
-    const step = Math.max(1, Math.round(cell * ratio)) / ratio;
-    const next = Math.max(48, Math.floor(css / step));
-    if (next === size) return;
+    const step = Math.max(1, Math.round(CELL * ratio));
+    const next = Math.max(1, Math.floor((css * ratio) / step));
+    if (next === size && step === scale) return;
     size = next;
-    canvas.width = size;
-    canvas.height = size;
-    image = ctx ? ctx.createImageData(size, size) : null;
+    scale = step;
+    canvas.width = canvas.height = size * scale;
+    cells.width = cells.height = size;
+    image = cellCtx ? cellCtx.createImageData(size, size) : null;
     pixels = image ? new Uint32Array(image.data.buffer) : new Uint32Array(0);
     // the light and the screen never turn with the globe, so what each cell can print is worked out once per size
     const found: number[] = [];
@@ -183,7 +188,7 @@ export function mountGlobe(
   }
 
   function draw() {
-    if (!ctx || !image) return;
+    if (!ctx || !cellCtx || !image) return;
     const { rim, pixel } = inks();
     const sin0 = Math.sin(camera.lat0 * RAD);
     const cos0 = Math.cos(camera.lat0 * RAD);
@@ -208,7 +213,10 @@ export function mountGlobe(
             ? pixel.sea
             : 0;
     }
-    ctx.putImageData(image, 0, 0);
+    cellCtx.putImageData(image, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(cells, 0, 0, canvas.width, canvas.height);
     strokeLines(rim);
     placePin();
   }
@@ -216,14 +224,11 @@ export function mountGlobe(
   /** The coordinate lines every 30 degrees on the side facing the reader, and the limb, as clean strokes over the dither. */
   function strokeLines(rim: number[]) {
     if (!ctx) return;
-    const view = {
-      ...camera,
-      radius: size / 2 - 0.5,
-      cx: size / 2,
-      cy: size / 2,
-    };
+    const line = scale / CELL;
+    const half = canvas.width / 2;
+    const view = { ...camera, radius: half - line / 2, cx: half, cy: half };
     const color = `rgb(${rim[0]} ${rim[1]} ${rim[2]} /`;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = line;
     if (graticule) {
       ctx.strokeStyle = `${color} 0.3)`;
       ctx.beginPath();
@@ -240,13 +245,13 @@ export function mountGlobe(
           pen = true;
         }
       };
-      for (const line of GRATICULE) trace(line);
+      for (const points of GRATICULE) trace(points);
       ctx.stroke();
     }
     // the limb, one clean ring
     ctx.strokeStyle = `${color} 0.7)`;
     ctx.beginPath();
-    ctx.arc(size / 2, size / 2, size / 2 - 0.5, 0, Math.PI * 2);
+    ctx.arc(half, half, view.radius, 0, Math.PI * 2);
     ctx.stroke();
   }
 
@@ -303,9 +308,9 @@ export function mountGlobe(
   resize();
   draw();
   const observer = new ResizeObserver(() => {
-    const before = size;
+    const before = canvas.width;
     resize();
-    if (size !== before) draw();
+    if (canvas.width !== before) draw();
   });
   if (canvas.parentElement) observer.observe(canvas.parentElement);
   const themes = new MutationObserver(() => {

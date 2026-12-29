@@ -33,19 +33,11 @@ A constant tone k/64 lights exactly k cells in every 8 by 8 tile, so the screen 
 
 ## Cells are screen pixels
 
-A dither cell must land on whole screen pixels, or the screen collapses into flat grey. The CPU engine therefore never renders at `devicePixelRatio`: on a retina screen a cell would be subpixel. It writes one buffer pixel per cell and lets CSS upscale the canvas with `image-rendering: pixelated`. The GPU studio field computes cells from device pixels (`gl_FragCoord`), so its `dpr` defaults to `min(devicePixelRatio, 2)`, and a dpr of 1 upscaled softly blurs the cells together.
+A dither cell must land on whole screen pixels, or the screen collapses into flat grey. The CPU engine therefore never renders at `devicePixelRatio`: on a retina screen a cell would be subpixel. It writes one buffer pixel per cell and lets CSS upscale the canvas with `image-rendering: pixelated`. The GPU studio field multiplies its cell by its `dpr`, which defaults to `min(devicePixelRatio, 2)`, and takes the same `image-rendering`.
 
-| Cell width | How it reads | Where it is used |
-| --- | --- | --- |
-| 1 CSS px | Fidelity | Dithered photographs on the web |
-| 2 CSS px | Fine texture | The sign-in globe, the deck's ramp |
-| 3 CSS px | Halftone | The default for a full-bleed field; every film |
-| 4 CSS px | Halftone | An animated radial burst, which costs too much per frame at 3 |
-| 6 CSS px | Halftone that reads when small | Small still images such as the partnership globes |
+Every live dither prints cells 2 CSS px wide: procedural fields, dithered photographs, SVG and CSS tiles, and marks. Kevin set it on 2026-12-29: "make our dithers 2px. it is to be 2 px everywhere". The engines default to it, so a caller passes no cell size. Films and stills rendered before that keep their cells: 3px in the films, set on 2026-10-08 when Kevin found their coarser screens "a lil TOO dithered", and 6px in the partnership globes.
 
-Eight times the cell width is the grain the eye reads, and at 8px or more a screen reads as pixel art. Every film uses 3px cells, set on 2026-10-08 when Kevin found the films' coarser screens "a lil TOO dithered".
-
-Blog graphics met the same rule in a different form. At 1x the dither's one-pixel dots landed on less than a device pixel and aliased into noise, which first looked like a resolution problem. Drawn at 2x the stage height with `image-rendering: pixelated`, a 1920 export shows as crisp 2px dots. SVG dithers take `shape-rendering: crispEdges`, and a transform that would foreshorten cells, such as an isometric plane, goes inside the alpha mask so the cells stay square.
+Blog graphics met the same rule in a different form. At 1x the dither's one-pixel dots landed on less than a device pixel and aliased into noise, which first looked like a resolution problem. Drawn at 2x the stage height with `image-rendering: pixelated`, a 1920 export shows as crisp 2px dots. SVG dithers take `shape-rendering: crispEdges`, and a transform that would foreshorten cells, such as an isometric plane, goes inside the alpha mask so the cells stay square. Under a scaling `viewBox`, `DitherFit` (`src/components/shared/DitherFit.tsx`) sets each pattern's transform to the inverse of the drawing's, so the cells stay 2 CSS px at any width.
 
 ## Transitions on one grid
 
@@ -122,9 +114,9 @@ Every dithered photograph is cut to the statistics of one reference, NASA's Blue
 | Blur | None | A blur with a sigma of 3 cost the Rosetta Stone its inscriptions, as the next paragraph tells |
 | File | 8-bit grey JPEG at quality 82, 75 when 82 is over the 573,440-byte cap | The cap holds every grid under 560KB |
 | Tone floor | Bytes at or under 10 read as 0 | The tile's lowest threshold, 1/128, would print the JPEG's ringing on black as stray cells |
-| Cell | 1 CSS px, screened live at display size | A pre-screened bitmap that is then scaled loses its cells |
+| Cell | 2 CSS px, screened live at display size | A pre-screened bitmap that is then scaled loses its cells |
 
-The standard came from a failure. An earlier cutter blurred the deck's two-tone files back to tone with a sigma of 3, then baked in gamma 1.3 and 1.6 and a gain. The Rosetta Stone printed 5.7% of its cells lit against the deck's 8.9%, and its inscriptions disappeared. The next round printed the deck's own cells, and those 2px two-tone cells read as blocky on manuscripts. On 2026-09-29 Kevin asked to "make the dither a lot less strong so the images are more high fidelity". The pictures moved to continuous-tone grids cut from the original photographs and screened at 1px cells, and the solver replaced hand-set levels.
+The standard came from a failure. An earlier cutter blurred the deck's two-tone files back to tone with a sigma of 3, then baked in gamma 1.3 and 1.6 and a gain. The Rosetta Stone printed 5.7% of its cells lit against the deck's 8.9%, and its inscriptions disappeared. The next round printed the deck's own cells, and those 2px two-tone cells read as blocky on manuscripts. On 2026-09-29 Kevin asked to "make the dither a lot less strong so the images are more high fidelity". The pictures moved to continuous-tone grids cut from the original photographs and screened at 1px cells, and the solver replaced hand-set levels. The 2026-12-29 rule took the cells to 2px and kept the grids.
 
 Sources are pinned. Each source's sha256 is recorded, the originals stay outside the repository, and the cutter (`pnpm mood-tone`) refuses a file whose hash differs. The Metropolitan Museum of Art later served the tablet picture with different bytes, and the cutter refused them. `node scripts/lint/pictures.mjs` runs before every build and fails a grid whose hash, recipe settings or region statistics are off the standard.
 

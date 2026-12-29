@@ -136,7 +136,7 @@ The dashboard copy of the field (`packages/ui/src/lib/studio-field.ts`, mounted 
 
 ## Artifact pictures
 
-The Blue Marble standard (`$PROTOTEMPLATE/docs/ARTIFACT-PICTURES.md`, `scripts/media/mood-tone/standard.json`): an 8x8 Bayer screen at 1 CSS px cells, white at 0.62 over `#070707` in dark and `#070707` at 0.7 over white in light, tone floor 10. Per picture only the crop, the channel, the polarity and the kind are chosen; the levels are solved. A mood plate in the deck carries the title at 44px, one or two sentences and a credit; a plate in the dashboard holds two lines at most.
+The Blue Marble standard (`$PROTOTEMPLATE/docs/ARTIFACT-PICTURES.md`, `scripts/media/mood-tone/standard.json`): an 8x8 Bayer screen at 2 CSS px cells, white at 0.62 over `#070707` in dark and `#070707` at 0.7 over white in light, tone floor 10. Per picture only the crop, the channel, the polarity and the kind are chosen; the levels are solved. A mood plate in the deck carries the title at 44px, one or two sentences and a credit; a plate in the dashboard holds two lines at most.
 
 ## Mobile
 

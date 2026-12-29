@@ -54,7 +54,7 @@ export default function DitherBrushDemo() {
   const picture = usePictureSource('calligraphy');
   const [tool, setTool] = useState<Tool>('paint');
   const [screen, setScreen] = useState<BrushScreen>('bayer8');
-  const [cellPx, setCellPx] = useState(3);
+  const [cellPx, setCellPx] = useState(2);
   const [radius, setRadius] = useState(28);
   const [flow, setFlow] = useState(0.35);
 

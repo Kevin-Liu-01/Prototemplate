@@ -9,6 +9,8 @@ import {
 import { SiGithub } from '@icons-pack/react-simple-icons';
 import type { ReactNode } from 'react';
 
+import DitherFit from '@/components/shared/DitherFit';
+
 import { ENTERPRISE_BENEFITS } from './enterprise-benefits';
 import LocadexMark from './LocadexMark';
 import PricingHelp from './PricingHelp';
@@ -31,7 +33,7 @@ const INC_RAMP: readonly ShineTier[] = [
   { cover: 1, width: 11 },
 ];
 
-const INC_CELL = 3;
+const INC_CELL = 2;
 const INC_TILE = INC_CELL * 4;
 
 /** One dithered mark: `children` are the white mask silhouettes. */
@@ -48,6 +50,7 @@ function IncMark({ id, children }: { id: string; children: ReactNode }) {
   return (
     <span className='pricing-plan-inc-mark' aria-hidden='true'>
       <svg viewBox='0 0 100 100' preserveAspectRatio='xMidYMid meet'>
+        <DitherFit />
         <defs>
           {INC_RAMP.map((tier) => (
             <pattern

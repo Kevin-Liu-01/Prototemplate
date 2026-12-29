@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import DitherFit from '@/components/shared/DitherFit';
+
 import { polyline, type Pt } from './iso';
 
 /**
@@ -33,6 +35,9 @@ export const BAYER4: readonly (readonly number[])[] = [
   [3, 11, 1, 9],
   [15, 7, 13, 5],
 ];
+
+/** Dither cell edge in CSS px (DitherFit). */
+const CELL = 2;
 
 export type ShineTier = { cover: number; width: number };
 
@@ -84,12 +89,12 @@ export function shineTravel(
 
 /** One pattern tile at coverage k/16: every cell whose Bayer threshold
     sits under k, as one path of squares. */
-function bayerTile(k: number, cell: number): string {
+function bayerTile(k: number): string {
   const cells: string[] = [];
   BAYER4.forEach((row, y) => {
     row.forEach((threshold, x) => {
       if (threshold < k) {
-        cells.push(`M${x * cell} ${y * cell}h${cell}v${cell}h${-cell}Z`);
+        cells.push(`M${x * CELL} ${y * CELL}h${CELL}v${CELL}h${-CELL}Z`);
       }
     });
   });
@@ -128,8 +133,6 @@ type DitheredMarkProps = {
   cover: ShineCover;
   /** the mask's userSpace bounds */
   maskBox?: ShineCover;
-  /** dither cell edge in drawing units */
-  cell?: number;
   tiers?: readonly ShineTier[];
   /** class for the resting ink rect */
   inkClassName: string;
@@ -149,7 +152,6 @@ export default function DitheredMark({
   markHalf,
   cover,
   maskBox = { x: -120, y: -80, w: 240, h: 160 },
-  cell = 1.05,
   tiers = SHINE_TIERS,
   inkClassName,
   glintClassName,
@@ -157,10 +159,10 @@ export default function DitheredMark({
   stripeData = ['data-ldx-stripe', 'data-ldx-stripe2'],
 }: DitheredMarkProps) {
   const { from, halfLen } = shineGeometry(cover, tiers, 4);
-  const tile = cell * 4;
   const [stripe, stripe2] = stripeData;
   return (
     <g>
+      <DitherFit />
       <defs>
         {/* the glyph's alpha mask — the face-plane transform lives INSIDE,
             so the masked rects sit in screen space and the Bayer cells
@@ -191,10 +193,10 @@ export default function DitheredMark({
             key={k}
             id={`${id}-b${k}`}
             patternUnits='userSpaceOnUse'
-            width={tile}
-            height={tile}
+            width={CELL * 4}
+            height={CELL * 4}
           >
-            <path className={glintClassName} d={bayerTile(k, cell)} shapeRendering='crispEdges' />
+            <path className={glintClassName} d={bayerTile(k)} shapeRendering='crispEdges' />
           </pattern>
         ))}
         {/* per tier, the UNION of the primary window and the slimmer

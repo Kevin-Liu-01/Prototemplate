@@ -29,7 +29,7 @@ import GlyphGlobe from '@/components/shared/GlyphGlobe';
 <GlyphGlobe preset='plain' framing='whole' revolutionSeconds={30} />;
 ```
 
-The globe fills its box, so the caller sets its size. Every length inside it is a share of the globe's radius, so the look holds at any size. At the launch framing in a 1600 by 900 box at a pixel ratio of 2, every cell, tile and star lands on the pixel the launch renderer drew it on.
+The globe fills its box, so the caller sets its size. Every length inside it but the 2 CSS px cell is a share of the globe's radius, so the look holds at any size. At the launch framing in a 1600 by 900 box at a pixel ratio of 2, every cell, tile and star lands on the pixel the launch renderer drew it on.
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ The globe fills its box, so the caller sets its size. Every length inside it is 
 | `lonePoints` | 0 to 1 | `0.035` | The share of dark tiles that hold a lone letter. |
 | `beatSeconds` | seconds | `0.5` | The time between letter changes. |
 | `screen` | `8`, `4` or `2` | `8` | The Bayer matrix order. The 4 and 2 matrices are corners of `BAYER_8` in `src/lib/dither.ts`. |
-| `cell` | CSS px | `0` | The screen cell. 0 keeps the launch share of the radius, 4.8 pixels across a 1920 pixel frame. |
+| `cell` | CSS px | `2` | The screen cell. |
 | `ocean`, `land` | -0.5 to 1.5 | `0`, `1` | The tones the map's black and white print at. A higher ocean lights the sea, and below 0 it darkens. |
 | `limbDarken` | 0 to 1 | `0` | Darkens the earth toward the limb so it reads round. |
 | `soften` | 0 to 1 | `0` | Blends the smooth ramp under the screen. |

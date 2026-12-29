@@ -129,7 +129,7 @@ export const CRAFT_SECTIONS: readonly CraftSection[] = [
           ))}
         </ul>
         <p>
-          The plate below runs the loop live on the CPU renderer at 1px cells. The globe
+          The plate below runs the loop live on the CPU renderer at 2px cells. The globe
           turns for two seconds, resolves into the Blue Marble over 350 ms, holds for a
           second and a half, steps into the Rosetta Stone over 150 ms, holds again, and
           mixes back into the globe over 350 ms. Both pictures are the tone grids of the

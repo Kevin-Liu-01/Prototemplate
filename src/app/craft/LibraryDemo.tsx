@@ -145,8 +145,8 @@ export default function LibraryDemo({
       }
 
       if (kind === 'dither') {
-        /* the library's own defaults do the work: white ink, one device
-           pixel per cell at scale 3, CSS upscaling it pixelated; a ramp
+        /* the library's own defaults do the work: white ink on 2px
+           cells, CSS upscaling the buffer pixelated; a ramp
            multiplied in keeps the plate quiet under its corner tag */
         const loop: DitherLoopHandle = createDitherLoop(
           canvas,
@@ -154,7 +154,7 @@ export default function LibraryDemo({
             streakBands({ bands: 18, duty: 0.4, waviness: 0.13, taper: 0.5 }),
             gradientRamp({ angle: Math.PI / 2, from: 0.1, to: 0.85, smooth: true })
           ),
-          { scale: 3, paper: 'transparent', fps: 30 }
+          { paper: 'transparent', fps: 30 }
         );
         return () => loop.destroy();
       }

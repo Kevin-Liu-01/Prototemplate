@@ -4,15 +4,14 @@
  * dither the founder picked ("a bunch of options based off of this
  * instead") and nine variations that move along real axes rather than
  * nudging knobs —
- * matrix order (2×2 / 4×4 / 8×8), cell scale (poster chunks ↔ near-grain),
+ * matrix order (2×2 / 4×4 / 8×8),
  * the tone field under the matrix (flow-clouds, contour bands, off-center
  * radials, diagonal sweeps, interference waves, a breathing field), motion
  * (laminar drift vs churn, slow vs pulsing), and palette balance
  * (ink-dominant print, blue-forward, white-hot crests):
- *   - bayer: THE PICK, byte-identical — the studio's 4×4 ordered matrix
- *     quantizing a flowing tone field into three inks at print cells;
- *   - bayer8: the same flow read through an 8×8 matrix at near-grain
- *     cells — the coarse steps resolve into smooth dithered gradients;
+ *   - bayer: THE PICK — the studio's 4×4 ordered matrix
+ *     quantizing a flowing tone field into three inks;
+ *   - bayer8: the same flow read through an 8×8 matrix — the coarse steps resolve into smooth dithered gradients;
  *   - bayerContour: quantized elevation bands drifting downslope — the
  *     topographic motif as terraced ink, not ruled lines;
  *   - bayerRadial: two radial glows breathing at the FLANKS, centered off
@@ -21,8 +20,7 @@
  *     by a slow pigment churn — the pressroom read;
  *   - bayerWaves: two circular wave systems from opposite corners
  *     interfering — crests meet as chips, troughs sink to ink;
- *   - bayerChunk: the 2×2 matrix at coarse poster cells — four thresholds,
- *     chunky mosaic, the loudest print;
+ *   - bayerChunk: the 2×2 matrix — four thresholds, the loudest print;
  *   - bayerPulse: the flow field inhaling and exhaling on a ~16s clock —
  *     near-ink at rest, full bloom at the crest;
  *   - bayerInk: the flow biased hard toward ground — sparse blue on ink,
@@ -33,6 +31,8 @@
  *     upper-left key light, pigment drifting in longitude/latitude so the
  *     motion reads as the ball slowly turning, quantized through the 8×8
  *     screen; the dither density describes the form, not a flat wash.
+ *
+ * Every preset prints cells 2 CSS px wide (`cell`).
  *
  * HOUSE TUNING — every preset grounds on near-black so the field renders
  * LIGHT ON INK: the page composites the canvas with its own mix-blend-mode,
@@ -70,8 +70,8 @@ export type StudioParams = {
   detail: number;
   /** Repetition rate: flow frequency, band count. */
   frequency: number;
-  /** Studio grain scale 0–100: dither cell size, finish sparkle. */
-  grain: number;
+  /** Width of one dither cell in CSS px. */
+  cell: number;
   /** Broad geometry: field zoom (contour), ring rate (radial). */
   amplitude: number;
   /** Reserved by the studio grammar; unused by the ported studies. */
@@ -113,18 +113,15 @@ export type BayerVariant = {
 /**
  * THE BAYER FAMILY, codified — the authentic roster, in the review rig's
  * own order. Slot 01 is the founder's first-survey pick untouched; 02–10
- * move along real axes: matrix order (2×2/4×4/8×8), cell scale (poster ↔
- * near-grain), the tone field under the matrix (flow, contours, flank
+ * move along real axes: matrix order (2×2/4×4/8×8), the tone field under the matrix (flow, contours, flank
  * radials, sweeps, interference, breath), motion, and palette balance
  * (ink-dominant, blue-forward, white-hot). Anything that shows or switches
  * the family maps over this list — the hero rig, the craft plate.
  */
 export const BAYER_PRESETS: readonly BayerVariant[] = [
-  // THE PICK, byte-identical: the 4×4 ordered matrix over flow-clouds
-  // at coarse print cells — the glyph field's own atlas grammar.
+  // THE PICK: the 4×4 ordered matrix over flow-clouds — the glyph field's own atlas grammar.
   { id: '01', name: 'bayer-flow', preset: 'bayer' },
-  // Matrix-order twin: the same flow through an 8×8 matrix at
-  // near-grain cells — smooth dithered gradients where 01 steps.
+  // Matrix-order twin: the same flow through an 8×8 matrix — smooth dithered gradients where 01 steps.
   { id: '02', name: 'bayer-8x8', preset: 'bayer8' },
   // Quantized elevation bands drifting downslope — the topographic
   // motif as terraced ink.
@@ -138,8 +135,7 @@ export const BAYER_PRESETS: readonly BayerVariant[] = [
   // Two circular wave systems interfering — crests meet as chips,
   // troughs sink to ink; the slowest clock in the family.
   { id: '06', name: 'bayer-waves', preset: 'bayerWaves' },
-  // The 2×2 matrix at coarse poster cells — four thresholds, chunky
-  // mosaic, the loudest print.
+  // The 2×2 matrix — four thresholds, the loudest print.
   { id: '07', name: 'bayer-chunk', preset: 'bayerChunk' },
   // The flow field inhaling and exhaling on a ~16s clock — near-ink at
   // rest, full bloom at the crest.
@@ -179,7 +175,7 @@ const BASE_PARAMS: Omit<StudioParams, 'colorA' | 'colorB' | 'colorC'> = {
   strength: 0.3,
   detail: 3.2,
   frequency: 5.5,
-  grain: 32,
+  cell: 2,
   amplitude: 3.2,
   density: 0.8,
   brightness: 1.0,
@@ -187,7 +183,7 @@ const BASE_PARAMS: Omit<StudioParams, 'colorA' | 'colorB' | 'colorC'> = {
 };
 
 export const STUDIO_PRESETS: Record<StudioPreset, StudioParams> = {
-  /* the pick — byte-identical to the material the founder chose */
+  /* the pick */
   bayer: {
     ...BASE_PARAMS,
     colorA: INK_BLUE,
@@ -196,10 +192,9 @@ export const STUDIO_PRESETS: Record<StudioPreset, StudioParams> = {
     strength: 0.62,
     detail: 3.6,
     frequency: 5.8,
-    grain: 48,
     rotation: 18,
   },
-  /* matrix-order twin: same flow, 8×8 screen at near-grain cells */
+  /* matrix-order twin: same flow, 8×8 screen */
   bayer8: {
     ...BASE_PARAMS,
     colorA: INK_BLUE,
@@ -208,7 +203,6 @@ export const STUDIO_PRESETS: Record<StudioPreset, StudioParams> = {
     strength: 0.62,
     detail: 3.6,
     frequency: 5.8,
-    grain: 45,
     rotation: 18,
   },
   /* terraced elevation bands, laminar downslope drift */
@@ -220,7 +214,6 @@ export const STUDIO_PRESETS: Record<StudioPreset, StudioParams> = {
     strength: 0.5,
     detail: 3.0,
     frequency: 3.2,
-    grain: 40,
     amplitude: 3.2,
   },
   /* flank glows off the window column; blue-forward palette */
@@ -232,7 +225,6 @@ export const STUDIO_PRESETS: Record<StudioPreset, StudioParams> = {
     strength: 0.45,
     detail: 3.0,
     frequency: 4.5,
-    grain: 44,
     amplitude: 3.4,
   },
   /* long diagonal beams, laminar; the frame counter-rotated from 01 */
@@ -244,7 +236,6 @@ export const STUDIO_PRESETS: Record<StudioPreset, StudioParams> = {
     strength: 0.55,
     detail: 2.6,
     frequency: 2.3,
-    grain: 52,
     rotation: -24,
   },
   /* two-source interference, the slowest motion in the family */
@@ -256,9 +247,8 @@ export const STUDIO_PRESETS: Record<StudioPreset, StudioParams> = {
     strength: 0.4,
     detail: 2.8,
     frequency: 4.0,
-    grain: 36,
   },
-  /* 2×2 matrix at poster cells — the coarse end of the scale axis */
+  /* 2×2 matrix — the coarsest thresholds */
   bayerChunk: {
     ...BASE_PARAMS,
     colorA: INK_BLUE,
@@ -267,7 +257,6 @@ export const STUDIO_PRESETS: Record<StudioPreset, StudioParams> = {
     strength: 0.6,
     detail: 3.0,
     frequency: 4.6,
-    grain: 60,
     rotation: 18,
   },
   /* the flow field breathing on a slow clock */
@@ -279,7 +268,6 @@ export const STUDIO_PRESETS: Record<StudioPreset, StudioParams> = {
     strength: 0.6,
     detail: 3.4,
     frequency: 5.2,
-    grain: 48,
   },
   /* ink-dominant print: tone biased to ground, crest capped at mid blue */
   bayerInk: {
@@ -290,7 +278,6 @@ export const STUDIO_PRESETS: Record<StudioPreset, StudioParams> = {
     strength: 0.62,
     detail: 3.6,
     frequency: 5.4,
-    grain: 46,
     brightness: 0.92,
     rotation: 18,
   },
@@ -303,7 +290,6 @@ export const STUDIO_PRESETS: Record<StudioPreset, StudioParams> = {
     strength: 0.58,
     detail: 3.4,
     frequency: 5.0,
-    grain: 40,
     rotation: 10,
   },
   /* the lit sphere — shading first, drift second; callers reink per theme */
@@ -315,7 +301,6 @@ export const STUDIO_PRESETS: Record<StudioPreset, StudioParams> = {
     strength: 0.5,
     detail: 3.0,
     frequency: 5.0,
-    grain: 42,
   },
 };
 
@@ -335,20 +320,19 @@ void main() {
    - The preamble is the studio's shared vocabulary, ported from the
      glyphfield repo (MIT): value-noise fbm over a rotating 2×2 basis;
      studioUv() is the aspect-corrected frame (±1 tall, ±aspect wide)
-     rotated by uRotation degrees; colorRamp/finishColor/toneField are the
+     rotated by uRotation degrees; colorRamp/toneField are the
      studio grammar the family inherits; inks() quantizes a 3-level tone to
      the three colors — every variant ends in it.
    - Every family member is the SAME skeleton as the pick: a tone field
      quantized to three inks through an ordered-dither threshold at
-     uGrain-scaled cells (floor(clamp(tone + 0.5 - threshold) * 2) / 2 —
+     uCell device px per cell (floor(clamp(tone + 0.5 - threshold) * 2) / 2 —
      the crest ink only wins where the matrix cell is low, so lit areas
      render as a woven checker of body and crest, never a flat fill).
-     What varies is the MATRIX, the CELL, the FIELD, and the CLOCK:
-     bayer = the studio's explicit 4×4 matrix over flow-clouds (uTime*.36,
-     cells 2–10px) — untouched;
+     What varies is the MATRIX, the FIELD, and the CLOCK:
+     bayer = the studio's explicit 4×4 matrix over flow-clouds (uTime*.36);
      bayer8 = the recursive 8×8 matrix (bayer2 stacked three octaves:
      b2(p/4)/16 + b2(p/2)/4 + b2(p), 64 thresholds) over the same flow
-     at 1–4px cells — smooth gradients where 01 steps;
+     — smooth gradients where 01 steps;
      bayerContour = fbm+sine elevation, fract() sawtooth bands drifting
      downslope (time*.45 phase), higher ground lit brighter;
      bayerRadial = two exp-falloff glows at ±.74·aspect with slow orbiting
@@ -358,8 +342,7 @@ void main() {
      pow 1.7, constant phase velocity (laminar), fbm only as breakup;
      bayerWaves = sin(distance) ripples from two off-corner sources,
      summed — interference fringes crawling at the family's slowest clock;
-     bayerChunk = the 2×2 matrix (four thresholds) at 8–22px poster cells
-     over a slowed flow;
+     bayerChunk = the 2×2 matrix (four thresholds) over a slowed flow;
      bayerPulse = the flow with a ~16s breath: cloud scale, phase and the
      whole field's level inhale together (.35 floor to full bloom);
      bayerInk = the flow pushed through pow 2.4 and capped at .9, printed
@@ -372,7 +355,7 @@ void main() {
      eased to ink at the limb) with pigment sampled in longitude/latitude
      off the sphere's own normal — the longitude carries the clock, so
      the drift compresses at the limbs exactly like a turning ball —
-     through the 8×8 screen at near-grain cells.
+     through the 8×8 screen.
    - Ternary chains (level < .25 ? A : level < .75 ? B : C) are the
      studio's own idiom and valid ES 1.00. */
 const PREAMBLE = `
@@ -385,7 +368,7 @@ uniform vec3 uColorC;
 uniform float uStrength;
 uniform float uDetail;
 uniform float uFrequency;
-uniform float uGrain;
+uniform float uCell;
 uniform float uAmplitude;
 uniform float uDensity;
 uniform float uBrightness;
@@ -437,11 +420,6 @@ float toneField(vec2 p, float time) {
   pigment += sin((p.x * 0.7 + p.y) * uFrequency + time) * 0.13 * uStrength;
   return smoothstep(0.08, 0.92, pigment);
 }
-
-vec3 finishColor(vec3 color) {
-  float sparkle = (hash(gl_FragCoord.xy + uTime * 23.0) - 0.5) * (uGrain / 100.0) * 0.26;
-  return max(vec3(0.0), color * uBrightness + sparkle);
-}
 `;
 
 const BAYER4 = `
@@ -486,8 +464,7 @@ void main() {
   vec2 p = studioUv();
   float time = uTime * 0.36;
   float flow = 0.5 + 0.5 * sin((p.x + p.y * 0.38 + fbm(p * max(0.8, uDetail) + time) * uStrength) * uFrequency);
-  float cellSize = mix(2.0, 10.0, uGrain / 100.0);
-  float threshold = bayer4(gl_FragCoord.xy / cellSize);
+  float threshold = bayer4(gl_FragCoord.xy / uCell);
   float level = floor(clamp(flow + 0.5 - threshold, 0.0, 1.0) * 2.0) / 2.0;
   gl_FragColor = vec4(max(vec3(0.0), inks(level) * uBrightness), 1.0);
 }
@@ -497,8 +474,7 @@ void main() {
   vec2 p = studioUv();
   float time = uTime * 0.36;
   float flow = 0.5 + 0.5 * sin((p.x + p.y * 0.38 + fbm(p * max(0.8, uDetail) + time) * uStrength) * uFrequency);
-  float cellSize = mix(1.0, 4.0, uGrain / 100.0);
-  float threshold = bayer8(gl_FragCoord.xy / cellSize);
+  float threshold = bayer8(gl_FragCoord.xy / uCell);
   float level = floor(clamp(flow + 0.5 - threshold, 0.0, 1.0) * 2.0) / 2.0;
   gl_FragColor = vec4(max(vec3(0.0), inks(level) * uBrightness), 1.0);
 }
@@ -511,8 +487,7 @@ void main() {
   elevation += sin(p.x * 2.1 + time * 0.8) * 0.22 + cos(p.y * 2.6 - time * 0.6) * 0.18;
   float bands = fract(elevation * uFrequency - time * 0.45);
   float tone = smoothstep(0.06, 0.92, bands) * (0.5 + 0.5 * smoothstep(0.15, 0.85, elevation));
-  float cellSize = mix(2.0, 8.0, uGrain / 100.0);
-  float threshold = bayer4(gl_FragCoord.xy / cellSize);
+  float threshold = bayer4(gl_FragCoord.xy / uCell);
   float level = floor(clamp(tone + 0.5 - threshold, 0.0, 1.0) * 2.0) / 2.0;
   gl_FragColor = vec4(max(vec3(0.0), inks(level) * uBrightness), 1.0);
 }
@@ -530,8 +505,7 @@ void main() {
   float rings = 0.5 + 0.5 * sin(min(distL, distR) * (1.8 + uAmplitude * 0.5) - time * 1.3);
   float tone = smoothstep(0.06, 0.9, glow * (0.62 + rings * 0.5));
   tone += (fbm(p * max(0.7, uDetail * 0.4) + time * 0.4) - 0.5) * uStrength * 0.5;
-  float cellSize = mix(2.0, 10.0, uGrain / 100.0);
-  float threshold = bayer4(gl_FragCoord.xy / cellSize);
+  float threshold = bayer4(gl_FragCoord.xy / uCell);
   float level = floor(clamp(tone + 0.5 - threshold, 0.0, 1.0) * 2.0) / 2.0;
   gl_FragColor = vec4(max(vec3(0.0), inks(level) * uBrightness), 1.0);
 }
@@ -545,8 +519,7 @@ void main() {
   sweep = pow(sweep, 1.7);
   float breakup = (fbm(p * max(0.7, uDetail * 0.3) + vec2(time * 0.22, -time * 0.13)) - 0.5) * uStrength;
   float tone = clamp(sweep + breakup, 0.0, 1.0);
-  float cellSize = mix(2.0, 10.0, uGrain / 100.0);
-  float threshold = bayer4(gl_FragCoord.xy / cellSize);
+  float threshold = bayer4(gl_FragCoord.xy / uCell);
   float level = floor(clamp(tone + 0.5 - threshold, 0.0, 1.0) * 2.0) / 2.0;
   gl_FragColor = vec4(max(vec3(0.0), inks(level) * uBrightness), 1.0);
 }
@@ -563,8 +536,7 @@ void main() {
   float tone = smoothstep(-1.4, 1.5, waveA + waveB);
   tone += (fbm(p * max(0.6, uDetail * 0.3) + time * 0.5) - 0.5) * uStrength;
   tone = clamp(tone, 0.0, 1.0);
-  float cellSize = mix(2.0, 10.0, uGrain / 100.0);
-  float threshold = bayer4(gl_FragCoord.xy / cellSize);
+  float threshold = bayer4(gl_FragCoord.xy / uCell);
   float level = floor(clamp(tone + 0.5 - threshold, 0.0, 1.0) * 2.0) / 2.0;
   gl_FragColor = vec4(max(vec3(0.0), inks(level) * uBrightness), 1.0);
 }
@@ -574,8 +546,7 @@ void main() {
   vec2 p = studioUv();
   float time = uTime * 0.26;
   float flow = 0.5 + 0.5 * sin((p.x * 0.9 + p.y * 0.5 + fbm(p * max(0.7, uDetail * 0.5) + time) * uStrength) * uFrequency);
-  float cellSize = mix(8.0, 22.0, uGrain / 100.0);
-  float threshold = bayer2(gl_FragCoord.xy / cellSize);
+  float threshold = bayer2(gl_FragCoord.xy / uCell);
   float level = floor(clamp(flow + 0.5 - threshold, 0.0, 1.0) * 2.0) / 2.0;
   gl_FragColor = vec4(max(vec3(0.0), inks(level) * uBrightness), 1.0);
 }
@@ -588,8 +559,7 @@ void main() {
   float clouds = fbm(p * max(0.8, uDetail * (0.72 + breath * 0.4)) + vec2(time * 0.4, -time * 0.26));
   float flow = 0.5 + 0.5 * sin((p.x + p.y * 0.38 + clouds * uStrength) * uFrequency + breath * 1.6);
   float tone = flow * (0.35 + 0.75 * breath);
-  float cellSize = mix(2.0, 10.0, uGrain / 100.0);
-  float threshold = bayer4(gl_FragCoord.xy / cellSize);
+  float threshold = bayer4(gl_FragCoord.xy / uCell);
   float level = floor(clamp(tone + 0.5 - threshold, 0.0, 1.0) * 2.0) / 2.0;
   gl_FragColor = vec4(max(vec3(0.0), inks(level) * uBrightness), 1.0);
 }
@@ -600,8 +570,7 @@ void main() {
   float time = uTime * 0.3;
   float flow = 0.5 + 0.5 * sin((p.x + p.y * 0.38 + fbm(p * max(0.8, uDetail) + time) * uStrength) * uFrequency);
   float tone = pow(flow, 2.4) * 0.9;
-  float cellSize = mix(2.0, 10.0, uGrain / 100.0);
-  float threshold = bayer4(gl_FragCoord.xy / cellSize);
+  float threshold = bayer4(gl_FragCoord.xy / uCell);
   float level = floor(clamp(tone + 0.4 - threshold, 0.0, 1.0) * 2.0) / 2.0;
   gl_FragColor = vec4(max(vec3(0.0), inks(level) * uBrightness), 1.0);
 }
@@ -614,8 +583,7 @@ void main() {
   float cores = fbm(p * max(0.5, uDetail * 0.5) - vec2(time * 0.5, time * 0.3));
   float heat = smoothstep(0.58, 0.86, cores) * smoothstep(0.45, 0.9, flow);
   float tone = clamp(flow * 0.72 + heat * 0.7, 0.0, 1.0);
-  float cellSize = mix(1.5, 6.0, uGrain / 100.0);
-  float threshold = bayer8(gl_FragCoord.xy / cellSize);
+  float threshold = bayer8(gl_FragCoord.xy / uCell);
   float level = floor(clamp(tone + 0.5 - threshold, 0.0, 1.0) * 2.0) / 2.0;
   gl_FragColor = vec4(max(vec3(0.0), inks(level) * uBrightness), 1.0);
 }
@@ -635,8 +603,7 @@ void main() {
   float tone = 0.14 + pow(lit, 1.15) * 1.05 + pow(lit, 5.0) * 0.45 + pigment * uStrength;
   tone *= mix(0.42, 1.0, smoothstep(0.0, 0.4, z));
   tone = clamp(tone, 0.0, 1.45);
-  float cellSize = mix(1.0, 4.0, uGrain / 100.0);
-  float threshold = bayer8(gl_FragCoord.xy / cellSize);
+  float threshold = bayer8(gl_FragCoord.xy / uCell);
   float level = floor(clamp(tone + 0.5 - threshold, 0.0, 1.0) * 2.0) / 2.0;
   gl_FragColor = vec4(max(vec3(0.0), inks(level) * uBrightness), 1.0);
 }
@@ -647,7 +614,6 @@ const FLOAT_KEYS = [
   'strength',
   'detail',
   'frequency',
-  'grain',
   'amplitude',
   'density',
   'brightness',
@@ -663,6 +629,7 @@ type ProgramInfo = {
   program: WebGLProgram;
   resolutionLoc: WebGLUniformLocation | null;
   timeLoc: WebGLUniformLocation | null;
+  cellLoc: WebGLUniformLocation | null;
   floatLocs: Map<FloatKey, WebGLUniformLocation | null>;
   vec3Locs: Map<Vec3Key, WebGLUniformLocation | null>;
 };
@@ -675,7 +642,8 @@ type Engine = {
     width: number,
     height: number,
     time: number,
-    params: StudioParams
+    params: StudioParams,
+    dpr: number
   ) => HTMLCanvasElement | null;
 };
 
@@ -792,6 +760,7 @@ function getEngine(): Engine | null {
         program,
         resolutionLoc: ctx.getUniformLocation(program, 'uResolution'),
         timeLoc: ctx.getUniformLocation(program, 'uTime'),
+        cellLoc: ctx.getUniformLocation(program, 'uCell'),
         floatLocs,
         vec3Locs,
       };
@@ -813,7 +782,7 @@ function getEngine(): Engine | null {
   engine = {
     canvas,
     gl: ctx,
-    draw(preset, width, height, time, params) {
+    draw(preset, width, height, time, params, dpr) {
       const info = getProgram(preset);
       if (!info) return null;
       if (canvas.width !== width || canvas.height !== height) {
@@ -824,6 +793,7 @@ function getEngine(): Engine | null {
       ctx.viewport(0, 0, width, height);
       ctx.uniform2f(info.resolutionLoc, width, height);
       ctx.uniform1f(info.timeLoc, time);
+      ctx.uniform1f(info.cellLoc, Math.max(1, Math.round(params.cell * dpr)));
       FLOAT_KEYS.forEach((key) => ctx.uniform1f(info.floatLocs.get(key) ?? null, params[key]));
       VEC3_KEYS.forEach((key) => {
         const v = params[key];
@@ -850,7 +820,7 @@ function renderSubscriber(sub: Subscriber, time: number) {
     sub.target.width = width;
     sub.target.height = height;
   }
-  const source = active.draw(sub.preset, width, height, time, sub.params);
+  const source = active.draw(sub.preset, width, height, time, sub.params, sub.dpr);
   if (!source) return;
   sub.blit.drawImage(source, 0, 0);
 }
@@ -896,6 +866,7 @@ export function createStudioField(
 
   const blit = canvas.getContext('2d');
   if (!blit) return null;
+  canvas.style.imageRendering = 'pixelated';
 
   const reduced = prefersReducedMotion();
 

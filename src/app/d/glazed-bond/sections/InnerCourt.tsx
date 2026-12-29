@@ -43,7 +43,7 @@ export default function InnerCourt() {
         <div className='gb-court-bond' aria-hidden='true'>
           <BondWall stipple={false} />
         </div>
-        <GlazeField kind='floor' className='gb-court-floor' scale={3} />
+        <GlazeField kind='floor' className='gb-court-floor' />
 
         <div className='gb-court-in'>
           <div className='gb-course-in'>

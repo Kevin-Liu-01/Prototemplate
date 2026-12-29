@@ -232,7 +232,7 @@ void main() {
      the handoff band, and the swirl angle breathes with velocity.
    - dither: bayer8 is BAYER_8 from src/lib/dither.ts via its recursive
      construction (m2(x,y) = 2x + 3y − 4xy; 8×8 = 16·m2(bit0) + 4·m2(bit1)
-     + m2(bit2)); cells are 2 buffer px. Inside a velocity-breathing halo
+     + m2(bit2)); cells are 2 CSS px. Inside a velocity-breathing halo
      the premultiplied accumulator resolves to straight color, quantizes
      per channel AND in coverage (alpha through the same threshold — the
      0.07 rules become sparse full-ink cells), and re-premultiplies.
@@ -399,7 +399,7 @@ if (halo > 0.002) {
 float hrad = 200.0 + min(uFxVel * 130.0, 180.0);
 float inHalo = (1.0 - smoothstep(hrad * 0.3, hrad, cd)) * halo;
 if (inHalo > 0.002) {
-float thr = bayer8(floor(gl_FragCoord.xy / 2.0));
+float thr = bayer8(floor(gl_FragCoord.xy / (2.0 * uFxScale)));
 float qa = step(thr, acc.a);
 vec3 q3 = step(vec3(thr), (acc.rgb / max(acc.a, 1e-4)) * 1.08) * qa;
 acc = mix(acc, vec4(q3, qa), inHalo);
@@ -694,6 +694,7 @@ function renderSubscriber(sub: Subscriber, time: number) {
       }
     }
   }
+  sub.target.style.imageRendering = fxMode === EFFECT_INDEX.dither ? 'pixelated' : '';
   const source = active.draw(
     width,
     height,

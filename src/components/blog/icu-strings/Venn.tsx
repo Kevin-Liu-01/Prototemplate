@@ -1,5 +1,7 @@
 import React from 'react';
 
+import DitherFit from '@/components/shared/DitherFit';
+
 /** Which part of the drawing a region's label sits in, and so which shape fills when it is picked. */
 export type VennArea = 'left' | 'lens' | 'right';
 
@@ -66,23 +68,24 @@ export default function Venn({
           viewBox='0 0 700 400'
           className='absolute inset-0 size-full overflow-visible'
         >
+          <DitherFit />
           <defs>
             <pattern
               id={`${id}-dots`}
-              width='4'
-              height='4'
+              width='8'
+              height='8'
               patternUnits='userSpaceOnUse'
             >
               {[
                 [0, 0],
-                [2, 2],
+                [4, 4],
               ].map(([x, y]) => (
                 <rect
                   key={`${x}${y}`}
                   x={x}
                   y={y}
-                  width='1'
-                  height='1'
+                  width='2'
+                  height='2'
                   fill='var(--fig-accent-line)'
                 />
               ))}

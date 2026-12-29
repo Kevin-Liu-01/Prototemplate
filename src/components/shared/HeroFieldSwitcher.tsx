@@ -16,7 +16,7 @@ import './HeroFieldSwitcher.css';
  * FAMILY — the founder picked 01 bayer dither from the first survey and
  * asked for "a bunch of options based off of this instead": slot 01 is that
  * material untouched, slots 02–10 are nine variations that move along real
- * axes — matrix order (2×2/4×4/8×8), cell scale (poster ↔ near-grain), the
+ * axes — matrix order (2×2/4×4/8×8), the
  * tone field under the matrix (flow, contours, flank radials, sweeps,
  * interference, breath), motion, and palette balance (ink-dominant,
  * blue-forward, white-hot). All ten live in src/lib/studio-field.ts. The

@@ -152,7 +152,7 @@ view. A disc is 2400 by 1350. The cap is 560 KB (573440 bytes).
 `standard.json` under `screen`:
 
 - an ordered 8x8 Bayer matrix with threshold `(m + 0.5) / 64`;
-- cells of 1 CSS px, screened live at display size. Never ship a pre-screened
+- cells of 2 CSS px, screened live at display size. Never ship a pre-screened
   bitmap that is then scaled;
 - tone floor 10: bytes at or under 10 read as 0;
 - the loop runs at gamma 1 and bias 0, because the whole curve is in the grid;
@@ -281,7 +281,7 @@ and `pnpm test:pictures` runs them alone. It fails when:
   `mood-{name}` token under `deck/`, `src/` or the built deck, or a string
   literal in the picture code;
 - the screen constants differ from the standard on any of the three
-  surfaces, or in the built deck: the 1 CSS px cell, the loop at gamma 1
+  surfaces, or in the built deck: the 2 CSS px cell, the loop at gamma 1
   and bias 0, tone floor 10, the Bayer matrix and threshold, and the
   picture ink and opacity per theme.
 

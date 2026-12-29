@@ -195,7 +195,7 @@ function Locadex() {
 }
 
 export function ThroneHall() {
-  const floor = useDither(torchFloor, { scale: 4, fps: 8 });
+  const floor = useDither(torchFloor, { fps: 8 });
   return (
     <section className='apg-band' id='platform' aria-labelledby='apg-band-h'>
       <div className='apg-band-in'>

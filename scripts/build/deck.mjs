@@ -23,7 +23,7 @@
 //                           pass through as they are, and so do the mood slides'
 //                           tone grids (shots/tone/*), continuous-tone 8-bit gray
 //                           JPEGs that the engine in parts/tail.html screens live
-//                           at 1 CSS px cells, so their bytes stay the ones
+//                           at 2 CSS px cells, so their bytes stay the ones
 //                           shots/tone/manifest.json records, and the lit crops and
 //                           relief maps (shots/lit/*, shots/relief/*) that the same
 //                           engine lights

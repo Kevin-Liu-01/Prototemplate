@@ -1,8 +1,10 @@
+import DitherFit from '@/components/shared/DitherFit';
+
 import { bayerTile, type ShineTier } from './pricing-bayer';
 
 /**
  * The shipped EnterpriseDither (services-landing/EnterpriseDither.tsx),
- * unchanged: the house ordered dither poured as one static blue wall —
+ * cut at the house's 2px cell: the house ordered dither poured as one static blue wall —
  * solid accent at the right edge dissolving leftward through the 4x4 Bayer
  * tiers, dead vertical. Pure server-rendered SVG; the aura is in the
  * material, not in motion.
@@ -22,24 +24,15 @@ const RAMP: readonly ShineTier[] = [
   { cover: 1, width: 14 },
 ];
 
-const CELL = 3;
+const CELL = 2;
 const TILE = CELL * 4;
 
-export default function EnterpriseDither({
-  className,
-  zoom = 1,
-}: {
-  className?: string;
-  /** Zooms the material OUT: the wall keeps its relative width but is
-      built from `zoom`x more tiles at 1/`zoom` the screen size. */
-  zoom?: number;
-}) {
-  const size = 400 * zoom;
-  let edge = -60 * zoom;
+export default function EnterpriseDither({ className }: { className?: string }) {
+  const size = 400;
+  let edge = -60;
   const bands = RAMP.map((tier) => {
-    const width = tier.width * zoom;
-    const band = { cover: tier.cover, x: edge, width };
-    edge += width;
+    const band = { cover: tier.cover, x: edge, width: tier.width };
+    edge += tier.width;
     return band;
   });
 
@@ -49,10 +42,11 @@ export default function EnterpriseDither({
       aria-hidden='true'
     >
       <svg viewBox={`0 0 ${size} ${size}`} preserveAspectRatio='xMaxYMid slice'>
+        <DitherFit />
         <defs>
           {RAMP.map((tier) => (
             <pattern
-              id={`tce-dither-${zoom}-${tier.cover}`}
+              id={`tce-dither-${tier.cover}`}
               key={tier.cover}
               width={TILE}
               height={TILE}
@@ -67,7 +61,7 @@ export default function EnterpriseDither({
         <g transform={`translate(${size} 0) scale(-1 1)`}>
           {bands.map((band) => (
             <rect
-              fill={`url(#tce-dither-${zoom}-${band.cover})`}
+              fill={`url(#tce-dither-${band.cover})`}
               height={size * 1.75}
               key={band.cover}
               width={band.width}
