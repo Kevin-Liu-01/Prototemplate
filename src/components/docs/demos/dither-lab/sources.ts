@@ -9,7 +9,7 @@ import {
 } from '@/components/plate/lib/picture-field';
 
 /**
- * What the lab's plates screen: the five artifact pictures as their tone
+ * What the lab's plates screen: the artifact pictures as their tone
  * grids (public/brand/mood), a linear ramp, value noise, and a picture the
  * reader opens, which is read and converted in the browser and never sent
  * anywhere.
@@ -17,14 +17,30 @@ import {
 
 export type SourceId = PictureName | 'ramp' | 'noise' | 'file';
 
-export const PICTURE_ORDER: readonly PictureName[] = ['earth', 'rosetta', 'calligraphy', 'tablet', 'gloss'];
+export const PICTURE_ORDER: readonly PictureName[] = [
+  'earth',
+  'rosetta',
+  'calligraphy',
+  'tablet',
+  'scroll',
+  'kana',
+  'hangul',
+  'papyrus',
+  'tibetan',
+  'codex',
+];
 
 export const SOURCE_LABELS: Record<SourceId, string> = {
   earth: 'Earth',
   rosetta: 'Rosetta',
   calligraphy: 'Calligraphy',
   tablet: 'Tablet',
-  gloss: 'Gloss',
+  scroll: 'Scroll',
+  kana: 'Kana',
+  hangul: 'Hangul',
+  papyrus: 'Papyrus',
+  tibetan: 'Tibetan',
+  codex: 'Codex',
   ramp: 'Ramp',
   noise: 'Noise',
   file: 'Yours',

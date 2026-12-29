@@ -326,28 +326,28 @@
       "textLines": 14
     },
     {
-      "name": "gloss",
-      "file": "mood-gloss.jpg",
-      "sha256": "c473103dbf0f37f13d4257f92aaaf30f3a2e7128d19babd17c968208045df906",
+      "name": "hangul",
+      "file": "mood-hangul.jpg",
+      "sha256": "80eef828db4e38e925a70ad9be0216b9bc68d2a0d6b0213bf5b8c5886a424f1b",
       "width": 1600,
       "height": 900,
-      "bytes": 300311,
+      "bytes": 251156,
       "quality": 82,
-      "source": "alexandreis-p69.jpg",
+      "source": "Hunminjeongeum_Haerye_03.jpg",
       "sourceBox": [
-        1300,
-        3471,
-        5081,
-        5598
+        300,
+        160,
+        1640,
+        914
       ],
       "crop": {
         "kind": "box",
-        "onLongSide": 10057,
+        "onLongSide": 1920,
         "box": [
-          1300,
-          3471,
-          5081,
-          5598
+          300,
+          160,
+          1640,
+          914
         ]
       },
       "channel": "gray",
@@ -360,8 +360,8 @@
       },
       "writing": "artistic",
       "levels": {
-        "black": 117,
-        "white": 245
+        "black": 105,
+        "white": 239
       },
       "house": {
         "blur": 0,
@@ -369,13 +369,13 @@
         "autocontrastCutoff": 0.005
       },
       "region": {
-        "mean": 0.1398,
-        "std": 0.2995,
-        "whiteShare": 0.0216,
-        "blackShare": 0.7952,
-        "litShare": 0.1396
+        "mean": 0.0989,
+        "std": 0.2411,
+        "whiteShare": 0.0196,
+        "blackShare": 0.8079,
+        "litShare": 0.0992
       },
-      "textLines": 23
+      "textLines": 11
     },
     {
       "name": "cable",

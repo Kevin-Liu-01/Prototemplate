@@ -92,9 +92,9 @@ describe('helpers', () => {
 
   test('parseRegistry reads names, src and placement', () => {
     const { names, entries } = parseRegistry(readFileSync(join(ROOT, PATHS.registry), 'utf8'));
-    assert.deepEqual(names, ['earth', 'rosetta', 'calligraphy', 'tablet', 'gloss']);
+    assert.deepEqual(names, ['earth', 'rosetta', 'calligraphy', 'tablet', 'scroll', 'kana', 'hangul', 'papyrus', 'tibetan', 'codex']);
     assert.deepEqual(entries.earth, { src: '/brand/mood/mood-earth.jpg', placement: { kind: 'disc', cx: 450.1, cy: 450.1, r: 399.5 } });
-    assert.deepEqual(entries.gloss.placement, { kind: 'cover', focusX: 1, focusY: 0.5 });
+    assert.deepEqual(entries.papyrus.placement, { kind: 'cover', focusX: 1, focusY: 0.5 });
   });
 });
 
@@ -111,10 +111,10 @@ describe('grids and manifests', () => {
   test('a grid with no entry, and an entry with no grid', () => {
     const root = fixture();
     cpSync(join(root, PATHS.deckGrids, 'mood-wave.jpg'), join(root, PATHS.deckGrids, 'mood-extra.jpg'));
-    rmSync(join(root, PATHS.plateGrids, 'mood-gloss.jpg'));
+    rmSync(join(root, PATHS.plateGrids, 'mood-codex.jpg'));
     const problems = lintPictures(root);
     reports(problems, 'mood-extra.jpg', 'no manifest entry');
-    reports(problems, 'gloss', 'does not exist');
+    reports(problems, 'codex', 'does not exist');
   });
 
   test('a color grid', () => {
@@ -169,14 +169,14 @@ describe('grids and manifests', () => {
 
   test('writing must be allowed, and text lines must be artistic', () => {
     const root = fixture();
-    editManifest(root, PATHS.deckGrids, 'gloss', (e) => {
+    editManifest(root, PATHS.deckGrids, 'hangul', (e) => {
       e.writing = 'none';
     });
     editManifest(root, PATHS.deckGrids, 'earth', (e) => {
       e.writing = 'prose';
     });
     const problems = lintPictures(root);
-    reports(problems, 'gloss', 'text lines', "'artistic'");
+    reports(problems, 'hangul', 'text lines', "'artistic'");
     reports(problems, 'earth', "writing 'prose'");
   });
 });
@@ -190,8 +190,8 @@ describe('retired names', () => {
     editManifest(root, PATHS.deckGrids, 'cable', (e) => {
       e.name = 'oxford';
     });
-    cpSync(join(root, PATHS.plateGrids, 'mood-gloss.jpg'), join(root, PATHS.craftGrids, 'mood-johnson.jpg'));
-    editText(root, PATHS.registry, '  gloss: {', "  'oed-volumes': {\n    src: '/brand/mood/mood-oed-volumes.jpg',\n    placement: { kind: 'cover', focusX: 1, focusY: 0.5 },\n  },\n  gloss: {");
+    cpSync(join(root, PATHS.plateGrids, 'mood-codex.jpg'), join(root, PATHS.craftGrids, 'mood-johnson.jpg'));
+    editText(root, PATHS.registry, '  codex: {', "  'oed-volumes': {\n    src: '/brand/mood/mood-oed-volumes.jpg',\n    placement: { kind: 'cover', focusX: 1, focusY: 0.5 },\n  },\n  codex: {");
     editText(root, `${PATHS.deckSlides}/06-mood-earth.html`, '<!-- mood earth -->', '<!-- mood earth, after mood-johnson -->');
     editText(root, PATHS.craftDemo, "const EARTH_SRC = '/craft/mood-earth.jpg';", "const EARTH_SRC = '/craft/mood-earth.jpg';\nconst OLD = 'dictionary';");
     writeFileSync(join(root, PATHS.builtDeck), '<section class="slide mood s-mood s-mood-dictionary"></section>');
@@ -212,12 +212,12 @@ describe('the plate registry', () => {
     editText(root, PATHS.registry, 'r: 399.5', 'r: 398.2');
     editText(root, PATHS.registry, "src: '/brand/mood/mood-rosetta.jpg'", "src: '/brand/mood/rosetta.jpg'");
     editText(root, PATHS.registry, "placement: { kind: 'cover', focusX: 0.6, focusY: 0.5 }", "placement: { kind: 'cover', focusX: 0.5, focusY: 0.5 }");
-    editText(root, PATHS.registry, "  | 'gloss';", ';');
+    editText(root, PATHS.registry, "  | 'codex';", ';');
     const problems = lintPictures(root);
     reports(problems, 'earth: disc r 398.2');
     reports(problems, 'rosetta: src /brand/mood/rosetta.jpg');
     reports(problems, 'calligraphy: focus 0.5, 0.5');
-    reports(problems, 'gloss is not in PictureName');
+    reports(problems, 'codex is not in PictureName');
   });
 });
 

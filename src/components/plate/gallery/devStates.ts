@@ -314,7 +314,7 @@ export const devStates: DevState[] = [
     frame: 'auth',
     scene: 1,
     note: 'gt init, in the browser.',
-    picture: 'gloss',
+    picture: 'hangul',
   },
   {
     id: 'cli-wizard-done',
@@ -322,7 +322,7 @@ export const devStates: DevState[] = [
     title: 'Already authorized',
     frame: 'auth',
     scene: 1,
-    picture: 'gloss',
+    picture: 'hangul',
   },
   {
     id: 'cli-wizard-expired',
@@ -330,7 +330,7 @@ export const devStates: DevState[] = [
     title: 'Session expired',
     frame: 'auth',
     scene: 1,
-    picture: 'gloss',
+    picture: 'hangul',
   },
 ];
 

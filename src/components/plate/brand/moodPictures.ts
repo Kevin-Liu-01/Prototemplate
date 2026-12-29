@@ -3,17 +3,23 @@ import type { PicturePlacement } from '@/components/plate/lib/picture-field';
 /**
  * The artifact pictures the scene 1 field can show (docs/ARTIFACT-PICTURES.md):
  * the Blue Marble and the Rosetta Stone, whose subject is what the product
- * does, and three pictures of writing as an artifact (Karahisari's
- * calligraphy, a proto-cuneiform tablet, and a glossed Alexandreis of
- * about 1250). A page of plain English prose is never one of them,
- * because it reads as copy.
+ * does, and pictures from the history of writing outside the Latin
+ * alphabet: Karahisari's calligraphy, a proto-cuneiform tablet, Mi Fu's
+ * running script, Heian kana, the Hunminjeongeum Haerye, a Book of the
+ * Dead, a Tibetan sutra leaf and the Dresden Codex. A page of plain
+ * English prose is never one of them, because it reads as copy.
  */
 export type PictureName =
   | 'earth'
   | 'rosetta'
   | 'calligraphy'
   | 'tablet'
-  | 'gloss';
+  | 'scroll'
+  | 'kana'
+  | 'hangul'
+  | 'papyrus'
+  | 'tibetan'
+  | 'codex';
 
 /**
  * A placement without the canvas point and diameter a disc is fit to or
@@ -66,8 +72,8 @@ export type MoodPicture = {
  * its cover is pinned to the file's left edge (focus 0) and the region
  * right of the ramp is inscription. The tablet fills its file and is
  * centred. The calligraphy keeps its focus on the side the plate leaves
- * open, so the tall strokes stay in view, and the gloss is pinned to the
- * file's right edge (focus 1). The plate titles are the deck's in title
+ * open, so the tall strokes stay in view; the papyrus and the sutra leaf
+ * are pinned to the file's right edge (focus 1), where their script is. The plate titles are the deck's in title
  * case (Kevin: "Proto-Cuneiform Tablet"), the credits the deck's; each
  * note is one factual sentence about the picture within NOTE_MAX_CHARS,
  * so it holds two lines on the plate.
@@ -109,14 +115,58 @@ export const MOOD_PICTURES: Record<PictureName, MoodPicture> = {
       credit: 'Photograph: The Metropolitan Museum of Art, public domain',
     },
   },
-  gloss: {
-    src: '/brand/mood/mood-gloss.jpg',
+  scroll: {
+    src: '/brand/mood/mood-scroll.jpg',
+    placement: { kind: 'cover', focusX: 0.4, focusY: 0.5 },
+    caption: {
+      title: "Mi Fu's Wu River Poem",
+      note: 'A poem in running script, written on a boat about 1095 by the Song calligrapher Mi Fu.',
+      credit: 'Mi Fu, about 1095, The Metropolitan Museum of Art, public domain',
+    },
+  },
+  kana: {
+    src: '/brand/mood/mood-kana.jpg',
+    placement: { kind: 'cover', focusX: 0.5, focusY: 0.5 },
+    caption: {
+      title: 'Poems from the Gosen Wakashū',
+      note: 'Japanese poems in flowing kana, copied on decorated paper in the early twelfth century.',
+      credit: 'Attributed to Fujiwara no Sadayori, The Metropolitan Museum of Art, public domain',
+    },
+  },
+  hangul: {
+    src: '/brand/mood/mood-hangul.jpg',
+    placement: { kind: 'cover', focusX: 0.5, focusY: 0.5 },
+    caption: {
+      title: 'The Hunminjeongeum Haerye',
+      note: 'The 1446 book that introduced Hangul, each new letter set beside the sound it stands for.',
+      credit: 'Hunminjeongeum Haerye, 1446, Kansong Art Museum, public domain',
+    },
+  },
+  papyrus: {
+    src: '/brand/mood/mood-papyrus.jpg',
     placement: { kind: 'cover', focusX: 1, focusY: 0.5 },
     caption: {
-      title: 'A Marginal Gloss',
-      note: 'Glosses beside and between the lines of an Alexandreis copied in France about 1250.',
-      credit:
-        'MS f Med. 23, Boston Public Library, public domain',
+      title: 'The Book of the Dead of Nauny',
+      note: 'Anubis weighs a heart against a feather, captioned in hieroglyphs, Thebes, about 1050 BCE.',
+      credit: 'Photograph: The Metropolitan Museum of Art, public domain',
+    },
+  },
+  tibetan: {
+    src: '/brand/mood/mood-tibetan.jpg',
+    placement: { kind: 'cover', focusX: 1, focusY: 0.5 },
+    caption: {
+      title: 'A Prajnaparamita Sutra Leaf',
+      note: 'Tibetan script around a painted deity, from a twelfth-century manuscript of the sutra.',
+      credit: 'Kashmir or western Tibet, 12th century, The Metropolitan Museum of Art, public domain',
+    },
+  },
+  codex: {
+    src: '/brand/mood/mood-codex.jpg',
+    placement: { kind: 'cover', focusX: 0.5, focusY: 0.5 },
+    caption: {
+      title: 'The Dresden Codex',
+      note: 'Maya glyphs and bar-and-dot numbers painted on bark paper before the Spanish conquest.',
+      credit: 'Saxon State and University Library Dresden, public domain',
     },
   },
 };

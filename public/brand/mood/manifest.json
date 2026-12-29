@@ -220,28 +220,184 @@
       "textLines": 0
     },
     {
-      "name": "gloss",
-      "file": "mood-gloss.jpg",
-      "sha256": "0963b6691c4bd9fd04f4ae972b14bcf5336d1270e0fb74f1f327ea9369087670",
+      "name": "scroll",
+      "file": "mood-scroll.jpg",
+      "sha256": "f47de0b0f471fb2b4ea8043b960ef79aa3b6b3accc0c08959d31e5859d2cb8a7",
       "width": 1600,
       "height": 900,
-      "bytes": 249972,
+      "bytes": 159770,
       "quality": 82,
-      "source": "alexandreis-p69.jpg",
+      "source": "met-39919-DP118649.jpg",
       "sourceBox": [
-        2063,
-        5433,
-        5081,
-        7131
+        0,
+        0,
+        1493,
+        840
       ],
       "crop": {
         "kind": "box",
-        "onLongSide": 10057,
+        "onLongSide": 1941,
         "box": [
-          2063,
-          5433,
-          5081,
-          7131
+          0,
+          0,
+          1493,
+          840
+        ]
+      },
+      "channel": "gray",
+      "invert": true,
+      "kind": "marks",
+      "placement": {
+        "kind": "cover",
+        "focusX": 0.4,
+        "focusY": 0.5
+      },
+      "writing": "artistic",
+      "levels": {
+        "black": 131,
+        "white": 247
+      },
+      "house": {
+        "blur": 0,
+        "gamma": 1.2,
+        "autocontrastCutoff": 0.005
+      },
+      "region": {
+        "mean": 0.0896,
+        "std": 0.2382,
+        "whiteShare": 0.0169,
+        "blackShare": 0.8446,
+        "litShare": 0.0895
+      },
+      "textLines": 0
+    },
+    {
+      "name": "kana",
+      "file": "mood-kana.jpg",
+      "sha256": "4fc47617d2a459f820bacce15d180e5b840f8c4f0de74d7d92c5ad6f1875de10",
+      "width": 1600,
+      "height": 900,
+      "bytes": 96187,
+      "quality": 82,
+      "source": "met-670938-DP-12232-291.jpg",
+      "sourceBox": [
+        760,
+        1200,
+        2600,
+        2235
+      ],
+      "crop": {
+        "kind": "box",
+        "onLongSide": 4000,
+        "box": [
+          760,
+          1200,
+          2600,
+          2235
+        ]
+      },
+      "channel": "gray",
+      "invert": true,
+      "kind": "marks",
+      "placement": {
+        "kind": "cover",
+        "focusX": 0.5,
+        "focusY": 0.5
+      },
+      "writing": "artistic",
+      "levels": {
+        "black": 133,
+        "white": 255
+      },
+      "house": {
+        "blur": 0,
+        "gamma": 1.2,
+        "autocontrastCutoff": 0.005
+      },
+      "region": {
+        "mean": 0.0546,
+        "std": 0.2039,
+        "whiteShare": 0.0103,
+        "blackShare": 0.9206,
+        "litShare": 0.0546
+      },
+      "textLines": 0
+    },
+    {
+      "name": "hangul",
+      "file": "mood-hangul.jpg",
+      "sha256": "1123b0643a783b9b698896798b21fc00ea7c26d3624109a0315054eb2f6d2d72",
+      "width": 1600,
+      "height": 900,
+      "bytes": 284659,
+      "quality": 82,
+      "source": "Hunminjeongeum_Haerye_03.jpg",
+      "sourceBox": [
+        300,
+        160,
+        1640,
+        914
+      ],
+      "crop": {
+        "kind": "box",
+        "onLongSide": 1920,
+        "box": [
+          300,
+          160,
+          1640,
+          914
+        ]
+      },
+      "channel": "gray",
+      "invert": true,
+      "kind": "marks",
+      "placement": {
+        "kind": "cover",
+        "focusX": 0.5,
+        "focusY": 0.5
+      },
+      "writing": "artistic",
+      "levels": {
+        "black": 93,
+        "white": 205
+      },
+      "house": {
+        "blur": 0,
+        "gamma": 1.2,
+        "autocontrastCutoff": 0.005
+      },
+      "region": {
+        "mean": 0.1013,
+        "std": 0.2377,
+        "whiteShare": 0.0187,
+        "blackShare": 0.8021,
+        "litShare": 0.1012
+      },
+      "textLines": 11
+    },
+    {
+      "name": "papyrus",
+      "file": "mood-papyrus.jpg",
+      "sha256": "a4626220ef73f5a702c33900b32542ef9e58a7fee9ce3b03784d993e34ab7926",
+      "width": 1600,
+      "height": 900,
+      "bytes": 324193,
+      "quality": 82,
+      "source": "met-548344-DT11633.jpg",
+      "sourceBox": [
+        0,
+        340,
+        3811,
+        2484
+      ],
+      "crop": {
+        "kind": "box",
+        "onLongSide": 3811,
+        "box": [
+          0,
+          340,
+          3811,
+          2484
         ]
       },
       "channel": "gray",
@@ -254,8 +410,8 @@
       },
       "writing": "artistic",
       "levels": {
-        "black": 109,
-        "white": 239
+        "black": 122,
+        "white": 244
       },
       "house": {
         "blur": 0,
@@ -263,13 +419,117 @@
         "autocontrastCutoff": 0.005
       },
       "region": {
-        "mean": 0.1408,
-        "std": 0.2875,
+        "mean": 0.11,
+        "std": 0.2516,
         "whiteShare": 0.0216,
-        "blackShare": 0.7758,
-        "litShare": 0.1409
+        "blackShare": 0.776,
+        "litShare": 0.1104
       },
-      "textLines": 16
+      "textLines": 0
+    },
+    {
+      "name": "tibetan",
+      "file": "mood-tibetan.jpg",
+      "sha256": "8079962d1530e19a64e0db4d19f3237d7870165a3d2810c438ba001c25a5ede3",
+      "width": 1600,
+      "height": 900,
+      "bytes": 289411,
+      "quality": 82,
+      "source": "met-838011-DP-22235-001.jpg",
+      "sourceBox": [
+        0,
+        200,
+        3352,
+        2085
+      ],
+      "crop": {
+        "kind": "box",
+        "onLongSide": 3352,
+        "box": [
+          0,
+          200,
+          3352,
+          2085
+        ]
+      },
+      "channel": "gray",
+      "invert": true,
+      "kind": "marks",
+      "placement": {
+        "kind": "cover",
+        "focusX": 1,
+        "focusY": 0.5
+      },
+      "writing": "artistic",
+      "levels": {
+        "black": 119,
+        "white": 247
+      },
+      "house": {
+        "blur": 0,
+        "gamma": 1.2,
+        "autocontrastCutoff": 0.005
+      },
+      "region": {
+        "mean": 0.0448,
+        "std": 0.1849,
+        "whiteShare": 0.009,
+        "blackShare": 0.9342,
+        "litShare": 0.0447
+      },
+      "textLines": 17
+    },
+    {
+      "name": "codex",
+      "file": "mood-codex.jpg",
+      "sha256": "f26f7523b2a8374379d6ecf6480e904b62c9c61daa758d0dfa27d44be81026e4",
+      "width": 1600,
+      "height": 900,
+      "bytes": 317966,
+      "quality": 82,
+      "source": "Dresden_Codex_p09.jpg",
+      "sourceBox": [
+        0,
+        2100,
+        1552,
+        2973
+      ],
+      "crop": {
+        "kind": "box",
+        "onLongSide": 3332,
+        "box": [
+          0,
+          2100,
+          1552,
+          2973
+        ]
+      },
+      "channel": "gray",
+      "invert": true,
+      "kind": "marks",
+      "placement": {
+        "kind": "cover",
+        "focusX": 0.5,
+        "focusY": 0.5
+      },
+      "writing": "artistic",
+      "levels": {
+        "black": 116,
+        "white": 233
+      },
+      "house": {
+        "blur": 0,
+        "gamma": 1.2,
+        "autocontrastCutoff": 0.005
+      },
+      "region": {
+        "mean": 0.1745,
+        "std": 0.2981,
+        "whiteShare": 0.0331,
+        "blackShare": 0.6524,
+        "litShare": 0.1747
+      },
+      "textLines": 0
     }
   ]
 }
