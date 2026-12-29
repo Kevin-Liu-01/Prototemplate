@@ -73,8 +73,8 @@
      parts/tail.html. The picture clears its own lower left corner (data-clear), so the type needs no plate */
   .s-sign .mood-img, .s-cover .mood-img { position: absolute; inset: -57px; z-index: -1; width: 1600px; height: 900px; display: block; image-rendering: pixelated; }
   /* a shader opener: smoke and fire keep their own color in both themes, so their heading is white in both */
-  .s-sign .mood-img[data-shader="smoke"], .backdrop canvas[data-shader="smoke"] { image-rendering: auto; background: #2f5ce0; }
-  .s-sign .mood-img[data-shader="fire"], .backdrop canvas[data-shader="fire"] { image-rendering: auto; background: #000000; }
+  .s-sign .mood-img[data-shader="smoke"], .backdrop canvas[data-shader="smoke"] { background: #2f5ce0; }
+  .s-sign .mood-img[data-shader="fire"], .backdrop canvas[data-shader="fire"] { background: #000000; }
   .s-sign .mood-img[data-shader="smoke"] + .in h1, .s-sign .mood-img[data-shader="fire"] + .in h1 { color: #ffffff; }
   #stage:has(.is-on [data-shader="smoke"], .is-on [data-shader="fire"]), .mini:has([data-shader="smoke"], [data-shader="fire"]) { --hair: rgba(255, 255, 255, 0.3); --cross: rgba(255, 255, 255, 0.5); --titanium: #ffffff; }
   .s-sign h1 { position: absolute; left: -6px; bottom: -8px; max-width: 1100px; font-size: 168px; line-height: 0.9; letter-spacing: -0.045em; }
@@ -939,7 +939,7 @@
 
     <!-- opener: design system -->
     <section class="slide opener s-sign">
-      <canvas class="mood-img" data-shader="flow" data-head="137 490 510 310" role="img" aria-label="Doubled flow lines in ink that part around the heading"></canvas>
+      <canvas class="mood-img" data-relief="deck-assets/design-system.62c99938.webp" data-pool="0.36 -0.02 2.2" data-clear="0 0 0 0" data-shader="flow" data-head="137 490 510 310" role="img" aria-label="The hieroglyph of a scribe’s palette, water pot and reed, the Egyptian word for writing, cut in stone over doubled flow lines"></canvas>
       <div class="in"><h1>Design<br>system</h1></div>
     </section>
 
@@ -1041,12 +1041,12 @@
         <div><span lang="ar" dir="rtl" style="font-family:var(--arabic)">كل منتج بكل لغة</span><small>Arabic</small></div>
       </div>
       <div class="old">
-        <figure><canvas data-tone="deck-assets/detail-tablet.65b470a8.webp" data-lit="carved" role="img" aria-label="Proto-cuneiform signs pressed in clay"></canvas><div class="cap">Proto-cuneiform</div></figure>
-        <figure><canvas data-tone="deck-assets/detail-papyrus.6002637f.jpg" data-lit="ink" role="img" aria-label="Hieroglyphs on a papyrus"></canvas><div class="cap">Hieroglyphs</div></figure>
-        <figure><canvas data-tone="deck-assets/detail-scroll.f0443c95.jpg" data-lit="ink" role="img" aria-label="Chinese running script"></canvas><div class="cap">Chinese running script</div></figure>
-        <figure><canvas data-tone="deck-assets/detail-kana.11f864e7.jpg" data-lit="ink" role="img" aria-label="Japanese kana written with a brush"></canvas><div class="cap">Kana</div></figure>
-        <figure><canvas data-tone="deck-assets/detail-tibetan.5ade7e7d.jpg" data-lit="ink" role="img" aria-label="Lines of Tibetan script from a manuscript"></canvas><div class="cap">Tibetan</div></figure>
-        <figure><canvas data-tone="deck-assets/detail-hangul.bcbf76cf.jpg" data-lit="ink" role="img" aria-label="The first printed explanation of Hangul"></canvas><div class="cap">Hangul</div></figure>
+        <figure><canvas data-tone="deck-assets/detail-tablet.55024509.webp" data-lit="carved" role="img" aria-label="Proto-cuneiform signs pressed in clay"></canvas><div class="cap">Proto-cuneiform</div></figure>
+        <figure><canvas data-tone="deck-assets/detail-papyrus.c3fb0e07.jpg" data-lit="ink" role="img" aria-label="Hieroglyphs on a papyrus"></canvas><div class="cap">Hieroglyphs</div></figure>
+        <figure><canvas data-tone="deck-assets/detail-scroll.406abbd0.jpg" data-lit="ink" role="img" aria-label="Chinese running script"></canvas><div class="cap">Chinese running script</div></figure>
+        <figure><canvas data-tone="deck-assets/detail-kana.f0ec6ec6.jpg" data-lit="ink" role="img" aria-label="Japanese kana written with a brush"></canvas><div class="cap">Kana</div></figure>
+        <figure><canvas data-tone="deck-assets/detail-tibetan.9201c1f5.jpg" data-lit="ink" role="img" aria-label="Lines of Tibetan script from a manuscript"></canvas><div class="cap">Tibetan</div></figure>
+        <figure><canvas data-tone="deck-assets/detail-hangul.15728f79.jpg" data-lit="ink" role="img" aria-label="The first printed explanation of Hangul"></canvas><div class="cap">Hangul</div></figure>
       </div>
     </div></div></section>
 
@@ -1692,7 +1692,7 @@
 
     <!-- opener: blog -->
     <section class="slide opener s-sign">
-      <canvas class="mood-img" data-shader="smoke" data-head="137 640 320 165" role="img" aria-label="White smoke turning over General Translation blue"></canvas>
+      <canvas class="mood-img" data-relief="deck-assets/blog.05805e61.webp" data-pool="0.25 -0.05 1.8" data-clear="0 0 0 0" data-shader="smoke" data-head="137 640 320 165" role="img" aria-label="The Arabic word for language, cut in stone over white smoke on General Translation blue"></canvas>
       <div class="in"><h1>Blog</h1></div>
     </section>
 
@@ -1850,7 +1850,7 @@
 
     <!-- opener: developer experience -->
     <section class="slide opener s-sign">
-      <canvas class="mood-img" data-shader="fire" data-head="137 490 790 310" role="img" aria-label="Orange and yellow smoke turning over black"></canvas>
+      <canvas class="mood-img" data-relief="deck-assets/developer-experience.6515580f.webp" data-pool="0.36 0 2.0" data-clear="0 0 0 0" data-shader="fire" data-head="137 490 790 310" role="img" aria-label="The Korean word for speech, cut in stone over orange and yellow smoke on black"></canvas>
       <div class="in"><h1>Developer experience</h1></div>
     </section>
 
@@ -2494,9 +2494,15 @@
   var B4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
   var Q = [0, 2, 3, 1];
   function bayer8(r, c) { r = r % 8; c = c % 8; return B4[r % 4][c % 4] * 4 + Q[Math.floor(r / 4) * 2 + Math.floor(c / 4)]; }
+  /* the CSS px one dot takes: MOOD_CELL_PX, except in a copy under half the slide's size, which is the slide's own dots shrunk */
+  function dotPx(c, r) {
+    var small = c !== backTone && r.width < c.offsetWidth / 2;
+    c.style.imageRendering = small ? 'auto' : '';
+    return small ? MOOD_CELL_PX * r.width / c.offsetWidth : MOOD_CELL_PX;
+  }
   function drawDither(canvas) {
-    var W = Math.max(8, Math.round(canvas.clientWidth / 2)), H = Math.max(8, Math.round(canvas.clientHeight / 2));
-    if (!canvas.clientWidth) { W = 505; H = 110; }
+    var r = canvas.getBoundingClientRect(), px = dotPx(canvas, r), W = Math.max(8, Math.round(r.width / px)), H = Math.max(8, Math.round(r.height / px));
+    if (!r.width) { W = 505; H = 110; }
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext('2d');
     var dark = isDark();
@@ -2515,13 +2521,13 @@
   /* the mood pictures, screened live to the standard in docs/ARTIFACT-PICTURES.md (scripts/media/mood-tone/standard.json).
      A mood slide's canvas names its tone grid in data-tone: an 8-bit gray JPEG that scripts/media/mood-tone cut and
      shots/tone/manifest.json records. The canvas's backing store is sized to its box on screen, read from
-     getBoundingClientRect because the stage is CSS-scaled, so one cell is one CSS px wherever the slide is drawn:
-     the sheet, a thumbnail, a book page or the backdrop. The grid is read at cover fit, centred: the grid cell under a
+     getBoundingClientRect because the stage is CSS-scaled, so one cell is two CSS px on
+     the sheet, a book page and the backdrop; a thumbnail shows the slide's own cells shrunk. The grid is read at cover fit, centred: the grid cell under a
      cell's centre, or the area average of the grid cells under a cell where the picture is drawn smaller than the grid.
      The red channel is the tone, bytes at or under MOOD_TONE_FLOOR read as 0, and a cell is lit when its tone is over
      the 8x8 Bayer threshold (m + 0.5) / 64, at gamma 1 and bias 0. A lit cell is --mood-ink at --mood-opacity over
      --paper; an unlit cell is left clear. scripts/lint/pictures.mjs holds these constants to the standard. */
-  var MOOD_CELL_PX = 1;
+  var MOOD_CELL_PX = 2;
   var MOOD_TONE_FLOOR = 10;
   /* the threshold per tile cell, on the 0..255 tone scale */
   var MOOD_THRESHOLD = [];
@@ -2628,7 +2634,7 @@
     function boot() {
       if (gl !== null) return gl;
       gcan = document.createElement('canvas');
-      gl = gcan.getContext('webgl', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false }) || false;
+      gl = gcan.getContext('webgl2', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false }) || false;
       if (!gl) return gl;
       var sh = function (type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
       prog = gl.createProgram();
@@ -2649,7 +2655,7 @@
     function load(src) {
       if (!tex[src]) tex[src] = new Promise(function (ok, no) {
         var im = new Image();
-        im.onload = function () { try { var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); wrapTex(gl.LINEAR); ok({ t: t, w: im.naturalWidth, h: im.naturalHeight }); } catch (e) { no(e); } };
+        im.onload = function () { try { var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); wrapTex(gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); ok({ t: t, w: im.naturalWidth, h: im.naturalHeight }); } catch (e) { no(e); } };
         im.onerror = function () { no(new Error('could not load a lit picture')); };
         im.src = src;
       });
@@ -2662,11 +2668,11 @@
       /* on the stage a carved word keeps the sheet's own place and size, so it is whole and clear of its heading in any window; a wall
          (data-bleed) fills a wide window and falls back to the sheet in a tall one, and every other picture covers the area */
       var s = relief && c === backTone && !(c.hasAttribute('data-bleed') && r.width > r.height * 1.2) ? sheet.getBoundingClientRect() : null;
-      var px = relief ? Math.max(1, Math.round(2 * (s || r).width / 1600)) : 1, W = Math.round(r.width / px), H = Math.round(r.height / px);
+      var px = dotPx(c, r), W = Math.round(r.width / px), H = Math.round(r.height / px);
       if (W < 2 || H < 2) return;
       if (gcan.width !== W || gcan.height !== H) { gcan.width = W; gcan.height = H; }
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, g.t);
-      var dark = isDark(), z = (c.getAttribute('data-clear') || '0 0 0 0').split(' ').map(Number), ink = hex('--ink');
+      var ground_ = c.getAttribute('data-shader'), lone = ground_ === 'smoke' || ground_ === 'fire', dark = lone || isDark(), z = (c.getAttribute('data-clear') || '0 0 0 0').split(' ').map(Number), ink = lone ? [1, 1, 1] : hex('--ink');
       var k = Math.max(W / g.w, H / g.h), b = s ? [(s.left - r.left) / px, (s.top - r.top) / px, s.width / px, s.height / px] : [(W - g.w * k) / 2, (H - g.h * k) / 2, g.w * k, g.h * k];
       gl.uniform4f(u.box, b[0], b[1], b[2], b[3]); gl.uniform1f(u.sheet, s ? 1 : 0);
       gl.uniform2f(u.res, W, H); gl.uniform2f(u.img, g.w, g.h); var f = (c.getAttribute('data-pool') || '0.2 -0.05 2.6').split(' ').map(Number), q = Math.max(0.001, Math.hypot(light[0], light[1]));
@@ -2676,8 +2682,8 @@
       gl.uniform4f(u.clear, z[0], z[1], z[2], z[3]); gl.uniform1f(u.mode, relief ? 0 : c.getAttribute('data-lit') === 'carved' ? 2 : 1);
       gl.uniform1f(u.dark, dark ? 1 : 0); gl.uniform3f(u.ink, ink[0], ink[1], ink[2]); gl.uniform1f(u.alpha, relief ? 0.92 : dark ? 0.8 : 0.85);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
-      var x = c.getContext('2d'); x.clearRect(0, 0, W, H); x.drawImage(gcan, 0, 0);
+      if (ground_) ground.under(c); else if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+      var x = c.getContext('2d'); if (!ground_) x.clearRect(0, 0, W, H); x.imageSmoothingEnabled = c.width < W; x.drawImage(gcan, 0, 0, c.width, c.height);
     }
     var REST = [-0.62, -0.42];
     function live() { return mode === 'slide' && backTone && !backTone.hidden && backTone.lit ? backTone : null; }
@@ -2700,10 +2706,10 @@
       /* draws one canvas once with the light at rest, and starts the loop when it is the one on stage */
       show: function (c, light) {
         if (!boot()) return false; var src = source(c);
-        load(src).then(function (g) { if (source(c) !== src) return; c.lit = g; draw(c, g, light || REST); if (c === backTone && !raf) raf = requestAnimationFrame(tick); }, function () {});
+        Promise.all([load(src), c.hasAttribute('data-shader') ? ground.word(c) : 0]).then(function (a) { var g = a[0]; if (source(c) !== src) return; c.lit = g; draw(c, g, light || REST); if (c === backTone && !raf) raf = requestAnimationFrame(tick); }, function () {});
         return true;
       },
-      warm: function (c) { if (boot()) load(source(c)).catch(function () {}); }
+      warm: function (c) { if (boot()) { load(source(c)).catch(function () {}); if (c.hasAttribute('data-shader')) ground.word(c).catch(function () {}); } }
     };
     return lit_;
   })();
@@ -2711,18 +2717,21 @@
   /* the shader openers (canvas[data-shader]): flow, smoke, fire and metal, drawn live on the stage and as one still frame
      everywhere else. They share a second WebGL context and copy into each canvas, like the lit pictures. Flow and metal print
      in ink through the 8x8 Bayer screen and follow the theme. Smoke and fire keep their own color in both themes.
-     data-head is the heading's box on the sheet (x y w h), which every shader leaves clear.
+     data-head is the heading's box on the sheet (x y w h), which every shader leaves clear. With data-relief as well, the
+     shader runs behind that carved word: the lines fade out before it, and smoke and fire darken inside its cut.
      Smoke, fire and metal adapt gem smoke and liquid metal from Paper Shaders 0.0.78, Copyright 2026 Paper, Apache-2.0,
      https://shaders.paper.design; flow adapts src/app/d/chroma-flow/lib/flow-field.ts. */
   var ground = (function () {
     var HEAD = `#version 300 es
 precision highp float;
-uniform vec2 res; uniform vec3 box; uniform float time; uniform vec3 ink; uniform vec4 head;
+uniform vec2 res; uniform vec3 box; uniform float time; uniform vec3 ink; uniform vec4 head; uniform sampler2D word;
 out vec4 o;
 const float PI = 3.14159265;
 vec2 sheetAt() { return (vec2(gl_FragCoord.x, res.y - gl_FragCoord.y) - box.xy) / box.z; }
 vec2 turn(vec2 v, float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)) * v; }
 float headDist(vec2 p) { vec2 c = head.xy + head.zw * .5, q = abs(p - c) - head.zw * .5; return length(max(q, 0.)) + min(max(q.x, q.y), 0.); }
+float cutAt(vec2 p) { return smoothstep(.045, .1, texture(word, p / vec2(1600., 900.)).b); }
+float wordDist(vec2 p, float far) { float d = far; for (int i = 0; i < 90; i++) { float a = float(i) * 2.39996, r = far * sqrt(float(i) / 90.); if (cutAt(p + vec2(cos(a), sin(a)) * r) > .5) d = min(d, r); } return d; }
 float b2(vec2 a) { a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
 float b4(vec2 a) { return b2(.5 * a) * .25 + b2(a); }
 float b8(vec2 a) { return b4(.5 * a) * .25 + b2(a); }
@@ -2736,7 +2745,7 @@ float noise(vec2 p) {
 }
 float fbm(vec2 p) { float v = 0., a = .5; for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + vec2(11.7, 5.1); a *= .5; } return v; }
 void main() {
-  const float GAP = 92., GAUGE = 7., APART = 13.;
+  const float GAP = 92.; float GAUGE = max(7., 1.4 / box.z), APART = max(13., 2.2 / box.z);
   vec2 p = sheetAt(), c = head.xy + head.zw * .5, rad = head.zw * vec2(.7, .74), uv = (p - c) / rad;
   float r2 = dot(uv, uv);
   /* a stream past an ellipse: the lines are the levels of its stream function, so they part around the heading */
@@ -2749,7 +2758,8 @@ void main() {
   float line = 1. - smoothstep(GAUGE * .5 - .6, GAUGE * .5 + .9, abs(far - APART * .5 - GAUGE * .25));
   line *= smoothstep(22., 34., room) * step(1.1, r2);
   if (p.y > 856. && p.y < 892. && (abs(p.x - 81.) < 21. || abs(p.x - 1503.) < 38.)) line = 0.; /* the sheet's mark and page number */
-  dots(line * mix(.5, 1.1, smoothstep(.3, .62, fbm(q / vec2(9., 5.) - vec2(time * .12, 0.) + vec2(3.7, 9.2)))));
+  line *= smoothstep(92., 170., wordDist(p, 170.)) * mix(.5, 1.1, smoothstep(.3, .62, fbm(q / vec2(9., 5.) - vec2(time * .12, 0.) + vec2(3.7, 9.2))));
+  dots(line * step(.12, line));
 }`;
     var SMOKE = HEAD + `
 uniform vec3 back, c1, c2, c3; uniform float count, innerBend, outerBend, innerGlow, outerGlow; uniform vec3 place;
@@ -2777,6 +2787,7 @@ void main() {
   float m = body * count * mix(.1, 1., smoothstep(-20., 230., headDist(p)));
   vec3 smoke = mix(mix(c1, c2, smoothstep(0., 1., m - 1.)), c3, smoothstep(0., 1., m - 2.));
   vec3 rgb = mix(back, smoke, smoothstep(0., 1., m));
+  rgb = mix(rgb, back * .3, cutAt(p));
   o = vec4(rgb + (fract(sin(dot(.014 * gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 256., 1.);
 }`;
     var METAL = HEAD + `
@@ -2825,12 +2836,12 @@ void main() {
     var BLUE = { back: [0.184, 0.361, 0.878], c1: [1, 1, 1], c2: [0.525, 0.659, 1], c3: [0.525, 0.659, 1], count: 2, innerBend: 0.8, outerBend: 0.6, innerGlow: 1, outerGlow: 0.55, place: [900, 380, 1500] };
     var FIRE = { back: [0, 0, 0], c1: [0.996, 0.357, 0.086], c2: [0.969, 1, 0.38], c3: [1, 1, 1], count: 3, innerBend: 0.6, outerBend: 0.8, innerGlow: 0.65, outerGlow: 1, place: [1000, 380, 1500] };
     var KINDS = {
-      flow: { fs: FLOW, set: {}, rest: 8, rate: 1, cell: 2 },
-      smoke: { fs: SMOKE, set: BLUE, rest: 0, rate: 0.3, cell: 0 },
-      fire: { fs: SMOKE, set: FIRE, rest: 6, rate: 0.3, cell: 0 },
-      metal: { fs: METAL, set: { place: [1200, 344, 550] }, rest: 0, rate: 1, cell: 2 }
+      flow: { fs: FLOW, set: {}, rest: 8, rate: 1, dots: true },
+      smoke: { fs: SMOKE, set: BLUE, rest: 0, rate: 0.3 },
+      fire: { fs: SMOKE, set: FIRE, rest: 6, rate: 0.3 },
+      metal: { fs: METAL, set: { place: [1200, 344, 550] }, rest: 0, rate: 1, dots: true }
     };
-    var gl = null, gcan = null, progs = {}, raf = 0, last = 0, t0 = 0, on = null;
+    var gl = null, gcan = null, progs = {}, words = {}, raf = 0, last = 0, t0 = 0, on = null;
     var still = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
     function boot() {
       if (gl !== null) return gl;
@@ -2850,15 +2861,30 @@ void main() {
       gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       return (progs[kind] = { p: p, at: function (n) { return n in u ? u[n] : (u[n] = gl.getUniformLocation(p, n)); } });
     }
+    /* the relief map of the carved word a shader runs behind, so it can make room for the word */
+    function word(src) {
+      if (!words[src]) words[src] = new Promise(function (ok, no) {
+        var im = new Image();
+        im.onload = function () {
+          var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          words[src].tex = t; ok();
+        };
+        im.onerror = function () { no(new Error('could not load a carved word')); };
+        im.src = src;
+      });
+      return words[src];
+    }
     function draw(c, time) {
       var name = c.getAttribute('data-shader'), kind = KINDS[name], r = c.getBoundingClientRect();
       /* on the stage the sheet's own place and scale hold, so a picture keeps clear of its heading in any window */
       var s = c === backTone ? sheet.getBoundingClientRect() : r;
-      var px = kind.cell ? Math.max(1, Math.round(kind.cell * s.width / 1600)) : 1, W = Math.round(r.width / px), H = Math.round(r.height / px);
+      var px = kind.dots ? dotPx(c, r) : 1 / Math.min(window.devicePixelRatio || 1, 2), W = Math.round(r.width / px), H = Math.round(r.height / px);
       if (W < 2 || H < 2) return;
       if (gcan.width !== W || gcan.height !== H) { gcan.width = W; gcan.height = H; }
       var g = program(name), ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim().replace('#', ''), head = (c.getAttribute('data-head') || '0 0 1 1').split(' ').map(Number);
-      gl.viewport(0, 0, W, H); gl.useProgram(g.p);
+      gl.viewport(0, 0, W, H); gl.useProgram(g.p); gl.bindTexture(gl.TEXTURE_2D, (words[c.getAttribute('data-relief')] || {}).tex || null);
       gl.uniform2f(g.at('res'), W, H); gl.uniform3f(g.at('box'), (s.left - r.left) / px, (s.top - r.top) / px, s.width / 1600 / px);
       gl.uniform1f(g.at('time'), time); gl.uniform4f(g.at('head'), head[0], head[1], head[2], head[3]);
       gl.uniform3f(g.at('ink'), parseInt(ink.slice(0, 2), 16) / 255, parseInt(ink.slice(2, 4), 16) / 255, parseInt(ink.slice(4, 6), 16) / 255);
@@ -2871,13 +2897,16 @@ void main() {
     /* the clock starts at the still frame each time a shader opener comes on stage, so it moves off from its thumbnail */
     function clock(kind, now) { if (on !== kind) { on = kind; t0 = now; } return KINDS[kind].rest + (now - t0) / 1000 * KINDS[kind].rate; }
     function tick(now) {
-      raf = 0; var c = live(); if (!c || document.hidden) { on = null; return; }
+      raf = 0; var c = live(); if (!c || c.hasAttribute('data-relief') || document.hidden) { on = null; return; }
       raf = requestAnimationFrame(tick);
       if (now - last < 30) return; last = now;
       draw(c, clock(c.getAttribute('data-shader'), now));
     }
     document.addEventListener('visibilitychange', function () { if (!raf && live()) raf = requestAnimationFrame(tick); });
     return {
+      word: function (c) { return boot() ? word(c.getAttribute('data-relief')) : Promise.resolve(); },
+      /* paints the shader under a carved word, on the clock of the light that moves over the word */
+      under: function (c) { if (boot()) { var kind = c.getAttribute('data-shader'); draw(c, c === live() ? clock(kind, performance.now()) : KINDS[kind].rest); } },
       show: function (c) {
         if (!boot()) return;
         var kind = c.getAttribute('data-shader');
@@ -3070,7 +3099,7 @@ function armillaryFrame(A                   , t        )                 {
     var src = pictureOf(canvas);
     if (!src) return;
     var r = canvas.getBoundingClientRect();
-    var W = Math.round(r.width / MOOD_CELL_PX), H = Math.round(r.height / MOOD_CELL_PX);
+    var px = dotPx(canvas, r), W = Math.round(r.width / px), H = Math.round(r.height / px);
     if (W < 1 || H < 1 || getComputedStyle(canvas).visibility === 'hidden') return;
     /* off screen by more than a screen: drawn when the list, the grid or the book scrolls it near */
     if (r.bottom < -innerHeight || r.top > 2 * innerHeight || r.right < 0 || r.left > innerWidth) return;
@@ -3088,7 +3117,7 @@ function armillaryFrame(A                   , t        )                 {
       if (canvas.moodKey === key) canvas.moodKey = '';
     });
   }
-  function drawMoods() { Array.prototype.forEach.call(document.querySelectorAll('canvas[data-tone], canvas[data-relief], canvas[data-shader]'), drawMood); }
+  function drawMoods() { Array.prototype.forEach.call(document.querySelectorAll('canvas[data-tone], canvas[data-relief], canvas[data-shader]'), drawMood); drawAllDither(); }
   /* one redraw pass per frame, after the layout that asked for it */
   function scheduleMoods() {
     if (moodRaf) return;

@@ -100,9 +100,15 @@
   var B4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
   var Q = [0, 2, 3, 1];
   function bayer8(r, c) { r = r % 8; c = c % 8; return B4[r % 4][c % 4] * 4 + Q[Math.floor(r / 4) * 2 + Math.floor(c / 4)]; }
+  /* the CSS px one dot takes: MOOD_CELL_PX, except in a copy under half the slide's size, which is the slide's own dots shrunk */
+  function dotPx(c, r) {
+    var small = c !== backTone && r.width < c.offsetWidth / 2;
+    c.style.imageRendering = small ? 'auto' : '';
+    return small ? MOOD_CELL_PX * r.width / c.offsetWidth : MOOD_CELL_PX;
+  }
   function drawDither(canvas) {
-    var W = Math.max(8, Math.round(canvas.clientWidth / 2)), H = Math.max(8, Math.round(canvas.clientHeight / 2));
-    if (!canvas.clientWidth) { W = 505; H = 110; }
+    var r = canvas.getBoundingClientRect(), px = dotPx(canvas, r), W = Math.max(8, Math.round(r.width / px)), H = Math.max(8, Math.round(r.height / px));
+    if (!r.width) { W = 505; H = 110; }
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext('2d');
     var dark = isDark();
@@ -121,13 +127,13 @@
   /* the mood pictures, screened live to the standard in docs/ARTIFACT-PICTURES.md (scripts/media/mood-tone/standard.json).
      A mood slide's canvas names its tone grid in data-tone: an 8-bit gray JPEG that scripts/media/mood-tone cut and
      shots/tone/manifest.json records. The canvas's backing store is sized to its box on screen, read from
-     getBoundingClientRect because the stage is CSS-scaled, so one cell is one CSS px wherever the slide is drawn:
-     the sheet, a thumbnail, a book page or the backdrop. The grid is read at cover fit, centred: the grid cell under a
+     getBoundingClientRect because the stage is CSS-scaled, so one cell is two CSS px on
+     the sheet, a book page and the backdrop; a thumbnail shows the slide's own cells shrunk. The grid is read at cover fit, centred: the grid cell under a
      cell's centre, or the area average of the grid cells under a cell where the picture is drawn smaller than the grid.
      The red channel is the tone, bytes at or under MOOD_TONE_FLOOR read as 0, and a cell is lit when its tone is over
      the 8x8 Bayer threshold (m + 0.5) / 64, at gamma 1 and bias 0. A lit cell is --mood-ink at --mood-opacity over
      --paper; an unlit cell is left clear. scripts/lint/pictures.mjs holds these constants to the standard. */
-  var MOOD_CELL_PX = 1;
+  var MOOD_CELL_PX = 2;
   var MOOD_TONE_FLOOR = 10;
   /* the threshold per tile cell, on the 0..255 tone scale */
   var MOOD_THRESHOLD = [];
@@ -234,7 +240,7 @@
     function boot() {
       if (gl !== null) return gl;
       gcan = document.createElement('canvas');
-      gl = gcan.getContext('webgl', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false }) || false;
+      gl = gcan.getContext('webgl2', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false }) || false;
       if (!gl) return gl;
       var sh = function (type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
       prog = gl.createProgram();
@@ -255,7 +261,7 @@
     function load(src) {
       if (!tex[src]) tex[src] = new Promise(function (ok, no) {
         var im = new Image();
-        im.onload = function () { try { var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); wrapTex(gl.LINEAR); ok({ t: t, w: im.naturalWidth, h: im.naturalHeight }); } catch (e) { no(e); } };
+        im.onload = function () { try { var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); wrapTex(gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); ok({ t: t, w: im.naturalWidth, h: im.naturalHeight }); } catch (e) { no(e); } };
         im.onerror = function () { no(new Error('could not load a lit picture')); };
         im.src = src;
       });
@@ -268,11 +274,11 @@
       /* on the stage a carved word keeps the sheet's own place and size, so it is whole and clear of its heading in any window; a wall
          (data-bleed) fills a wide window and falls back to the sheet in a tall one, and every other picture covers the area */
       var s = relief && c === backTone && !(c.hasAttribute('data-bleed') && r.width > r.height * 1.2) ? sheet.getBoundingClientRect() : null;
-      var px = relief ? Math.max(1, Math.round(2 * (s || r).width / 1600)) : 1, W = Math.round(r.width / px), H = Math.round(r.height / px);
+      var px = dotPx(c, r), W = Math.round(r.width / px), H = Math.round(r.height / px);
       if (W < 2 || H < 2) return;
       if (gcan.width !== W || gcan.height !== H) { gcan.width = W; gcan.height = H; }
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, g.t);
-      var dark = isDark(), z = (c.getAttribute('data-clear') || '0 0 0 0').split(' ').map(Number), ink = hex('--ink');
+      var ground_ = c.getAttribute('data-shader'), lone = ground_ === 'smoke' || ground_ === 'fire', dark = lone || isDark(), z = (c.getAttribute('data-clear') || '0 0 0 0').split(' ').map(Number), ink = lone ? [1, 1, 1] : hex('--ink');
       var k = Math.max(W / g.w, H / g.h), b = s ? [(s.left - r.left) / px, (s.top - r.top) / px, s.width / px, s.height / px] : [(W - g.w * k) / 2, (H - g.h * k) / 2, g.w * k, g.h * k];
       gl.uniform4f(u.box, b[0], b[1], b[2], b[3]); gl.uniform1f(u.sheet, s ? 1 : 0);
       gl.uniform2f(u.res, W, H); gl.uniform2f(u.img, g.w, g.h); var f = (c.getAttribute('data-pool') || '0.2 -0.05 2.6').split(' ').map(Number), q = Math.max(0.001, Math.hypot(light[0], light[1]));
@@ -282,8 +288,8 @@
       gl.uniform4f(u.clear, z[0], z[1], z[2], z[3]); gl.uniform1f(u.mode, relief ? 0 : c.getAttribute('data-lit') === 'carved' ? 2 : 1);
       gl.uniform1f(u.dark, dark ? 1 : 0); gl.uniform3f(u.ink, ink[0], ink[1], ink[2]); gl.uniform1f(u.alpha, relief ? 0.92 : dark ? 0.8 : 0.85);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
-      var x = c.getContext('2d'); x.clearRect(0, 0, W, H); x.drawImage(gcan, 0, 0);
+      if (ground_) ground.under(c); else if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+      var x = c.getContext('2d'); if (!ground_) x.clearRect(0, 0, W, H); x.imageSmoothingEnabled = c.width < W; x.drawImage(gcan, 0, 0, c.width, c.height);
     }
     var REST = [-0.62, -0.42];
     function live() { return mode === 'slide' && backTone && !backTone.hidden && backTone.lit ? backTone : null; }
@@ -306,10 +312,10 @@
       /* draws one canvas once with the light at rest, and starts the loop when it is the one on stage */
       show: function (c, light) {
         if (!boot()) return false; var src = source(c);
-        load(src).then(function (g) { if (source(c) !== src) return; c.lit = g; draw(c, g, light || REST); if (c === backTone && !raf) raf = requestAnimationFrame(tick); }, function () {});
+        Promise.all([load(src), c.hasAttribute('data-shader') ? ground.word(c) : 0]).then(function (a) { var g = a[0]; if (source(c) !== src) return; c.lit = g; draw(c, g, light || REST); if (c === backTone && !raf) raf = requestAnimationFrame(tick); }, function () {});
         return true;
       },
-      warm: function (c) { if (boot()) load(source(c)).catch(function () {}); }
+      warm: function (c) { if (boot()) { load(source(c)).catch(function () {}); if (c.hasAttribute('data-shader')) ground.word(c).catch(function () {}); } }
     };
     return lit_;
   })();
@@ -346,7 +352,7 @@
     var src = pictureOf(canvas);
     if (!src) return;
     var r = canvas.getBoundingClientRect();
-    var W = Math.round(r.width / MOOD_CELL_PX), H = Math.round(r.height / MOOD_CELL_PX);
+    var px = dotPx(canvas, r), W = Math.round(r.width / px), H = Math.round(r.height / px);
     if (W < 1 || H < 1 || getComputedStyle(canvas).visibility === 'hidden') return;
     /* off screen by more than a screen: drawn when the list, the grid or the book scrolls it near */
     if (r.bottom < -innerHeight || r.top > 2 * innerHeight || r.right < 0 || r.left > innerWidth) return;
@@ -364,7 +370,7 @@
       if (canvas.moodKey === key) canvas.moodKey = '';
     });
   }
-  function drawMoods() { Array.prototype.forEach.call(document.querySelectorAll('canvas[data-tone], canvas[data-relief], canvas[data-shader]'), drawMood); }
+  function drawMoods() { Array.prototype.forEach.call(document.querySelectorAll('canvas[data-tone], canvas[data-relief], canvas[data-shader]'), drawMood); drawAllDither(); }
   /* one redraw pass per frame, after the layout that asked for it */
   function scheduleMoods() {
     if (moodRaf) return;

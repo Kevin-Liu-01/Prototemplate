@@ -3915,32 +3915,32 @@
     {
       "path": "deck/shots/lit/detail-hangul.jpg",
       "reason": "a crop or height map of an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
-      "sha256": "bcbf76cfebd3518b7e1e25a8e13a9c4de002ddc2c488a2215b6ef449c33cbf10"
+      "sha256": "15728f79fa80548692069561df3aa761c3e426ccc38b676b103291e1f07f2efb"
     },
     {
       "path": "deck/shots/lit/detail-kana.jpg",
       "reason": "a crop or height map of an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
-      "sha256": "11f864e70cc37c95f4cada5c166352b9d0fb18d34e18992d8e54625f20b0ed1d"
+      "sha256": "f0ec6ec66e335d30d27921e70b41eb34cdd51baa5a5e0460add8b001e8a0bd97"
     },
     {
       "path": "deck/shots/lit/detail-papyrus.jpg",
       "reason": "a crop or height map of an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
-      "sha256": "6002637fd54b7d5f352557d40fe5b020e99a46767a9ba2392bc939e3e737f8c8"
+      "sha256": "c3fb0e07d469679389ebdff4a9ce162487db93da39973c20006b883ea70dcc94"
     },
     {
       "path": "deck/shots/lit/detail-scroll.jpg",
       "reason": "a crop or height map of an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
-      "sha256": "f0443c95c9e7167c19a4e3374b174e9e999287cb17c8d3dab511828e5967b824"
+      "sha256": "406abbd08f674f4f244602d4a0c1162c4427ed7cfddfb17f665b7ee203d597e6"
     },
     {
       "path": "deck/shots/lit/detail-tablet.webp",
       "reason": "a crop or height map of an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
-      "sha256": "65b470a890b5fdc56ad1ba8e1658859584991284f927a542602fac0f29c68bc0"
+      "sha256": "550245095972ac4c0ec9afce3e8c0b89d75f2e2134010aa63c50dbc5cb1520f2"
     },
     {
       "path": "deck/shots/lit/detail-tibetan.jpg",
       "reason": "a crop or height map of an artifact picture; no General Translation mark; checked by eye on 2026-12-29",
-      "sha256": "5ade7e7d5ac1b769a43074bc014d3cca8a18617186c7474a49e127aca44e6e3f"
+      "sha256": "9201c1f592c2268967b531c12bf3bcfdc37e33a6eabacd92913b4ed827477a75"
     },
     {
       "path": "deck/shots/proto-compare-dark.jpg",
@@ -3963,6 +3963,11 @@
       "sha256": "90f019cd38f836aad555f616f0da0094c61a0c675e0468d6817b81cf58f9e7a0"
     },
     {
+      "path": "deck/shots/relief/blog.webp",
+      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "05805e610995a380998bd68158a4544ba3d4326fcf63c4ac5f1b567e5236e1de"
+    },
+    {
       "path": "deck/shots/relief/brand.webp",
       "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
       "sha256": "a1ca3b0d3b31bb71991ddfda0cf844ad5c5b4019684e39782ab5aa33471fbdec"
@@ -3971,6 +3976,16 @@
       "path": "deck/shots/relief/closing.webp",
       "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
       "sha256": "e3103613c5b255cd427108cf9f8f2e0ed3940e8e62ea41d72d1ee49ed6bc4ab1"
+    },
+    {
+      "path": "deck/shots/relief/design-system.webp",
+      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "62c999385dd9e3f603a81f27169eb652174faec8e61402181ad2d80c5540c048"
+    },
+    {
+      "path": "deck/shots/relief/developer-experience.webp",
+      "reason": "a carved word for language or writing, the height map a section opener lights; no General Translation mark; checked by eye on 2026-12-29",
+      "sha256": "6515580f6bfb652ebde112d06ebd69a25de0d5b08e5d8317c8169017390a03ee"
     },
     {
       "path": "deck/shots/relief/documentation.webp",

@@ -27,9 +27,10 @@ def carved(name):
 
 tablet = carved('tablet')
 tablet.save(LIT / 'carved-tablet.webp', quality=95, method=6)
-tablet.crop((60, 160, 850, 720)).crop((300, 0, 750, 354)).resize((640, 504), Image.LANCZOS).save(LIT / 'detail-tablet.webp', quality=95)
-for name, box in {'papyrus': (330, 0, 1250, 724), 'scroll': (60, 40, 830, 646), 'hangul': (60, 120, 800, 703), 'kana': (1050, 60, 1600, 493), 'tibetan': (300, 60, 850, 493)}.items():
-    Image.open(TONE / f'mood-{name}.jpg').convert('L').crop(box).resize((640, 504), Image.LANCZOS).save(LIT / f'detail-{name}.jpg', quality=92)
+# one to six signs each, so they stay readable in 2px dots at 230px wide
+tablet.crop((596, 182, 810, 384)).resize((512, 484), Image.LANCZOS).save(LIT / 'detail-tablet.webp', quality=95)
+for name, box in {'papyrus': (1060, 274, 1174, 382), 'scroll': (58, 36, 344, 306), 'hangul': (258, 142, 540, 408), 'kana': (1250, 222, 1460, 420), 'tibetan': (405, 90, 597, 271)}.items():
+    Image.open(TONE / f'mood-{name}.jpg').convert('L').crop(box).resize((512, 484), Image.LANCZOS).save(LIT / f'detail-{name}.jpg', quality=92)
 
 pictures = []
 for path in sorted(p for p in LIT.iterdir() if p.name != 'manifest.json'):
