@@ -21,7 +21,7 @@ import type { Surface, SurfaceGroup } from '@/lib/surfaces';
  * generated src/lib/blog-posts.ts), the docs site's pages, the handbook's
  * headings, the sites and explorations (each
  * opening its page under /directions), the archived versions, the brand
- * sections, the library anchors, and the 93 deck slides, each linking to
+ * sections, the library anchors, and the 81 deck slides, each linking to
  * /deck#n. Pure data, no React, no DOM.
  *
  * The site rows come straight from src/lib/surfaces.ts, so a group added
@@ -697,13 +697,13 @@ const HEADINGS: readonly SearchEntry[] = [
   ),
 ];
 
-/** The 93 slide titles, in order: the first h1, h2 or .big of each deck/slides/NN-*.html; the ten mood slides carry no heading and are listed by their picture. Regenerate with the loop in the commit that added the mood pictures of writing when slides change. */
+/** The 81 slide titles, in order: the first h1, h2 or .big of each deck/slides/NN-*.html; the ten mood slides carry no heading and are listed by their picture. Regenerate with the loop in the commit that added the mood pictures of writing when slides change. */
 const DECK_SLIDES: readonly string[] = [
   'Brand',
   'General Translation',
   'Every product in every language',
   'Reputation',
-  'Why the redesign',
+  'Brand requirements',
   'The Blue Marble',
   'The full stack',
   'Audience',
@@ -715,13 +715,9 @@ const DECK_SLIDES: readonly string[] = [
   'A proto-cuneiform tablet',
   'The name',
   'The logo',
-  'The previous mark',
-  'Speed lockup',
-  'Speed plate',
-  'Double cut',
-  'Livery stack',
-  'Dithered monogram',
-  'ASCII monogram',
+  'How the logo is built',
+  'The armillary',
+  'One turn of the armillary',
   'Design system',
   'Small sizes',
   'Color',
@@ -747,7 +743,6 @@ const DECK_SLIDES: readonly string[] = [
   'Details',
   'Three close-ups',
   'Layout measurements',
-  'The horizon field',
   'Documentation',
   'The docs',
   'Nearest-page routing',
@@ -771,22 +766,15 @@ const DECK_SLIDES: readonly string[] = [
   'The knowledge base',
   'Skills and marks',
   'The viewer shell',
-  'The shell in use',
   'The line law in chrome',
-  'Compare and the presenter',
-  'The Dossier',
-  'Directions',
   'Mi Fu’s Wu River poem',
-  'The archive',
   'Shared engines',
-  'The build log',
   'Glyphfield',
   'Fifteen tools',
   'Books and templates',
   '197 live materials',
   'The agent API',
-  'Status',
-  'Current status',
+  'Decisions',
   'The Dresden Codex',
   'The identity project',
   'Fixed points',

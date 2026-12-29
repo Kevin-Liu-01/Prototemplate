@@ -4,12 +4,23 @@
 // carries the document title). Image paths stay shots/... for the caller.
 // scripts/build/deck.mjs and deck/shoot-slide.mjs both read the deck here.
 import { readdirSync, readFileSync } from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const DECK = dirname(fileURLToPath(import.meta.url));
-export const SLIDE_COUNT = 93;
+export const SLIDE_COUNT = 81;
 const LEADING_TITLE = /^<title>[^<]*<\/title>\n/;
+
+/** The turning logo's geometry as plain script, read from the site's own component so the deck keeps no copy of it. */
+function armillary() {
+  return ['GtLogoArmillary.geometry.ts', 'GtLogoArmillary.frame.ts']
+    .map((file) => stripTypeScriptTypes(readFileSync(join(DECK, '../src/components/brand', file), 'utf8')))
+    .join('\n')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^export /gm, '')
+    .replace(/\n\s*\n+/g, '\n');
+}
 
 /** The slide files under <dir>/slides, in deck order. */
 export function slideFiles(dir = DECK) {
@@ -33,8 +44,7 @@ export function assemble(dir = DECK) {
   }
   if (!head.includes('<!--FONTS-->')) throw new Error('deck: deck/parts/head.html has no <!--FONTS--> marker for the font styles');
   /* a function replacer, so nothing in the CSS is read as a replacement pattern */
-  return (head.replace(LEADING_TITLE, '') + slides + read('parts/tail.html')).replace(
-    '<!--FONTS-->',
-    () => `<style>${read('fonts/deck-fonts.css')}</style>`
-  );
+  return (head.replace(LEADING_TITLE, '') + slides + read('parts/tail.html'))
+    .replace('<!--FONTS-->', () => `<style>${read('fonts/deck-fonts.css')}</style>`)
+    .replace('/*ARMILLARY*/', armillary);
 }

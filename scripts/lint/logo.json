@@ -287,7 +287,7 @@
       "path": "deck/shots/thumb/proto-deck.jpg",
       "generator": "node deck/shoot-proto.mjs (against a running server)",
       "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
-      "sha256": "dff410f3cdde4e2a94d7d650998507f7e303bbcfd45c47583210846f60e65b61"
+      "sha256": "551521ef99aa09339ff9f8de8033c8a4b2cd6aef8ad8f4c78cef917f2a6d0d52"
     },
     {
       "path": "public/brand/kit/png/gt-wordmark-ink-on-transparent-1024.png",
@@ -939,20 +939,12 @@
       "count": 1
     },
     {
-      "path": "deck/shots/site-proto-dossier-*",
-      "reason": "captures of the Dossier direction, a dated design study that draws the doubled-line monogram"
-    },
-    {
       "path": "deck/shots/proto-dossier-top.jpg",
       "reason": "captures of the Dossier direction, a dated design study that draws the doubled-line monogram"
     },
     {
       "path": "deck/shots/thumb/proto-dossier-top.jpg",
       "reason": "captures of the Dossier direction, a dated design study that draws the doubled-line monogram"
-    },
-    {
-      "path": "deck/shots/proto-archive-record-*",
-      "reason": "the archive record of a deleted direction, captured before the globe"
     },
     {
       "path": "deck/shots/reel-poster.jpg",
@@ -967,27 +959,11 @@
       "reason": "the LinkedIn company page with the avatar LinkedIn served before the globe; LinkedIn's bot check stops the capture tools, so it is captured again by hand"
     },
     {
-      "path": "public/deck-assets/site-proto-dossier-*",
-      "reason": "the built deck's copy of a deck picture listed above (pnpm build:deck)"
-    },
-    {
-      "path": "public/deck-assets/proto-dossier-top.*",
-      "reason": "the built deck's copy of a deck picture listed above (pnpm build:deck)"
-    },
-    {
       "path": "public/shots/deck/proto-dossier-top.jpg",
       "reason": "the built deck's copy of a deck picture listed above (pnpm build:deck)"
     },
     {
       "path": "public/shots/deck/dir-*",
-      "reason": "the built deck's copy of a deck picture listed above (pnpm build:deck)"
-    },
-    {
-      "path": "public/deck-assets/proto-archive-record-*",
-      "reason": "the built deck's copy of a deck picture listed above (pnpm build:deck)"
-    },
-    {
-      "path": "public/deck-assets/linkedin.*",
       "reason": "the built deck's copy of a deck picture listed above (pnpm build:deck)"
     },
     {
@@ -1095,10 +1071,6 @@
       "reason": "figures of a dated blog post, captured from the docs before the globe; the docs sidebar shows the doubled-line monogram"
     },
     {
-      "path": "deck/slides/17-previous-mark.html",
-      "reason": "slide 17 shows the doubled-line monogram as the previous mark"
-    },
-    {
       "path": "deck/parts/head.html",
       "symbol": "gt-monogram",
       "rules": [
@@ -1140,14 +1112,6 @@
       "reason": "the generator that draws the globe at the retired addresses and names the previous mark's file"
     },
     {
-      "path": "deck/shots/glyph-animation-*",
-      "reason": "captures of glyphfield.com from before the globe, where its General Translation identity drew the doubled-line monogram; slide 84 and the surfaces grid say the capture shows the previous mark"
-    },
-    {
-      "path": "deck/shots/glyph-brand-book-*",
-      "reason": "captures of glyphfield.com from before the globe, where its General Translation identity drew the doubled-line monogram; slide 84 and the surfaces grid say the capture shows the previous mark"
-    },
-    {
       "path": "deck/shots/glyph-home.jpg",
       "reason": "captures of glyphfield.com from before the globe, where its General Translation identity drew the doubled-line monogram; slide 84 and the surfaces grid say the capture shows the previous mark"
     },
@@ -1158,30 +1122,6 @@
     {
       "path": "deck/shots/glyph-home-dark.jpg",
       "reason": "captures of glyphfield.com from before the globe, where its General Translation identity drew the doubled-line monogram; slide 84 and the surfaces grid say the capture shows the previous mark"
-    },
-    {
-      "path": "deck/shots/glyph-slides-*",
-      "reason": "captures of glyphfield.com from before the globe, where its General Translation identity drew the doubled-line monogram; slide 84 and the surfaces grid say the capture shows the previous mark"
-    },
-    {
-      "path": "deck/shots/glyph-studio*",
-      "reason": "captures of glyphfield.com from before the globe, where its General Translation identity drew the doubled-line monogram; slide 84 and the surfaces grid say the capture shows the previous mark"
-    },
-    {
-      "path": "deck/shots/thumb/glyph-home.jpg",
-      "reason": "captures of glyphfield.com from before the globe, where its General Translation identity drew the doubled-line monogram; slide 84 and the surfaces grid say the capture shows the previous mark"
-    },
-    {
-      "path": "deck/shots/thumb/glyph-studio.jpg",
-      "reason": "captures of glyphfield.com from before the globe, where its General Translation identity drew the doubled-line monogram; slide 84 and the surfaces grid say the capture shows the previous mark"
-    },
-    {
-      "path": "public/shots/deck/glyph-home.jpg",
-      "reason": "the built deck's copy of a deck picture listed above (pnpm build:deck)"
-    },
-    {
-      "path": "public/shots/deck/glyph-studio.jpg",
-      "reason": "the built deck's copy of a deck picture listed above (pnpm build:deck)"
     },
     {
       "path": "deck/shots/proto-archive-light.jpg",
@@ -2308,20 +2248,6 @@
       "reason": "ends on the 11-06 globe; kept as made"
     },
     {
-      "path": "public/deck-assets/cover-gt-open-source.*",
-      "rules": [
-        8
-      ],
-      "reason": "ends on the 11-06 globe; kept as made"
-    },
-    {
-      "path": "public/deck-assets/cover-fumadocs.*",
-      "rules": [
-        8
-      ],
-      "reason": "ends on the 11-06 globe; kept as made"
-    },
-    {
       "path": "deck/shots/thumb/cover-gt-open-source.jpg",
       "rules": [
         8
@@ -2389,34 +2315,6 @@
     },
     {
       "path": "scripts/build/speed-marks.mjs",
-      "reason": "the speed marks, the previous speed-mark system built on the bar monogram"
-    },
-    {
-      "path": "deck/slides/18-speed-lockup.html",
-      "reason": "the speed marks, the previous speed-mark system built on the bar monogram"
-    },
-    {
-      "path": "deck/slides/19-speed-plate.html",
-      "reason": "the speed marks, the previous speed-mark system built on the bar monogram"
-    },
-    {
-      "path": "deck/slides/20-speed-double-cut.html",
-      "reason": "the speed marks, the previous speed-mark system built on the bar monogram"
-    },
-    {
-      "path": "deck/slides/21-speed-livery.html",
-      "reason": "the speed marks, the previous speed-mark system built on the bar monogram"
-    },
-    {
-      "path": "deck/slides/22-speed-dithered.html",
-      "reason": "the speed marks, the previous speed-mark system built on the bar monogram"
-    },
-    {
-      "path": "deck/slides/23-speed-ascii.html",
-      "reason": "the speed marks, the previous speed-mark system built on the bar monogram"
-    },
-    {
-      "path": "deck/shots/proto-marks-speed-*",
       "reason": "the speed marks, the previous speed-mark system built on the bar monogram"
     },
     {
@@ -3886,8 +3784,8 @@
     },
     {
       "path": "deck/shots/thumb/gt-blog.jpg",
-      "reason": "a thumbnail of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "7bef1eca1e7bf939b1ea22c3b417cc9b2ba334dc95286d9fa15db0a24e7597fe"
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "2a828f26d209687e66dfbd70ed2c68edcdd06bfdad864b7f912434caeb7a143e"
     },
     {
       "path": "deck/shots/thumb/gt-careers-dark.jpg",
@@ -3901,63 +3799,63 @@
     },
     {
       "path": "deck/shots/thumb/gt-contact.jpg",
-      "reason": "a thumbnail of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "613ba6d003289031760a16797edef7f23eab58d4ca1cd78b9ca44b51ad2e2a73"
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "121fd7369e99ecfd75e518fd97e334ebb92eeb8409b6f52163873971068487fa"
     },
     {
       "path": "deck/shots/thumb/gt-dash.jpg",
-      "reason": "a thumbnail of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "9b3ba339e3eae3456c7b00576cd6c80a3e259d84f27a765bdd0e51f5617653e8"
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "465d6c841f06a61e25d03f5e416a206cd250e3567f09f4c0d886ec2fcef3d73d"
     },
     {
       "path": "deck/shots/thumb/gt-docs-dark.jpg",
-      "reason": "a thumbnail of the live docs retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, after gt-cloud #5935 set the docs header's one-line lockup to LOCKUP: the header draws the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "4d80edd89edbb322a9f53ebe9eaafbc43948fe1bec8f4f2934a1bb1e3712d9ef"
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "5019e83a8afc1e932f6c6e16e4fe4c50e611cb5e4363a5ee0d247189c5c8d9ae"
     },
     {
       "path": "deck/shots/thumb/gt-docs.jpg",
-      "reason": "a thumbnail of the live docs retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, after gt-cloud #5935 set the docs header's one-line lockup to LOCKUP: the header draws the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "5aaf719c5b96942249c30f24d1d45b7a80aefb4df46bbd15e085ec0ca1dd291d"
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "8a96ba109c72709f7638115496311a98c91fe83b97028306123499da98b2cfb7"
     },
     {
       "path": "deck/shots/thumb/gt-enterprise-dark.jpg",
-      "reason": "a thumbnail of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "12c65eadc555a6a241ec053372d2af0e4ecdd3809ffa837248f5693bfc7f9fec"
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "08bc6499a791b5260f918a7abd5a52fe3cba80db24e1939f2630e36339d89c8a"
     },
     {
       "path": "deck/shots/thumb/gt-enterprise.jpg",
-      "reason": "a thumbnail of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "645540ab008a3f4b61884b2b494a200ed359094303dbf5e02189946678b35615"
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "4db730aa3d3cbaefe05e094ea0334e930d8ca9899f85858cb2cb2e62cf2f64ab"
     },
     {
       "path": "deck/shots/thumb/gt-home-dark.jpg",
-      "reason": "a thumbnail of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "d0055044909cceed873967657d97fa52348788f6f85548befb12f11c9b6ef505"
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "b72f93d8cf7daf41aa085d92611678c5179359021636b912a43b364170527fe6"
     },
     {
       "path": "deck/shots/thumb/gt-home-light.jpg",
-      "reason": "a thumbnail of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "a76e57287255bcb8291e7abb0805aaaccee1cf657b9af6b3957aab228a5953fb"
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "072613ca51359acd243b53a565e2b1504b61d3ef89b7d065ef476479083edb12"
     },
     {
       "path": "deck/shots/thumb/gt-pricing-dark.jpg",
-      "reason": "a thumbnail of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "722f989e16c9f6284d4e9255e36f97792b980da81f9f9da91047d039b60273b7"
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "7225030e64056f254361460317e96c644388c2d6de9062a21f3e11ced133d296"
     },
     {
       "path": "deck/shots/thumb/gt-pricing.jpg",
-      "reason": "a thumbnail of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "10eac9676660e943333925c418240e05a203cf5d3e452c842163ce08649403fb"
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "c722ca3d0632c4d64b6a936906419828638b6c86b4a14b6c85f19e5b53b6fbc5"
     },
     {
       "path": "deck/shots/thumb/gt-report-card-dark.jpg",
-      "reason": "a thumbnail of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "7c6e69416b800b4f5ea971c0bc074fa8782bbdbc3a0caf4e44e1e7be85565982"
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "3b31525424da65add04211af0b5a2dedd500d71477c72ea0ddcaeff88beab656"
     },
     {
       "path": "deck/shots/thumb/gt-report-card.jpg",
-      "reason": "a thumbnail of generaltranslation.com retaken on 2026-11-18 at 2x through the same door as pnpm capture:pages --live, with the home hero's pill and one post's card left out: the header and footer draw the logo; checked by eye, no monogram and no 11-06 globe",
-      "sha256": "0c4317ef85b6f4e621b5bbbc238a2690dcf8489d5d9330e96757414395366afe"
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "7b305ec49b7747d302634ac6bf83089569f16a2ec55e9a2b3ea2d54d2846fff4"
     },
     {
       "path": "deck/shots/proto-grid-tiles-light.jpg",
@@ -4413,6 +4311,71 @@
       "path": "deck/shots/glyph-home-hero-light.jpg",
       "reason": "a capture on a deck slide; it shows the logo or no mark; checked by eye on 2026-12-29",
       "sha256": "ec6a1d351f3673777dc6bae66cec4ed0d14b255e15baea05d3996c2f776362ae"
+    },
+    {
+      "path": "deck/shots/cover-cuelume.jpg",
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "0197290334fceb7d2af63bdca3605fd4968296d973fcb6849de1d40d1c527a74"
+    },
+    {
+      "path": "deck/shots/cover-fluidvoice.jpg",
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "531c42dbca9a05fea8bae0644655cfca09c75b829493bbf3f5c4cd2649123621"
+    },
+    {
+      "path": "deck/shots/cover-icu-dark.jpg",
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "afe80a6d6207f8190c496207f336818f72b4f8df3a4e2194e3c3cb2da4679806"
+    },
+    {
+      "path": "deck/shots/cover-icu-light.jpg",
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "fabeed1239d4616e12d7de1cba948478525d24eec8a3b3d7afe1a9353d8300e7"
+    },
+    {
+      "path": "deck/shots/cover-paraglide.jpg",
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "814d7156758a03781ac62ccb14479d313c2140280ad0d7019fa68e778d55c21e"
+    },
+    {
+      "path": "deck/shots/cover-v12.jpg",
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "287d4c0da27112d505b87b1e1ff705e81daf53e4b5acfb47674908629b69e9b2"
+    },
+    {
+      "path": "deck/shots/proto-shell-seam-dark.jpg",
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "37daafd6590d56c48a9be7a3e71149b86dbbdf54fa9776deafc552362f2c06cd"
+    },
+    {
+      "path": "deck/shots/proto-shell-seam-light.jpg",
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "7afc2a45894dbd03a0f3879070eb4bc368cd7aea4021160df8d36868de59f27c"
+    },
+    {
+      "path": "deck/shots/thumb/cover-icu-light.jpg",
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "3b6f793bb884e037eb58baef39a7d2ad9b5dde8b6c8acccbbbbb1c447bbfdc3f"
+    },
+    {
+      "path": "deck/shots/thumb/cover-icu.jpg",
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "3469b3dfb50d02f94e38f47bf0f62da0d9dbad3640c5409726ad567be080a590"
+    },
+    {
+      "path": "deck/shots/thumb/cover-v12.jpg",
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "1fe145cfe6834dabfab198f210a730c247a77e9f91a71b19b4f29c064b8f849b"
+    },
+    {
+      "path": "deck/shots/thumb/glyph-home.jpg",
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "726e40a15d65a75035cbdc49690362369ebdf99ec9b0eb5549adb9da309aab5f"
+    },
+    {
+      "path": "deck/shots/thumb/glyph-studio.jpg",
+      "reason": "a deck picture that shows the current logo or no mark; checked by eye on 2026-12-29",
+      "sha256": "14f1cf8ceccffbc55eb8c284388092f78e80e455b96e052dc2b2231d88f0c869"
     }
   ],
   "external": [

@@ -3,11 +3,11 @@
       <div class="split">
         <div class="head">
           <h2>Dither</h2>
-          <p>Tone comes from an ordered 8 by 8 dither. Every cell is fully on or fully off, so the texture stays sharp at any size and light can move through it.</p>
+          <p>Tone comes from an ordered 8 by 8 dither. Every cell is fully on or fully off, so the texture stays sharp at any size. The 8 by 8 screen is built from four copies of this 4 by 4 matrix.</p>
         </div>
         <div class="body">
           <div style="display:grid;grid-template-columns:minmax(0,1fr) 392px;grid-template-rows:392px;gap:0 40px">
-            <div style="display:grid;grid-template-rows:1fr 72px;gap:20px;min-height:0"><div style="height:300px;overflow:hidden"><canvas data-relief="shots/relief/wall.webp" data-pool="0 0 2.2" data-clear="0 0 0 0" role="img" aria-label="Carved letters lit from one side, printed in dither" style="display:block;width:100%;height:495px;margin-top:-34px;image-rendering:pixelated"></canvas></div><canvas class="dither" style="height:72px" aria-label="A ramp from solid ink to sparse dots"></canvas></div>
+            <canvas class="dither" style="display:block;width:100%;height:392px;border:1px solid var(--hair)" aria-label="A ramp from solid ink to sparse dots, drawn with the 8 by 8 screen"></canvas>
             <div style="display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--hair);font-family:var(--display);font-size:34px;font-variant-numeric:tabular-nums;text-align:center">
               <span style="display:grid;place-items:center;border-right:1px solid var(--hair-soft);border-bottom:1px solid var(--hair-soft)">0</span><span style="display:grid;place-items:center;border-right:1px solid var(--hair-soft);border-bottom:1px solid var(--hair-soft)">8</span><span style="display:grid;place-items:center;border-right:1px solid var(--hair-soft);border-bottom:1px solid var(--hair-soft)">2</span><span style="display:grid;place-items:center;border-bottom:1px solid var(--hair-soft)">10</span>
               <span style="display:grid;place-items:center;border-right:1px solid var(--hair-soft);border-bottom:1px solid var(--hair-soft)">12</span><span style="display:grid;place-items:center;border-right:1px solid var(--hair-soft);border-bottom:1px solid var(--hair-soft)">4</span><span style="display:grid;place-items:center;border-right:1px solid var(--hair-soft);border-bottom:1px solid var(--hair-soft)">14</span><span style="display:grid;place-items:center;border-bottom:1px solid var(--hair-soft)">6</span>

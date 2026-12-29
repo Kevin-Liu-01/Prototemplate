@@ -1,28 +1,34 @@
     <!-- fixed points -->
     <section class="slide s83"><style>
-      .s83 h3 { font-size: 26px; line-height: 1.2; font-weight: 500; letter-spacing: -0.015em; margin: 0 0 14px; }
-      .s83 .two { display: grid; gap: 40px; }
+      .s83 .lay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; }
+      .s83 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: stretch; }
+      /* the fixed names set large on a ruled plate, each with the closed lock in the company's blue */
+      .s83 .fixed { border: 1px solid var(--hair); background: var(--plate); display: grid; grid-template-rows: 1fr 1fr; }
+      .s83 .fixed > div { display: grid; grid-template-columns: 28px 1fr; gap: 18px; align-items: center; padding: 22px 26px; border-bottom: 1px solid var(--hair); }
+      .s83 .fixed > div:last-child { border-bottom: 0; }
+      .s83 .fixed .ic { width: 28px; height: 28px; margin: 0; }
+      .s83 .fixed .name { font-family: var(--display); font-weight: 500; letter-spacing: -0.025em; font-size: 44px; line-height: 1.1; }
+      .s83 .fixed .names { font-family: var(--display); font-weight: 500; letter-spacing: -0.02em; font-size: 27px; line-height: 1.25; }
+      .s83 .fixed .names span { white-space: nowrap; }
+      .s83 .fixed .logo { display: block; width: 88px; height: 88px; fill: var(--ink); }
+      .s83 .fixed p { margin-top: 8px; font-size: 20px; line-height: 1.45; color: var(--ink-2); }
+      .s83 .row { display: flex; align-items: center; gap: 24px; }
+      .s83 .row p { margin: 0; }
     </style>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-lock-closed" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z" clip-rule="evenodd"/></symbol></svg>
     <div class="in">
-      <div class="cols">
-        <div class="stack">
-          <h2>Fixed points</h2>
-          <p>The company name and the package names never change. The logo, the typeface and the palette are now decided too.</p>
-        </div>
+      <div class="lay">
+        <div class="head"><h2>Fixed points</h2><p style="margin-top:14px">These names and choices do not change.</p></div>
         <div class="two">
-          <div><h3>Decided</h3><div class="rows tight" style="--key:170px">
-            <div><b>Company</b><span>General Translation</span></div>
-            <div><b>Packages</b><span><span style="white-space:nowrap">gt</span>, <span style="white-space:nowrap">gt-next</span>, <span style="white-space:nowrap">gt-react</span>, <span style="white-space:nowrap">gt-vue</span>, <span style="white-space:nowrap">gt-svelte</span>, <span style="white-space:nowrap">gt-node</span>, <span style="white-space:nowrap">gt-flask</span>, <span style="white-space:nowrap">gt-fastapi</span></span></div>
-            <div><b>Logo</b><span>The globe, in the drawing of 12 November 2026</span></div>
-            <div><b>Typeface</b><span>Katagami Text</span></div>
-            <div><b>Colors</b><span>Four base colors and the accent #2f5ce0</span></div>
-          </div></div>
-          <div><h3>Open</h3><div class="plain">
-            <span><svg class="ic warn" aria-hidden="true"><use href="#i-clock"/></svg>One blue across the website</span>
-            <span><svg class="ic warn" aria-hidden="true"><use href="#i-clock"/></svg>Katagami Text in the dashboard</span>
-            <span><svg class="ic warn" aria-hidden="true"><use href="#i-clock"/></svg>The new Locadex mark on the website</span>
-          </div></div>
+          <div class="fixed">
+            <div><svg class="ic info" aria-hidden="true"><use href="#i-lock-closed"/></svg><div><div class="name">General Translation</div><p>The company's name.</p></div></div>
+            <div><svg class="ic info" aria-hidden="true"><use href="#i-lock-closed"/></svg><div><div class="names"><span>gt</span>, <span>gt-next</span>, <span>gt-react</span>, <span>gt-vue</span>, <span>gt-svelte</span>, <span>gt-node</span>, <span>gt-flask</span>, <span>gt-fastapi</span></div><p>The names customers install and import.</p></div></div>
+          </div>
+          <div class="fixed">
+            <div><svg class="ic info" aria-hidden="true"><use href="#i-lock-closed"/></svg><div class="row"><svg class="logo" role="img" aria-label="The General Translation logo"><use href="#gt-mark"/></svg><p>The logo, in the drawing of 12 November 2026.</p></div></div>
+            <div><svg class="ic info" aria-hidden="true"><use href="#i-lock-closed"/></svg><div><div class="name">Katagami Text</div><p>The typeface, with four base colors and the accent #2f5ce0.</p></div></div>
+          </div>
         </div>
+        <div class="panel">npm i gt-next<br>import { T } from 'gt-next';<br>npx gt translate</div>
       </div>
     </div></section>

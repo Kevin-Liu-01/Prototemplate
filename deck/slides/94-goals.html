@@ -5,23 +5,27 @@
       .s84 figcaption { font-size: 16px; line-height: 1.45; color: var(--ink-2); }
       .s84 .proof img { display: block; width: 100%; height: auto; border: 1px solid var(--hair); background: var(--plate); }
       .s84 .bench use { fill: var(--ink); }
+      .s84 .term { display: flex; align-items: center; gap: 28px; padding: 14px 26px; }
+      .s84 .term svg { display: block; fill: currentColor; flex: 0 0 auto; }
+      .s84 .term span { font-size: 20px; line-height: 1; }
       .s84 .plain { font-size: 21px; line-height: 1.4; }
     </style><div class="in">
       <div class="cols">
         <div class="stack">
           <h2>Success criteria</h2>
-          <p>Visitors judge quality before they read any copy. Five tests check for it.</p>
+          <p>Every new surface has to pass these five tests.</p>
           <div class="plain">
             <span><svg class="ic ok" aria-hidden="true"><use href="#i-check-circle"/></svg>The logo works at 24px, and at 16px in a browser tab.</span>
             <span><svg class="ic ok" aria-hidden="true"><use href="#i-check-circle"/></svg>The type works in Latin and Japanese.</span>
-            <span><svg class="ic warn" aria-hidden="true"><use href="#i-clock"/></svg>One visual family covers the libraries and the infrastructure.</span>
-            <span><svg class="ic warn" aria-hidden="true"><use href="#i-clock"/></svg>Nobody could mistake the identity for a template.</span>
-            <span><svg class="ic warn" aria-hidden="true"><use href="#i-clock"/></svg>An enterprise buyer trusts it as infrastructure.</span>
+            <span><svg class="ic ok" aria-hidden="true"><use href="#i-check-circle"/></svg>One visual family covers the libraries and the infrastructure.</span>
+            <span><svg class="ic ok" aria-hidden="true"><use href="#i-check-circle"/></svg>Nobody could mistake the identity for a template.</span>
+            <span><svg class="ic ok" aria-hidden="true"><use href="#i-check-circle"/></svg>An enterprise buyer trusts it as infrastructure.</span>
           </div>
         </div>
         <div class="proof">
           <figure>
             <svg class="dia bench" viewBox="0 0 731 180" aria-label="The logo at 128, 64, 32, 24 and 16 pixels on one baseline"><path d="M0 136.5 H731" class="hair" stroke-width="1" fill="none"/><use href="#gt-mark" x="20" y="8" width="128" height="128"/><text x="84.0" y="172" text-anchor="middle">128px</text><use href="#gt-mark" x="230" y="72" width="64" height="64"/><text x="262.0" y="172" text-anchor="middle">64px</text><use href="#gt-mark" x="400" y="104" width="32" height="32"/><text x="416.0" y="172" text-anchor="middle">32px</text><use href="#gt-mark" x="540" y="112" width="24" height="24"/><text x="552.0" y="172" text-anchor="middle">24px</text><use href="#gt-mark" x="670" y="120" width="16" height="16"/><text x="678.0" y="172" text-anchor="middle">16px</text></svg>
+            <div class="panel term"><svg width="16" height="16" aria-hidden="true"><use href="#gt-mark"/></svg><svg width="32" height="32" aria-hidden="true"><use href="#gt-mark"/></svg><span>npx gt translate</span></div>
           </figure>
           <figure>
             <img src="shots/detail-docs-ja-light.jpg" data-dark="shots/detail-docs-ja-dark.jpg" alt="The heading and opening paragraph of a docs page served in Japanese, at 2x">

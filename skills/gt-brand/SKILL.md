@@ -83,7 +83,7 @@ Four absolute colors and one accent. The four are declared once in `src/app/glob
 - **Semantic hues appear on icons only**, in the deck: `#12a37a` done or passing, `#f0a020` open or in review, `#e5484d` excluded or rejected, `#2f5ce0` the company itself. The four are the same in both of the deck's themes, so these icon hues are separate from the accent's lift. Text and lines stay monochrome. The shell's site icons use the same amber on ink and darken it to `#c47d00` on paper, where `#f0a020` sits at 2.15:1 (`--pt-site-signal`).
 - **Contrast.** Titanium on paper is 3.25:1, under the 4.5:1 that small text needs; on ink it is 6.2:1. gt-cloud's plate pages darken light-theme titanium to `#6e737c` (4.77:1) in `$GT_CLOUD/apps/dashboard/src/app/brand-tokens.css`. Check titanium text at 13px in the light theme before shipping it.
 
-The color rules have four documented exceptions, each named in `references/color.md` so no sweep removes it: the films (a film's palette is its material), the dashboard's credits card, the horizon ring (deck slide 39) and the Prototemplate mark's rainbow core.
+The color rules have four documented exceptions, each named in `references/color.md` so no sweep removes it: the films (a film's palette is its material), the dashboard's credits card, the horizon ring on the careers page and the Prototemplate mark's rainbow core.
 
 ## 4. Type
 
@@ -127,7 +127,7 @@ Detail, files and procedures are in `references/marks.md`.
 - **In running text, write General Translation** (Kevin, 2026-11-08): never the letters GT as the name and never the logo inline. The logo stands alone (`references/marks.md`).
 - **A new mark.** The G's top arc runs out into a straight horizontal segment, as in the doubled-line monogram; a diagonal, radial or hooked terminal is refused (Kevin, 2026-10-09). A candidate is reviewed on paper and ink, at navigation size among competing products' logos and beside the current mark, and only picks are rebuilt as clean SVG with a construction drawing. The review standard, the failure list and the catalog a pick enters (`SHORTLIST`, `pnpm import:marks`) are in `references/marks.md`.
 - **Locadex** has its own one-color logo, the doubled-line lambda (`public/brand/locadex-logo.svg`; see `references/marks.md`), and appears only where it has a function.
-- **The speed set.** Kevin chose seven race-type marks on 2026-09-29 (bar monogram, lockup, plate, double cut, livery stack, dithered, ASCII), now the previous system, built on the bar monogram (Kevin, 2026-11-13). They are on `/marks` and deck slides 17 to 23, made by `pnpm build:marks`, never by hand (`references/marks.md`).
+- **The speed set.** Kevin chose seven race-type marks on 2026-09-29 (bar monogram, lockup, plate, double cut, livery stack, dithered, ASCII), now the previous system, built on the bar monogram (Kevin, 2026-11-13). They are on `/marks`, made by `pnpm build:marks`, never by hand (`references/marks.md`).
 - **The one flourish** is the dithered specular shimmer (`DitheredMark`, the 4 by 4 Bayer band swept through the mark's alpha mask). A mark is never a gif and never carries a filter glow; gt-ui `no-gif-mark` refuses gifs.
 - **Third-party logos** come from thesvg.org files, inlined as components. The `@thesvg/react` package (84 MB unpacked) is never added. In gt-cloud they live in `packages/ui/src/components/icons/*Logo.tsx` on the shared `BrandMark` root.
 
