@@ -37,7 +37,7 @@ export function CuelumeStrikePlate() {
 
 export function CuelumeSinePlate() {
   return (
-    <FigurePlate tag='<CuelumeSine />' label='A sine, a square and a sawtooth at the tap cue’s pitch beside their frequencies'>
+    <FigurePlate tag='<CuelumeSine />' label='A sine, a square, and a sawtooth at the tap cue’s pitch beside their frequencies'>
       <CuelumeSine />
     </FigurePlate>
   );

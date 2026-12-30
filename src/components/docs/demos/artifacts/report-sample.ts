@@ -73,7 +73,7 @@ export const SAMPLE_REPORT: Report = {
       grade: 'C',
       score: 50,
       summary: 'Metadata is partially localized. 2 of 4 locale pages translate the title and the description.',
-      fix: 'Translate title, meta description, og:title and og:description on every locale page.',
+      fix: 'Translate title, meta description, og:title, and og:description on every locale page.',
       evidence: evidence(
         { label: 'The title on /ja/', code: '<title>Example Domain</title>' },
         ['/es/ and /fr/ translate their titles; /ja/ and /de/ keep the English ones.'],

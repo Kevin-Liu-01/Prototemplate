@@ -14,11 +14,13 @@ tags: ['gt-tanstack-start', 'v0.1.0', 'tanstack-start', 'tanstack', 'i18n', 'tra
 
 ---
 
+In v12, the [Vite plugin](/docs/react/v12/tanstack-start/setup#configure) handles initialization and the [router integration](/docs/react/v12/tanstack-start/reference/functions/setup-router-gt-integration#how-it-works) loads translations for the provider. The examples below describe the original release.
+
 ## What's Included
 
-- **[`initializeGT()`](/docs/react/reference/config#initialize)** — Configures the i18n manager for TanStack Start. Call this once at the top of your root route file.
+- **`initializeGT()`** — Configures the i18n manager for TanStack Start. Call this once at the top of your root route file.
 - **[`GTProvider`](/docs/react/reference/components/gt-provider)** — Wraps your app with translation context, with built-in SSR detection and locale resolution tailored to TanStack Start.
-- **[`getTranslations()`](/docs/react/tanstack-start/reference/functions/get-translations)** — An async function designed to be called in your root loader to pass translations into the provider.
+- **`getTranslations()`** — An async function designed to be called in your root loader to pass translations into the provider.
 - **[`getLocale()`](/docs/react/tanstack-start/reference/functions/get-locale)** — Returns the resolved locale for the current request.
 - **[`<T>`](/docs/react/reference/components/t), [`<Var>`](/docs/react/reference/components/var), [`<LocaleSelector>`](/docs/react/reference/components/locale-selector)** — Re-exported from `gt-react` so you can import everything from a single package.
 

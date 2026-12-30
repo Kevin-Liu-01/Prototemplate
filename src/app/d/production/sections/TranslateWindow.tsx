@@ -43,7 +43,7 @@ gsap.registerPlugin(useGSAP);
    (apps/landing/src/components/landing/home/sections/TranslateWindow.tsx).
    It is that file line for line, minus gt-next: the belt runs
    en · es · ja · de · ko · fr · … and the transcript's translate line
-   names the product — "Translating with Platform Context".
+   names the product — "Translating with GT Context".
 
    One window, ONE bar row: no title —
    the strip ZONE fills the bar from its left edge to the
@@ -2007,7 +2007,7 @@ export default function TranslateWindow({
               {' strings found'}
             </div>
             <div className='tct-line tct-meta' data-ts>
-              {'  Translating with Platform Context'}
+              {'  Translating with GT Context'}
             </div>
             <div className='tct-gap' />
 

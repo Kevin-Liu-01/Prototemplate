@@ -14,7 +14,7 @@ export default function OptInResults() {
       groups={OPT_IN_GROUPS}
       ground='/static/blogs/v12-release/grounds/optin.png'
       groundAt='center bottom'
-      label={t`v12 against v11 with the experimental features for large apps: page size, response time, first visit and a slow connection`}
+      label={t`v12 against v11 with the experimental features for large apps: page size, response time, first visit, and a slow connection`}
       testId='v12-opt-in-results'
     />
   );

@@ -14,7 +14,7 @@ export const FIGURE_IMAGES: Record<string, { src: string; alt: string }> = {
   },
   CuelumeSine: {
     src: '/static/blogs/daniel-white/sine.webp',
-    alt: 'A sine, a square and a sawtooth wave at tap’s 1,175 Hz, each beside its frequencies from 0 to 10 kHz: the sine is one line, while the square and the sawtooth add overtones that run past the 5 kHz line',
+    alt: 'A sine, a square, and a sawtooth wave at tap’s 1,175 Hz, each beside its frequencies from 0 to 10 kHz: the sine is one line, while the square and the sawtooth add overtones that run past the 5 kHz line',
   },
   CuelumeOvertones: {
     src: '/static/blogs/daniel-white/overtones.webp',
@@ -26,6 +26,6 @@ export const FIGURE_IMAGES: Record<string, { src: string; alt: string }> = {
   },
   CuelumeThemes: {
     src: '/static/blogs/daniel-white/themes.webp',
-    alt: 'The tap cue in the default, mech, bubble and press themes over the same 0.2 seconds, its clicks above each line and its pitch below: a glass ring of about 80 ms in default, a dry click gone within 20 ms in mech, tones and no click in bubble, and in press a click over a deep note that swells in, with a lighter click 90 ms later as it lets go',
+    alt: 'The tap cue in the default, mech, bubble, and press themes over the same 0.2 seconds, its clicks above each line and its pitch below: a glass ring of about 80 ms in default, a dry click gone within 20 ms in mech, tones and no click in bubble, and in press a click over a deep note that swells in, with a lighter click 90 ms later as it lets go',
   },
 };

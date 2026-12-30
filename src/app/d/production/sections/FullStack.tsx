@@ -83,7 +83,7 @@ const BEATS: readonly StackBeat[] = [
     name: 'Code',
     lead: 'Built for your codebase',
     points: [
-      'Tag user interfaces and they’re ready to ship in 120+ locales',
+      'Tag user interfaces and they’re ready to ship in 130+ locales',
       'Open-source internationalization (i18n) libraries and SDKs for every major framework',
     ],
     icon: CodeBracketIcon,

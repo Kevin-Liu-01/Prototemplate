@@ -123,7 +123,7 @@ const FORKS: readonly ForkSpec[] = [
       { code: 'fr', value: formatNumber('fr-FR') },
     ],
     featured: 2,
-    title: 'The number 1234567.89 forking to its en-US, de-DE and fr-FR renderings',
+    title: 'The number 1234567.89 forking to its en-US, de-DE, and fr-FR renderings',
   },
   {
     label: 'Currency',
@@ -135,7 +135,7 @@ const FORKS: readonly ForkSpec[] = [
       { code: 'ja', value: formatCurrency('ja-JP', 'JPY').normalize('NFKC'), lang: 'ja' },
     ],
     featured: 2,
-    title: 'The amount 1234.5 forking to US dollar, euro and Japanese yen renderings',
+    title: 'The amount 1234.5 forking to US dollar, euro, and Japanese yen renderings',
   },
   {
     label: 'Dates',
@@ -147,7 +147,7 @@ const FORKS: readonly ForkSpec[] = [
       { code: 'ja', value: formatDate('ja-JP'), lang: 'ja' },
     ],
     featured: 2,
-    title: 'The date 2026-08-04 forking to its en-US, de-DE and ja-JP renderings',
+    title: 'The date 2026-08-04 forking to its en-US, de-DE, and ja-JP renderings',
   },
   {
     label: 'Plurals',
@@ -159,7 +159,7 @@ const FORKS: readonly ForkSpec[] = [
       { code: 'ja', value: '3個のファイル', note: pluralNote('ja'), lang: 'ja', sans: true },
     ],
     featured: 1,
-    title: 'A count of 3 forking to English, Arabic and Japanese plural sentences',
+    title: 'A count of 3 forking to English, Arabic, and Japanese plural sentences',
   },
 ];
 

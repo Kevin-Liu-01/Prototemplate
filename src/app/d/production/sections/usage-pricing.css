@@ -746,12 +746,8 @@
   display: inline-flex;
 }
 
-.usage-pricing-root .up-locadex {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  background: var(--pc-emph);
-  mask: url('/brand/no-bg-locadex-logo-light.png') center / contain no-repeat;
+.usage-pricing-root .up-cell-row.is-cost {
+  justify-content: center;
 }
 
 /* the separators run the rail's width across the content's gutter */

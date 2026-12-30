@@ -28,6 +28,6 @@ export const ENTERPRISE_BENEFITS: readonly {
     id: 'security',
     icon: ShieldCheckIcon,
     title: 'Security and governance',
-    description: 'SSO, RBAC with custom permissions, SOC 2 and ISO 27001 certificates',
+    description: 'SSO, RBAC with custom permissions, SOC 2, and ISO 27001 certificates',
   },
 ];

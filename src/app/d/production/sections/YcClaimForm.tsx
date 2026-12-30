@@ -34,7 +34,7 @@ const FIELDS: readonly Field[] = [
   {
     name: 'translationNeeds',
     label: 'What do you want to translate?',
-    placeholder: 'Your app, docs or website, which languages, and your timeline.',
+    placeholder: 'Your app, docs, or website, which languages, and your timeline.',
     type: 'textarea',
   },
 ];

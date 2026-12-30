@@ -51,7 +51,7 @@ You must be allowed to create keys and grant each selected permission. The comma
 
 ## Use typed API calls and check job results
 
-Use [`paginate`](/docs/platform/core/reference/api-client#pagination) from [`generaltranslation/api`](/docs/platform/core/reference/api-client) to iterate every project accessible to your API key without handling cursors:
+Use [`paginate`](/docs/platform/core/v12/reference/api/endpoints#pagination) from [`generaltranslation/api`](/docs/platform/core/reference/api-client) to iterate every project accessible to your API key without handling cursors:
 
 ```ts
 import { listProjects, paginate } from 'generaltranslation/api';
@@ -61,19 +61,19 @@ for await (const project of paginate(listProjects, { client })) {
 }
 ```
 
-With a `createApiClient` client, HTTP failures in `throwOnError` calls now throw an [`ApiError`](/docs/platform/core/reference/api-client#api-error) with the HTTP status in `code`.
+With a `createApiClient` client, HTTP failures in `throwOnError` calls now throw an [`ApiError`](/docs/platform/core/v12/reference/api/errors-and-types#api-error) with the HTTP status in `code`.
 
-The [API client's polling helpers](/docs/platform/core/reference/api-client#job-polling) let you wait for translation jobs and return `complete: false` on timeout. Completion does not mean every job succeeded. Check job results before downloading translations.
+The [API client's polling helpers](/docs/platform/core/v12/reference/api/helpers#await-jobs) let you wait for translation jobs and return `complete: false` on timeout. Completion does not mean every job succeeded. Check job results before downloading translations.
 
 Diagnostic formatting is now available from the public [`generaltranslation/diagnostics`](/docs/platform/core/reference/diagnostics) entry point. Tools can format actionable messages without importing the full Core entry point.
 
 ## Upgrading
 
 - **Upgrade to list projects and Organizations.** The API now returns them in `items` instead of `projects` or `orgs` and rejects cursors issued before this change. Earlier CLI versions cannot list them in [`gt init`](/docs/cli/reference/commands/init). Direct HTTP and SDK callers should read `items` and restart pagination.
-- **Catch `ApiError` from throwing calls.** HTTP failures in `throwOnError` calls and [`awaitJobs`](/docs/platform/core/reference/api-client#job-polling) throw `ApiError` instead of the decoded response body. Calls without `throwOnError` still return the body in `error`.
+- **Catch `ApiError` from throwing calls.** HTTP failures in `throwOnError` calls and [`awaitJobs`](/docs/platform/core/v12/reference/api/helpers#await-jobs) throw `ApiError` instead of the decoded response body. Calls without `throwOnError` still return the body in `error`.
 - **Move `src/gt.config.json`.** The CLI no longer reads it. Move it to the project root, or pass `--config src/gt.config.json`.
 - **Replace `gt auth` and `--key-type`.** Use login for account authentication, init for guided project setup, and explicit key creation for additional credentials. [`gt configure`](/docs/cli/reference/commands/configure) is not a side-effect-free substitute: depending on your setup, it can install dependencies and provision credentials.
 - **Keep runtime and tooling credentials separate.** `GT_DEV_API_KEY` remains a framework runtime setting. Signing in alone does not configure runtime SDK credentials. Explicit API keys still take precedence over the CLI's saved login; see [credential selection](/docs/cli/guides/configuring#credentials).
 - **Check retry assumptions.** Management POST requests do not automatically retry network or server failures, but 429 responses can still retry when retries are enabled. Core runtime translation does not automatically retry these failures or 429 responses. Avoid blindly repeating project or key creation: each successful request creates another resource.
-- **Retain supported compatibility APIs.** Core's `devApiKey` fallback and [`getProjectData`](/docs/platform/core/reference/gt-class-methods/translation/get-project-data) remain available but deprecated. Use `apiKey`, and prefer [`getProjectInfo`](/docs/platform/core/reference/gt-class-methods/project/project-management#get-project-info) for new project-info calls.
+- **Retain supported compatibility APIs.** This release deprecated Core's `devApiKey` fallback and `getProjectData` in favor of `apiKey` and `getProjectInfo`. In v12, [`project.get()`](/docs/platform/core/v12/reference/gt-class-methods/project/project-management#get) replaces both project-info methods.
 - **Handle validation and result changes.** Unsupported model-provider values fail before a request is sent. Font upload results no longer include the `deduped` field.

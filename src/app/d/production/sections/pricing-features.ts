@@ -104,7 +104,7 @@ export const PRICING_FEATURES: readonly FeatureGroup[] = [
   },
   {
     id: 'platform',
-    name: 'Platform',
+    name: 'Cloud',
     features: [
       {
         id: 'locales',
@@ -124,7 +124,7 @@ export const PRICING_FEATURES: readonly FeatureGroup[] = [
         id: 'users',
         name: 'Users',
         tooltip:
-          'Developers, translators, and others who need to use the General Translation platform.',
+          'Developers, translators, and others who need access to your organization’s projects.',
         starter: UNLIMITED,
         enterprise: UNLIMITED,
       },

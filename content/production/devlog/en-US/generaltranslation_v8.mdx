@@ -53,23 +53,25 @@ To use this feature, your org must be on a paid plan.
 
 ### `generaltranslation`
 
+The method names below are from v8. Links for renamed methods open the corresponding v12 reference.
+
 - Deprecated `checkTranslationStatus`
-- Deprecated [`downloadFile`](/docs/platform/core/reference/gt-class-methods/translation/download-file)
-- Renamed `downloadTranslatedFile` to [`downloadFile`](/docs/platform/core/reference/gt-class-methods/translation/download-file)
+- Deprecated [`downloadFile`](/docs/platform/core/v12/reference/gt-class-methods/translation/get-file-content)
+- Renamed `downloadTranslatedFile` to [`downloadFile`](/docs/platform/core/v12/reference/gt-class-methods/translation/get-file-content)
   - Depending on whether a locale is specified, it will either download the source or corresponding translation
-- Modified params of both [`downloadFile`](/docs/platform/core/reference/gt-class-methods/translation/download-file) and [`downloadFileBatch`](/docs/platform/core/reference/gt-class-methods/translation/download-file-batch)
+- Modified params of both [`downloadFile`](/docs/platform/core/v12/reference/gt-class-methods/translation/get-file-content) and [`downloadFileBatch`](/docs/platform/core/v12/reference/gt-class-methods/translation/query-files-content)
 - Deprecated `enqueueEntries`
-- Modified params of [`enqueueFiles`](/docs/platform/core/reference/gt-class-methods/translation/enqueue-files) (added branchIds)
+- Modified params of [`enqueueFiles`](/docs/platform/core/v12/reference/gt-class-methods/translation/translate-files) (added branchIds)
 - Deprecated `fetchTranslations`
 - Deprecated `shouldSetupProject`
 - Modified params of `submitUserEditDiffs` (added branchIds, made id fields required)
 - Modified params of [`uploadSourceFiles`](/docs/platform/core/reference/gt-class-methods/translation/upload-source-files) (added branchIds)
 - Modified params of [`uploadTranslations`](/docs/platform/core/reference/gt-class-methods/translation/upload-translations) (added branchIds)
-- Modified params of [`querySourceFile`](/docs/platform/core/reference/gt-class-methods/translation/query-source-file) (added branchIds)
-- Added [`checkJobStatus`](/docs/platform/core/reference/gt-class-methods/translation/check-job-status)
-- Added [`queryFileData`](/docs/platform/core/reference/gt-class-methods/translation/query-file-data)
-- Deprecated `checkSetupStatus` (use [`checkJobStatus`](/docs/platform/core/reference/gt-class-methods/translation/check-job-status) instead)
-- Deprecated `checkFileTranslations` (use [`queryFileData`](/docs/platform/core/reference/gt-class-methods/translation/query-file-data) instead)
+- Modified params of [`querySourceFile`](/docs/platform/core/v12/reference/gt-class-methods/translation/get-file-status) (added branchIds)
+- Added [`checkJobStatus`](/docs/platform/core/v12/reference/gt-class-methods/translation/query-jobs)
+- Added [`queryFileData`](/docs/platform/core/v12/reference/gt-class-methods/translation/query-files)
+- Deprecated `checkSetupStatus` (use [`checkJobStatus`](/docs/platform/core/v12/reference/gt-class-methods/translation/query-jobs) instead)
+- Deprecated `checkFileTranslations` (use [`queryFileData`](/docs/platform/core/v12/reference/gt-class-methods/translation/query-files) instead)
 
 ### `gtx-cli`
 

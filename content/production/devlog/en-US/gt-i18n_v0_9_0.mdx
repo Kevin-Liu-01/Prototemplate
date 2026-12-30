@@ -8,7 +8,9 @@ tags: ['gt-i18n', 'gt-node', 'dictionaries', 'getTranslations', 'i18n']
 
 ## Overview
 
-`gt-i18n` now provides dictionary-backed translations for framework integrations. In Node.js applications, use the public [`getTranslations()`](/docs/node/reference/functions/get-translations) export from `gt-node`; `gt-i18n@0.9.0` does not export it from its package root.
+`gt-i18n` now provides dictionary-backed translations for framework integrations. In the Node.js release shown here, use the public [`getTranslations()`](/docs/node/v12/reference/compat/get-translations) export from `gt-node`; `gt-i18n@0.9.0` does not export it from its package root.
+
+In v12, import `getTranslations` and [`initializeGTDictionary`](/docs/node/v12/reference/compat/initialize-gt-dictionary) from `gt-node/compat`. Call `initializeGTDictionary` after `initializeGT`.
 
 | Package | Version |
 | --- | --- |
@@ -51,7 +53,7 @@ initializeGT({
 
 <Accordions>
   <Accordion title="Bringing your own dictionaries">
-    If you want to load your own pre-translated dictionaries, pass an async [`loadDictionary`](/docs/node/reference/config#load-dictionary) option when initializing `gt-node`. You still need to provide the default dictionary explicitly — this loader supplies translated locales:
+    If you want to load your own pre-translated dictionaries, pass an async [`loadDictionary`](/docs/node/v12/reference/compat/initialize-gt-dictionary#parameters) option when initializing `gt-node`. You still need to provide the default dictionary explicitly — this loader supplies translated locales:
 
     ```ts
     import { initializeGT } from 'gt-node';
@@ -74,7 +76,7 @@ initializeGT({
 
 ## Usage
 
-Given the source dictionary above, call [`getTranslations()`](/docs/node/reference/functions/get-translations) to get a `t` function that resolves entries from your dictionary:
+Given the source dictionary above, call [`getTranslations()`](/docs/node/v12/reference/compat/get-translations) to get a `t` function that resolves entries from your dictionary:
 
 ```ts
 import { getTranslations, withGT } from 'gt-node';
@@ -113,5 +115,5 @@ The second rule assumes that translated dictionaries match the structure of your
 ## Links
 
 - [PR #1359](https://github.com/generaltranslation/gt/pull/1359)
-- [`getTranslations` API reference](/docs/node/reference/functions/get-translations)
+- [`getTranslations` API reference](/docs/node/v12/reference/compat/get-translations)
 - [Dictionaries guide](/docs/react/guides/translating-with-dictionaries)

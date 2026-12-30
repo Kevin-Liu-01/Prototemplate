@@ -46,7 +46,7 @@ type Feature = {
 const FEATURES: readonly Feature[] = [
   {
     icon: BuildingOffice2Icon,
-    title: 'Enterprise Platform.',
+    title: 'Shared translation context.',
     description:
       'Share translation context, glossaries, and custom prompts across every project and content source in your company.',
   },

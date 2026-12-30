@@ -13,7 +13,7 @@ import {
   TagIcon,
 } from '@heroicons/react/24/solid';
 import { ChevronDown, Plus, X } from 'lucide-react';
-import { useId, useState, type ComponentType, type ReactNode, type SVGProps } from 'react';
+import { Fragment, useId, useState, type ComponentType, type ReactNode, type SVGProps } from 'react';
 
 import PricingHelp from './PricingHelp';
 import {
@@ -29,9 +29,9 @@ import {
 
 /**
  * The shipped usage rates body: gt-cloud packages/ui/src/components/
- * pricing/UsagePricing.tsx, which /pricing/usage mounts, as of #6550. The
+ * pricing/UsagePricing.tsx, which /pricing/usage mounts, as of #6919. The
  * DOM keeps its order and grouping (Base and Additional rates, then the
- * Formula card, then the Live translation rates, Agent workflows and Data
+ * Formula card, then the Live translation rates, Visual workflows, Agent workflows and Data
  * rates sections between rail-wide separators; the long tables show their
  * first rows and a "Show more" row, with every rate in the server HTML),
  * and usage-pricing.css restates its Tailwind and shadcn classes under
@@ -150,6 +150,27 @@ function RateTable({
     </div>
   );
 }
+
+/** The two workflow tables, each one row with a cost that depends on the job. */
+const WORKFLOWS = [
+  {
+    id: 'visual-workflows',
+    title: 'Visual workflows',
+    description: MEDIA_TRANSLATION_TEXT,
+    name: 'Visual Assets',
+    cost: 'Varies by input',
+    help: 'Complex, large, and high-resolution files take more computing resources to translate.',
+  },
+  {
+    id: 'agent-workflows',
+    title: 'Agent workflows',
+    description:
+      'Locadex is a localization cloud agent. It connects your GitHub, CMS, and other systems with General Translation APIs to automate localization from end-to-end.',
+    name: 'Locadex Agent',
+    cost: 'Varies per run',
+    help: 'Meters the resource costs for a cloud agent to run end-to-end.',
+  },
+] as const;
 
 /** A rate's label cell, with its help bubble when it has one. */
 const rateLabel = (rate: Rate) => (
@@ -294,8 +315,8 @@ export default function UsagePricing() {
                 <span className='up-strong'>{slides ? 'Google Slides example' : 'Markdown example'}</span>
                 <span className='up-muted'>
                   {slides
-                    ? 'One Google Slides deck translated with Platform Context'
-                    : 'One Markdown file translated with Platform Context'}
+                    ? 'One Google Slides deck translated with GT Context'
+                    : 'One Markdown file translated with GT Context'}
                 </span>
               </div>
               <div className='up-example-facts'>
@@ -342,7 +363,7 @@ export default function UsagePricing() {
                       badge={2}
                       icon={DocumentMagnifyingGlassIcon}
                       label='Context rate'
-                      tip={`Platform Context costs ${RATE_TEXT.context} per 1,000 input tokens per 1,000 context tokens.`}
+                      tip={`GT Context costs ${RATE_TEXT.context} per 1,000 input tokens per 1,000 context tokens.`}
                       value={`${EXAMPLE.contextTokens} × ${EXAMPLE.contextRatePerToken}`}
                     />
                   </div>
@@ -422,34 +443,33 @@ export default function UsagePricing() {
 
       <div className='up-separator' role='separator' />
 
-      <section className='up-section'>
-        <div className='up-section-head'>
-          <h2 id='agent-workflows'>Agent workflows</h2>
-          <p>
-            Locadex is a localization cloud agent. It connects your GitHub, CMS, and other systems with General
-            Translation APIs to automate localization from end-to-end.
-          </p>
-          <p>{MEDIA_TRANSLATION_TEXT}</p>
-        </div>
-        <RateTable
-          head='Format'
-          rows={[
-            {
-              key: 'lcu',
-              label: (
-                <span className='up-cell-row'>
-                  <span aria-hidden className='up-locadex' />
-                  <span>Locadex Compute Unit (LCU)</span>
-                  <PricingHelp>Locadex Compute Units (LCUs) meter the resource costs for an agent to run end-to-end.</PricingHelp>
-                </span>
-              ),
-              cost: `${RATE_TEXT.lcu} / LCU`,
-            },
-          ]}
-        />
-      </section>
+      {WORKFLOWS.map(({ id, title, description, name, cost, help }) => (
+        <Fragment key={id}>
+          <section className='up-section'>
+            <div className='up-section-head'>
+              <h2 id={id}>{title}</h2>
+              <p>{description}</p>
+            </div>
+            <RateTable
+              head='Workflow'
+              rows={[
+                {
+                  key: id,
+                  label: name,
+                  cost: (
+                    <span className='up-cell-row is-cost'>
+                      <span>{cost}</span>
+                      <PricingHelp>{help}</PricingHelp>
+                    </span>
+                  ),
+                },
+              ]}
+            />
+          </section>
 
-      <div className='up-separator' role='separator' />
+          <div className='up-separator' role='separator' />
+        </Fragment>
+      ))}
 
       <section className='up-section'>
         <h2>Data rates</h2>
