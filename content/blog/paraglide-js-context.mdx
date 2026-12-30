@@ -165,7 +165,7 @@ First, the **module graph** determines whether each import comes from Paraglide.
 
 Next, the **usage collector** walks each module and records every expression that might be a message. It separates aliases like `const t = m` from real usages like `t.greeting()`, and records each usage along with the function and template element around it.
 
-The **value evaluator** decides what each recorded expression actually refers to: one message, the whole `m` namespace, or something else. It follows the expression back through aliases, member access, dynamic imports, `require`, spreads and class fields. A computed key like ``m[`err_${code}`]`` can’t be pinned to one message, so it becomes the pattern `err_*` and matches every message with that prefix.
+The **value evaluator** decides what each recorded expression actually refers to: one message, the whole `m` namespace, or something else. It follows the expression back through aliases, member access, dynamic imports, `require`, spreads, and class fields. A computed key like ``m[`err_${code}`]`` can’t be pinned to one message, so it becomes the pattern `err_*` and matches every message with that prefix.
 
 (The actual implementation under the hood is a bit more involved. It keeps track of what each variable can hold at any point, whether it was assigned directly, destructured, or passed in as a parameter or prop. In some cases it unloads modules and import chains to keep memory down. This is a condensed view for clarity purposes.)
 
@@ -181,7 +181,7 @@ In practice, these pieces put together mean a message can be imported under one 
 
 The tool can now record every usage as its own line **with 10 lines above and below it to capture context**. If the usage was found in TypeScript generated from a `.svelte` or `.vue` file, the position is mapped back first, so the lines come from the original file.
 
-The snippet goes into `<locale>.metadata.json` under the message’s key, grouped by source file path, split into `before`, `target` and `after`.
+The snippet goes into `<locale>.metadata.json` under the message’s key, grouped by source file path, split into `before`, `target`, and `after`.
 
 Any machine translation command (like [`gt translate`](/docs/cli/reference/commands/translate), for instance) can now send context with the messages, and the model translates “Order” knowing the `<button>` it sits in, the `CheckoutSummary` component it belongs to, and the `{count}` prop being passed.
 
@@ -191,7 +191,7 @@ Any machine translation command (like [`gt translate`](/docs/cli/reference/comma
 
 If you use [Paraglide](https://paraglidejs.com/#quick-start) and you’re new to GT, **start with our [quickstart](/docs/overview/get-started)**. For running on its own, there’s also [`npx paraglide-context`](/docs/integrations/paraglide/reference/paraglide-context) or [`collectContext()`](/docs/integrations/paraglide/reference/collect-context).
 
-A few things the tool doesn’t handle yet: aliases declared only in a Next.js, Nuxt or Astro config, inlang projects that use another message format plugin like i18next, and apps that share one inlang project.
+A few things the tool doesn’t handle yet: aliases declared only in a Next.js, Nuxt, or Astro config, inlang projects that use another message format plugin like i18next, and apps that share one inlang project.
 
 This integration reads source files and never runs your build, which is why it works with every bundler and every framework. If you run into any problems, open an issue in the [`gt` repo](https://github.com/generaltranslation/gt/issues) and we’ll address it. We look forward to hearing what you think!
 

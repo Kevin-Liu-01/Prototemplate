@@ -19,7 +19,7 @@ import {
 
 /** What the magazine is, in one sentence. */
 export const ATLAS_DESCRIPTION = msg(
-  'Atlas, the General Translation magazine: each story is an issue with its own cover, its own art and its own palette.'
+  'Atlas, the General Translation magazine: each story is an issue with its own cover, its own art, and its own palette.'
 );
 
 /** A page's full address on the site in a locale: https://generaltranslation.com/es/atlas/fuma-nama. */

@@ -13,7 +13,7 @@ The component allows static function calls directly inside translations while pr
 However, this left a gap for string-based translations using `gt()` and [`msg()`](/docs/react/reference/functions/msg).
 Like with JSX, many applications rely heavily on string construction through utility functions, especially in mature codebases where translatable content is scattered across services, utilities, and business logic.
 
-**gt-next 6.12.0** bridges this gap by introducing `declareStatic()` - the string equivalent of the `<Static>` component - along with supporting functions [`declareVar()`](/docs/react/reference/functions/declare-var) and [`decodeVars()`](/docs/react/reference/functions/decode-vars).
+**gt-next 6.12.0** bridges this gap by introducing `declareStatic()` - the string equivalent of the `<Static>` component - along with supporting functions [`declareVar()`](/docs/react/v11/reference/functions/declare-var) and [`decodeVars()`](/docs/react/v11/reference/functions/decode-vars).
 
 
 ## Core Functionality
@@ -42,8 +42,8 @@ const greeting = "Hello, " + declareVar(name);
 
 ### `decodeVars()`
 
-Because [`declareVar()`](/docs/react/reference/functions/declare-var) adds ICU-compatible markers in source text, adding [`declareVar()`](/docs/react/reference/functions/declare-var) on its own can create issues for existing string-processing logic.
-To extract the original value, you just need to wrap the source string in [`decodeVars()`](/docs/react/reference/functions/decode-vars).
+Because [`declareVar()`](/docs/react/v11/reference/functions/declare-var) adds ICU-compatible markers in source text, adding [`declareVar()`](/docs/react/v11/reference/functions/declare-var) on its own can create issues for existing string-processing logic.
+To extract the original value, you just need to wrap the source string in [`decodeVars()`](/docs/react/v11/reference/functions/decode-vars).
 
 ```tsx
 const greeting = "Hello, " + declareVar("Brian");

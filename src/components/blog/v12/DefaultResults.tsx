@@ -14,7 +14,7 @@ export default function DefaultResults() {
       groups={DEFAULT_GROUPS}
       ground='/static/blogs/v12-release/grounds/default.png'
       groundAt='right bottom'
-      label={t`v12 against v11 with the compiler on: faster rendering, less code and a lighter page load`}
+      label={t`v12 against v11 with the compiler on: faster rendering, less code, and a lighter page load`}
       testId='v12-default-results'
       note={
         <T>

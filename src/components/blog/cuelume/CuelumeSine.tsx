@@ -52,7 +52,7 @@ const HARMONICS = Array.from(
   (_, i) => i + 1
 );
 
-/** A sine, a square and a sawtooth at tap's pitch beside their frequencies to 10 kHz; a row plays its wave with tap's envelope. */
+/** A sine, a square, and a sawtooth at tap's pitch beside their frequencies to 10 kHz; a row plays its wave with tap's envelope. */
 export default function CuelumeSine() {
   const t = useGT();
   const [lit, setLit] = useState<Shape>('sine');
@@ -74,7 +74,7 @@ export default function CuelumeSine() {
   return (
     <Ground
       ground='/static/blogs/daniel-white/grounds/sine.webp'
-      label={t`A sine, a square and a sawtooth wave at tap’s pitch, with their frequencies`}
+      label={t`A sine, a square, and a sawtooth wave at tap’s pitch, with their frequencies`}
       palette={CUELUME_PALETTE}
       testId='cuelume-sine'
       source={

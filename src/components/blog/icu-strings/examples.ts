@@ -3,7 +3,7 @@ export const CHECKS = [
   {
     id: 'renamed-variable',
     label: 'Variables',
-    mayNot: 'rename, add or drop a variable',
+    mayNot: 'rename, add, or drop a variable',
     locale: 'es',
     source: '{name} sent you a file',
     translation: '{nombre} te envió un archivo',

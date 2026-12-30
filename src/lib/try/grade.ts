@@ -188,7 +188,7 @@ function gradeLangDecl(base: ParsedPage): CategoryResult {
     return {
       grade: 'D',
       summary: `lang="${base.lang}" is not a valid BCP 47 language tag.`,
-      fix: 'Use a valid tag like "en", "en-US" or "pt-BR".',
+      fix: 'Use a valid tag like "en", "en-US", or "pt-BR".',
     };
   }
   const declared = primarySubtag(base.lang);
@@ -290,7 +290,7 @@ function gradeMetadata(
     return {
       grade: 'F',
       summary: 'No locale variants found; no translated metadata to grade.',
-      fix: 'Localize the pages first, then translate title, meta description and OG tags per locale.',
+      fix: 'Localize the pages first, then translate title, meta description, and OG tags per locale.',
     };
   }
   const fields = ['title', 'metaDesc', 'ogTitle', 'ogDesc'] as const;
@@ -312,7 +312,7 @@ function gradeMetadata(
       grade: 'C',
       summary:
         'The default page has no title or meta description to compare against.',
-      fix: 'Add title, meta description and OG tags, then translate them per locale.',
+      fix: 'Add title, meta description, and OG tags, then translate them per locale.',
     };
   }
   const share = translated / comparable;
@@ -327,12 +327,12 @@ function gradeMetadata(
     grade,
     summary:
       grade === 'A'
-        ? `Titles, descriptions and OG tags are localized. ${detail}`
+        ? `Titles, descriptions, and OG tags are localized. ${detail}`
         : `Metadata is partially localized. ${detail}`,
     fix:
       grade === 'A'
         ? 'None required.'
-        : 'Translate title, meta description, og:title and og:description on every locale page.',
+        : 'Translate title, meta description, og:title, and og:description on every locale page.',
   };
 }
 

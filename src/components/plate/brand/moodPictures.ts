@@ -93,7 +93,7 @@ export const MOOD_PICTURES: Record<PictureName, MoodPicture> = {
     placement: { kind: 'cover', focusX: 0, focusY: 0.5 },
     caption: {
       title: 'The Rosetta Stone',
-      note: 'A decree of 196 BCE carved three times, in hieroglyphic, Demotic and Greek.',
+      note: 'A decree of 196 BCE carved three times, in hieroglyphic, Demotic, and Greek.',
       credit: 'Photograph: Hans Hillewaert, CC BY-SA 4.0',
     },
   },

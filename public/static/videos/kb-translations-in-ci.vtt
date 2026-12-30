@@ -22,7 +22,7 @@ before the build.
 5
 00:00:17.540 --> 00:00:23.950
 Create an API key for CI with the file,
-context and translation queue permissions.
+context, and translation queue permissions.
 
 6
 00:00:24.480 --> 00:00:28.930
@@ -42,4 +42,4 @@ example with a GitHub Actions workflow.
 9
 00:00:39.860 --> 00:00:44.450
 Each build then ships current translations
-in Spanish, Japanese and French.
+in Spanish, Japanese, and French.
