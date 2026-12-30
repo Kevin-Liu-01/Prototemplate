@@ -157,7 +157,11 @@ view. A disc is 2400 by 1350. The cap is 560 KB (573440 bytes).
 - tone floor 10: bytes at or under 10 read as 0;
 - the loop runs at gamma 1 and bias 0, because the whole curve is in the grid;
 - dark theme: white cells at opacity 0.62 over the #070707 ground. Light
-  theme: #070707 cells at opacity 0.7 over white.
+  theme: #070707 cells at opacity 0.7 over white;
+- the deck prints in the accent at full strength (`DECK_SCREEN` in
+  `scripts/lint/pictures.mjs`): #86a8ff on
+  dark, #2f5ce0 on light (Kevin, 2026-12-29). Its four shader openers keep
+  their own colors.
 
 Where each surface states these:
 

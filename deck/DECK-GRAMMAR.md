@@ -28,7 +28,8 @@ The deck builds to one HTML page, `public/brand-deck.html`, with its pictures as
 ## Color
 
 - Light: paper `#ffffff`, ink `#070707`, ink-2 `#3a3d44`, titanium `#8a8f98`, hairlines at 18% and 9% ink, plate at 3.5% ink. Dark is a token remap (paper `#070707`, ink `#f2f2f0`). Use only the CSS variables `--paper`, `--ink`, `--ink-2`, `--titanium`, `--hair`, `--hair-soft`, `--plate`, `--cross`, `--edge`. Never hard-code a color except inside the swatch and code-panel rules that already exist.
-- No accent color on text, lines, or fills anywhere in the deck, except the Blog and Developer experience openers, whose shaders keep their own color. The brand accent is only ever shown as an outlined, labeled swatch.
+- Dithered artifacts print in the accent: `#2f5ce0` on light and `#86a8ff` on dark, at full strength (Kevin, 2026-12-29). The four shader openers (Design system, Blog, Developer experience and Prototemplate) keep their own colors.
+- No accent color on text, lines, or fills anywhere else in the deck. Outside the artifacts, the brand accent is only ever shown as an outlined, labeled swatch.
 - Semantic color appears only on icons: green for done or passing, amber for open or in review, red for excluded or rejected, General Translation blue for General Translation itself; text and lines stay monochrome. The four hues (`#12a37a`, `#f0a020`, `#e5484d`, `#2f5ce0`) are the same in both themes.
 - Code sits on the `#101010` panel (`.panel`) in white monospace. Nothing else uses monospace.
 

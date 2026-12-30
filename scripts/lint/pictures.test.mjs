@@ -301,19 +301,19 @@ describe('the screen constants', () => {
     const root = fixture();
     editText(root, PATHS.deckTail, 'var MOOD_CELL_PX = 2;', 'var MOOD_CELL_PX = 1;');
     editText(root, PATHS.deckTail, 'var MOOD_TONE_FLOOR = 10;', 'var MOOD_TONE_FLOOR = 0;');
-    editText(root, PATHS.deckHead, '--mood-ink: #ffffff; --mood-opacity: 0.62;', '--mood-ink: #f2f2f0; --mood-opacity: 0.62;');
-    editText(root, PATHS.deckHead, '--mood-opacity: 0.7;', '--mood-opacity: 1;');
+    editText(root, PATHS.deckHead, '--mood-ink: #86a8ff; --mood-opacity: 1;', '--mood-ink: #f2f2f0; --mood-opacity: 1;');
+    editText(root, PATHS.deckHead, '    --mood-opacity: 1;', '    --mood-opacity: 0.7;');
     const problems = lintPictures(root);
     reports(problems, PATHS.deckTail, 'MOOD_CELL_PX is 1');
     reports(problems, PATHS.deckTail, 'MOOD_TONE_FLOOR is 0');
     reports(problems, PATHS.deckHead, 'dark --mood-ink is #f2f2f0');
-    reports(problems, PATHS.deckHead, 'light --mood-opacity is 1');
+    reports(problems, PATHS.deckHead, 'light --mood-opacity is 0.7');
   });
 
   test('overrides, values quoted in comments, and second writes', () => {
     const root = fixture();
     writeFileSync(join(root, PATHS.plateCss), `${readFileSync(join(root, PATHS.plateCss), 'utf8')}\n.brand-field-stack { --tc-picture-ink: #ff0000; --field-picture-opacity: 1; }\n`);
-    editText(root, PATHS.deckHead, '  * { box-sizing: border-box; }', '  :root[data-theme="dark"] { --mood-opacity: 1; }\n  * { box-sizing: border-box; }');
+    editText(root, PATHS.deckHead, '  * { box-sizing: border-box; }', '  :root[data-theme="dark"] { --mood-opacity: 0.5; }\n  * { box-sizing: border-box; }');
     editText(root, `${PATHS.deckSlides}/80-mood-scroll.html`, '<div class="in">', '<style>.s-mood { --mood-ink: #ff0000; }</style>\n      <div class="in">');
     editText(
       root,
@@ -326,7 +326,7 @@ describe('the screen constants', () => {
     const problems = lintPictures(root);
     reports(problems, PATHS.plateCss, 'light --tc-picture-ink is #ff0000');
     reports(problems, PATHS.plateCss, 'light --field-picture-opacity is 1');
-    reports(problems, PATHS.deckHead, 'dark --mood-opacity is 1');
+    reports(problems, PATHS.deckHead, 'dark --mood-opacity is 0.5');
     reports(problems, '80-mood-scroll.html', '--mood-ink is set under .s-mood');
     reports(problems, PATHS.cutter, 'threshold');
     reports(problems, PATHS.deckTail, 'MOOD_CELL_PX is declared or assigned 2 times');
@@ -337,10 +337,10 @@ describe('the screen constants', () => {
     const root = fixture();
     cpSync(join(ROOT, PATHS.builtDeck), join(root, PATHS.builtDeck));
     editText(root, PATHS.builtDeck, 'var MOOD_CELL_PX = 2;', 'var MOOD_CELL_PX = 1;');
-    editText(root, PATHS.builtDeck, '--mood-ink: #ffffff; --mood-opacity: 0.62;', '--mood-ink: #ffffff; --mood-opacity: 1;');
+    editText(root, PATHS.builtDeck, '--mood-ink: #86a8ff; --mood-opacity: 1;', '--mood-ink: #86a8ff; --mood-opacity: 0.5;');
     const problems = lintPictures(root);
     reports(problems, PATHS.builtDeck, 'MOOD_CELL_PX is 1', 'run pnpm build:deck');
-    reports(problems, PATHS.builtDeck, 'dark --mood-opacity is 1', 'run pnpm build:deck');
+    reports(problems, PATHS.builtDeck, 'dark --mood-opacity is 0.5', 'run pnpm build:deck');
   });
 
   test('the transition demo', () => {

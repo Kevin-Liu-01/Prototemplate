@@ -58,7 +58,7 @@ The size table, the measures, the copy rules in full and the `#gt-mark` markup a
 | `--edge` | ink at 62% | `#f2f2f0` at 55% |
 
 - Slides use only these variables. On the sheet, hard-coded colors exist only in the `.swatch`, `.panel` and `.ic` hue rules in `head.html`, and in the reference-logo plates on The name (`15-naming.html`), which `check-deck.mjs` reports as warnings.
-- No accent color on text, lines or fills anywhere in the deck. The brand accent appears only as an outlined, labeled swatch on the Color slide.
+- Dithered artifacts print in the accent, `#2f5ce0` on light and `#86a8ff` on dark (Kevin, 2026-12-29); the four shader openers keep their own colors. No accent color on text, lines or fills anywhere else in the deck, apart from the outlined, labeled swatch on the Color slide.
 - Semantic color lives only on icons: `.ic.ok` green `#12a37a` for done or passing, `.ic.warn` amber `#f0a020` for open or in review, `.ic.no` red `#e5484d` for excluded or rejected, `.ic.info` General Translation blue `#2f5ce0` for General Translation itself. The four hues are the same in both themes, and text and lines stay monochrome. Kevin asked for them on 2026-09-09: "use more colorful stuff like green check marks or other icons across tables and other kind of sparse, just text slides".
 - Code sits on `.panel`: `#101010` in both themes, white monospace, with a `--hair` border in dark. Nothing else on the sheet uses monospace.
 - `--mood-ink` and `--mood-opacity` belong to the artifact picture standard. `scripts/lint/pictures.mjs` holds their values, so a slide never sets them.

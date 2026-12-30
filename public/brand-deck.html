@@ -23,14 +23,14 @@
     --arabic: 'Noto Naskh Arabic', 'Geeza Pro', 'Noto Sans Arabic', sans-serif;
     --indic: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', sans-serif;
     /* the mood pictures' screen (docs/ARTIFACT-PICTURES.md, scripts/media/mood-tone/standard.json): a lit cell is this ink at this opacity over --paper; the engine in parts/tail.html reads both, and scripts/lint/pictures.mjs holds them to the standard */
-    --mood-ink: #070707;
-    --mood-opacity: 0.7;
+    --mood-ink: #2f5ce0;
+    --mood-opacity: 1;
   }
     :root[data-theme="dark"] {
     color-scheme: dark;
     --paper: #070707; --ink: #f2f2f0; --ink-2: #b9bcc3; --titanium: #8a8f98;
     --hair: rgba(242, 242, 240, 0.22); --hair-soft: rgba(242, 242, 240, 0.1); --plate: rgba(242, 242, 240, 0.05); --cross: rgba(255, 255, 255, 0.34);
-    --mood-ink: #ffffff; --mood-opacity: 0.62;
+    --mood-ink: #86a8ff; --mood-opacity: 1;
   }
 
   * { box-sizing: border-box; }
@@ -2672,7 +2672,7 @@
       if (W < 2 || H < 2) return;
       if (gcan.width !== W || gcan.height !== H) { gcan.width = W; gcan.height = H; }
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, g.t);
-      var ground_ = c.getAttribute('data-shader'), lone = ground_ === 'smoke' || ground_ === 'fire', dark = lone || isDark(), z = (c.getAttribute('data-clear') || '0 0 0 0').split(' ').map(Number), ink = lone ? [1, 1, 1] : hex('--ink');
+      var ground_ = c.getAttribute('data-shader'), lone = ground_ === 'smoke' || ground_ === 'fire', dark = lone || isDark(), z = (c.getAttribute('data-clear') || '0 0 0 0').split(' ').map(Number), ink = lone ? [1, 1, 1] : hex(ground_ ? '--ink' : '--mood-ink');
       var k = Math.max(W / g.w, H / g.h), b = s ? [(s.left - r.left) / px, (s.top - r.top) / px, s.width / px, s.height / px] : [(W - g.w * k) / 2, (H - g.h * k) / 2, g.w * k, g.h * k];
       gl.uniform4f(u.box, b[0], b[1], b[2], b[3]); gl.uniform1f(u.sheet, s ? 1 : 0);
       gl.uniform2f(u.res, W, H); gl.uniform2f(u.img, g.w, g.h); var f = (c.getAttribute('data-pool') || '0.2 -0.05 2.6').split(' ').map(Number), q = Math.max(0.001, Math.hypot(light[0], light[1]));
@@ -2680,7 +2680,7 @@
       if (relief) gl.uniform3f(u.light, light[0] / q * 2.2, light[1] / q * 2.2, 1.15); else gl.uniform3f(u.light, light[0], light[1], 0.5);
       gl.uniform3f(u.pool, f[0] + light[0] * 0.18, f[1] + light[1] * 0.18, f[2]);
       gl.uniform4f(u.clear, z[0], z[1], z[2], z[3]); gl.uniform1f(u.mode, relief ? 0 : c.getAttribute('data-lit') === 'carved' ? 2 : 1);
-      gl.uniform1f(u.dark, dark ? 1 : 0); gl.uniform3f(u.ink, ink[0], ink[1], ink[2]); gl.uniform1f(u.alpha, relief ? 0.92 : dark ? 0.8 : 0.85);
+      gl.uniform1f(u.dark, dark ? 1 : 0); gl.uniform3f(u.ink, ink[0], ink[1], ink[2]); gl.uniform1f(u.alpha, ground_ ? 0.92 : 1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (ground_) ground.under(c); else if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
       var x = c.getContext('2d'); if (!ground_) x.clearRect(0, 0, W, H); x.imageSmoothingEnabled = c.width < W; x.drawImage(gcan, 0, 0, c.width, c.height);

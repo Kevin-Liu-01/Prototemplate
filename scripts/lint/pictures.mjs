@@ -490,6 +490,8 @@ function lintDemoCredits(root, deck, credits, problems) {
 const PLATE_RULES = { '.brand-field-stack': 'light', ":root[data-theme='dark'] .brand-field-stack": 'dark' };
 const DECK_RULES = { ':root': 'light', ':root[data-theme="dark"]': 'dark' };
 const DEMO_RULES = { '.ptc-plate.is-transition': 'dark' };
+/** The deck prints its artifacts in the accent at full strength (Kevin, 2026-12-29); its grids, cell and threshold stay the standard's. */
+const DECK_SCREEN = { light: { ink: '#2f5ce0', opacity: 1, ground: '#ffffff' }, dark: { ink: '#86a8ff', opacity: 1, ground: '#070707' } };
 const MOOD_TOKENS = { '--mood-ink': 'ink', '--mood-opacity': 'opacity' };
 
 /**
@@ -534,14 +536,14 @@ function lintScreen(root, standard, plate, deck, built, problems) {
    * of `rules` carries that rule's theme value. With `only`, no other rule
    * sets the token; with `required`, every rule in `rules` sets it.
    */
-  const tokens = (rel, text, rules, props, { only = true, required = true } = {}) => {
+  const tokens = (rel, text, rules, props, { only = true, required = true, values = screen } = {}) => {
     const value = (key, raw) => (key === 'opacity' ? Number(raw) : hex6(raw));
     for (const [prop, key] of Object.entries(props)) {
       const found = cssDeclarations(text, prop);
       for (const [selector, theme] of Object.entries(rules)) {
         const here = found.filter((d) => d.selector === selector);
         if (required && !here.length) problems.push(`${rel}: ${selector} does not set ${prop}`);
-        for (const d of here) expect(rel, `${theme} ${prop}`, value(key, d.value), value(key, screen[theme][key]));
+        for (const d of here) expect(rel, `${theme} ${prop}`, value(key, d.value), value(key, values[theme][key]));
       }
       if (!only) continue;
       for (const d of found.filter((d) => !Object.hasOwn(rules, d.selector))) {
@@ -589,16 +591,16 @@ function lintScreen(root, standard, plate, deck, built, problems) {
   // the deck engine: the sources, then the built deck that is served
   deckEngine(PATHS.deckTail, need(PATHS.deckTail));
   const head = need(PATHS.deckHead);
-  tokens(PATHS.deckHead, head, DECK_RULES, MOOD_TOKENS);
-  tokens(PATHS.deckHead, head, DECK_RULES, { '--paper': 'ground' }, { only: false });
-  for (const rel of [PATHS.deckTail, ...listFiles(root, PATHS.deckSlides)]) tokens(rel, read(rel) ?? '', DECK_RULES, MOOD_TOKENS, { required: false });
+  tokens(PATHS.deckHead, head, DECK_RULES, MOOD_TOKENS, { values: DECK_SCREEN });
+  tokens(PATHS.deckHead, head, DECK_RULES, { '--paper': 'ground' }, { only: false, values: DECK_SCREEN });
+  for (const rel of [PATHS.deckTail, ...listFiles(root, PATHS.deckSlides)]) tokens(rel, read(rel) ?? '', DECK_RULES, MOOD_TOKENS, { required: false, values: DECK_SCREEN });
   if (built !== null) {
     const before = problems.length;
     // the inlined images are base64 payloads with nothing to check; dropping them keeps the scan small
     const code = stripComments(built.replace(/;base64,[A-Za-z0-9+/=]+/g, ';base64,'), 'html');
     deckEngine(PATHS.builtDeck, code);
-    tokens(PATHS.builtDeck, code, DECK_RULES, MOOD_TOKENS);
-    tokens(PATHS.builtDeck, code, DECK_RULES, { '--paper': 'ground' }, { only: false });
+    tokens(PATHS.builtDeck, code, DECK_RULES, MOOD_TOKENS, { values: DECK_SCREEN });
+    tokens(PATHS.builtDeck, code, DECK_RULES, { '--paper': 'ground' }, { only: false, values: DECK_SCREEN });
     for (let i = before; i < problems.length; i++) problems[i] += '; run pnpm build:deck after the fix in deck/';
   }
 

@@ -280,7 +280,9 @@ The screen (`standard.json` under `screen`):
   black;
 - the loop at gamma 1 and bias 0, because the whole curve is in the grid;
 - dark theme: white cells at 0.62 over `#070707`; light theme: `#070707`
-  cells at 0.7 over white.
+  cells at 0.7 over white. The brand deck prints its artifacts in the
+  accent at full strength instead (`DECK_SCREEN` in
+  `scripts/lint/pictures.mjs`).
 
 The windows the lint holds each grid's shown region to:
 
