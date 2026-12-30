@@ -20,6 +20,12 @@ const PALETTE = USES.map(([id, use]) => {
   return { id, name: color.name, hex: color.hex, use };
 });
 
+const hexOf = (id: string) => COLORS.colors.find((c) => c.id === id)?.hex;
+const nameOf = (id: string) => COLORS.colors.find((c) => c.id === id)?.name ?? id;
+
+/** every pair of palette colours the kit rules on, strongest contrast first; the ratios are the kit's */
+const PAIRS = COLORS.contrast.toSorted((a, b) => Number(b.allowed) - Number(a.allowed) || b.ratio - a.ratio);
+
 export default function BrandPalette() {
   return (
     <>
@@ -92,6 +98,22 @@ export default function BrandPalette() {
         a diagram, a pulse on a line. It never fills a large area and never colours a heading. Blue is also the one
         colour the logo takes besides ink and paper: the accent on paper or the lift on ink.
       </p>
+
+      <h3 id={headingId('black-white-dither-blue', 'contrast')}>Contrast</h3>
+      <p>Text needs 4.5:1 against its ground, or 3:1 from 24 px up. These are the pairs I use, and the one I never do.</p>
+      <div className='ptb-pal'>
+        {PAIRS.map((pair) => (
+          <div className='ptb-pal-chip' key={`${pair.foreground}-${pair.ground}`}>
+            <i className='ptb-pal-pair' style={{ backgroundColor: hexOf(pair.ground), color: hexOf(pair.foreground) }}>
+              {pair.ratio}:1
+            </i>
+            <b>
+              {nameOf(pair.foreground)} on {nameOf(pair.ground).toLowerCase()}
+            </b>
+            <span>{pair.use}</span>
+          </div>
+        ))}
+      </div>
     </>
   );
 }

@@ -121,6 +121,11 @@
   margin-top: 12px;
 }
 
+/* holds the picture maker's height while its chunk loads */
+.sx-tool-slot {
+  min-height: 1500px;
+}
+
 /* the meta line: the ground, the size, the count of versions */
 .sx-body .sx-line {
   margin-top: 6px;

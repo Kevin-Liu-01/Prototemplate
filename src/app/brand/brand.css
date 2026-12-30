@@ -1268,6 +1268,13 @@
   background-color: #86a8ff;
 }
 
+.ptb-pal-chip .ptb-pal-pair {
+  display: grid;
+  place-items: center;
+  font-size: var(--pt-d3);
+  font-style: normal;
+}
+
 .ptb-pal-chip b {
   display: block;
   margin-top: 8px;

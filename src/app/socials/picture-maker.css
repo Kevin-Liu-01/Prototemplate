@@ -1,0 +1,114 @@
+/* The picture maker on /socials: the controls, then every size in two
+   columns, in the plate the docs demos use. Colors and type come from the
+   tokens. */
+
+.pm {
+  font-family: var(--pt-text);
+}
+
+.pm .dmo-bar {
+  border-top: 0;
+  border-bottom: 1px solid var(--pt-hair);
+}
+
+.pm-sizes {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px;
+}
+
+.pm-col {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-content: flex-start;
+}
+
+.pm-size {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.pm-size[data-size='square'],
+.pm-size[data-size='card'] {
+  flex: 1 1 calc(50% - 10px);
+}
+
+.pm-frame {
+  position: relative;
+  overflow: hidden;
+  outline: 1px solid var(--pt-hair);
+}
+
+.pm-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pm-cut,
+.pm-safe {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.pm-cut {
+  background: color-mix(in srgb, var(--pt-titanium) 45%, transparent);
+}
+
+.pm-safe {
+  border: 1px solid var(--docs-accent, #2f5ce0);
+  pointer-events: none;
+}
+
+.pm-size figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: var(--pt-t-meta);
+  line-height: var(--pt-t-meta-lh);
+  color: var(--pt-ink-2);
+}
+
+.pm-save {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--pt-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--pt-hair);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pm-save:hover {
+  text-decoration-color: var(--pt-ink);
+}
+
+.pm-save:focus-visible {
+  outline: 1px solid var(--pt-ink);
+  outline-offset: 2px;
+}
+
+.pm-words {
+  flex: 1 1 240px;
+}
+
+.pm-words textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+@media (max-width: 640px) {
+  .pm-sizes {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+}

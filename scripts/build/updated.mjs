@@ -347,7 +347,7 @@ function pages() {
       id: '/graphics',
       paths: ['src/app/graphics', 'src/lib/graphics.ts', 'src/lib/graphics-model.ts', 'public/static/blogs', 'public/graphics'],
     },
-    { id: '/socials', paths: ['src/app/socials', 'src/lib/socials.ts', 'public/media/socials'] },
+    { id: '/socials', paths: ['src/app/socials', 'src/lib/socials.ts', 'src/lib/social-sizes.ts', 'public/media/socials'] },
     { id: '/ideas', paths: ['src/app/ideas', 'src/lib/ideas.ts', 'public/media/ideas'] },
     // motion/ is the Videos session's untracked working folder: the site
     // publishes from public/media and public/motion, so those are listed

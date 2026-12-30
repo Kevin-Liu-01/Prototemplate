@@ -1291,3 +1291,34 @@
     gap: 24px;
   }
 }
+
+/* ---------- the translation lens ---------- */
+
+.dmo-lens {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+  cursor: none;
+  touch-action: pan-y;
+}
+
+.dmo-lens p {
+  margin: 0;
+  font-size: min(var(--pt-d1), 7.6cqi);
+  font-weight: var(--pt-w-label);
+  line-height: var(--pt-d1-lh);
+  letter-spacing: var(--pt-d1-track);
+  color: var(--dmo-ink);
+  white-space: nowrap;
+}
+
+.dmo-lens .dmo-fill {
+  pointer-events: none;
+}
+
+.dmo-lens:focus-visible {
+  outline: 2px solid var(--dmo-accent);
+  outline-offset: -2px;
+}

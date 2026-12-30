@@ -18,6 +18,24 @@
 - The web copies Prototemplate serves sit in `public/media/socials/`: webp stills at quality 90, and films re-encoded at CRF 23 to 24 with a poster frame beside each (`<name>-film.mp4`, `<name>-poster.jpg`).
 - A LinkedIn banner keeps its type and marks clear of the profile photo (from x 440 in banner pixels) and of the phone crop (x 132 to 1452).
 
+## Safe areas
+
+Type and marks stay inside the safe area; a picture may run to the edge. `src/lib/social-sizes.ts` holds these numbers.
+
+| Size | Safe area | What cuts the rest |
+| --- | --- | --- |
+| X, 1920 by 1080 | 1728 by 888 from (96, 96) | a margin only |
+| LinkedIn, 1080 by 1350 | 936 by 1206 from (72, 72) | Instagram's 3:4 grid, 34 a side |
+| Square, 1080 by 1080 | 810 by 936 from (135, 72) | Instagram's 3:4 grid, 135 a side |
+| Link card, 1200 by 630 | 1080 by 510 from (60, 60) | a 2:1 card, 15 at the top and bottom |
+| Story, 1080 by 1920 | 900 by 1220 from (60, 250) | the header, the caption and reply bar, the side buttons |
+| X banner, 1500 by 500 | 1000 by 388 from (440, 56) | the phone crop and the profile photo |
+| LinkedIn banner, 1584 by 396 | 1012 by 316 from (440, 40) | the phone crop and the profile photo |
+
+## The picture maker
+
+`/socials` opens with a picture maker (`src/app/socials/PictureMaker.tsx`): one headline and detail laid out in all seven sizes, with a dither ground or one of the site's pictures, an optional partner logo in one ink and the safe areas drawn on request. It saves each size as a PNG at twice the pixels above. Use it for a plain announcement; a picture that compares, explains or shows the product is composed by hand.
+
 ## What a social picture shows
 
 - **Shipped first.** A comparison puts the shipped version first and largest, with the rounds before it smaller beside or below, each labelled with its name and date ("Shipped, Nov 9", then "Poster B, Nov 3").

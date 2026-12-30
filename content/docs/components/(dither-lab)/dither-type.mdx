@@ -23,7 +23,7 @@ Type a line or pick the word "language" in one of eight scripts, then choose how
 
 <DitherWordDemo />
 
-The plate draws the line at weight 500 in the page's own face, the rsms InterVariable that `--pt-text` resolves to, and waits for `document.fonts.ready` so the shape is measured from the webfont and never from a fallback. It fits the line to 88 percent of the plate's width and at most 64 percent of its height. Inter covers Latin, Greek and Cyrillic; Han, Arabic, Devanagari, Hangul and Thai come from the system's faces for those scripts, shaped by the canvas's own text engine.
+The plate draws the line at weight 500 in the page's own face, the Katagami Text that `--pt-text` resolves to, and waits for `document.fonts.ready` so the shape is measured from the webfont and never from a fallback. It fits the line to 88 percent of the plate's width and at most 64 percent of its height. It covers Latin, Greek and Cyrillic; Han, Arabic, Devanagari, Hangul and Thai come from the system's faces for those scripts, shaped by the canvas's own text engine.
 
 | Style | Tone of a cell |
 | --- | --- |
@@ -32,6 +32,7 @@ The plate draws the line at weight 500 in the page's own face, the rsms InterVar
 | Shade | Inside the letters, from 0.14 at the outline up to 1 at the stroke's spine |
 | Glow | 1 inside, paper for 1.2 cells around the letters, then from 0.55 down to 0 by 45 percent of the cap height out |
 | Shadow | Solid letters, a gap of 1.5 cells, then a shadow at tone 0.42 offset by 9 percent of the cap height |
+| Relief | Each stroke as a rounded ridge lit from a point: the slope at a cell comes from the distance field, and the pointer moves the light |
 
 ### Import and props
 
@@ -48,7 +49,7 @@ screenTone('bayer8', tone, cols, rows, bits, cols);
 | Function | Returns | Notes |
 | --- | --- | --- |
 | `textShape(text, family, cols, rows, ss?, fill?)` | `CellShape` | `ss` is the pixels drawn per cell (3), `fill` the share of the width the line may take (0.88). |
-| `wordTone(shape, style, out)` | the filled `out` | `style` is `'fringe'`, `'ramp'`, `'shade'`, `'glow'` or `'shadow'`. |
+| `wordTone(shape, style, out, light?)` | the filled `out` | `style` is `'fringe'`, `'ramp'`, `'shade'`, `'glow'`, `'shadow'` or `'relief'`; `light` places the relief's light, in cap heights from the word's centre. |
 
 A `CellShape` holds `cols`, `rows`, `sd` (the signed distance per cell, in cells), `box` (the ink's bounding box in cells) and `depth` (the deepest inside distance).
 
@@ -92,6 +93,8 @@ Each cell of this screen is a character. The source picker is the bench's: the f
 The plate draws every glyph of the chosen set once in the house face, measures the share of its cell each glyph inks, and sorts them into a ladder. A glyph joins the ladder only when it inks at least 1.5 percent more than the step before it, measured against the densest glyph, so every step is a visible step in tone. A cell's tone then picks a step. With Dither on, a tone between two steps takes the upper step where the remainder is over the cell's 8 by 8 Bayer threshold, so the tile carries the tones between glyphs the same way it carries tone between ink and paper. With Dither off, each cell takes the nearer step, and the picture shows bands where the tone crosses a step.
 
 Cells are 1.5 times as tall as they are wide, close to a line of text. Eight scripts uses the glyph field's inventory of letters from the eight words for "language", and Digits uses the ten digits.
+
+Sentence works the other way round. It sets "Every product in every language." over and over in reading order, one letter a cell, and carries the tone in the size of each letter, in six sizes and a blank. The picture reads from a distance and the sentence reads up close.
 
 ### Traps
 

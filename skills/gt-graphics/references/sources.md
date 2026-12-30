@@ -41,3 +41,7 @@ Where every line of `SKILL.md` and the files beside it comes from. Each line add
 
 - "What a visual is", the stand-in company line: Kevin's rule of 2026-11-26 that a placeholder company in a picture carries a descriptive name and never an invented brand, collected in the weekly harvest of his rules and approved on 2026-12-08.
 - "Sizing for the blog column", the font line: `graphics/fonts/KatagamiText.woff2` read as version 1.700 and `public/fonts/katagami/KatagamiText.woff2` as 1.910 with fontTools on 2026-12-08, both with cap height 1490 and x-height 1062.
+
+## Added 2026-12-29
+
+- "Safe areas" and "The picture maker" in `references/social-media.md`: `src/lib/social-sizes.ts` and `src/app/socials/PictureMaker.tsx`, built on 2026-12-29. The banner numbers restate the LinkedIn notes of 2026-11-10 above.

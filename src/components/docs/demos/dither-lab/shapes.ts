@@ -265,16 +265,37 @@ export function markShape(art: MarkArt, cols: number, rows: number, ss = 3, fill
   return toCells(readMask(ctx, w, h), cols, rows, ss);
 }
 
-export type WordStyle = 'fringe' | 'ramp' | 'shade' | 'glow' | 'shadow';
+export type WordStyle = 'fringe' | 'ramp' | 'shade' | 'glow' | 'shadow' | 'relief';
+
+/** Where the relief's light stands, in cap heights from the word's centre, and whether the ink prints the light (a light ink on a dark ground). */
+export type ReliefLight = { x: number; y: number; bright: boolean };
+
+const REST_LIGHT: ReliefLight = { x: -0.8, y: -0.9, bright: false };
+
+/** The relief's tone at one cell: the letter is a rounded ridge from its outline to its spine, lit from `light`. */
+function reliefTone(shape: CellShape, x: number, y: number, light: ReliefLight): number {
+  const { cols, rows, sd, box, depth } = shape;
+  const at = (cx: number, cy: number) => sd[Math.min(rows - 1, Math.max(0, cy)) * cols + Math.min(cols - 1, Math.max(0, cx))] ?? 0;
+  const rise = Math.min(1, -at(x, y) / Math.max(1, depth * 0.95));
+  const slope = Math.cos((rise * Math.PI) / 2);
+  const nx = ((at(x + 1, y) - at(x - 1, y)) / 2) * slope;
+  const ny = ((at(x, y + 1) - at(x, y - 1)) / 2) * slope;
+  const capH = Math.max(4, box.y1 - box.y0 + 1);
+  const lx = light.x - (x - (box.x0 + box.x1) / 2) / capH;
+  const ly = light.y - (y - (box.y0 + box.y1) / 2) / capH;
+  const height = 0.7;
+  const lit = Math.max(0, (nx * lx + ny * ly + 0.6 * height) / (Math.hypot(nx, ny, 0.6) * Math.hypot(lx, ly, height)));
+  return light.bright ? 0.1 + 0.9 * lit : 1 - 0.86 * lit;
+}
 
 /**
  * The tone of every cell for one style, from the word's signed distance in
  * cells: a dithered fringe on the outline, a ramp across the word, a shade
  * that rises from the outline to the stroke's spine, a glow that thins
- * away from the letters past a paper ring, or solid letters over a
- * dithered shadow.
+ * away from the letters past a paper ring, solid letters over a dithered
+ * shadow, or a relief lit from a point.
  */
-export function wordTone(shape: CellShape, style: WordStyle, out: Float32Array): Float32Array {
+export function wordTone(shape: CellShape, style: WordStyle, out: Float32Array, light: ReliefLight = REST_LIGHT): Float32Array {
   const { cols, rows, sd, box, depth } = shape;
   const capH = Math.max(4, box.y1 - box.y0 + 1);
   const span = Math.max(1, box.x1 - box.x0);
@@ -287,6 +308,7 @@ export function wordTone(shape: CellShape, style: WordStyle, out: Float32Array):
       if (style === 'fringe') t = 1 - smoothstep(-1.4, 1.4, d);
       else if (style === 'ramp') t = d < 0 ? 1.04 - 0.96 * Math.min(1, Math.max(0, (x - box.x0) / span)) : 0;
       else if (style === 'shade') t = d < 0 ? 0.14 + 0.86 * smoothstep(0, depth * 0.9, -d) : 0;
+      else if (style === 'relief') t = d < 0 ? reliefTone(shape, x, y, light) : 0;
       else if (style === 'glow') t = d < 0 ? 1 : d < 1.2 ? 0 : 0.55 * (1 - smoothstep(1.2, glow, d));
       else if (d < 0) t = 1;
       else if (d > 1.5) {

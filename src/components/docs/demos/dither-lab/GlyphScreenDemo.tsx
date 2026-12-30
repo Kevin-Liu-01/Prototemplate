@@ -18,9 +18,10 @@ import { DropZone, SourcePicker, SourceStatus } from './SourcePicker';
 
 import './dither-lab.css';
 
-type GlyphSet = 'latin' | 'scripts' | 'digits';
+type LadderSet = 'latin' | 'scripts' | 'digits';
+type GlyphSet = LadderSet | 'sentence';
 
-const SETS: Record<GlyphSet, readonly string[]> = {
+const SETS: Record<LadderSet, readonly string[]> = {
   latin: ['.', '`', ',', ':', ';', '-', '~', '=', '+', '*', 'i', 'c', 'o', 'a', 'x', 'e', 's', 'z', '%', '#', '&', '$', '@', 'W', 'M'],
   scripts: GLYPHS,
   digits: ['1', '7', '2', '3', '4', '5', '9', '6', '0', '8'],
@@ -87,11 +88,38 @@ function buildLadder(set: readonly string[], family: string, cw: number, ch: num
   };
 }
 
+const SENTENCE = [...'Every product in every language. '];
+/** The sizes a letter of the sentence prints at, the first of them blank. */
+const SIZES = 7;
+
+/** The sentence set over and over in reading order, one letter a cell; the cell's tone sets the letter's size. */
+function drawSentence(ctx: CanvasRenderingContext2D, tone: Float32Array, cols: number, rows: number, cw: number, ch: number, family: string, dither: boolean): void {
+  const map = BAYER[8];
+  const bySize: number[][] = Array.from({ length: SIZES }, () => []);
+  /* a photograph rarely reaches either end, so its own darkest and lightest cells take the largest letter and the blank */
+  const sorted = Float32Array.from(tone).sort();
+  const low = sorted[Math.floor(sorted.length * 0.04)] ?? 0;
+  const span = Math.max(0.05, (sorted[Math.floor(sorted.length * 0.96)] ?? 1) - low);
+  for (let i = 0; i < cols * rows; i++) {
+    const t = Math.min(1, Math.max(0, ((tone[i] ?? 0) - low) / span)) * (SIZES - 1);
+    const threshold = dither ? (map[(((i / cols) & 7) << 3) | (i % cols & 7)] ?? 0.5) : 0.5;
+    bySize[Math.min(SIZES - 1, Math.floor(t) + (t % 1 > threshold ? 1 : 0))]?.push(i);
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  bySize.forEach((cells, step) => {
+    if (step === 0) return;
+    ctx.font = `500 ${ch * (0.3 + (0.8 * step) / (SIZES - 1))}px ${family}`;
+    for (const i of cells) ctx.fillText(SENTENCE[i % SENTENCE.length] ?? '', ((i % cols) + 0.5) * cw, (Math.floor(i / cols) + 0.54) * ch);
+  });
+}
+
 /**
  * A picture printed as characters. Each cell's tone picks a step of the
  * glyph ladder; with dithering on, a tone between two steps picks the
  * upper one where it is over the cell's 8 by 8 Bayer threshold, so the
- * screen's tile carries the tone between the glyphs.
+ * screen's tile carries the tone between the glyphs. The Sentence set keeps
+ * the letters in reading order and carries tone in their size.
  */
 export default function GlyphScreenDemo() {
   const theme = useTheme();
@@ -125,8 +153,9 @@ export default function GlyphScreenDemo() {
       const ch = Math.round(cw * CELL_ASPECT);
       const cols = Math.floor((size.w * dpr) / cw);
       const rows = Math.floor((size.h * dpr) / ch);
-      const ladder = buildLadder(SETS[set], getComputedStyle(el).fontFamily, cw, ch, readVar(el, '--pt-ink', 'rgb(7, 7, 7)'));
-      if (!ladder || cols < 1 || rows < 1) return;
+      if (cols < 1 || rows < 1) return;
+      const family = getComputedStyle(el).fontFamily;
+      const ink = readVar(el, '--pt-ink', 'rgb(7, 7, 7)');
       const tone = fillTone(loaded, cols, rows, cw / dpr, new Float32Array(cols * rows), { cellH: ch / dpr });
 
       el.width = cols * cw;
@@ -136,6 +165,13 @@ export default function GlyphScreenDemo() {
       const ctx = el.getContext('2d');
       if (!ctx) return;
       ctx.clearRect(0, 0, el.width, el.height);
+      if (set === 'sentence') {
+        ctx.fillStyle = ink;
+        drawSentence(ctx, tone, cols, rows, cw, ch, family, dither);
+        return;
+      }
+      const ladder = buildLadder(SETS[set], family, cw, ch, ink);
+      if (!ladder) return;
       const { cover, atlas } = ladder;
       const last = cover.length - 1;
       const map = BAYER[8];
@@ -170,6 +206,7 @@ export default function GlyphScreenDemo() {
               { value: 'latin', label: 'Latin' },
               { value: 'scripts', label: 'Eight scripts' },
               { value: 'digits', label: 'Digits' },
+              { value: 'sentence', label: 'Sentence' },
             ]}
             value={set}
             onChange={setSet}
@@ -190,7 +227,13 @@ export default function GlyphScreenDemo() {
             <Toggle label='Dither' pressed={dither} onChange={setDither} />
           </div>
           <p className='dmo-bar-status dl-status'>
-            The ladder climbs from a blank cell through <span className='dl-ladder-code'>{steps.slice(1).join(' ')}</span>, lightest to densest.
+            {set === 'sentence' ? (
+              'The sentence runs on from row to row, and each letter prints larger where the picture is denser.'
+            ) : (
+              <>
+                The ladder climbs from a blank cell through <span className='dl-ladder-code'>{steps.slice(1).join(' ')}</span>, lightest to densest.
+              </>
+            )}
           </p>
           <SourceStatus error={source.error} text={creditFor(source.id, source.fileName ?? undefined)} />
         </>
@@ -199,7 +242,7 @@ export default function GlyphScreenDemo() {
       label='A picture printed as characters chosen by their ink'
       lazy
       phoneHeight={300}
-      tag={`buildLadder(SETS.${set})`}
+      tag={set === 'sentence' ? 'drawSentence(tone)' : `buildLadder(SETS.${set})`}
     >
       <DropZone className='dl-box is-flush' onFile={source.open}>
         <div className='dl-fill' ref={size.ref}>

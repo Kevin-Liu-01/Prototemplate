@@ -169,7 +169,7 @@ export const SKILLS: readonly Skill[] = [
     title: 'Blog and brand graphics',
     description: 'Blog and brand graphics from graphics/. Use when illustrating a post, launch or store listing.',
     areas: ['graphics'],
-    updated: '2026-12-10',
+    updated: '2026-12-29',
     files: ['references/capture.md', 'references/docs-tokens.md', 'references/glyphfield-export.md', 'references/social-media.md', 'references/sources.md', 'references/still-artwork.md', 'references/stop-motion.md', 'references/traps.md'],
   },
   {

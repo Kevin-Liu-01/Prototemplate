@@ -1,17 +1,18 @@
 ---
 title: Locale tags and language pieces
-description: "Locale chips with their flags, the two flag resolvers side by side, and seven animated language diagrams built from real text in real scripts."
+description: "Locale chips with their flags, the two flag resolvers side by side, seven language diagrams and a lens that translates the line under it."
 icon: Language
 sources:
   - src/components/docs/demos
   - src/app/d/toolchain/components/LocaleTag.tsx
   - src/components/shared/LocaleFlag.tsx
+  - src/lib/translation-lens.ts
   - src/app/d/toolchain/diagrams/lang
   - skills/gt-brand/references/type.md
   - skills/gt-motion/references/traps.md
 ---
 
-import { LangDiagramDemo, LocaleTagDemo } from '@/components/docs/demos/lazy';
+import { LangDiagramDemo, LocaleTagDemo, TranslationLensDemo } from '@/components/docs/demos/lazy';
 
 A locale code in a General Translation interface is a chip with its flag first and the code in mono after it. Two components draw the flag, and they answer from different data. The language diagrams next door show what localization does to text: width, plural rules, direction, context and script. They are built from HTML text, so the browser shapes Arabic, stacks Devanagari and resolves bidi.
 
@@ -93,6 +94,41 @@ Use a language diagram to make one claim about localization in a feature cell or
 ### Reduced motion and themes
 
 Under reduced motion every diagram freezes at its most legible frame. The ink derives from `currentColor` and the accent from `--iso-accent`, so the diagrams follow the docs theme, and the same ancestor themes the isometric drawings.
+
+## The translation lens
+
+A glass crosses one line of text, and inside the glass the line is in another language. Move the pointer over the line, or focus the stage and use the arrow keys, to hold the glass. Each crossing brings the next language, until you pick one.
+
+<TranslationLensDemo />
+
+The line is ordinary HTML text, so it can be selected, read aloud and translated. The canvas lies over it and draws only the glass. The middle of the glass magnifies the line about one and a half times, and its rim meets the page at the page's own size.
+
+### Import and props
+
+```ts
+import { createTranslationLens } from '@/lib/translation-lens';
+
+const lens = createTranslationLens(canvas, 104);
+lens?.resize(width, height);
+lens?.setColors({ ink: '#2f5ce0', paper: '#ffffff' });
+lens?.setLine({ text: 'あらゆる言語でローンチ', family, centre, width: lineWidth, size: 56 });
+lens?.draw(x, y);
+```
+
+| Method | What it does |
+| --- | --- |
+| `resize(width, height)` | Sets the canvas to a CSS size. Call it before `setLine`. |
+| `setLine(line)` | Prints the translated line centred on the page's line, no wider than it. |
+| `setColors(colors)` | The glass's one ink and the page's ground. |
+| `draw(x, y)` | Draws the glass at a point in CSS pixels. It clears the last one. |
+
+### When to use it
+
+Use it once on a page, over a headline whose translations a reader has checked. The host owns the clock and the pointer, and the lens draws only when asked.
+
+### Reduced motion and themes
+
+Under reduced motion the glass stands still over the line and moves only with the pointer or the keys. The glass takes the stage's accent and ground, so it follows the theme.
 
 ## Traps
 

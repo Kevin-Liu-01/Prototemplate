@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import type { RefObject } from 'react';
 import { useRef } from 'react';
@@ -21,10 +22,13 @@ import { SocialFigure } from './SocialFigure';
 
 import './socials.css';
 
+/** Its own chunk: the maker draws only in the browser. */
+const PictureMaker = dynamic(() => import('./PictureMaker'), { ssr: false, loading: () => <div className='sx-tool-slot' /> });
+
 const TITLE = PAGE_NAMES.socials.name;
 const MODES: readonly ShellMode[] = ['book'];
 const LEAD =
-  'General Translation’s posts on X and LinkedIn: the skills that own the rules, what earns attention, the media in this repository and the metadata each post carries.';
+  'General Translation’s posts on X and LinkedIn: a maker for their pictures, the skills that own the rules, what earns attention, the media in this repository and the metadata each post carries.';
 const NOTE =
   'The rules live in the skills, and this page shows them in one place. A media row switches in place between its cuts (X at 16:9, LinkedIn at 4:5); a still opens at full size, and a film plays in place.';
 
@@ -142,6 +146,7 @@ function SocialsBook({ sheetRef, jumpRef, activeOut, updated }: SocialsBookProps
                     ))}
                   </dl>
                 ) : null}
+                {row.tool ? <PictureMaker /> : null}
                 {row.variants?.length ? <SocialFigure title={row.title} variants={row.variants} /> : null}
                 {row.path || row.link ? (
                   <p className='sx-line'>

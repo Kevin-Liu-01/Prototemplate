@@ -1,6 +1,6 @@
 /**
- * /socials: the one registry behind the socials page. Four parts, in the
- * page's order: the skills that own General Translation's social work,
+ * /socials: the one registry behind the socials page. Five parts, in the
+ * page's order: the picture maker, the skills that own General Translation's social work,
  * what Eliot's "The Mechanics of Attention" teaches about posting on X
  * (restated, with the owner of each rule), the social media in this
  * repository with the Series A launch first, and the metadata standards
@@ -13,6 +13,8 @@
  * launch's masters in funding-graphics) and files already served from
  * public/media and public/static/blogs.
  */
+
+import { SOCIAL_SIZES, safeText } from './social-sizes';
 
 export type SocialVariant = {
   key: string;
@@ -42,6 +44,8 @@ export type SocialRow = {
   path?: string;
   variants?: readonly SocialVariant[];
   specs?: readonly SocialSpec[];
+  /** the picture maker, drawn in the row */
+  tool?: true;
 };
 
 export type SocialBlock = {
@@ -73,6 +77,19 @@ type RowInput = Omit<SocialRow, 'n'>;
 type BlockInput = Omit<SocialBlock, 'rows'> & { rows: readonly RowInput[] };
 
 const BLOCKS_INPUT: readonly BlockInput[] = [
+  {
+    id: 'make',
+    label: 'Make a picture',
+    lead: 'Write the headline once and every size lays itself out. The words and the logo stay inside the part of each picture that no platform cuts or covers.',
+    rows: [
+      {
+        id: 'picture-maker',
+        title: 'The picture maker',
+        body: 'Type in any language, choose a picture or open your own, and save each size as its PNG master. Everything runs in this browser and nothing is uploaded.',
+        tool: true,
+      },
+    ],
+  },
   {
     id: 'skills',
     label: 'Skills',
@@ -361,6 +378,12 @@ const BLOCKS_INPUT: readonly BlockInput[] = [
           { key: 'LinkedIn', value: '1584 by 396, with a 3168 by 792 master' },
           { key: 'LinkedIn clear', value: 'from x 440 for the photo; x 132 to 1452 for the phone' },
         ],
+      },
+      {
+        id: 'safe-areas',
+        title: 'Safe areas',
+        body: 'The part of each picture that stays visible wherever it is shown, in px at half the master. Type and marks stay inside it, and the picture may run to the edge.',
+        specs: SOCIAL_SIZES.map((size) => ({ key: size.label, value: safeText(size) })),
       },
       {
         id: 'card',

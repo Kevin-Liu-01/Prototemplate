@@ -3,26 +3,13 @@
 import { useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
-import EverySentence, { type EverySentenceHandle, type EveryWord } from '@/components/shared/EverySentence';
+import EverySentence, { type EverySentenceHandle } from '@/components/shared/EverySentence';
 import { useLayoutWork } from '@/lib/use-layout-work';
 
 import { Choice, Toggle } from './controls';
 import { useReducedMotion } from './hooks';
+import { ORDER, WORDS, type Loc } from './launch-words';
 import Plate from './Plate';
-
-/* the dossier hero's own headline set (src/app/d/singularity-dossier/sections/HomeHero.tsx) */
-const WORDS: Record<string, EveryWord> = {
-  en: { text: 'Launch in every language', lang: 'en' },
-  ja: { text: 'あらゆる言語でローンチ', lang: 'ja' },
-  de: { text: 'In jeder Sprache launchen', lang: 'de' },
-  ko: { text: '모든 언어로 출시하세요', lang: 'ko' },
-  zh: { text: '用每一种语言发布', lang: 'zh' },
-  hi: { text: 'हर भाषा में लॉन्च करें', lang: 'hi' },
-  ru: { text: 'Запускайтесь на всех языках', lang: 'ru' },
-};
-
-const ORDER = ['en', 'ja', 'de', 'ko', 'zh', 'hi', 'ru'] as const;
-type Loc = (typeof ORDER)[number];
 
 /* one beat per morph: longer than the engine's form phase, so every morph completes */
 const BEAT_MS = 3800;

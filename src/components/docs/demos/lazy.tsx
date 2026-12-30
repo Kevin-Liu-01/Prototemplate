@@ -60,3 +60,4 @@ export const PlateGroupDemo = dynamic(() => import('./PlateGroupDemo'), { loadin
 export const PrismaticFieldDemo = dynamic(() => import('./PrismaticFieldDemo'), { loading: slot(420) });
 export const RevealSeamDemo = dynamic(() => import('./RevealSeamDemo'), { loading: slot(330) });
 export const StudioFieldDemo = dynamic(() => import('./StudioFieldDemo'), { loading: slot(440) });
+export const TranslationLensDemo = dynamic(() => import('./TranslationLensDemo'), { loading: slot(420) });

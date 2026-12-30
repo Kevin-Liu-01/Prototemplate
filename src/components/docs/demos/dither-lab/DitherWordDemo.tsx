@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
+import type { PointerEvent } from 'react';
 
 import { SCRIPTS } from '@/lib/glyph-field';
 import { useLayoutWork } from '@/lib/use-layout-work';
@@ -10,7 +11,7 @@ import { Choice } from '../controls';
 import { useTheme } from '../hooks';
 import Plate from '../Plate';
 import { useBox } from './hooks';
-import { PALETTE_OPTIONS, blit, packColor, readPalette, snapCell, surfaceFor, type Palette } from './raster';
+import { PALETTE_OPTIONS, blit, packColor, readPalette, snapCell, surfaceFor, unpack, type Palette } from './raster';
 import { screenTone, type ScreenId } from './screens';
 import { textShape, wordTone, type CellShape, type WordStyle } from './shapes';
 
@@ -22,6 +23,7 @@ const STYLES: readonly { value: WordStyle; label: string }[] = [
   { value: 'shade', label: 'Shade' },
   { value: 'glow', label: 'Glow' },
   { value: 'shadow', label: 'Shadow' },
+  { value: 'relief', label: 'Relief' },
 ];
 
 type WordScreen = Extract<ScreenId, 'bayer4' | 'bayer8' | 'halftone'>;
@@ -40,6 +42,8 @@ function WordStage({ text, style, screen, cellPx, palette }: StageProps) {
   const theme = useTheme();
   const [fonts, setFonts] = useState(0);
   const cache = useRef<{ key: string; shape: CellShape } | null>(null);
+  /* the relief's light, in cells; null rests it at the upper left */
+  const [light, setLight] = useState<{ x: number; y: number } | null>(null);
 
   /* the canvas reads the house face by name, so the shape waits for the webfont */
   useMountEffect(() => {
@@ -62,19 +66,31 @@ function WordStage({ text, style, screen, cellPx, palette }: StageProps) {
       const family = getComputedStyle(el).fontFamily;
       const key = `${text}|${cols}x${rows}|${family}|${fonts}`;
       if (cache.current?.key !== key) cache.current = { key, shape: textShape(text, family, cols, rows) };
-      const tone = wordTone(cache.current.shape, style, new Float32Array(cols * rows));
+      const { ink, paper } = readPalette(el, palette);
+      const { shape } = cache.current;
+      const { x0, x1, y0, y1 } = shape.box;
+      const capH = Math.max(4, y1 - y0 + 1);
+      const tone = wordTone(shape, style, new Float32Array(cols * rows), {
+        x: light ? (light.x / cell - (x0 + x1) / 2) / capH : -0.8,
+        y: light ? (light.y / cell - (y0 + y1) / 2) / capH : -0.9,
+        bright: unpack(packColor(ink))[1] > unpack(packColor(paper))[1],
+      });
       const index = new Uint8Array(cols * rows);
       screenTone(screen, tone, cols, rows, index, cols, 0, 0, { pitch: 5 });
       const surface = surfaceFor(el, cols, rows, cell);
       if (!surface) return;
-      const { ink, paper } = readPalette(el, palette);
       blit(surface, index, new Uint32Array([packColor(paper), packColor(ink)]));
     },
-    { dependencies: [size.w, size.h, text, style, screen, cellPx, palette, theme, fonts] }
+    { dependencies: [size.w, size.h, text, style, screen, cellPx, palette, theme, fonts, light] }
   );
 
+  const onPointer = (event: PointerEvent<HTMLDivElement>) => {
+    const rect = canvas.current?.getBoundingClientRect();
+    if (rect && style === 'relief') setLight({ x: event.clientX - rect.left, y: event.clientY - rect.top });
+  };
+
   return (
-    <div className='dl-box is-flush'>
+    <div className='dl-box is-flush' onPointerLeave={() => setLight(null)} onPointerMove={onPointer}>
       <div className='dl-fill' ref={size.ref}>
         <div className='dl-frame'>
           <canvas aria-hidden='true' className='dl-canvas dl-type-canvas' ref={canvas} />
@@ -90,7 +106,7 @@ const WORDS = SCRIPTS.map((s) => ({ value: s.word, label: s.word, lang: s.lang }
 /**
  * A line of type in the house face rasterized at two pixels a cell, its
  * signed distance field measured, and the field set as dither cells in one
- * of five styles. The reader types the line or picks the word "language"
+ * of six styles; the relief's light follows the pointer. The reader types the line or picks the word "language"
  * in one of eight scripts.
  */
 export default function DitherWordDemo() {

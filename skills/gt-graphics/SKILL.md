@@ -6,7 +6,7 @@ description: >-
 metadata:
   title: Blog and brand graphics
   areas: graphics
-  updated: 2026-12-10
+  updated: 2026-12-29
   origin: prototemplate
   owner: P
 ---

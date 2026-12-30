@@ -71,6 +71,7 @@ export const BRAND_SECTIONS: readonly BrandSectionDef[] = [
       heading('black-white-dither-blue', 'black-and-white', 'Black and white'),
       heading('black-white-dither-blue', 'dither', 'Dither'),
       heading('black-white-dither-blue', 'blue', 'Blue'),
+      heading('black-white-dither-blue', 'contrast', 'Contrast'),
     ],
   },
   {

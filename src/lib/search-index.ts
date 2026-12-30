@@ -157,7 +157,7 @@ const PAGE_KEYWORDS: Readonly<Record<string, string>> = {
   ideas:
     'ideas inspiration inspo references moodboard reflex readiness score stripe press atlas magazine brand visual references site redesign directions docs admired versions chosen shipped',
   socials:
-    'social x twitter linkedin posts launch series a threads banners cards opengraph og meta alt text media sizes attention mechanics eliot',
+    'social x twitter linkedin posts launch series a threads banners cards opengraph og meta alt text media sizes attention mechanics eliot make a picture maker generator safe area zone partner logo square story png',
   graphics: 'illustrations visuals covers carousel slides glyphfield exports pipeline manifest blog posts figures cuelume slash grants fumadocs',
   atlas: 'magazine atlas long writing why notes stripe press looks docs reader fumadocs printed page covers languages locator',
   motion:

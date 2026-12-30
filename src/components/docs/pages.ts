@@ -182,7 +182,7 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
     href: '/docs/components/language',
     title: 'Locale tags and language pieces',
     description:
-      'Locale chips with their flags, the two flag resolvers side by side, and seven animated language diagrams built from real text in real scripts.',
+      'Locale chips with their flags, the two flag resolvers side by side, seven language diagrams and a lens that translates the line under it.',
   },
   {
     slug: 'components/motion',
