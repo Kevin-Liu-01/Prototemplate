@@ -159,7 +159,7 @@ Each row is a verdict on real work and the rule it set; the dated entries below 
 - Kevin: "only keep the rosetta stone and blue marble, the others have to actually apply to the theme better. the great wave for example does not really make sense here", then "i want to convey the human cultural language global related concepts".
 - The rule since: a picture shows writing, language or the earth, and earns the page it sits on.
 - Kevin: "for all right screen artifacts, make them less distracting. make the dither a lot less strong so the images are more high fidelity".
-- The rule since: pictures print at 1 CSS px cells at reduced opacity (0.62 dark, 0.7 light).
+- The rule since: pictures print at reduced opacity (0.62 dark, 0.7 light), and since 2026-12-29 at the 2 CSS px cells of every dither (`gt-dither`).
 - Kevin, on the credits card: "dont make the gt and $10.00 feel like cutouts. make the arcs fully extend. just make them less opacity and give a proper shine. and the chip should not be see through".
 - The rule since: on a dark object, type reads through faint texture and full-white letters. The texture runs across the whole face and is never cut away around the type.
 - Kevin: "why when i switch around does it make the localization switcher theme icon and sign out reload? no layout shifts please".

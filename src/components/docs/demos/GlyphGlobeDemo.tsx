@@ -215,7 +215,7 @@ export default function GlyphGlobeDemo() {
                 const digits = Math.max(r.digits ?? 2, String(step).split('.')[1]?.length ?? 0);
                 return (
                   <Range
-                    format={(v) => (r.key === 'cell' && v === 0 ? 'auto' : `${v.toFixed(digits)}${r.unit ?? ''}`)}
+                    format={(v) => `${v.toFixed(digits)}${r.unit ?? ''}`}
                     key={r.key}
                     label={r.label}
                     max={r.max}

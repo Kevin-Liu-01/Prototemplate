@@ -46,7 +46,7 @@ Markup, from `06-mood-earth.html`:
 </section>
 ```
 
-- A mood picture is an artifact picture. It follows `docs/ARTIFACT-PICTURES.md`: a continuous-tone gray grid under `deck/shots/tone/mood-<name>.jpg`, cut by `pnpm mood-tone` from the original source and recorded in `deck/shots/tone/manifest.json`, and screened live by the engine in `deck/parts/tail.html` at 1 CSS px cells. One grid serves both themes; the theme changes only `--mood-ink` and `--mood-opacity`.
+- A mood picture is an artifact picture. It follows `docs/ARTIFACT-PICTURES.md`: a continuous-tone gray grid under `deck/shots/tone/mood-<name>.jpg`, cut by `pnpm mood-tone` from the original source and recorded in `deck/shots/tone/manifest.json`, and screened live by the engine in `deck/parts/tail.html` at 2 CSS px cells. One grid serves both themes; the theme changes only `--mood-ink` and `--mood-opacity`.
 - The slide shows the picture on a `<canvas>`. A bitmap `<img>` or a pre-screened `mood-*` file in `deck/shots` fails `scripts/lint/pictures.mjs`. A grid or its manifest entry is never edited by hand; the lint checks the grid against its entry, and only `pnpm mood-tone <sources dir> --check` proves the grid came from its recipe.
 - The plate sits in the lower right: `max-width: 560px` on the content box, padding 22px 26px 20px, so it spans about x 851 to 1463. It holds the picture's title as `.big.title` at 44px with line-height 1.08 and the credit at 15px in titanium.
 - The title is in sentence case ("A proto-cuneiform tablet"). It is the slide's title in the slide list and in DECK_SLIDES.

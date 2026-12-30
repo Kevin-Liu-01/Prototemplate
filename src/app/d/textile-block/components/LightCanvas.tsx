@@ -62,7 +62,6 @@ export default function LightCanvas({ kind }: LightCanvasProps) {
     const { ink, paper } = readInks(canvas);
 
     const loop: DitherLoopHandle = createDitherLoop(canvas, field, {
-      scale: 3,
       ink,
       paper,
       fps: 20,

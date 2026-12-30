@@ -2,7 +2,7 @@ import { bayerTile } from '@/app/d/production/sections/pricing-bayer';
 
 /**
  * The page's dither screen as SVG pattern tiers: the house 4x4 Bayer matrix
- * at a 3px cell (a 12px tile), one pattern per coverage tier and per tone.
+ * at a 2px cell (an 8px tile), one pattern per coverage tier and per tone.
  * Every dithered square, hinge ramp, and plate on the codex fills from
  * these ids, so the whole page shares one screen and the tiers compose
  * exact ramps wherever two regions meet. The svg is zero-sized but
@@ -20,7 +20,7 @@ export const TONES = ['ink', 'orn', 'night'] as const;
 
 export type Tone = (typeof TONES)[number];
 
-const CELL = 3;
+const CELL = 2;
 const TILE = CELL * 4;
 
 export function patternId(tone: Tone, tier: number): string {

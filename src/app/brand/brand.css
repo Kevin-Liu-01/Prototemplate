@@ -1296,8 +1296,7 @@
   margin: 20px 0 0;
 }
 
-/* the ramp: square cells (the box keeps the screen's 128 by 16 ratio) in
-   one ink on an absolute ground, never resampled */
+/* the ramp: one ink on an absolute ground */
 .ptb-pal-ramp {
   overflow: hidden;
   border: 1px solid var(--pt-hair);
@@ -1315,12 +1314,10 @@
   color: #86a8ff;
 }
 
-.ptb-pal-ramp svg {
+.ptb-pal-ramp canvas {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 128 / 16;
-  fill: currentColor;
+  aspect-ratio: 8;
 }
 
 .ptb-pal-fig figcaption,

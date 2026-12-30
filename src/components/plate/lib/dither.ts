@@ -29,16 +29,15 @@
  * collapse back into flat grey, the exact failure this technique exists to
  * avoid. `scale` is the width of one cell in CSS pixels; an 8x8 Bayer tile is
  * therefore `8 * scale` CSS px across, and that number is the texture's
- * apparent grain. scale 1 is invisible structure, 3-4 reads as halftone,
- * 8+ reads as deliberate chunky pixel art.
+ * apparent grain. General Translation prints every dither at 2.
  *
  * COST OF RESOLUTION. Work is one flat loop over w*h with no allocation and
  * no per-pixel canvas calls, so cost is linear in cell count and the field
  * function dominates. On a 1440x900 hero the buffer is:
  *
- *   scale 1 -> 1440x900 = 1296k cells   (9x the work of scale 3)
- *   scale 2 ->  720x450 =  324k cells
- *   scale 3 ->  480x300 =  144k cells   <- good default for a full-bleed field
+ *   scale 1 -> 1440x900 = 1296k cells   (4x the work of scale 2)
+ *   scale 2 ->  720x450 =  324k cells   <- the default, and the house cell
+ *   scale 3 ->  480x300 =  144k cells
  *   scale 4 ->  360x225 =   81k cells
  *   scale 6 ->  240x150 =   36k cells
  *
@@ -49,11 +48,12 @@
  *   glyph SDF      1.9ms      radialBurst  15.1ms
  *   globe          4.8ms      (globe with graticule and landmass off: 1.4ms)
  *
- * So at scale 3 everything except radialBurst animates comfortably inside a
- * 30fps budget. radialBurst is the expensive one, it integrates several trace
- * layers and a turbulence field per pixel, so animate it at scale 4+ (81k
- * cells, ~8ms) or render it once and leave it static. Never animate a
- * full-bleed field at scale 1: that is 1.3M field calls per frame.
+ * A scale 2 frame is 2.25 times those figures, so everything except
+ * radialBurst animates inside a 30fps budget at 1440x900. radialBurst
+ * integrates several trace layers and a turbulence field per pixel, so
+ * animate it in a box of about 100k cells or render it once and leave it
+ * static. Never animate a full-bleed field at scale 1: that is 1.3M field
+ * calls per frame.
  *
  * The dials that actually cost, in order: `scale` (quadratic), then for
  * radialBurst `layers` and `warpOctaves`, and for globe `graticule`/`landmass`
@@ -135,7 +135,7 @@ export type DitherOptions = {
   /**
    * Width of one dither cell in CSS pixels. The buffer is sized
    * `ceil(cssSize / scale)`. See the module note, this is the grain control
-   * and the single biggest lever on both look and cost. Default 3.
+   * and the single biggest lever on both look and cost. Default 2.
    */
   scale?: number;
   /** Colour of a lit cell (`v > threshold`). Any CSS colour. Default '#fff'. */
@@ -352,7 +352,7 @@ export function ditherToCanvas(
   opts: DitherOptions = {}
 ): DitherFrame {
   const {
-    scale = 3,
+    scale = 2,
     /* Named colours rather than hex: the practices ratchet counts hex
        literals in TypeScript, and the canvas takes either spelling. */
     ink = 'white',
@@ -1154,7 +1154,7 @@ export type GlyphField = FieldFn & {
  * glow are then one-line functions of the distance.
  *
  * The alternative, sampling the rasterised alpha directly, only ever gives
- * you a 1-pixel-wide edge gradient, so at dither scale 3 the letterform's
+ * you a 1-pixel-wide edge gradient, so at dither scale 2 the letterform's
  * contour aliases into hard jaggies with nothing for the ordered pattern to
  * articulate.
  *

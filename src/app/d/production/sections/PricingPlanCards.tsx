@@ -12,73 +12,19 @@ import type { ReactNode } from 'react';
 import { ENTERPRISE_BENEFITS } from './enterprise-benefits';
 import LocadexMark from './LocadexMark';
 import PricingHelp from './PricingHelp';
-import { bayerTile, type ShineTier } from './pricing-bayer';
 import { PROD_PLAN_CTAS } from './pricing-links';
 import { USAGE_RATES_URL } from './site-links';
 
 import './pricing.css';
 
-/* ---- the strip's dithered marks: the compare motif's construction
-   (a silhouette mask over the tiered Bayer coverage ramp) at tile
-   scale — one mark per ∞ cell, seated on the cell's right ---- */
-
-const INC_RAMP: readonly ShineTier[] = [
-  { cover: 16, width: 46 },
-  { cover: 12, width: 16 },
-  { cover: 8, width: 14 },
-  { cover: 5, width: 13 },
-  { cover: 3, width: 12 },
-  { cover: 1, width: 11 },
-];
-
-const INC_CELL = 3;
-const INC_TILE = INC_CELL * 4;
-
-/** One dithered mark: `children` are the white mask silhouettes. */
+/** One solid 18px mark: `children` are the white mask silhouettes. */
 function IncMark({ id, children }: { id: string; children: ReactNode }) {
-  const idBase = `pricing-inc-${id}`;
-
-  let edge = -6;
-  const bands = INC_RAMP.map((tier) => {
-    const band = { cover: tier.cover, x: edge, width: tier.width };
-    edge += tier.width;
-    return band;
-  });
-
+  const mask = `pricing-inc-${id}-mask`;
   return (
     <span className='pricing-plan-inc-mark' aria-hidden='true'>
       <svg viewBox='0 0 100 100' preserveAspectRatio='xMidYMid meet'>
-        <defs>
-          {INC_RAMP.map((tier) => (
-            <pattern
-              id={`${idBase}-${tier.cover}`}
-              key={tier.cover}
-              width={INC_TILE}
-              height={INC_TILE}
-              patternUnits='userSpaceOnUse'
-            >
-              <path d={bayerTile(tier.cover, INC_CELL)} />
-            </pattern>
-          ))}
-          <mask id={`${idBase}-mask`}>
-            <rect width='100' height='100' fill='black' />
-            {children}
-          </mask>
-        </defs>
-        <g mask={`url(#${idBase}-mask)`}>
-          <g transform='rotate(18 50 50)'>
-            {bands.map((band) => (
-              <rect
-                fill={`url(#${idBase}-${band.cover})`}
-                height='300'
-                key={band.cover}
-                width={band.width}
-                x={band.x}
-                y='-100'
-              />
-            ))}
-          </g>
-        </g>
+        <mask id={mask}>{children}</mask>
+        <rect width='100' height='100' mask={`url(#${mask})`} />
       </svg>
     </span>
   );

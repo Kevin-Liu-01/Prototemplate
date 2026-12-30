@@ -104,7 +104,7 @@
      t8, t4; deep: t14, t12, t9, t6, t3) or thin to dense (ramp-l: t4, t8,
      t12); rows run dense to thin top to bottom (ramp-b: t10, t4; deep:
      t12, t8, t3) or thin to dense (ramp-t: t4, t10). The control ramps
-     are two columns at 1px cells for buttons and caps. */
+     are two columns for buttons and caps, whose 8px side shows the first. */
   --rr-ramp-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1ZM1 0h1v1h-1ZM2 0h1v1h-1ZM3 0h1v1h-1ZM1 1h1v1h-1ZM3 1h1v1h-1ZM0 2h1v1h-1ZM1 2h1v1h-1ZM2 2h1v1h-1ZM3 2h1v1h-1ZM1 3h1v1h-1ZM3 3h1v1h-1ZM4 0h1v1h-1ZM6 0h1v1h-1ZM5 1h1v1h-1ZM7 1h1v1h-1ZM4 2h1v1h-1ZM6 2h1v1h-1ZM5 3h1v1h-1ZM7 3h1v1h-1ZM8 0h1v1h-1ZM10 0h1v1h-1ZM8 2h1v1h-1ZM10 2h1v1h-1Z'/%3E%3C/svg%3E");
   --rr-ramp-r-deep: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1ZM1 0h1v1h-1ZM2 0h1v1h-1ZM3 0h1v1h-1ZM0 1h1v1h-1ZM1 1h1v1h-1ZM3 1h1v1h-1ZM0 2h1v1h-1ZM1 2h1v1h-1ZM2 2h1v1h-1ZM3 2h1v1h-1ZM1 3h1v1h-1ZM2 3h1v1h-1ZM3 3h1v1h-1ZM4 0h1v1h-1ZM5 0h1v1h-1ZM6 0h1v1h-1ZM7 0h1v1h-1ZM5 1h1v1h-1ZM7 1h1v1h-1ZM4 2h1v1h-1ZM5 2h1v1h-1ZM6 2h1v1h-1ZM7 2h1v1h-1ZM5 3h1v1h-1ZM7 3h1v1h-1ZM8 0h1v1h-1ZM9 0h1v1h-1ZM10 0h1v1h-1ZM9 1h1v1h-1ZM11 1h1v1h-1ZM8 2h1v1h-1ZM10 2h1v1h-1ZM9 3h1v1h-1ZM11 3h1v1h-1ZM12 0h1v1h-1ZM14 0h1v1h-1ZM13 1h1v1h-1ZM12 2h1v1h-1ZM14 2h1v1h-1ZM15 3h1v1h-1ZM16 0h1v1h-1ZM18 0h1v1h-1ZM18 2h1v1h-1Z'/%3E%3C/svg%3E");
   --rr-ramp-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1ZM2 0h1v1h-1ZM0 2h1v1h-1ZM2 2h1v1h-1ZM4 0h1v1h-1ZM6 0h1v1h-1ZM5 1h1v1h-1ZM7 1h1v1h-1ZM4 2h1v1h-1ZM6 2h1v1h-1ZM5 3h1v1h-1ZM7 3h1v1h-1ZM8 0h1v1h-1ZM9 0h1v1h-1ZM10 0h1v1h-1ZM11 0h1v1h-1ZM9 1h1v1h-1ZM11 1h1v1h-1ZM8 2h1v1h-1ZM9 2h1v1h-1ZM10 2h1v1h-1ZM11 2h1v1h-1ZM9 3h1v1h-1ZM11 3h1v1h-1Z'/%3E%3C/svg%3E");
@@ -372,7 +372,7 @@
 }
 
 /* the solid act is a raised block: lit left and top, a short shadow to
-   the right and below at 1px cells */
+   the right and below */
 .raking-relief-root .rr-btn.is-solid {
   background: var(--deco-ink);
   color: var(--deco-ground);
@@ -395,8 +395,8 @@
   right: -8px;
   bottom: -4px;
   width: 8px;
-  -webkit-mask: var(--rr-ramp-ctl) 0 0 / 8px 4px repeat-y;
-  mask: var(--rr-ramp-ctl) 0 0 / 8px 4px repeat-y;
+  -webkit-mask: var(--rr-ramp-ctl) 0 0 / 16px 8px repeat-y;
+  mask: var(--rr-ramp-ctl) 0 0 / 16px 8px repeat-y;
 }
 
 .raking-relief-root .rr-btn.is-solid::after {
@@ -404,8 +404,8 @@
   right: 0;
   bottom: -4px;
   height: 4px;
-  -webkit-mask: var(--rr-t8) 0 0 / 4px 4px repeat-x;
-  mask: var(--rr-t8) 0 0 / 4px 4px repeat-x;
+  -webkit-mask: var(--rr-t8) 0 0 / 8px 8px repeat-x;
+  mask: var(--rr-t8) 0 0 / 8px 8px repeat-x;
 }
 
 /* the line act is cut in: the rim's hairline on its top and left, the
@@ -940,8 +940,8 @@
   right: -8px;
   bottom: -4px;
   width: 8px;
-  -webkit-mask: var(--rr-ramp-ctl) 0 0 / 8px 4px repeat-y;
-  mask: var(--rr-ramp-ctl) 0 0 / 8px 4px repeat-y;
+  -webkit-mask: var(--rr-ramp-ctl) 0 0 / 16px 8px repeat-y;
+  mask: var(--rr-ramp-ctl) 0 0 / 16px 8px repeat-y;
 }
 
 .raking-relief-root .rr-keystone code::after {
@@ -949,8 +949,8 @@
   right: 0;
   bottom: -4px;
   height: 4px;
-  -webkit-mask: var(--rr-t8) 0 0 / 4px 4px repeat-x;
-  mask: var(--rr-t8) 0 0 / 4px 4px repeat-x;
+  -webkit-mask: var(--rr-t8) 0 0 / 8px 8px repeat-x;
+  mask: var(--rr-t8) 0 0 / 8px 8px repeat-x;
 }
 
 .raking-relief-root .rr-incised {
@@ -1532,8 +1532,8 @@
   bottom: 0;
   width: 8px;
   background: var(--rr-stele-ink);
-  -webkit-mask: var(--rr-ramp-ctl-l) 0 0 / 8px 4px repeat-y;
-  mask: var(--rr-ramp-ctl-l) 0 0 / 8px 4px repeat-y;
+  -webkit-mask: var(--rr-ramp-ctl-l) 0 0 / 16px 8px repeat-y;
+  mask: var(--rr-ramp-ctl-l) 0 0 / 16px 8px repeat-y;
 }
 
 .raking-relief-root .rr-niche-step.is-3 {
@@ -1915,8 +1915,8 @@
   bottom: 0;
   width: 8px;
   background: var(--rr-shade);
-  -webkit-mask: var(--rr-ramp-ctl) 0 0 / 8px 4px repeat-y;
-  mask: var(--rr-ramp-ctl) 0 0 / 8px 4px repeat-y;
+  -webkit-mask: var(--rr-ramp-ctl) 0 0 / 16px 8px repeat-y;
+  mask: var(--rr-ramp-ctl) 0 0 / 16px 8px repeat-y;
 }
 
 .raking-relief-root .rr-cap-step.is-3 {

@@ -127,7 +127,7 @@ function decodePicture(src: string): Promise<PictureTone> {
 /**
  * A field that reads `picture` through `placement` on a canvas of
  * `canvasWidth` by `canvasHeight` CSS px, drawn by a loop whose cell is
- * `cellSize` CSS px (default 1). The canvas cell at u, v is taken to sit
+ * `cellSize` CSS px (default 2). The canvas cell at u, v is taken to sit
  * at `u * canvasWidth`, `v * canvasHeight`. Grid cell i, j covers the file
  * px from `i * 1600 / width`, `j * 900 / height` to the next cell's start,
  * so an 800 by 450 grid holds one cell per deck cell. A loop cell that
@@ -151,7 +151,7 @@ export function pictureField(
     cellSize?: number;
   }
 ): FieldFn {
-  const { placement, canvasWidth, canvasHeight, cellSize = 1 } = opts;
+  const { placement, canvasWidth, canvasHeight, cellSize = 2 } = opts;
   const { width, height, tone } = picture;
   if (width < 1 || height < 1) return () => 0;
 

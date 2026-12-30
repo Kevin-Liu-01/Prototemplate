@@ -48,3 +48,7 @@ Where every line of `SKILL.md` and the files beside it comes from. Each line add
 ## Lines added on 2026-11-03
 
 - `SKILL.md` section 2, `references/engines.md` ("The copies" and "Brand smoke on black") and `references/glyphfield.md`: Kevin in the gt-cloud website session on 2026-11-03 ("try to make colored graphics like the ones we acheived with fuma nama", "nice i like theese", "notate these on prototemplate too"). The code is gt-cloud's `k/customer-stories` at commit 4e11532f42 (PR #5724): `apps/landing/src/lib/studio-field.ts` (`bayerSmoke`, `clear`, `still`), `StoryField.tsx` and `stories.css` under `apps/landing/src/components/landing/sections/stories/`. The look follows `apps/landing/public/static/blogs/fumadocs.png` and `fuma-nama-og.png` on gt-cloud main. The smoke is read from Paper Shaders 0.0.78, `dist/shaders/gem-smoke.js`, with its LICENSE (Apache-2.0) and NOTICE.
+
+## Lines added on 2026-12-29
+
+- `SKILL.md` section 1, the 2 CSS px cell everywhere: Kevin on 2026-12-29 ("make our dithers 2px. it is to be 2 px everywhere"). It replaces the cell sizes by medium of 2026-10-10 and the 1 px cells of the pictures of 2026-09-29. The engines, `standard.json` and the lint pin moved in the same commit.

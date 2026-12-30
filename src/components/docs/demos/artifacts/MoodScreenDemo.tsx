@@ -81,7 +81,7 @@ const CELLS = [
 
 /**
  * An artifact picture screened live from its tone grid in both themes at
- * once, with the standard's settings: 1 CSS px cells, white at 0.62 over
+ * once, with the standard's settings: 2 CSS px cells, white at 0.62 over
  * ink in the dark theme and ink at 0.7 over white in the light theme. The
  * cell and the two opacities are controls, and Standard puts them back.
  */
@@ -89,10 +89,10 @@ export default function MoodScreenDemo() {
   const panes = useRef<HTMLDivElement>(null);
   const armed = useArmed(panes);
   const { entry, controls } = useMoodPick({ set: 'plate', name: 'rosetta' });
-  const [cell, setCell] = useState(1);
+  const [cell, setCell] = useState(2);
   const [dark, setDark] = useState<number>(MOOD_THEMES.dark.opacity);
   const [light, setLight] = useState<number>(MOOD_THEMES.light.opacity);
-  const standard = cell === 1 && dark === MOOD_THEMES.dark.opacity && light === MOOD_THEMES.light.opacity;
+  const standard = cell === 2 && dark === MOOD_THEMES.dark.opacity && light === MOOD_THEMES.light.opacity;
 
   return (
     <Plate
@@ -106,7 +106,7 @@ export default function MoodScreenDemo() {
             disabled={standard}
             title='Put the cell and both opacities back to the standard'
             onClick={() => {
-              setCell(1);
+              setCell(2);
               setDark(MOOD_THEMES.dark.opacity);
               setLight(MOOD_THEMES.light.opacity);
             }}

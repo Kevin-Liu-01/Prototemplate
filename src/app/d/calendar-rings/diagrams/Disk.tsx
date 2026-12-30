@@ -97,7 +97,6 @@ export function Disk({ crown, variant = 'hero', children }: DiskProps) {
     /* read from the canvas itself: inside the negative ring the token is the swapped one */
     const ink = () => readToken(canvas, '--cr-ink') || 'currentColor';
     const loop = createDitherLoop(canvas, calendarDisk(), {
-      scale: 3,
       ink: ink(),
       paper: 'transparent',
       fps: 12,

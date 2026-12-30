@@ -92,7 +92,7 @@ export default function MarkTiersDemo() {
   const [mark, setMark] = useState<MarkId>('gt');
   const [order, setOrder] = useState<Order>('tiers');
   const [screen, setScreen] = useState<MarkScreen>('bayer8');
-  const [cellPx, setCellPx] = useState(3);
+  const [cellPx, setCellPx] = useState(2);
   const [level, setLevel] = useState(1);
   const [playing, setPlaying] = useState(true);
   const [art, setArt] = useState<{ id: MarkId; art: MarkArt } | null>(null);

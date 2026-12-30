@@ -128,7 +128,7 @@ export default function DitherLoopDemo() {
   const reduced = useReducedMotion();
   const handle = useRef<DitherLoopHandle | null>(null);
   const [field, setField] = useState<FieldName>('globe');
-  const [look, setLook] = useState<Look>({ scale: 3, bias: 0, gamma: 1, speed: 1, invert: false });
+  const [look, setLook] = useState<Look>({ scale: 2, bias: 0, gamma: 1, speed: 1, invert: false });
   const [still, setStill] = useState(false);
 
   const set = (patch: Partial<Look>) => {

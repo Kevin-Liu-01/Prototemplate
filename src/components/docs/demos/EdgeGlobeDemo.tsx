@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { BAYER4 } from '@/app/d/toolchain/diagrams/DitheredMark';
 import EdgeGlobe from '@/app/d/toolchain/diagrams/EdgeGlobe';
+import DitherFit from '@/components/shared/DitherFit';
 
 import { Action, Range, Toggle } from './controls';
 import { useReplay } from './hooks';
@@ -12,7 +13,7 @@ import Plate from './Plate';
 /* the globe's own frame (EdgeGlobe draws a 92 radius sphere at 179, 126 in a 384 by 240 box) */
 const CX = 179;
 const CY = 126;
-const CELL = 1.25;
+const CELL = 2;
 const TILE = CELL * 4;
 
 /* four annuli outside the limb, each one coverage tier of the 4x4 screen, on one shared grid */
@@ -41,6 +42,7 @@ function ring(r: number): string {
 function Halo() {
   return (
     <svg aria-hidden='true' className='dmo-globe-halo' focusable='false' viewBox='0 0 384 240'>
+      <DitherFit />
       <defs>
         {RINGS.map(({ cover }) => (
           <pattern height={TILE} id={`dmo-halo-${cover}`} key={cover} patternUnits='userSpaceOnUse' width={TILE}>

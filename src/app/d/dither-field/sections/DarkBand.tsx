@@ -103,7 +103,6 @@ export default function DarkBand() {
   // the engine's default inline `width/height: 100%` would override the
   // fixed CSS boxes that fence the texture away from type.
   const bloomRef = useDitherField(panelBloom, {
-    scale: 3,
     ink: '#f2f1ec',
     paper: 'transparent',
     fps: 24,
@@ -112,7 +111,6 @@ export default function DarkBand() {
   });
 
   const floorRef = useDitherField(floorDissolve, {
-    scale: 3,
     ink: '#f2f1ec',
     paper: 'transparent',
     fps: 24,

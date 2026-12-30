@@ -108,13 +108,13 @@ The tone is a grid with one value a cell. A stroke lays a soft round brush 28 CS
 ```tsx
 import { DitherPadDemo } from '@/components/docs/demos/2d-3d/lazy';
 
-<DitherPadDemo matrix={8} cell={4} />;
+<DitherPadDemo matrix={8} cell={2} />;
 ```
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `matrix` | `2`, `4` or `8` | `8` | The Bayer matrix's side at mount. |
-| `cell` | number | `4` | A cell's side in CSS pixels at mount. The control offers 2, 4, 6 and 8. |
+| `cell` | number | `2` | A cell's side in CSS pixels at mount. The control offers 2, 4, 6 and 8. |
 
 The engine is `createDitherPad({ canvas, cell, matrix, ink })` in `dither-pad.ts`. It returns `dab`, `stroke`, `reset`, `clear`, `paint`, `set` and `coverage()`.
 

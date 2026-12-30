@@ -137,7 +137,7 @@ function PadStage({ pad, brush, cell, matrix, onLit }: PadStageProps) {
  * and the Bayer screen prints it at the chosen matrix and cell. It has no
  * loop; it draws on each stroke.
  */
-export default function DitherPadDemo({ matrix = 8, cell = 4 }: DitherPadDemoProps) {
+export default function DitherPadDemo({ matrix = 8, cell = 2 }: DitherPadDemoProps) {
   const pad = useRef<PadEngine | null>(null);
   const brush = useRef<Brush>('add');
   const [size, setSize] = useState<MatrixSize>(matrix);

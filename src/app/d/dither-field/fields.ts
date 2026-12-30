@@ -250,8 +250,6 @@ type StationRt = {
 export type HeroTransmissionOptions = {
   /** Vertical centre of the source dock, 0..1. Default 0.5. */
   cy?: number;
-  /** Dither cell size the canvas renders at; sizes the glyph box filter. Default 4. */
-  cellScale?: number;
 };
 
 /**
@@ -280,7 +278,8 @@ export function heroTransmission(
   opts: HeroTransmissionOptions = {}
 ): FieldFn {
   const CY = opts.cy ?? 0.5;
-  const CELL = opts.cellScale ?? 4;
+  /** The loop's cell in CSS px; sizes the glyph box filter. */
+  const CELL = 2;
 
   /** The dock's centre sits just off-plate, so the q = 1 fringe cuts a
       half-squircle pocket into the left edge instead of floating a hole. */

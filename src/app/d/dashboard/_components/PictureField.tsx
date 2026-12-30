@@ -6,7 +6,7 @@ import { createDitherLoop, type DitherLoopHandle } from '@/components/plate/lib/
 import { loadPictureTone, pictureField } from '@/components/plate/lib/picture-field';
 import { useMountEffect } from '@/lib/use-mount-effect';
 
-/** packages/ui's PictureField: a still artifact picture screened at one CSS px per cell in the element's text colour; the caller sets size, colour and opacity. */
+/** packages/ui's PictureField: a still artifact picture screened at 2 CSS px per cell in the element's text colour; the caller sets size, colour and opacity. */
 export default function PictureField({
   src,
   focusX = 0.5,
@@ -41,7 +41,6 @@ export default function PictureField({
         });
       };
       const drawn = createDitherLoop(canvas, fit(), {
-        scale: 1,
         ink: ink(),
         paper: 'transparent',
         gamma: 1,

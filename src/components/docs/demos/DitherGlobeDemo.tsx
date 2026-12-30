@@ -18,7 +18,7 @@ type Shape = Required<Pick<GlobeOptions, 'graticule' | 'landmass' | 'spin' | 'ti
 const LOOKS: Record<Look, { shape: Shape; scale: number; gamma: number; fps: number; token: string }> = {
   field: {
     shape: { graticule: 0.3, landmass: 0.22, spin: 0.18, tilt: 0.41, meridians: 12, ambient: 0.08, rim: 0.22 },
-    scale: 3,
+    scale: 2,
     gamma: 1,
     fps: 30,
     token: '--dmo-ink',

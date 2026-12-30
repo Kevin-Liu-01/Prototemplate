@@ -1171,7 +1171,7 @@
 
 .textile-block-root .tb-shade span {
   display: block;
-  height: 7px;
+  height: 8px;
   background: var(--tb-dk-shade);
   -webkit-mask-image: var(--tile);
   mask-image: var(--tile);

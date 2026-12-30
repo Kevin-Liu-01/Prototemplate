@@ -171,7 +171,7 @@ export function plazaFloor(): FieldFn {
 
 /* ---------------------------------------------------------------- hook */
 
-export type DitherFieldOptions = Pick<DitherLoopOptions, 'scale' | 'fps' | 'speed' | 'reducedMotionTime'>;
+export type DitherFieldOptions = Pick<DitherLoopOptions, 'fps' | 'speed' | 'reducedMotionTime'>;
 
 function readToken(el: Element, name: string): string {
   return getComputedStyle(el).getPropertyValue(name).trim();
@@ -197,7 +197,6 @@ export function useDitherField(field: FieldFn, opts: DitherFieldOptions = {}) {
     });
 
     const loop = createDitherLoop(canvas, field, {
-      scale: opts.scale ?? 3,
       fps: opts.fps ?? 24,
       speed: opts.speed ?? 1,
       reducedMotionTime: opts.reducedMotionTime ?? 0,

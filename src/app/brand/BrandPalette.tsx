@@ -1,29 +1,8 @@
+import DitherRamp from './DitherRamp';
 import { headingId } from './brand-sections';
 import COLORS from '../../../public/brand/kit/color/colors.json';
-import { BAYER_8 } from '@/lib/dither';
 
-/**
- * The palette section, written in the designer's first person: black and
- * white, the 1-bit dither, and the one blue. The ramp is the 8x8 Bayer
- * screen drawn on the server as one path of lit cells: column c of COLS
- * has tone c / (COLS - 1), and a cell is lit when that tone is over its
- * threshold (m + 0.5) / 64, as in src/lib/dither.ts.
- */
-const COLS = 128;
-const ROWS = 16;
-
-function rampPath(): string {
-  let d = '';
-  for (let y = 0; y < ROWS; y += 1) {
-    for (let x = 0; x < COLS; x += 1) {
-      const tone = x / (COLS - 1);
-      if (tone > (BAYER_8[y % 8][x % 8] + 0.5) / 64) d += `M${x} ${y}h1v1h-1z`;
-    }
-  }
-  return d;
-}
-
-const RAMP = rampPath();
+/** The palette section, written in the designer's first person: black and white, the 1-bit dither, and the one blue. */
 
 /** the six chips in reading order, each with its use; the names and values come from the kit's colors.json */
 const USES = [
@@ -40,16 +19,6 @@ const PALETTE = USES.map(([id, use]) => {
   if (!color) throw new Error(`brand palette: the kit has no ${id}`);
   return { id, name: color.name, hex: color.hex, use };
 });
-
-function Ramp({ tone }: { tone: 'is-paper' | 'is-ink' }) {
-  return (
-    <div className={`ptb-pal-ramp ${tone}`}>
-      <svg aria-hidden preserveAspectRatio='none' shapeRendering='crispEdges' viewBox={`0 0 ${COLS} ${ROWS}`}>
-        <path d={RAMP} />
-      </svg>
-    </div>
-  );
-}
 
 export default function BrandPalette() {
   return (
@@ -87,16 +56,20 @@ export default function BrandPalette() {
         join into one ramp with no seam.
       </p>
       <figure className='ptb-pal-fig'>
-        <Ramp tone='is-paper' />
-        <Ramp tone='is-ink' />
+        <div className='ptb-pal-ramp is-paper'>
+          <DitherRamp />
+        </div>
+        <div className='ptb-pal-ramp is-ink'>
+          <DitherRamp />
+        </div>
         <figcaption>
-          The 8 by 8 Bayer screen from empty to full across 128 columns, in ink on paper and in the accent lift on
-          ink. Each column lights the cells whose threshold is under its tone.
+          The 8 by 8 Bayer screen from empty to full on 2 px cells, in ink on paper and in the accent lift on ink. Each
+          column lights the cells whose threshold is under its tone.
         </figcaption>
       </figure>
       <p>
         The dithered artifact pictures are where black, white and blue meet. They are photographs and scans of real
-        objects, such as the Rosetta Stone, a clay tablet and the Earth, screened one cell per CSS pixel in ink or
+        objects, such as the Rosetta Stone, a clay tablet and the Earth, screened on cells of 2 CSS pixels in ink or
         blue. I liked that look of dithered artifacts in black, white and blue, and it set the direction of the
         palette in October 2026.
       </p>

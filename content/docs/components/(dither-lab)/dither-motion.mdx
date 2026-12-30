@@ -67,11 +67,11 @@ A picture prints through a coarse screen, and a round lens follows the pointer. 
 | Lens shows | What is drawn inside the lens |
 | --- | --- |
 | Tone | The tone grid the screen reads, in 64 gray steps between paper and ink |
-| 8 by 8 at 1px | The same picture through the 8 by 8 screen at 1px cells, the screen of the house's artifact pictures |
+| 8 by 8 at 2px | The same picture through the 8 by 8 screen at 2px cells, the screen of the house's artifact pictures |
 | Thresholds | The base screen's threshold at each cell, which is the tile itself, in the same 64 steps |
 | Loupe 4x | The base screen's cells under the lens at four times their size |
 
-The plate samples the picture once at 1px cells and builds the base screen, the 1px screen and the threshold map from that one grid. A move of the lens redraws only the rectangle under the old and the new lens: it copies the cached base back into that rectangle, draws the lens, and puts only that rectangle on the canvas with `putImageData`'s dirty rectangle. The lens radius runs from 32 to 130px, so a move rewrites at most two squares about 264 cells on a side, on a canvas of more than 200,000 cells at a 1440px wide page.
+The plate samples the picture once at 2px cells and builds the base screen, the 2px screen and the threshold map from that one grid. A move of the lens redraws only the rectangle under the old and the new lens: it copies the cached base back into that rectangle, draws the lens, and puts only that rectangle on the canvas with `putImageData`'s dirty rectangle. The lens radius runs from 32 to 130px, so a move rewrites at most two squares about 132 cells on a side, on a canvas of more than 50,000 cells at a 1440px wide page.
 
 ### Traps
 

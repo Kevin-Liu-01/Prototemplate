@@ -17,8 +17,8 @@
  * speed, a whole turn per loop, so a loop joins without a jump.
  *
  * Every frame is a pure function of the loop time, so the loop is seamless
- * and a still is any time. All lengths are shares of the globe's radius, so
- * the look holds at any size; at the launch framing on a 1600 by 900 CSS
+ * and a still is any time. All lengths but the 2 CSS px cell are shares of
+ * the globe's radius, so the look holds at any size; at the launch framing on a 1600 by 900 CSS
  * box at a pixel ratio of 2 every cell, tile and star lands on the device
  * pixel the launch renderer drew it on.
  *
@@ -112,7 +112,7 @@ export type GlyphGlobeSettings = {
   beatSeconds: number;
   /** the Bayer matrix order: 8 (launch), 4 or 2 */
   screen: 8 | 4 | 2;
-  /** the screen cell in CSS px; 0 keeps the launch share of the radius (4 stage px, 0.00458 of the radius) */
+  /** the screen cell in CSS px */
   cell: number;
   /** the tone where the map is black, -0.5 to 1 (launch 0): above 0 lights the sea, below 0 darkens it */
   ocean: number;
@@ -181,7 +181,7 @@ export const GLYPH_GLOBE_DEFAULTS: GlyphGlobeSettings = {
   lonePoints: 0.035,
   beatSeconds: 0.5,
   screen: 8,
-  cell: 0,
+  cell: 2,
   ocean: 0,
   land: 1,
   limbDarken: 0,
@@ -1072,7 +1072,7 @@ function getEngine(): Engine | null {
       const disc = glyphGlobeDisc(s.framing, width, height);
       const loop = loopOf(s);
       const t = ((time % loop) + loop) % loop;
-      const cell = s.cell > 0 ? Math.max(1, Math.round(s.cell * sub.dpr)) : Math.max(1, Math.round(4 * disc.stage));
+      const cell = Math.max(1, Math.round(s.cell * sub.dpr));
       const tile = Math.max(4, s.tile * disc.r);
       const pal = s.palette;
       const inks = pal.inks.slice(0, 5);

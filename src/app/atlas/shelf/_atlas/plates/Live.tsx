@@ -504,7 +504,6 @@ export function VersionsDemo() {
       <div className='gtp-versions-map'>
         <Globe
           place={version}
-          cell={1}
           tilt={0}
           graticule
           label={false}

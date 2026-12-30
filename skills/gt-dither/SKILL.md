@@ -28,7 +28,7 @@ of the dashboard's sign-in and onboarding gallery under
 General Translation draws texture with one device: an ordered Bayer dither that prints whole
 square cells in one ink. The same screen runs the procedural fields on the
 landing, the dashboard and Prototemplate, and the artifact pictures, which
-are photographs and scans of objects screened at 1 CSS px cells to the Blue
+are photographs and scans of objects screened at 2 CSS px cells to the Blue
 Marble standard. This skill holds the rules, the engines, the commands and
 the review standard for both.
 
@@ -75,17 +75,16 @@ per-surface constants and the full lint list are in
     pre-rotated clip path swept by pure horizontal translate, because
     GSAP's transform origin makes `rotate()` windows fragile (DESIGN.md
     section 6).
-- Scale is the design control. `scale` is the CSS px width of one cell,
-  and eight times it is the grain the eye reads. The artifact pictures use
-  1 for fidelity, and the sign-in globe and the deck's ramp use 2. At 3
-  and 4 the screen reads as halftone, and 3 is the default for a
-  full-bleed procedural field. At 8 or more it reads as pixel art.
-  Each number belongs to its medium: the 1 CSS px of the artifact
-  pictures holds on the web; films use 3 px cells everywhere (Kevin,
-  2026-10-08: "currently all dithers are a lil TOO dithered"), and a film
-  never re-measures a coarser screen from a reference image; the
-  partnership globe stills use 6 px cells so they read at a small size
-  (`gt-graphics`).
+- Every live dither prints square cells 2 CSS px wide (Kevin, 2026-12-29:
+  "make our dithers 2px. it is to be 2 px everywhere"): procedural fields,
+  artifact pictures, SVG and CSS tiles, marks, on 1x and 2x screens. The
+  engines default to it, so a caller passes no cell size. An SVG dither
+  under a scaling viewBox mounts `DitherFit`
+  (`src/components/shared/DitherFit.tsx`) beside its `<defs>`, which holds
+  its patterns at CSS px. Only a docs demo whose subject is the cell size
+  offers others, and it opens at 2. Films and stills rendered before the
+  rule keep the cells they were rendered with: 3 px in the films (Kevin,
+  2026-10-08), 6 px in the partnership globes (`gt-graphics`).
 - A dissolve multiplies the field's tone (`rampField` in
   `src/components/plate/brand/FieldStack.tsx`), so the dither drops whole
   cells across the ramp. A fading CSS mask over a picture prints its cells
@@ -119,7 +118,7 @@ per-surface constants and the full lint list are in
 | picture sampler | `src/components/plate/lib/picture-field.ts` | a tone grid placed by `cover`, `disc` or `region`, read at the loop's cells |
 
 - `createDitherLoop(canvas, fn, opts)` returns `render`, `start`, `stop`,
-  `setField`, `setOptions` and `destroy`. Defaults: `scale` 3, `fps` 30,
+  `setField`, `setOptions` and `destroy`. Defaults: `scale` 2, `fps` 30,
   `pauseOffscreen` true, `gamma` 1, `bias` 0.
 - `createStudioField` returns `setParams`, `pause`, `resume`,
   `renderStatic` and `destroy`, or null when WebGL is unavailable. The
@@ -194,9 +193,8 @@ per-surface constants and the full lint list are in
   reverted on his word (2026-09-28: "make the glyphs look like how they did
   before, and dont make them dithered").
 - On gt-cloud main the sign-in page draws the blue globe alone on the CPU
-  loop at `GLOBE_SCALE` 2 (the rain left it on 2026-09-29), and the
-  onboarding, consent, device and CLI pages draw artifact pictures at
-  `PICTURE_SCALE` 1
+  loop (the rain left it on 2026-09-29), and the onboarding, consent,
+  device and CLI pages draw artifact pictures at `PICTURE_SCALE`
   (`$GT_CLOUD/apps/dashboard/src/components/brand/FieldStack.tsx`). The
   dashboard field's file map is gt-cloud's `artifact-pictures` skill
   (PR #5133).
@@ -276,7 +274,7 @@ The tone grid (`scripts/media/mood-tone/standard.json` under `tone` and `file`):
 The screen (`standard.json` under `screen`):
 
 - the 8x8 Bayer matrix with threshold `(m + 0.5) / 64`;
-- cells of 1 CSS px, screened live at display size. A pre-screened bitmap
+- cells of 2 CSS px, screened live at display size. A pre-screened bitmap
   that is then scaled never ships;
 - tone floor 10: bytes at or under 10 read as 0, above the JPEG ringing on
   black;

@@ -201,7 +201,7 @@ manifest and the registry with the same rules, and also fails when scene
 The lint reads constants by declaration with comments stripped, and every
 constant must be declared once and never reassigned. It does not follow
 how code uses a constant, so a draw call that halves the cell passes. Only
-a look catches that: compare the page with `preview-{name}.png` at 1 px.
+a look catches that: compare the page with `preview-{name}.png`.
 
 ## Changing the standard
 
@@ -212,9 +212,10 @@ a look catches that: compare the page with `preview-{name}.png` at 1 px.
 - A change edits both files in both repositories in one round, updates
   `STANDARD_SHA256` in `scripts/lint/pictures.mjs` and in
   `scripts/check-artifact-pictures.mjs` in the same commits, and recuts
-  every grid in both. Each lint fails until its pin matches.
-- The pin on 2026-10-05 is
-  `2cffdb2ce624b5075a02e07fb8d2011039480f2b24d901afe8aa1e0fc896668e` in
+  every grid in both when the tone curve changed; the cell is a screen
+  setting and needs no recut. Each lint fails until its pin matches.
+- The pin on 2026-12-29 is
+  `a013542244015b50ec0287ec834214335e34d7db67a0246b02f264206c8b0b10` in
   both.
 
 ## Retired names

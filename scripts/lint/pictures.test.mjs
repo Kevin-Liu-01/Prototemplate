@@ -273,13 +273,13 @@ describe('credits', () => {
 describe('the screen constants', () => {
   test('the plate field', () => {
     const root = fixture();
-    editText(root, PATHS.fieldStack, 'const PICTURE_SCALE = 1;', 'const PICTURE_SCALE = 2;');
+    editText(root, PATHS.fieldStack, 'const PICTURE_SCALE = 2;', 'const PICTURE_SCALE = 1;');
     editText(root, PATHS.fieldStack, 'gamma: 1,\n  bias: 0,', 'gamma: 1.2,\n  bias: 0,');
     editText(root, PATHS.pictureField, 'export const TONE_FLOOR = 10;', 'export const TONE_FLOOR = 8;');
     editText(root, PATHS.plateCss, '--field-picture-opacity: 0.62;', '--field-picture-opacity: 0.5;');
     editText(root, PATHS.plateCss, '--tc-picture-ink: #070707;', '--tc-picture-ink: #111111;');
     const problems = lintPictures(root);
-    reports(problems, PATHS.fieldStack, 'PICTURE_SCALE is 2');
+    reports(problems, PATHS.fieldStack, 'PICTURE_SCALE is 1');
     reports(problems, PATHS.fieldStack, 'LOOP_OPTIONS gamma is 1.2');
     reports(problems, PATHS.pictureField, 'TONE_FLOOR is 8');
     reports(problems, PATHS.plateCss, 'dark --field-picture-opacity is 0.5');
@@ -299,12 +299,12 @@ describe('the screen constants', () => {
 
   test('the deck engine and its tokens', () => {
     const root = fixture();
-    editText(root, PATHS.deckTail, 'var MOOD_CELL_PX = 1;', 'var MOOD_CELL_PX = 2;');
+    editText(root, PATHS.deckTail, 'var MOOD_CELL_PX = 2;', 'var MOOD_CELL_PX = 1;');
     editText(root, PATHS.deckTail, 'var MOOD_TONE_FLOOR = 10;', 'var MOOD_TONE_FLOOR = 0;');
     editText(root, PATHS.deckHead, '--mood-ink: #ffffff; --mood-opacity: 0.62;', '--mood-ink: #f2f2f0; --mood-opacity: 0.62;');
     editText(root, PATHS.deckHead, '--mood-opacity: 0.7;', '--mood-opacity: 1;');
     const problems = lintPictures(root);
-    reports(problems, PATHS.deckTail, 'MOOD_CELL_PX is 2');
+    reports(problems, PATHS.deckTail, 'MOOD_CELL_PX is 1');
     reports(problems, PATHS.deckTail, 'MOOD_TONE_FLOOR is 0');
     reports(problems, PATHS.deckHead, 'dark --mood-ink is #f2f2f0');
     reports(problems, PATHS.deckHead, 'light --mood-opacity is 1');
@@ -321,8 +321,8 @@ describe('the screen constants', () => {
       '[math.floor((BAYER_8[y][x] + 0.5) * 255 / 64)',
       '[math.floor(BAYER_8[y][x] * 255 / 64)  # (BAYER_8[y][x] + 0.5) * 255 / 64\n        '
     );
-    editText(root, PATHS.deckTail, 'var MOOD_TONE_FLOOR = 10;', 'var MOOD_TONE_FLOOR = 10;\n  MOOD_CELL_PX = 2;');
-    editText(root, PATHS.craftDemo, 'const CELL = 1;', "const NOTE = 'const CELL = 1;';\nconst CELL = 2;");
+    editText(root, PATHS.deckTail, 'var MOOD_TONE_FLOOR = 10;', 'var MOOD_TONE_FLOOR = 10;\n  MOOD_CELL_PX = 1;');
+    editText(root, PATHS.craftDemo, 'const CELL = 2;', "const NOTE = 'const CELL = 2;';\nconst CELL = 1;");
     const problems = lintPictures(root);
     reports(problems, PATHS.plateCss, 'light --tc-picture-ink is #ff0000');
     reports(problems, PATHS.plateCss, 'light --field-picture-opacity is 1');
@@ -336,22 +336,22 @@ describe('the screen constants', () => {
   test('the built deck that is served', () => {
     const root = fixture();
     cpSync(join(ROOT, PATHS.builtDeck), join(root, PATHS.builtDeck));
-    editText(root, PATHS.builtDeck, 'var MOOD_CELL_PX = 1;', 'var MOOD_CELL_PX = 2;');
+    editText(root, PATHS.builtDeck, 'var MOOD_CELL_PX = 2;', 'var MOOD_CELL_PX = 1;');
     editText(root, PATHS.builtDeck, '--mood-ink: #ffffff; --mood-opacity: 0.62;', '--mood-ink: #ffffff; --mood-opacity: 1;');
     const problems = lintPictures(root);
-    reports(problems, PATHS.builtDeck, 'MOOD_CELL_PX is 2', 'run pnpm build:deck');
+    reports(problems, PATHS.builtDeck, 'MOOD_CELL_PX is 1', 'run pnpm build:deck');
     reports(problems, PATHS.builtDeck, 'dark --mood-opacity is 1', 'run pnpm build:deck');
   });
 
   test('the transition demo', () => {
     const root = fixture();
-    editText(root, PATHS.craftDemo, 'const CELL = 1;', 'const CELL = 2;');
+    editText(root, PATHS.craftDemo, 'const CELL = 2;', 'const CELL = 1;');
     editText(root, PATHS.craftDemo, 'const DISC = { cx: 420.1, cy: 450.1, r: 409.4 };', 'const DISC = { cx: 420, cy: 450, r: 410 };');
     editText(root, PATHS.craftCss, '--ptc-picture-opacity: 0.62;', '--ptc-picture-opacity: 1;');
     const grid = join(root, PATHS.craftGrids, 'mood-rosetta.jpg');
     writeFileSync(grid, readFileSync(join(root, PATHS.deckGrids, 'mood-scroll.jpg')));
     const problems = lintPictures(root);
-    reports(problems, PATHS.craftDemo, 'CELL is 2');
+    reports(problems, PATHS.craftDemo, 'CELL is 1');
     reports(problems, PATHS.craftDemo, 'DISC 420, 450, 410');
     reports(problems, PATHS.craftCss, '--ptc-picture-opacity is 1');
     reports(problems, 'public/craft/mood-rosetta.jpg', 'byte copy');

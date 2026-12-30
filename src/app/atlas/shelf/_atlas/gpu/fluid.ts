@@ -388,8 +388,8 @@ export async function mountFluid(
     const o = SLOT.display * FLOATS;
     data.set([...ground, spec.brightness], o + 12);
     data.set([...paper, spec.grain], o + 16);
-    // the dither: a one CSS pixel cell, on or off, the calm and the zoom, then the three inks in sRGB
-    const cell = Math.max(1, Math.round(dpr));
+    // the dither: a two CSS pixel cell, on or off, the calm and the zoom, then the three inks in sRGB
+    const cell = Math.max(1, Math.round(2 * dpr));
     data.set(
       [cell, spec.dither === false ? 0 : 1, spec.calm ?? 1, spec.zoom ?? 1],
       o + 20

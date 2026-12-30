@@ -30,7 +30,7 @@ export function GreatHall() {
         landmass: 0.2,
         ambient: 0.1,
       }),
-    { scale: 3, fps: 20 }
+    { fps: 20 }
   );
 
   return (

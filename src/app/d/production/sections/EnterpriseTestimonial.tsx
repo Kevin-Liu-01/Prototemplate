@@ -13,8 +13,8 @@ export default function EnterpriseTestimonial() {
   return (
     <section className='tc-sec enterprise-testimonial'>
       <div className='tce-quote-band'>
-        <EnterpriseDither className='is-quote is-left' zoom={1.4} />
-        <EnterpriseDither className='is-quote' zoom={1.4} />
+        <EnterpriseDither className='is-quote is-left' />
+        <EnterpriseDither className='is-quote' />
         <span className='tce-quote-corner is-bl' aria-hidden='true' />
         <span className='tce-quote-corner is-br' aria-hidden='true' />
         <figure className='tce-quote'>

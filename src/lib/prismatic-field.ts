@@ -298,7 +298,7 @@ float bayer8(vec2 cell) {
  * texture erupting out of the continuous field. The radius is physical
  * (CSS px, same on every mount) and the boundary breathes with cursor
  * velocity: a fast sweep blooms the halo open, a resting cursor lets it
- * settle. Cells are 2 buffer px so the CSS upscale keeps visible grain.
+ * settle. Cells are 2 CSS px: uFxScale is height / 2dpr.
  */
 vec3 applyDitherHalo(vec3 mappedColor) {
   float halo = gDither * uCursorStrength;
@@ -306,7 +306,7 @@ vec3 applyDitherHalo(vec3 mappedColor) {
   float radius = 195.0 + min(uCursorVel * 120.0, 170.0);
   float inHalo = (1.0 - smoothstep(radius * 0.32, radius, gDist)) * halo;
   if (inHalo < 0.002) return mappedColor;
-  float threshold = bayer8(floor(gl_FragCoord.xy / 2.0));
+  float threshold = bayer8(floor(gl_FragCoord.xy * uFxScale / uResolution.y));
   vec3 quantized = step(vec3(threshold), mappedColor * 1.08);
   return mix(mappedColor, quantized, inHalo);
 }
@@ -679,6 +679,7 @@ function renderSubscriber(sub: Subscriber, time: number) {
     fxMode = EFFECT_INDEX[fx.mode];
     fxVel = fx.vel;
   }
+  sub.target.style.imageRendering = fxMode === EFFECT_INDEX.dither ? 'pixelated' : '';
   const source = active.draw(
     width,
     height,

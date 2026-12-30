@@ -11,8 +11,7 @@ import { useMountEffect } from '@/lib/use-mount-effect';
  * with two bars to either side, the winged disk reduced to circle and bar.
  * Every terrace and ring is one flat coverage tier, so the ordered dither
  * renders the geometry as stepped tone; a slow light sweeps the terraces
- * and the rings alternate. Rendered by the CPU Bayer engine at one device
- * pixel per cell, paused off screen and on hidden tabs, one still under
+ * and the rings alternate. Rendered by the CPU Bayer engine, paused off screen and on hidden tabs, one still under
  * reduced motion, destroyed on unmount. Ink and ground are the panel's own
  * tokens, read from the canvas's computed style.
  *
@@ -74,7 +73,6 @@ export default function TempleField() {
       return rect.height > 0 ? rect.width / rect.height : 1.6;
     };
     const handle = createDitherLoop(canvas, templeField(aspectOf()), {
-      scale: 3,
       ink,
       paper,
       fps: 24,

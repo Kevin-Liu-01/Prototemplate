@@ -178,13 +178,13 @@ The shipped field adds two rules of its own.
 
 ### What a dither animation costs
 
-- The cell size never changes inside a move: artifact pictures run at 1 CSS
-  px cells, the sign-in globe at `GLOBE_SCALE = 2`, and a film picks 2 or 3
-  CSS px at 1920 by 1080 and keeps it for the whole film.
+- The cell size never changes inside a move: every live dither runs at
+  2 CSS px cells (`gt-dither` section 1), and a film picks 2 or 3 CSS px at
+  1920 by 1080 and keeps it for the whole film.
 - Cost is quadratic in `scale` (CSS px per cell). A full-bleed field at
   scale 1 is 1.3M field calls a frame at 1440 by 900, so it is never
-  animated; scale 3 is the full-bleed default, and `radialBurst` animates
-  at scale 4 or more or renders once (the cost table is in
+  animated; scale 2 is the default, and `radialBurst` animates in a small
+  box or renders once (the cost table is in
   `src/lib/dither.ts`).
 - The film kit's `GTDither.mix(a, b, p)` applies the smoothstep itself, so
   drive `p` with `ease: 'none'`.

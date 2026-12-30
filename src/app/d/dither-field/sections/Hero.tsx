@@ -67,9 +67,8 @@ export default function Hero() {
      mid-plate with a third fading at the far corner, one greeting held
      solid, one mid-dissolve, one mid-assembly. */
   const canvasRef = useDitherField(
-    (aspect) => heroTransmission(aspect, { cellScale: 3 }),
+    (aspect) => heroTransmission(aspect),
     {
-      scale: 4,
       ink: '#070707',
       paper: 'transparent',
       fps: 24,

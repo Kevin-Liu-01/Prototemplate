@@ -35,8 +35,8 @@ const HOLD = 2.4;
 export function Portico() {
   const root = useRef<HTMLElement>(null);
   const word = useRef<HTMLElement>(null);
-  const left = useDither(sunDisk, { scale: 3, fps: 12 });
-  const right = useDither(sunDisk, { scale: 3, fps: 12 });
+  const left = useDither(sunDisk, { fps: 12 });
+  const right = useDither(sunDisk, { fps: 12 });
 
   useGSAP(
     () => {

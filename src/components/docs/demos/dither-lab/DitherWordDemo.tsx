@@ -88,7 +88,7 @@ function WordStage({ text, style, screen, cellPx, palette }: StageProps) {
 const WORDS = SCRIPTS.map((s) => ({ value: s.word, label: s.word, lang: s.lang }));
 
 /**
- * A line of type in the house face rasterized at three pixels a cell, its
+ * A line of type in the house face rasterized at two pixels a cell, its
  * signed distance field measured, and the field set as dither cells in one
  * of five styles. The reader types the line or picks the word "language"
  * in one of eight scripts.
@@ -98,7 +98,7 @@ export default function DitherWordDemo() {
   const [text, setText] = useState('Every language');
   const [style, setStyle] = useState<WordStyle>('glow');
   const [screen, setScreen] = useState<WordScreen>('bayer8');
-  const [cellPx, setCellPx] = useState(3);
+  const [cellPx, setCellPx] = useState(2);
   const [palette, setPalette] = useState<Palette>('theme');
 
   return (

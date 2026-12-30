@@ -6,6 +6,7 @@ import { Fragment, useRef } from 'react';
 
 import LocaleTag from './LocaleTag';
 import EdgeGlobe from './EdgeGlobe';
+import DitherFit from '@/components/shared/DitherFit';
 import { BentoCell } from '@/components/shell/Bento';
 
 import '@/app/d/toolchain/sections/pricing-v2.css';
@@ -70,7 +71,7 @@ const SCRIPT_BELT: readonly { code: string; native: string }[] = [
    construction) and no cell is painted twice (the ink is translucent, so a
    doubled cell would brighten into a second grey — the alpha-veil failure
    the 1-bit language exists to avoid). Static by design, so it is
-   reduced-motion safe by construction; crispEdges keeps the ~1.8px cells
+   reduced-motion safe by construction; crispEdges keeps the 2px cells
    1-bit at 1x and 2x alike. */
 
 /** Ordered 4×4 Bayer matrix — glyph-field's, verbatim (StackTower's copy). */
@@ -81,10 +82,8 @@ const ATMO_BAYER: readonly (readonly number[])[] = [
   [15, 7, 13, 5],
 ];
 
-/** Dither cell edge in the globe's viewBox units: ~1.8px on screen at the
-    card's ~1.44x render of the 360-unit drawing — inside the founder's
-    1–2px dot spec at every width this cell reaches. */
-const ATMO_CELL = 1.25;
+/** Dither cell edge in CSS px (DitherFit). */
+const ATMO_CELL = 2;
 const ATMO_TILE = ATMO_CELL * 4;
 
 /** One pattern tile at coverage k/16: every cell whose Bayer threshold
@@ -141,6 +140,7 @@ function GlobeAtmosphere() {
       focusable='false'
       viewBox={`0 0 ${ATMO_VIEW_W} ${ATMO_VIEW_H}`}
     >
+      <DitherFit />
       <defs>
         {ATMO_RINGS.map(({ cover }) => (
           <pattern
@@ -174,8 +174,8 @@ function GlobeAtmosphere() {
 /* ---------- the quote plate's dither field ----------
    Founder rounds: "a big dither in the right of this quote box" — then
    "more zoomed out, less noticeable, add an angle." The house 1-bit
-   language, screened fine: 2-unit cells on one shared 8-unit grid
-   (~2px dots at render), six ordered-Bayer tiers banded along a 28deg
+   language, screened fine: 2px cells on one shared 8px
+   grid, six ordered-Bayer tiers banded along a 28deg
    axis out of the TOP-RIGHT corner, so the density falls diagonally
    and dies long before the words. Patterns + band polygons instead of
    one giant path — same drawing, a few hundred bytes. Deterministic at
@@ -381,6 +381,7 @@ export default function V0Global() {
                 preserveAspectRatio='xMaxYMid slice'
                 viewBox={`0 0 ${QD_W} ${QD_H}`}
               >
+                <DitherFit />
                 <defs>
                   {QD_BANDS.map((band) => (
                     <pattern

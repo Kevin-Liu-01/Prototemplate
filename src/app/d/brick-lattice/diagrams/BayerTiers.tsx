@@ -19,7 +19,7 @@ const TIERS: readonly { id: string; k: number }[] = [
   { id: 'bl-t4', k: 13 },
 ];
 
-const CELL = 5;
+const CELL = 2;
 const BW = 16;
 const BH = 8;
 

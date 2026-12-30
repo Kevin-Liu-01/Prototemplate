@@ -73,11 +73,9 @@ const floorField: FieldFn = gradientRamp({
 export type GlazeFieldProps = {
   kind: 'sun' | 'floor';
   className?: string;
-  /** CSS pixels per dither cell. Default 3. */
-  scale?: number;
 };
 
-export default function GlazeField({ kind, className, scale = 3 }: GlazeFieldProps) {
+export default function GlazeField({ kind, className }: GlazeFieldProps) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useMountEffect(() => {
@@ -94,7 +92,6 @@ export default function GlazeField({ kind, className, scale = 3 }: GlazeFieldPro
 
     const animated = kind === 'sun';
     const handle: DitherLoopHandle = createDitherLoop(canvas, build(), {
-      scale,
       ink: readInk(),
       paper: 'transparent',
       fps: 24,

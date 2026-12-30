@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * M13's sanctioned globe: `globe()` from the dither engine at scale 3 —
+ * M13's sanctioned globe: `globe()` from the dither engine —
  * graticule 0.3, twelve meridians, seven parallels, spin 0.18 — ink on
  * paper. A halftone globe reads as a printed atlas plate rather than a SaaS
  * hero orb, and its graticule gives the ordered dither something structural
@@ -51,7 +51,6 @@ export default function DitherGlobe({ title }: { title: string }) {
   // `color` (var(--tc-ink) via .df-globe), so the atlas prints ink-on-paper
   // in light and paper-on-ink in dark — themeInk re-resolves it on flip.
   const ref = useDitherField(atlasGlobe, {
-    scale: 3,
     ink: '#070707',
     paper: 'transparent',
     fps: 24,

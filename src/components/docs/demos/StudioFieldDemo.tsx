@@ -18,11 +18,11 @@ import { Choice, Range, Toggle } from './controls';
 import { useReducedMotion } from './hooks';
 import Plate from './Plate';
 
-type Tune = Pick<StudioParams, 'grain' | 'strength' | 'rotation' | 'brightness'>;
+type Tune = Pick<StudioParams, 'cell' | 'strength' | 'rotation' | 'brightness'>;
 
 function tuneOf(preset: StudioPreset): Tune {
-  const { grain, strength, rotation, brightness } = STUDIO_PRESETS[preset];
-  return { grain, strength, rotation, brightness };
+  const { cell, strength, rotation, brightness } = STUDIO_PRESETS[preset];
+  return { cell, strength, rotation, brightness };
 }
 
 type StageProps = {
@@ -58,7 +58,7 @@ function StudioStage({ preset, speed, tune, still, handle }: StageProps) {
 
 /**
  * The studio field, live: the ten BAYER_PRESETS on the one shared WebGL
- * context. Grain, strength, rotation and brightness go to the running
+ * context. Cell, strength, rotation and brightness go to the running
  * engine through setParams; a preset or speed change is a remount, the
  * house pattern. Still pauses the engine and renders its static frame,
  * which is what a reader with reduced motion sees.
@@ -106,7 +106,7 @@ export default function StudioFieldDemo({ compact = false }: { compact?: boolean
           <Choice label={`Preset: ${variant?.name ?? ''}`} options={options} value={id} onChange={pick} />
           {compact ? null : (
             <>
-              <Range label='Grain' max={96} min={4} step={1} value={tune.grain} onChange={(grain) => set({ grain })} />
+              <Range format={(v) => `${v}px`} label='Cell' max={8} min={1} step={1} value={tune.cell} onChange={(cell) => set({ cell })} />
               <Range
                 format={(v) => v.toFixed(2)}
                 label='Strength'

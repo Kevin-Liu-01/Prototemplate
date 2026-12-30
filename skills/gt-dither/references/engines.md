@@ -17,7 +17,7 @@ pixels[i] = v > threshold ? ink : paper;            // one bit per cell
 
 | option | default | meaning |
 | --- | --- | --- |
-| `scale` | 3 | CSS px per cell; the buffer is `ceil(cssSize / scale)` |
+| `scale` | 2 | CSS px per cell; the buffer is `ceil(cssSize / scale)` |
 | `ink`, `paper` | `#ffffff`, `#000000` | any CSS color; `paper: 'transparent'` composites over the page |
 | `time` | 0 | seconds handed to the field |
 | `invert` | false | swaps ink and paper without touching the field |
@@ -69,10 +69,9 @@ evaluation only:
 | `radialBurst` | 15.1 |
 
 - Cost is linear in cells, so scale is quadratic: scale 1 on 1440 by 900
-  is 1.3 million field calls a frame. Never animate a full-bleed field at
-  scale 1. The artifact pictures run at scale 1 because they are stills
-  between short mixes.
-- Animate `radialBurst` at scale 4 or above (about 8 ms) or render it once.
+  is 1.3 million field calls a frame, and the default scale 2 is 324k, 2.25
+  times the figures above.
+- Animate `radialBurst` in a box of about 100k cells or render it once.
   Its dials are `layers` and `warpOctaves`; the globe's are `graticule` and
   `landmass`.
 
@@ -104,7 +103,7 @@ evaluation only:
 | `strength` | tone push, warp depth or heat, per study |
 | `detail` | noise scale |
 | `frequency` | flow frequency or band count |
-| `grain` | 0 to 100, the cell size inside each preset's range |
+| `cell` | the cell in CSS px, 2 in every preset |
 | `amplitude` | broad geometry: contour zoom, ring rate |
 | `density` | reserved by the studio grammar, unused |
 | `brightness` | output gain |
@@ -118,8 +117,9 @@ evaluation only:
   and crest with no flat fill.
 - The GPU 8x8 is three octaves of the 2x2:
   `bayer2(p / 4) / 16 + bayer2(p / 2) / 4 + bayer2(p)`, 64 thresholds.
-- Cells are device pixels (`gl_FragCoord`), so `dpr` defaults to
-  `min(devicePixelRatio, 2)`. A dpr of 1 upscaled softly mushes the cells.
+- A cell is `round(cell * dpr)` buffer pixels (`uCell`), and the canvas
+  takes `image-rendering: pixelated`, so a buffer under the screen's ratio
+  still prints hard cells. `dpr` defaults to `min(devicePixelRatio, 2)`.
 - `STATIC_TIME` is 8.0, an instant where every study shows structure. The
   reduced-motion still and any pre-measure frame use it.
 - Every preset grounds on near-black (`#04060a`) so it renders light on ink.
@@ -204,11 +204,11 @@ formatted wider.
 ## The deck engine (`deck/parts/tail.html`)
 
 - Each mood slide is `<canvas class="mood-img" data-tone="shots/tone/mood-{name}.jpg">`.
-  The engine screens the grid live with `MOOD_CELL_PX` 1 and
+  The engine screens the grid live with `MOOD_CELL_PX` 2 and
   `MOOD_TONE_FLOOR` 10, thresholds from `bayer8` built out of `B4` and `Q`.
 - It sizes each canvas's backing store to its box on screen with
   `getBoundingClientRect`, because the stage is CSS-scaled, so a cell is
-  1 CSS px on the sheet, in a thumbnail, in the book view and on the
+  2 CSS px on the sheet, in a thumbnail, in the book view and on the
   full-stage backdrop.
 - It reads the grid at cover fit, centred, and draws again on slide
   activation, resize and a theme flip. `--mood-ink` and `--mood-opacity`
@@ -224,13 +224,13 @@ Moved from `SKILL.md` section 2 on 2026-10-10, unchanged.
 
   | id | name | preset | what moves |
   | --- | --- | --- | --- |
-  | 01 | bayer-flow | `bayer` | the Glyphfield original: 4x4 over flow clouds at 2 to 10 device px cells |
-  | 02 | bayer-8x8 | `bayer8` | the same flow through the 8x8 at 1 to 4 device px cells; the default and the hero's material |
+  | 01 | bayer-flow | `bayer` | the Glyphfield original: 4x4 over flow clouds |
+  | 02 | bayer-8x8 | `bayer8` | the same flow through the 8x8; the default and the hero's material |
   | 03 | bayer-contour | `bayerContour` | elevation bands drifting downslope |
   | 04 | bayer-radial | `bayerRadial` | two glows at the flanks, the centre column ink |
   | 05 | bayer-sweep | `bayerSweep` | long diagonal bands with a slow churn |
   | 06 | bayer-waves | `bayerWaves` | two interfering wave systems, the slowest clock |
-  | 07 | bayer-chunk | `bayerChunk` | the 2x2 at 8 to 22 px poster cells |
+  | 07 | bayer-chunk | `bayerChunk` | the 2x2, the coarsest thresholds |
   | 08 | bayer-pulse | `bayerPulse` | the flow breathing on a 16 s clock |
   | 09 | bayer-ink | `bayerInk` | sparse blue on ink, no bright chip |
   | 10 | bayer-hot | `bayerHot` | heat cores lifting crests to white through the 8x8 |

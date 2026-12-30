@@ -6,7 +6,7 @@ import { useDither } from '../use-dither';
 
 /**
  * The halftone globe beside the variants ledger: twelve meridians, seven
- * parallels, a slow spin, at three CSS pixels per cell. Ink from the page
+ * parallels, a slow spin. Ink from the page
  * token through the canvas's own color; one still under reduced motion.
  */
 export default function Globe() {
@@ -21,7 +21,7 @@ export default function Globe() {
         landmass: 0.18,
         spin: 0.18,
       }),
-    { scale: 3, fps: 24, reducedMotionTime: 4 }
+    { fps: 24, reducedMotionTime: 4 }
   );
   return (
     <canvas

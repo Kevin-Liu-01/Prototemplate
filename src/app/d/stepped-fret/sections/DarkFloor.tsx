@@ -18,6 +18,6 @@ function floorField(): FieldFn {
 }
 
 export default function DarkFloor() {
-  const ref = useDither(() => floorField(), { scale: 3, fps: 20, reducedMotionTime: 3 });
+  const ref = useDither(() => floorField(), { fps: 20, reducedMotionTime: 3 });
   return <canvas ref={ref} className='sf-dark-floor' aria-hidden='true' />;
 }

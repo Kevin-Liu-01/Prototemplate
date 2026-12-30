@@ -15,7 +15,7 @@ sources:
 
 import { MoodCompareDemo, MoodScreenDemo } from '@/components/docs/demos/artifacts/lazy';
 
-An artifact picture is a photograph or a scan of an object, an artwork or a place, printed through the house ordered dither. The cutter turns the photograph into a tone grid once: an 8-bit gray JPEG with the crop, the channel and the tone curve already applied. The page then screens the grid live at its size on screen, one cell per CSS pixel, so the picture stays sharp at any width and redraws in either theme. The settings are the Blue Marble standard in `scripts/media/mood-tone/standard.json`, named after the picture they were measured on.
+An artifact picture is a photograph or a scan of an object, an artwork or a place, printed through the house ordered dither. The cutter turns the photograph into a tone grid once: an 8-bit gray JPEG with the crop, the channel and the tone curve already applied. The page then screens the grid live at its size on screen, on cells of 2 CSS pixels, so the picture stays sharp at any width and redraws in either theme. The settings are the Blue Marble standard in `scripts/media/mood-tone/standard.json`, named after the picture they were measured on.
 
 Two sets of grids ship. The plate set in `public/brand/mood` holds the five pictures of the sign-in and onboarding field. The deck set in `deck/shots/tone` holds the ten mood slides of the brand deck, which the deck build serves from `public/deck-assets`.
 
@@ -25,7 +25,7 @@ The plate screens one picture in both themes at once with the standard's setting
 
 <MoodScreenDemo />
 
-A cell is lit when its tone is over the 8 by 8 Bayer threshold `(m + 0.5) / 64`. The screen runs at gamma 1 and bias 0, because the whole tone curve is already in the grid. Bytes at or under 10 read as 0, which keeps the JPEG's ringing on black from printing stray cells. An unlit cell is clear, so the ground shows through it. At a cell of 2 px or more, each cell reads the area average of the grid cells under it: the picture keeps its tone and loses its detail, which is why the standard holds the cell at 1 px.
+A cell is lit when its tone is over the 8 by 8 Bayer threshold `(m + 0.5) / 64`. The screen runs at gamma 1 and bias 0, because the whole tone curve is already in the grid. Bytes at or under 10 read as 0, which keeps the JPEG's ringing on black from printing stray cells. An unlit cell is clear, so the ground shows through it. Where a cell covers more than one grid cell it reads their area average, so the picture keeps its tone at any size.
 
 ### Import and props
 
@@ -39,7 +39,7 @@ const field = pictureField(tone, {
   canvasWidth: canvas.clientWidth,
   canvasHeight: canvas.clientHeight,
 });
-ditherToCanvas(canvas, field, { scale: 1, ink: 'white', paper: 'transparent' });
+ditherToCanvas(canvas, field, { ink: 'white', paper: 'transparent' });
 canvas.style.opacity = '0.62';
 ```
 
@@ -49,7 +49,7 @@ canvas.style.opacity = '0.62';
 | --- | --- | --- | --- |
 | `placement` | `cover`, `disc` or `region` | none | Where the picture's 1600 by 900 file space lands on the canvas. `cover` fills the canvas and keeps `focusX` and `focusY` in view. `disc` scales the file so the circle at `cx`, `cy` of radius `r` is `diameter` CSS px across, centred on `centre`. `region` fits a rectangle of the file inside `frame`. |
 | `canvasWidth`, `canvasHeight` | number | none | The canvas box in CSS px. |
-| `cellSize` | number | `1` | The dither cell in CSS px. A cell that covers more than one grid cell reads their area average. |
+| `cellSize` | number | `2` | The dither cell in CSS px. A cell that covers more than one grid cell reads their area average. |
 
 The plate on this page runs the plate port's sampler and `ditherToCanvas` once per change; nothing animates. The brand deck screens the same grids with its own engine in `deck/parts/tail.html`. There `moodTaps` lists, for each output cell on one axis, the grid cells it covers and their weights, and `paintMood` sums them and thresholds the result. The sign-in field draws with `createDitherLoop`. `pnpm lint:pictures` holds every surface's constants to the standard.
 
@@ -58,7 +58,7 @@ The plate on this page runs the plate port's sampler and `ditherToCanvas` once p
 | Setting | Value |
 | --- | --- |
 | Matrix | 8 by 8 Bayer, a cell lit over `(m + 0.5) / 64` |
-| Cell | 1 CSS px, screened at the size on screen |
+| Cell | 2 CSS px, screened at the size on screen |
 | Tone floor | 10 of 255 reads as 0 |
 | Gamma and bias | 1 and 0 |
 | Dark theme | `#ffffff` cells at 0.62 opacity over `#070707` |

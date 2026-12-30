@@ -1,4 +1,4 @@
-/** A 4 px ordered-dither tile with `dots` of its 16 cells lit, at 1 px a cell, as a CSS background. */
+/** An 8 px ordered-dither tile with `dots` of its 16 cells lit, at 2 px a cell, as a CSS background. */
 function tile(color: string, dots: readonly [x: number, y: number][]) {
   const cells = dots
     .map(
@@ -7,7 +7,7 @@ function tile(color: string, dots: readonly [x: number, y: number][]) {
     )
     .join('');
   return `url("data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'>${cells}</svg>`
+    `<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 4 4' shape-rendering='crispEdges'>${cells}</svg>`
   )}")`;
 }
 

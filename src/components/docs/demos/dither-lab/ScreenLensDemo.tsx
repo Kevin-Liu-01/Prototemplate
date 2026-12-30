@@ -20,8 +20,8 @@ type Base = 'bayer4' | 'bayer2' | 'halftone';
 type Lens = 'tone' | 'fine' | 'map' | 'loupe';
 
 /** Fine cells per coarse cell for each base screen; the halftone runs on the fine cells. */
-const BLOCK: Record<Base, number> = { bayer4: 4, bayer2: 6, halftone: 1 };
-const PITCH = 7;
+const BLOCK: Record<Base, number> = { bayer4: 2, bayer2: 3, halftone: 1 };
+const PITCH = 4;
 const ZOOM = 4;
 /** Gray steps from paper (0) to ink (64); slot 65 is the lens ring. */
 const STEPS = 64;
@@ -35,7 +35,7 @@ const BASES: readonly { value: Base; label: string }[] = [
 
 const LENSES: readonly { value: Lens; label: string }[] = [
   { value: 'tone', label: 'Tone' },
-  { value: 'fine', label: '8 by 8 at 1px' },
+  { value: 'fine', label: '8 by 8 at 2px' },
   { value: 'map', label: 'Thresholds' },
   { value: 'loupe', label: 'Loupe 4x' },
 ];
@@ -104,7 +104,7 @@ function buildBase(tone: Float32Array, cols: number, rows: number, base: Base): 
  * A picture through a coarse screen, with a round lens that follows the
  * pointer. Inside the lens the plate shows what the screen hides: the
  * continuous tone it reads, the picture through the 8 by 8 screen at
- * 1px cells, the screen's own thresholds, or the cells under it at 4
+ * 2px cells, the screen's own thresholds, or the cells under it at 4
  * times their size.
  */
 export default function ScreenLensDemo() {
@@ -169,7 +169,7 @@ export default function ScreenLensDemo() {
       const el = canvas.current;
       const loaded = source.loaded;
       if (!el || !loaded || size.w < 40 || size.h < 40) return;
-      const cell = snapCell(1);
+      const cell = snapCell(2);
       const cols = Math.floor(size.w / cell);
       const rows = Math.floor(size.h / cell);
       const tone = fillTone(loaded, cols, rows, cell, new Float32Array(cols * rows), { disc: 1.2 });

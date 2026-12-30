@@ -21,11 +21,11 @@ import './craft.css';
 gsap.registerPlugin(useGSAP);
 
 /**
- * CSS px per loop cell: the artifact picture standard's 1 CSS px cell
+ * CSS px per loop cell: the artifact picture standard's 2 CSS px cell
  * (docs/ARTIFACT-PICTURES.md). The globe turns on the same cells, so the
  * cell never changes inside a transition.
  */
-const CELL = 1;
+const CELL = 2;
 /** The sheet the tone grids stand for, in px. */
 const FILE_WIDTH = 1600;
 const FILE_HEIGHT = 900;
@@ -321,7 +321,7 @@ function readInks(plate: Element): Inks {
 }
 
 /**
- * The transition plate: one dither loop at the standard's 1 CSS px cell,
+ * The transition plate: one dither loop at the standard's 2 CSS px cell,
  * its field and ink set together by one clock. The globe turns, resolves into the Blue
  * Marble over 350 ms on the disc it occupies, holds, steps into the Rosetta
  * Stone over 150 ms, holds, and mixes back over 350 ms. Every mix is

@@ -10,8 +10,6 @@ type Props = {
   /** The place the globe turns to and pins. */
   place: LatLon & { city: string };
   className?: string;
-  /** CSS pixels per dither cell, rounded to whole device pixels. */
-  cell?: number;
   /** Degrees the place sits above the disc's centre. */
   tilt?: number;
   /** Prints the parallels and meridians. */
@@ -29,7 +27,6 @@ type Props = {
 export default function Globe({
   place,
   className,
-  cell = 3,
   tilt = 14,
   graticule = false,
   label = true,
@@ -47,7 +44,6 @@ export default function Globe({
       canvas.current,
       pin.current,
       place,
-      cell,
       tilt,
       graticule
     );

@@ -643,8 +643,7 @@
 }
 
 /*
- * Every layer draws whole cells (2px on scene 0, 1px on scene 1);
- * pixelated keeps their edges hard where the display scales them.
+ * Every layer draws whole 2px cells; pixelated keeps their edges hard where the display scales them.
  */
 .brand-field-layer {
   position: absolute;

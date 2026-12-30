@@ -10,7 +10,6 @@ function FieldCanvas({ working }: { working: boolean }) {
   useMountEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    // One CSS px per cell keeps the screen crisp.
     const field = createStudioField(canvas, {
       preset: 'bayer8',
       dpr: 1,
