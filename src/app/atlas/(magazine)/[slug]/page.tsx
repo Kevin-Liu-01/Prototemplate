@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { preload } from 'react-dom';
 
 import { PAGE_NAMES } from '@/lib/page-names';
+import { showsPreviousMark } from '@/lib/previous-mark';
 import JsonLd from '@/lib/seo/JsonLd';
 import { seoRoute } from '@/lib/seo/route';
 
@@ -42,6 +43,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return storyRoute(story).metadata;
 }
 
+/** True when a figure of the story, or its light twin, shows the previous mark. */
+function storyShowsPreviousMark(story: Story): boolean {
+  return story.figures.some((figure) => figure.frames.some((frame) => showsPreviousMark(frame.src)) || Boolean(figure.light && showsPreviousMark(figure.light)));
+}
+
 export default async function PressStoryPage({ params }: Params) {
   const { slug } = await params;
   const story = getStory(slug);
@@ -58,7 +64,15 @@ export default async function PressStoryPage({ params }: Params) {
   return (
     <>
       <JsonLd nodes={storyRoute(story).jsonLd} />
-      <Reader story={story} next={next} />
+      {/* the note stands outside the reader, which mirrors gt-cloud's byte for byte */}
+      {storyShowsPreviousMark(story) ? (
+        <div data-previous-mark=''>
+          <Reader story={story} next={next} />
+          <p className='gtp-previous-mark'>Some figures were captured before the logo and show the previous mark.</p>
+        </div>
+      ) : (
+        <Reader story={story} next={next} />
+      )}
     </>
   );
 }

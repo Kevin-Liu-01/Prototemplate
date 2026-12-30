@@ -7,6 +7,7 @@ import './_atlas/styles/cover.css';
 import './_atlas/styles/plates.css';
 import './_atlas/styles/reader.css';
 import './_atlas/styles/decorations.css';
+import './previous-mark.css';
 
 /** The faces every press page opens on: its sans and its serif, Katagami Text and Katagami Serif. */
 const FACES = ['/atlas/fonts/KatagamiText-latin.woff2', '/atlas/fonts/KatagamiSerif-latin.woff2'];

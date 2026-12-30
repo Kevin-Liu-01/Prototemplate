@@ -12,7 +12,7 @@ const FRAME_SIZES = '(max-width: 900px) calc(100vw - 36px), 960px';
 
 /** What the figure says under a cut that shows the previous mark (src/lib/previous-mark.ts), else null. */
 function markNote(variant: SocialVariant): string | null {
-  if (variant.kind === 'video') return filmNote(variant.src) ?? pictureNote(variant.poster);
+  if (variant.kind === 'video') return filmNote(variant.src) ?? pictureNote(variant.src) ?? pictureNote(variant.poster);
   return pictureNote(variant.src);
 }
 
