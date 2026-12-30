@@ -49,7 +49,7 @@ export default function EnterpriseHero() {
             process.
           </p>
           <p className='tce-hero-sub'>
-            Use the platform with your own team, or work alongside our
+            Manage localization with your team, or work alongside our
             forward-deployed localization engineers to design automation and
             carry launches through production.
           </p>

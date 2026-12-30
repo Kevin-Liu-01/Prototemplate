@@ -103,7 +103,7 @@ export default function PartnerOffer({ offer }: { offer: Offer }) {
                       <>
                         <p className='typo-lede'>
                           General Translation translates your app,
-                          documentation and website into other languages, and
+                          documentation, and website into other languages, and
                           the credits pay for that usage. Contact us with the
                           form below to apply.
                         </p>
@@ -111,7 +111,7 @@ export default function PartnerOffer({ offer }: { offer: Offer }) {
                       </>
                     ) : (
                       <p className='typo-lede'>
-                        General Translation translates your app, documentation
+                        General Translation translates your app, documentation,
                         and website into other languages, and the credits pay
                         for that usage.
                       </p>
@@ -124,7 +124,7 @@ export default function PartnerOffer({ offer }: { offer: Offer }) {
                         <Row label='Valid for'>{validFor}</Row>
                         <Row label='How to apply'>
                           Sign in and add a payment method, then open Billing,
-                          choose Redeem Code and enter {offer.code}.
+                          choose Redeem Code, and enter {offer.code}.
                         </Row>
                       </dl>
                       <a

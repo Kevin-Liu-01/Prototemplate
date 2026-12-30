@@ -11,9 +11,9 @@
  * tokens for files, $0.20 for live requests), #5774 (data storage at $10
  * per GB-month after the first GB), #5977 (the page reordered, the Visual
  * Content workflow, SVG and Lottie rates), #6527 (LOTTIE stored as media,
- * so its format row leaves the base table) and #6550 (the Lottie layout
- * rate removed, and the image and Lottie formats billed in LCUs under
- * Agent workflows), read from those files on 2026-12-09. The format rows
+ * so its format row leaves the base table), #6550 (the Lottie layout
+ * rate removed), #6631 (Visual and Agent workflows, each with one row and
+ * no unit price) and #6919 (GT Context), read from those files on 2026-12-29. The format rows
  * follow live's order: the FileFormat enum without the media formats, with
  * MDX and Markdown, TypeScript and JavaScript, and PO and POT merged into
  * one row each, then the three Google formats.
@@ -29,20 +29,19 @@ export const RATE_TEXT = {
   context: '$0.20',
   slide: '$0.50',
   svg: '$3.00',
-  lcu: '$5',
   cdn: '$0.00',
   storage: '$10',
   storageIncludedGb: '1',
 } as const;
 
 /**
- * The Agent workflows note on the visual formats the translation agent
- * bills in LCUs: live's MEDIA_TRANSLATION_DESCRIPTION, which lists the
+ * The Visual workflows note on the formats billed as agent workflows:
+ * live's MEDIA_TRANSLATION_DESCRIPTION, which lists the
  * labels of the image media formats in MEDIA_FILE_FORMATS order, then the
  * .lottie extension. It renders with no feature flag.
  */
 export const MEDIA_TRANSLATION_TEXT =
-  'The following visual file formats are also billed in LCUs: PNG, JPEG, WebP, TIFF, BMP, AVIF, HEIC, GIF, .lottie.';
+  'The following visual file formats are billed as agent workflows: PNG, JPEG, WebP, TIFF, BMP, AVIF, HEIC, GIF, .lottie.';
 
 /** The worked example: 1,000 input tokens, 3,000 context tokens and four slides. */
 export const EXAMPLE = {

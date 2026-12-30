@@ -45,8 +45,8 @@ import './prod-nav.css';
  * The shipped header of generaltranslation.com, rebuilt for /d/production.
  *
  * The source is NewHeader.tsx and HeaderActions.tsx in gt-cloud's
- * packages/ui/src/components/frame (origin/main 27e2f03e16, PRs #4932,
- * #4712, #4557, #4855, #5007, #6540 and #6563): the GT mark, the Resources
+ * packages/ui/src/components/frame (origin/main 85c564a141, PRs #4932,
+ * #4712, #4557, #4855, #5007, #6540, #6563, #6622, #6920 and #6969): the GT mark, the Resources
  * and Docs menus, Pricing and Enterprise, then Search with its key chips,
  * the theme switch, Sign In as a ghost button and Talk to Sales as the
  * primary button, which opens the enterprise contact page. There is no
@@ -96,9 +96,9 @@ const RESOURCES: NavMenu = {
       title: 'Company',
       links: [
         { label: 'Blog', desc: 'Changelog and writing', href: `${BASE}/blog`, icon: <NewspaperIcon /> },
-        { label: 'Atlas', desc: 'Our magazine', href: '/atlas', icon: <AtlasMark /> },
+        { label: 'Atlas', desc: 'Illustrated essays', href: '/atlas', icon: <AtlasMark /> },
         { label: 'Careers', desc: 'Join our team', href: `${BASE}/careers`, icon: <BriefcaseIcon /> },
-        { label: 'Locales', desc: '120 locales supported', href: `${BASE}/supported-locales`, icon: <MapPinIcon /> },
+        { label: 'Locales', desc: '130+ locales supported', href: `${BASE}/supported-locales`, icon: <MapPinIcon /> },
         {
           label: 'Report Card',
           desc: "Grade your site's localization",
@@ -199,7 +199,7 @@ const DOCS_MENU: NavMenu = {
       ],
     },
     {
-      title: 'Platform',
+      title: 'Infra',
       links: [
         {
           label: 'Dashboard',

@@ -127,7 +127,7 @@ export default function LocalesCatalog() {
                 <div className='locales-item' key={code} role='listitem'>
                   <a
                     className='locales-card'
-                    href={`https://wikipedia.org/wiki/List_of_ISO_639_language_codes#${code}`}
+                    href={`https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes#${properties.languageCode}`}
                     target='_blank'
                     rel='noopener noreferrer'
                   >
