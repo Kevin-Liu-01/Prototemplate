@@ -101,7 +101,7 @@ export function transcreateSections(route: TranscreateRoute): readonly ShellSect
           desc: `Databricks, English to ${t.language}`,
           ...on('databricks', t.slug),
         })),
-        ...labRows(OPENAI, OPENAI_ROW, 'Four OpenAI videos, English to Japanese and Spanish'),
+        ...labRows(OPENAI, OPENAI_ROW, 'Five OpenAI videos, English to Japanese and Spanish'),
         ...labRows(ANTHROPIC, ANTHROPIC_ROW, 'Two Anthropic videos, English to Japanese'),
         { id: RAMP_ROW, title: 'Ramp', href: ROUTE_PATH.ramp, desc: 'Ramp Procurement in English, Spanish and Japanese' },
         ...RAMP_VERSIONS.map((version, i) => ({

@@ -402,7 +402,8 @@ export type LabVideo = {
 export type Lab = { route: 'openai' | 'anthropic'; owner: string; videos: readonly LabVideo[] };
 
 /**
- * Four OpenAI launch videos with the original's sound. ChatGPT Images 2.6 and GPT-6.1 Terra are each in Japanese,
+ * Five OpenAI launch videos with the original's sound. Intelligent UI is in Japanese, from the free agent's run of
+ * 2026-12-30. ChatGPT Images 2.6 and GPT-6.1 Terra are each in Japanese,
  * from the free agent's runs of 2026-12-27, and in Spain's Spanish, from gt-cloud's video translation API on
  * 2026-12-10. ChatGPT Work is in Japanese, from the free agent's run of 2026-12-28. Dots for Plus is in Japanese,
  * from a run of 2026-12-10 that Kevin supplied.
@@ -411,6 +412,15 @@ export const OPENAI: Lab = {
   route: 'openai',
   owner: 'OpenAI',
   videos: [
+    {
+      slug: 'openai-intelligent-ui',
+      name: 'Intelligent UI',
+      seconds: 70,
+      frames: 1681,
+      fps: 24000 / 1001,
+      keys: ['ja'],
+      source: { title: 'Introducing GPT-6 in ChatGPT with Intelligent UI', url: 'https://www.youtube.com/watch?v=IsL4dVezs18' },
+    },
     {
       slug: 'openai-images-2-6',
       name: 'ChatGPT Images 2.6',
