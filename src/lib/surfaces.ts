@@ -525,7 +525,7 @@ const BRAND_SECTIONS: readonly Surface[] = [
   [
     'profile-banners',
     'Profile banners',
-    'Kevin’s LinkedIn and X banners: hello in fourteen languages beside the globe, with the customer logos and without.',
+    'Kevin’s LinkedIn and X banners: hello in fourteen languages beside the globe, with the customer logos and without, and the Paraglide JS headers.',
   ],
   [
     'context',

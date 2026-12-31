@@ -713,6 +713,12 @@
   background-color: #ffffff;
 }
 
+/* the headers show at the 792px LinkedIn gives them, inside the 1px frame, so
+   one dither dot is one CSS pixel */
+.ptb-headers {
+  max-width: 794px;
+}
+
 /* the media headings open a new run of figures and take more air than a
    heading under prose */
 .pt-post-sec .ptb-media + h3 {

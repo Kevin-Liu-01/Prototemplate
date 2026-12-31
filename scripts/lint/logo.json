@@ -734,6 +734,42 @@
       "sha256": "1c16fc0435fa7d047372ea13083ab2ed7a27e01be007abae2f751283a943ada8"
     },
     {
+      "path": "public/media/profile-banners/paraglide-js-dusk.png",
+      "generator": "the Paraglide JS header renderer outside this repository (art.py, render.mjs), which sets public/brand/gt-globe-lockup.svg",
+      "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
+      "sha256": "68797598ba6e4189da76d22859776743a966c71682f0fe782e8f6c655298eedd"
+    },
+    {
+      "path": "public/media/profile-banners/paraglide-js-dusk.webp",
+      "generator": "the Paraglide JS header renderer outside this repository (art.py, render.mjs), which sets public/brand/gt-globe-lockup.svg",
+      "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
+      "sha256": "954491cec2399ccdf51ce509b6dc94e14b571e75b801805b4bb3ab9e24e93cc6"
+    },
+    {
+      "path": "public/media/profile-banners/paraglide-js-silk.png",
+      "generator": "the Paraglide JS header renderer outside this repository (art.py, render.mjs), which sets public/brand/gt-globe-lockup.svg",
+      "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
+      "sha256": "e4fcb880de5a660efa49291da3936433d18b275d1ad707badabdac9ece40bb1b"
+    },
+    {
+      "path": "public/media/profile-banners/paraglide-js-silk.webp",
+      "generator": "the Paraglide JS header renderer outside this repository (art.py, render.mjs), which sets public/brand/gt-globe-lockup.svg",
+      "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
+      "sha256": "a6ea024be31ea20fbd0724f28a0e4c5f620009de50e6dcb61564a3e665336643"
+    },
+    {
+      "path": "public/media/profile-banners/paraglide-js-wing.png",
+      "generator": "the Paraglide JS header renderer outside this repository (art.py, render.mjs), which sets public/brand/gt-globe-lockup.svg",
+      "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
+      "sha256": "f28382c42b19bb793514c4c588f3b8d4a285e8700d330610b972c3937c967b17"
+    },
+    {
+      "path": "public/media/profile-banners/paraglide-js-wing.webp",
+      "generator": "the Paraglide JS header renderer outside this repository (art.py, render.mjs), which sets public/brand/gt-globe-lockup.svg",
+      "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",
+      "sha256": "469503bb02a52a666379daf137f40a4a29a527014735e31af4f4faab2ab1a137"
+    },
+    {
       "path": "public/media/profile-banners/x-word-cloud-no-logos-dark.png",
       "generator": "Kevin's profile banner renderers outside this repository (cloud.html, rows.html, banner2.html), which draw the globe from public/brand/gt-globe-logo.svg",
       "sourceSha256": "4cd01651f9291bb8efba81f2bd255d4e90247e3d5454d9ab38edfe2f4c6b46a4",

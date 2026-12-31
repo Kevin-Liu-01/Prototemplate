@@ -31,6 +31,25 @@ const LINKEDIN = [
   },
 ] as const;
 
+/** The three headers for the Paraglide JS page on LinkedIn, the one in use first. */
+const PARAGLIDE = [
+  {
+    stem: 'paraglide-js-dusk',
+    name: 'Dusk',
+    caption: 'the glider over a mountain range at sunset',
+  },
+  {
+    stem: 'paraglide-js-wing',
+    name: 'Wing',
+    caption: 'the glider’s wing close up',
+  },
+  {
+    stem: 'paraglide-js-silk',
+    name: 'Silk',
+    caption: 'folds of cloth in the glider’s colors',
+  },
+] as const;
+
 const EDITIONS = [
   { id: 'with-logos', name: 'with logos' },
   { id: 'no-logos', name: 'no logos' },
@@ -93,8 +112,8 @@ function BannerSet({ stem, name, caption, width, height }: BannerSetProps) {
 }
 
 /**
- * Kevin's LinkedIn and X profile banners: the five LinkedIn styles, then the
- * X banner. The pictures are the 2x masters in lossless WebP, and the links
+ * Kevin's LinkedIn and X profile banners: the five LinkedIn styles, the
+ * three Paraglide JS page headers, then the X banner. The pictures are the 2x masters in lossless WebP, and the links
  * download the PNG at the size each site takes (public/media/README.md).
  */
 export default function ProfileBanners() {
@@ -114,6 +133,36 @@ export default function ProfileBanners() {
       <div className='ptb-media'>
         {LINKEDIN.map((style) => (
           <BannerSet key={style.stem} {...style} width={1584} height={396} />
+        ))}
+      </div>
+      <h3 id={headingId('profile-banners', 'paraglide-js')}>Paraglide JS</h3>
+      <p>
+        These are the headers for the Paraglide JS page on LinkedIn. Each sets the Paraglide JS
+        logo beside the General Translation logo, over a picture dithered in the glider&rsquo;s
+        colors. Dusk is the one chosen for the page. Each link downloads the PNG at 3168 by
+        528&nbsp;px.
+      </p>
+      <div className='ptb-media ptb-headers'>
+        {PARAGLIDE.map(({ stem, name, caption }) => (
+          <div className='ptb-art' key={stem}>
+            <figure className='ptb-shot'>
+              <img
+                alt={`Paraglide JS header, ${name}: ${caption}`}
+                height={528}
+                loading='lazy'
+                src={`${DIR}/${stem}.webp`}
+                width={3168}
+              />
+              <figcaption>
+                {name}&nbsp;· {caption}
+              </figcaption>
+            </figure>
+            <p className='pt-site-links ptb-send'>
+              <a aria-label={`PNG of the Paraglide JS header, ${name}`} download href={`${DIR}/${stem}.png`}>
+                PNG
+              </a>
+            </p>
+          </div>
         ))}
       </div>
       <h3 id={headingId('profile-banners', 'x')}>X</h3>

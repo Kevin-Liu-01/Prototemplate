@@ -149,10 +149,11 @@ export const BRAND_SECTIONS: readonly BrandSectionDef[] = [
   {
     id: 'profile-banners',
     title: 'Profile banners',
-    desc: 'Kevin’s LinkedIn and X banners: hello in fourteen languages beside the globe, with the customer logos and without.',
+    desc: 'Kevin’s LinkedIn and X banners: hello in fourteen languages beside the globe, with the customer logos and without, and the Paraglide JS headers.',
     source: 'Finished artwork',
     headings: [
       heading('profile-banners', 'linkedin', 'LinkedIn'),
+      heading('profile-banners', 'paraglide-js', 'Paraglide JS'),
       heading('profile-banners', 'x', 'X'),
     ],
   },
